@@ -1,6 +1,6 @@
 {
-  "specification": "WWCP POI 3: the amounts of EV Taler (libs/WWCP_POI/concepts/EVTaler.md, open point 3), a concept of WWCP_POI, no part of SPECIFICATION.md; the session of example A16 in test-vectors/runs/csharp-c94c762",
-  "description": "What a reader of an EV Taler session recalculates. A vector names a \"currency\" and a charging \"tariff\" with the elements that price it, as JSON text (the text of its numbers matters), and its check: \"rates\" the gross rates of the simple profile - \"rates\", decimals as texts without trailing zeros, the price of a kWh (\"energyPerKWh\") billed by \"energyStepWh\", of an hour (\"timePerHour\") billed by \"timeStepSeconds\", the flat fee (\"flatFee\"), each where the tariff has it - or, \"notPriced\", why the tariff has none (\"reason\"); \"step\" what a step covering \"covers\" costs, rounded up to the minor unit of the currency (\"price\", with the digits of the minor unit), or, \"notPriced\", that the tariff does not price it (\"reason\"); \"session\" the price of a session of \"energy\" kWh in \"durationMs\" milliseconds, the flat fee, the energy and the time each billed in its step size, rounded to the nearest minor unit, half away from zero (\"price\"). The numbers are calculated exactly, with fractions of integers.",
+  "specification": "WWCP POI 3: EV Taler (libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 9 and open point 3), a concept of WWCP_POI, no part of SPECIFICATION.md; the session of example A16 in test-vectors/runs/csharp-c94c762",
+  "description": "EV Taler conformance vectors: \"vectors\" (amounts: rates, step, session rounding), \"payURIs\" (EVTalerPayURI parsing & merchant verification), \"steps\" (EVTalerStep parsing & round-trip), \"signedMeterValues\" (EVTalerSignedMeterValue parsing & verification against the station proof with OCMF), \"contractTerms\" (EVTalerContractTerms parsing & verification of step 1 and chained step 2), and \"settlements\" (EVTalerSettlement parsing & ML-DSA-65 verification against steps and OCMF meter values).",
   "run": "runs/csharp-c94c762",
   "vectors": [
     {
@@ -724,6 +724,1076 @@
       "tariff": "{\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.59,\"stepSize\":1,\"type\":\"ENERGY\"},{\"price\":1.00,\"stepSize\":60,\"type\":\"PARKING_TIME\"}]}]}",
       "expected": "notPriced",
       "reason": "a price component is not ENERGY, TIME or FLAT once each, with its step size"
+    }
+  ],
+  "payURIs": [
+    {
+      "id": "evtaler-payuri-prefix-claim-fragment",
+      "description": "A taler://pay URI with prefix path, session, claim token and fragment, verified against the merchant.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/taler.gef.example/instances/de-gef/2026.309-01GEF1/sess-1?c=CLAIM123#wifi",
+      "merchantBaseURL": "https://taler.gef.example/instances/de-gef/",
+      "expected": "accepted",
+      "parsed": {
+        "merchantBaseURL": "https://taler.gef.example/instances/de-gef/",
+        "orderId": "2026.309-01GEF1",
+        "sessionId": "sess-1",
+        "claimToken": "CLAIM123"
+      }
+    },
+    {
+      "id": "evtaler-payuri-uppercase-scheme-and-host",
+      "description": "Uppercase scheme and host (as QR codes write them) with empty session: host normalized to lowercase, verified against the merchant.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "TALER://PAY/TALER.GEF.EXAMPLE/instances/de-gef/2026.309-01GEF1/",
+      "merchantBaseURL": "https://taler.gef.example/instances/de-gef/",
+      "expected": "accepted",
+      "parsed": {
+        "merchantBaseURL": "https://taler.gef.example/instances/de-gef/",
+        "orderId": "2026.309-01GEF1"
+      }
+    },
+    {
+      "id": "evtaler-payuri-root-merchant",
+      "description": "A taler://pay URI of a merchant without prefix path.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/taler.gef.example/2026.309-01GEF1/s1",
+      "merchantBaseURL": "https://taler.gef.example/",
+      "expected": "accepted",
+      "parsed": {
+        "merchantBaseURL": "https://taler.gef.example/",
+        "orderId": "2026.309-01GEF1",
+        "sessionId": "s1"
+      }
+    },
+    {
+      "id": "evtaler-payuri-other-query-param",
+      "description": "Other query parameters besides c= are ignored; claim token extracted.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/taler.gef.example/instances/de-gef/2026.309-01GEF1/?foo=bar&c=TOK1",
+      "merchantBaseURL": "https://taler.gef.example/instances/de-gef/",
+      "expected": "accepted",
+      "parsed": {
+        "merchantBaseURL": "https://taler.gef.example/instances/de-gef/",
+        "orderId": "2026.309-01GEF1",
+        "claimToken": "TOK1"
+      }
+    },
+    {
+      "id": "evtaler-payuri-http",
+      "description": "taler+http:// is refused: EV Taler offers require HTTPS.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler+http://taler.gef.example/instances/de-gef/2026.309-01GEF1/",
+      "expected": "refused",
+      "reason": "An EV Taler offer is paid at a merchant reached with HTTPS: taler+http:// is refused!"
+    },
+    {
+      "id": "evtaler-payuri-wrong-scheme",
+      "description": "An https:// URL is no taler://pay URI.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "https://taler.gef.example/instances/de-gef/2026.309-01GEF1/",
+      "expected": "refused",
+      "reason": "'https://taler.gef.example/instances/de-gef/2026.309-01GEF1/' is no taler://pay URI!"
+    },
+    {
+      "id": "evtaler-payuri-too-short",
+      "description": "Missing trailing slash for session (only host and order).",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/taler.gef.example/2026.309-01GEF1",
+      "expected": "refused",
+      "reason": "A taler://pay URI names the merchant's host, maybe a path, the order, and GNU Taler's session, maybe empty!"
+    },
+    {
+      "id": "evtaler-payuri-empty-segment",
+      "description": "An empty path segment before the order is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/taler.gef.example//2026.309-01GEF1/",
+      "expected": "refused",
+      "reason": "A taler://pay URI names the merchant's host, maybe a path, the order, and GNU Taler's session, maybe empty!"
+    },
+    {
+      "id": "evtaler-payuri-empty-claim-token",
+      "description": "An empty claim token (c=) is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/taler.gef.example/instances/de-gef/2026.309-01GEF1/?c=",
+      "expected": "refused",
+      "reason": "A taler://pay URI names at most one claim token, not empty!"
+    },
+    {
+      "id": "evtaler-payuri-two-claim-tokens",
+      "description": "Two claim tokens (c=A&c=B) are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/taler.gef.example/instances/de-gef/2026.309-01GEF1/?c=A&c=B",
+      "expected": "refused",
+      "reason": "A taler://pay URI names at most one claim token, not empty!"
+    },
+    {
+      "id": "evtaler-payuri-wrong-merchant-host",
+      "description": "A taler://pay URI naming another merchant host is refused against the operator merchant.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/evil.example/instances/de-gef/2026.309-01GEF1/",
+      "merchantBaseURL": "https://taler.gef.example/instances/de-gef/",
+      "expected": "refused",
+      "reason": "The offer is one of the merchant 'https://evil.example/instances/de-gef/', not of the operator's 'https://taler.gef.example/instances/de-gef/'!"
+    },
+    {
+      "id": "evtaler-payuri-wrong-merchant-path-case",
+      "description": "A taler://pay URI whose merchant path differs in case is refused (path is case-sensitive).",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "uri": "taler://pay/taler.gef.example/instances/DE-GEF/2026.309-01GEF1/",
+      "merchantBaseURL": "https://taler.gef.example/instances/de-gef/",
+      "expected": "refused",
+      "reason": "The offer is one of the merchant 'https://taler.gef.example/instances/DE-GEF/', not of the operator's 'https://taler.gef.example/instances/de-gef/'!"
+    }
+  ],
+  "steps": [
+    {
+      "id": "evtaler-step-doc-1-of-the-run",
+      "description": "Step 1 of the EV Taler session of the run (0 to 5 kWh, no previousOrderId, no startMeterValue).",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": []
+      },
+      "expected": "accepted",
+      "canonical": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/evTalerStep/v1\",\"EVSEId\":\"DE*GEF*E1*1\",\"chargingTariffId\":\"DE*GEF*T_DC\",\"covers\":{\"from\":\"0\",\"to\":\"5\",\"unit\":\"kWh\"},\"priceStatement\":\"23199b6f67f325f95b572a1eff86fdfcef5ce43675df9edaa306749b3223ea9b\",\"roamingNetworkId\":\"QA\",\"sessionId\":\"kq3Vd0sY0f9hJ2bW8Qm1tA\",\"step\":1}"
+    },
+    {
+      "id": "evtaler-step-doc-2-of-the-run",
+      "description": "Step 2 of the EV Taler session of the run (5 to 10 kWh, with previousOrderId and startMeterValue).",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/1/extra/wwcp",
+        "patch": []
+      },
+      "expected": "accepted",
+      "canonical": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/evTalerStep/v1\",\"EVSEId\":\"DE*GEF*E1*1\",\"chargingTariffId\":\"DE*GEF*T_DC\",\"covers\":{\"from\":\"5\",\"to\":\"10\",\"unit\":\"kWh\"},\"previousOrderId\":\"2026.309-01GEF1\",\"priceStatement\":\"23199b6f67f325f95b572a1eff86fdfcef5ce43675df9edaa306749b3223ea9b\",\"roamingNetworkId\":\"QA\",\"sessionId\":\"kq3Vd0sY0f9hJ2bW8Qm1tA\",\"startMeterValue\":{\"encodingMethod\":\"OCMF\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/0pZTnSutechJQ5sjhaQ3nofMxuP7IZvGaJ9Gc2FhaT9NcBskgJJBUqa1SD8QLH8K8vEjQqsBOxGyzgWAhlMxQ==\",\"signedMeterData\":\"T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMS0yN1QwMToyOToxMSwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwMjJCMTE3RkI4QUMwMUQzNzU0NEMyNzE3ODM0RTk4MDcxQTFENENCQzE1MUNDRjA3OURGMzIxRDZFRTBDRjFCRjAyMjA2ODQ5NjU2NTRBMDNEQjM2RjFBRDkzQ0VBMEZGRkMxNkRCRDBCNDQ5MjlGOTc5MUM4M0VCREM1OUFGM0ZCQTIyIn0=\",\"signingMethod\":\"ECDSA-secp256r1-SHA256\"},\"step\":2}"
+    },
+    {
+      "id": "evtaler-step-doc-unknown-property",
+      "description": "A step naming an unknown property is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/note",
+            "value": "x"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "A step of an EV Taler session has no 'note'!"
+    },
+    {
+      "id": "evtaler-step-doc-wrong-context",
+      "description": "A step with another JSON-LD context is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/@context",
+            "value": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/evTalerStep/v99"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The JSON-LD context of a step of an EV Taler session must be 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/evTalerStep/v1'!"
+    },
+    {
+      "id": "evtaler-step-doc-step-zero",
+      "description": "A step numbered 0 is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/step",
+            "value": 0
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The number of a step is an integer from 1 on!"
+    },
+    {
+      "id": "evtaler-step-doc-noncanonical-session-id",
+      "description": "A 22-character sessionId with non-zero unused bits in its last base64url character is refused (WWCP_POI a3f5c2e).",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/sessionId",
+            "value": "kq3Vd0sY0f9hJ2bW8Qm1tB"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The session of a step is 128 bits, base64url without padding: 22 characters!"
+    },
+    {
+      "id": "evtaler-step-doc-step1-with-previous",
+      "description": "Step 1 naming a previousOrderId is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/previousOrderId",
+            "value": "2026.309-00GEF1"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "Every step after the first one, and only those, names the order of the step before!"
+    },
+    {
+      "id": "evtaler-step-doc-step1-from-nonzero",
+      "description": "Step 1 not starting at 0 is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/covers/from",
+            "value": "1"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "Step 1 covers from the start of the session, from 0!"
+    },
+    {
+      "id": "evtaler-step-doc-step1-with-meter-value",
+      "description": "Step 1 carrying a startMeterValue is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/startMeterValue",
+            "value": {
+              "signedMeterData": "T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMS0yN1QwMToyOToxMSwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwMjJCMTE3RkI4QUMwMUQzNzU0NEMyNzE3ODM0RTk4MDcxQTFENENCQzE1MUNDRjA3OURGMzIxRDZFRTBDRjFCRjAyMjA2ODQ5NjU2NTRBMDNEQjM2RjFBRDkzQ0VBMEZGRkMxNkRCRDBCNDQ5MjlGOTc5MUM4M0VCREM1OUFGM0ZCQTIyIn0=",
+              "signingMethod": "ECDSA-secp256r1-SHA256",
+              "encodingMethod": "OCMF",
+              "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/0pZTnSutechJQ5sjhaQ3nofMxuP7IZvGaJ9Gc2FhaT9NcBskgJJBUqa1SD8QLH8K8vEjQqsBOxGyzgWAhlMxQ=="
+            }
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "Every step after the first one, and only those, names the signed meter value at the start of the session!"
+    },
+    {
+      "id": "evtaler-step-doc-step2-without-previous",
+      "description": "Step 2 omitting previousOrderId is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/1/extra/wwcp",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/previousOrderId"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "Every step after the first one, and only those, names the order of the step before!"
+    },
+    {
+      "id": "evtaler-step-doc-step2-without-meter-value",
+      "description": "Step 2 omitting startMeterValue is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/1/extra/wwcp",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/startMeterValue"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "Every step after the first one, and only those, names the signed meter value at the start of the session!"
+    },
+    {
+      "id": "evtaler-step-doc-bad-price-statement",
+      "description": "A step whose priceStatement digest is not 64 lowercase hex digits is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/priceStatement",
+            "value": "NOT-A-DIGEST"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The price statement of a step is its digest: 64 lowercase hexadecimal digits!"
+    },
+    {
+      "id": "evtaler-step-doc-covers-reversed",
+      "description": "A step whose covers has from equal to to is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/covers/to",
+            "value": "0"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "A step covers from less than to, in 'kWh' or 'min'!"
+    },
+    {
+      "id": "evtaler-step-doc-covers-bad-unit",
+      "description": "A step whose covers unit is neither kWh nor min is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0/extra/wwcp",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/covers/unit",
+            "value": "Wh"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "A step covers from less than to, in 'kWh' or 'min'!"
+    }
+  ],
+  "signedMeterValues": [
+    {
+      "id": "evtaler-meter-start-of-the-run",
+      "description": "The OCMF signed meter value at the start of the run, verified against the station proof.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": []
+      },
+      "expected": "accepted",
+      "verified": {
+        "keyId": "facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8",
+        "signedBy": "DE*GEF*M1*1",
+        "meterSerialNumber": "DCM-2026-001-1",
+        "energy": "1234.567",
+        "timestamp": "2026-11-27T01:29:11.000Z"
+      }
+    },
+    {
+      "id": "evtaler-meter-end-of-the-run",
+      "description": "The OCMF signed meter value at the end of the run, verified against the station proof.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/1",
+        "patch": []
+      },
+      "expected": "accepted",
+      "verified": {
+        "keyId": "facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8",
+        "signedBy": "DE*GEF*M1*1",
+        "meterSerialNumber": "DCM-2026-001-1",
+        "energy": "1242.781",
+        "timestamp": "2026-11-27T02:03:11.000Z"
+      }
+    },
+    {
+      "id": "evtaler-meter-unknown-property",
+      "description": "A signed meter value naming an unknown property is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/note",
+            "value": "x"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "A signed meter value has no 'note'!"
+    },
+    {
+      "id": "evtaler-meter-noncanonical-base64",
+      "description": "Non-canonical Base64 in signedMeterData (leading whitespace) is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/signedMeterData",
+            "value": " T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMS0yN1QwMToyOToxMSwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwMjJCMTE3RkI4QUMwMUQzNzU0NEMyNzE3ODM0RTk4MDcxQTFENENCQzE1MUNDRjA3OURGMzIxRDZFRTBDRjFCRjAyMjA2ODQ5NjU2NTRBMDNEQjM2RjFBRDkzQ0VBMEZGRkMxNkRCRDBCNDQ5MjlGOTc5MUM4M0VCREM1OUFGM0ZCQTIyIn0="
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The signed meter data must be nonempty canonical Base64!"
+    },
+    {
+      "id": "evtaler-meter-untrimmed-encoding",
+      "description": "An encodingMethod with surrounding whitespace is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/encodingMethod",
+            "value": " OCMF "
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The encoding method of a signed meter value must be a nonempty text without surrounding whitespace!"
+    },
+    {
+      "id": "evtaler-meter-noncanonical-pubkey",
+      "description": "Non-canonical Base64 in publicKey is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/publicKey",
+            "value": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/0pZTnSutechJQ5sjhaQ3nofMxuP7IZvGaJ9Gc2FhaT9NcBskgJJBUqa1SD8QLH8K8vEjQqsBOxGyzgWAhlMxQ== "
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The public key of a signed meter value must be nonempty canonical Base64!"
+    },
+    {
+      "id": "evtaler-meter-wrong-pubkey",
+      "description": "A signed meter value naming a publicKey not in the station proof is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/publicKey",
+            "value": "AQIDBA=="
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The proof gives no measurement public key of the meter of the EVSE 'DE*GEF*E1*1' or of its station that is the one of the signed meter value!"
+    },
+    {
+      "id": "evtaler-meter-tampered-signature",
+      "description": "A signed meter value whose OCMF payload was altered after signing is refused by the verifier.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/signedMeterData",
+            "value": "T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMS0yN1QwMToyOToxMSwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY4LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwMjJCMTE3RkI4QUMwMUQzNzU0NEMyNzE3ODM0RTk4MDcxQTFENENCQzE1MUNDRjA3OURGMzIxRDZFRTBDRjFCRjAyMjA2ODQ5NjU2NTRBMDNEQjM2RjFBRDkzQ0VBMEZGRkMxNkRCRDBCNDQ5MjlGOTc5MUM4M0VCREM1OUFGM0ZCQTIyIn0="
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The signed meter value is not verified with the key 'facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8' of 'DE*GEF*M1*1':"
+    }
+  ],
+  "contractTerms": [
+    {
+      "id": "evtaler-terms-step1-of-the-run",
+      "description": "Step 1 contract terms of the run (0 to 5 kWh, EUR:3.95 = 2.95 step + 1.00 reserve) verified with matching taler://pay URI.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "payURI": "taler://pay/taler.gef.example/instances/de-gef/2026.309-01GEF1/",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": []
+      },
+      "expected": "accepted",
+      "verified": {
+        "orderId": "2026.309-01GEF1",
+        "currency": "EUR",
+        "amount": "3.95",
+        "amountCheck": "exact",
+        "stepPrice": "2.95",
+        "flatFee": "0.00",
+        "reserve": "1.00"
+      }
+    },
+    {
+      "id": "evtaler-terms-step2-of-the-run",
+      "description": "Step 2 contract terms of the run (5 to 10 kWh, EUR:2.95) chained to step 1 with verified OCMF startMeterValue and matching taler://pay URI.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 1,
+      "payURI": "taler://pay/taler.gef.example/instances/de-gef/2026.309-02GEF1/",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/1",
+        "patch": []
+      },
+      "expected": "accepted",
+      "verified": {
+        "orderId": "2026.309-02GEF1",
+        "currency": "EUR",
+        "amount": "2.95",
+        "amountCheck": "exact",
+        "stepPrice": "2.95",
+        "startEnergy": "1234.567"
+      }
+    },
+    {
+      "id": "evtaler-terms-version-1",
+      "description": "Contract terms of version 1 (choices / token families) are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/version",
+            "value": 1
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The contract terms of a step are of version 0: choices and token families are not taken (phase 4)!"
+    },
+    {
+      "id": "evtaler-terms-fee-other-currency",
+      "description": "Contract terms whose max_fee is in another currency than amount are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/max_fee",
+            "value": "USD:0.10"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The amount and the maximum fee of contract terms are of one currency!"
+    },
+    {
+      "id": "evtaler-terms-wrong-merchant-pub",
+      "description": "Contract terms naming another merchant_pub than the operator evTaler are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/merchant_pub",
+            "value": "YJ7H5JVNVM5SG5FAE3BGQ35AEPHXBH27MWNRPFQ0SVW9BH0BN9B0"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The step is offered by the merchant 'https://taler.gef.example/instances/de-gef/' (YJ7H5JVNVM5SG5FAE3BGQ35AEPHXBH27MWNRPFQ0SVW9BH0BN9B0), not by the operator's 'https://taler.gef.example/instances/de-gef/' (ESMBKNR5CMZPAYH9AD0QNKCPYSJSE0EN5MH4FMPKN683R63HMD3G)!"
+    },
+    {
+      "id": "evtaler-terms-payuri-mismatch",
+      "description": "Contract terms verified against a taler://pay URI naming another order are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "payURI": "taler://pay/taler.gef.example/instances/de-gef/2026.309-OTHER/",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": []
+      },
+      "expected": "refused",
+      "reason": "The taler://pay URI names another merchant or another order than the contract terms!"
+    },
+    {
+      "id": "evtaler-terms-foreign-exchange",
+      "description": "Contract terms naming an exchange not in the operator evTaler are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/exchanges/0/url",
+            "value": "https://foreign.exchange.example/"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The exchange 'https://foreign.exchange.example/' (F80MFRG8HVH6R9CQ47KRFQSJP3T6DBJ4K1D9B703RJY3Z39TBMJ0) of the step is not one of the operator's evTaler in 'EUR'!"
+    },
+    {
+      "id": "evtaler-terms-refund-before-pay",
+      "description": "Contract terms whose refund_deadline is not after pay_deadline are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/refund_deadline/t_s",
+            "value": 1795743011
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "A step is paid after it is made and refunded until after its payment deadline!"
+    },
+    {
+      "id": "evtaler-terms-no-auto-refund",
+      "description": "Contract terms without auto_refund are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/auto_refund"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The wallet must pick the refund of a step up by itself: contract terms of a step have an auto refund!"
+    },
+    {
+      "id": "evtaler-terms-step1-underpaid",
+      "description": "Step 1 contract terms asking less than what 0 to 5 kWh costs (2.94 < 2.95 EUR) are refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 0,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/amount",
+            "value": "EUR:2.94"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The amount 2.94 EUR of step 1 is not what it covers, 0 to 5 kWh, at the price of the session: 2.95 EUR, the flat fee and the reserve!"
+    },
+    {
+      "id": "evtaler-terms-step2-wrong-previous",
+      "description": "Step 2 naming another previousOrderId than step 1 is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 1,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/1",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/extra/wwcp/previousOrderId",
+            "value": "2026.309-WRONG"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "Step 2 does not follow step 1: one session, EVSE, tariff and price statement, the order before, what it covers following on!"
+    },
+    {
+      "id": "evtaler-terms-step2-covers-gap",
+      "description": "Step 2 leaving a gap in covers (6 to 10 kWh after 0 to 5 kWh) is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 1,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/1",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/extra/wwcp/covers/from",
+            "value": "6"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "Step 2 does not follow step 1: one session, EVSE, tariff and price statement, the order before, what it covers following on!"
+    },
+    {
+      "id": "evtaler-terms-step2-overpaid",
+      "description": "Step 2 without a time estimate asking more than its exact step price (2.96 != 2.95 EUR) is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepIndex": 1,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/contractTerms/1",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/amount",
+            "value": "EUR:2.96"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The amount 2.96 EUR of step 2 is not what it covers, 5 to 10 kWh, at the price of the session: 2.95 EUR!"
+    }
+  ],
+  "settlements": [
+    {
+      "id": "evtaler-settlement-of-the-run",
+      "description": "The ML-DSA-65 signed settlement statement of the run verified against both steps and both OCMF meter values.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": []
+      },
+      "expected": "accepted",
+      "verified": {
+        "energy": "8.214",
+        "computedPrice": "4.85",
+        "priceCheck": "exact",
+        "paid": "6.90",
+        "refunded": "2.05",
+        "startEnergy": "1234.567",
+        "endEnergy": "1242.781"
+      }
+    },
+    {
+      "id": "evtaler-settlement-unknown-property",
+      "description": "A settlement statement naming an unknown property is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/note",
+            "value": "x"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "A settlement statement has no 'note'!"
+    },
+    {
+      "id": "evtaler-settlement-wrong-role",
+      "description": "A settlement statement with role other than chargingStationOperator is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/role",
+            "value": "roamingNetworkOperator"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "Unsupported context or role of a settlement statement!"
+    },
+    {
+      "id": "evtaler-settlement-one-meter-value",
+      "description": "A settlement statement with only one signed meter value is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/meterValues/1"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "A settlement statement names both signed meter values, at the start and at the end!"
+    },
+    {
+      "id": "evtaler-settlement-paid-mismatch",
+      "description": "A settlement statement whose paid amount does not equal the sum of its orders is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paid",
+            "value": "6.91"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "What a settlement statement says was paid is the sum of its orders, and what was refunded the paid amount less the price!"
+    },
+    {
+      "id": "evtaler-settlement-refunded-mismatch",
+      "description": "A settlement statement whose refunded amount does not equal paid minus price is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/refunded",
+            "value": "2.04"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "What a settlement statement says was paid is the sum of its orders, and what was refunded the paid amount less the price!"
+    },
+    {
+      "id": "evtaler-settlement-wrong-signer",
+      "description": "A settlement statement naming another operator than the station proof is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/signer",
+            "value": "DE*OTHER"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The settlement statement is not one of the operator of the station!"
+    },
+    {
+      "id": "evtaler-settlement-wrong-key-usage",
+      "description": "A settlement statement naming the operator priceStatements key instead of a payments key is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/keyId",
+            "value": "69dd44c86d96a3add6dd75721f46c3126053c3582f5bfbcc3ab47c179deec438"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The settlement statement is not signed with a key of the operator for payments, valid when it was signed!"
+    },
+    {
+      "id": "evtaler-settlement-tampered-signature",
+      "description": "A settlement statement with a modified ML-DSA-65 signature value is refused.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 2,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/value",
+            "value": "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"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The signature of the settlement statement is invalid:"
+    },
+    {
+      "id": "evtaler-settlement-missing-step-in-verification",
+      "description": "The validly signed settlement of a two-step session checked against only step 1 is refused after signature verification.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "stepCount": 1,
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement",
+        "patch": []
+      },
+      "expected": "refused",
+      "reason": "The settlement statement names the orders of the steps of its session, in their order, each with what it took!"
     }
   ]
 }

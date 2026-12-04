@@ -294,7 +294,109 @@ export interface EVTalerVector extends Applicability {
     readonly reason?:      string;
 }
 
-export const evTaler = load('poi-evtaler.json') as { readonly run: string, readonly vectors: readonly EVTalerVector[] };
+export interface EVTalerPayURIVector extends Applicability {
+    readonly id:                string;
+    readonly description:       string;
+    readonly basis:             string;
+    readonly uri:               string;
+    readonly merchantBaseURL?:  string;
+    readonly expected:          'accepted' | 'refused';
+    readonly parsed?: {
+        readonly merchantBaseURL:  string;
+        readonly orderId:          string;
+        readonly sessionId?:       string;
+        readonly claimToken?:      string;
+    };
+    readonly reason?:           string;
+}
+
+export interface EVTalerStepDocVector extends Applicability {
+    readonly id:           string;
+    readonly description:  string;
+    readonly basis:        string;
+    readonly document:     DocumentRef & { readonly patch: readonly PatchOperation[] };
+    readonly expected:     'accepted' | 'refused';
+    readonly canonical?:   string;
+    readonly reason?:      string;
+}
+
+export interface EVTalerSignedMeterValueVector extends Applicability {
+    readonly id:            string;
+    readonly description:   string;
+    readonly basis:         string;
+    readonly evidenceFile:  string;
+    readonly trustAnchor:   string;
+    readonly at:            string;
+    readonly evseId:        string;
+    readonly document:      DocumentRef & { readonly patch: readonly PatchOperation[] };
+    readonly expected:      'accepted' | 'refused';
+    readonly verified?: {
+        readonly keyId:              string;
+        readonly signedBy:           string;
+        readonly meterSerialNumber:  string;
+        readonly timestamp:          string;
+        readonly energy:             string;
+    };
+    readonly reason?:       string;
+}
+
+export interface EVTalerContractTermsVector extends Applicability {
+    readonly id:            string;
+    readonly description:   string;
+    readonly basis:         string;
+    readonly evidenceFile:  string;
+    readonly trustAnchor:   string;
+    readonly at:            string;
+    readonly evseId:        string;
+    readonly stepIndex:     number;
+    readonly payURI?:       string;
+    readonly document:      DocumentRef & { readonly patch: readonly PatchOperation[] };
+    readonly expected:      'accepted' | 'refused';
+    readonly verified?: {
+        readonly orderId:       string;
+        readonly currency:      string;
+        readonly amount:        string;
+        readonly amountCheck:   string;
+        readonly stepPrice:     string;
+        readonly flatFee?:      string;
+        readonly reserve?:      string;
+        readonly startEnergy?:  string;
+    };
+    readonly reason?:       string;
+}
+
+export interface EVTalerSettlementVector extends Applicability {
+    readonly id:            string;
+    readonly description:   string;
+    readonly basis:         string;
+    readonly evidenceFile:  string;
+    readonly trustAnchor:   string;
+    readonly at:            string;
+    readonly evseId:        string;
+    readonly stepCount:     number;
+    readonly document:      DocumentRef & { readonly patch: readonly PatchOperation[] };
+    readonly expected:      'accepted' | 'refused';
+    readonly verified?: {
+        readonly energy:         string;
+        readonly computedPrice:  string;
+        readonly priceCheck:     string;
+        readonly paid:           string;
+        readonly refunded:       string;
+        readonly startEnergy:    string;
+        readonly endEnergy:      string;
+    };
+    readonly reason?:       string;
+}
+
+export const evTaler = load('poi-evtaler.json') as {
+    readonly run:                string;
+    readonly vectors:            readonly EVTalerVector[];
+    readonly payURIs:            readonly EVTalerPayURIVector[];
+    readonly steps:              readonly EVTalerStepDocVector[];
+    readonly signedMeterValues:  readonly EVTalerSignedMeterValueVector[];
+    readonly contractTerms:      readonly EVTalerContractTermsVector[];
+    readonly settlements:        readonly EVTalerSettlementVector[];
+};
 
 
 // ---- Documents of the frozen run ----------------------------------------------------------------------------------

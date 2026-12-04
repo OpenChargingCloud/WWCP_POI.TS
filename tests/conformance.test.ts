@@ -1,3 +1,4 @@
+import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -29,8 +30,15 @@ import { DigitalCalibrationCertificate }    from '../src/qidigital/calibrationCe
 import { DigitalCertificateOfConformity }   from '../src/qidigital/certificateOfConformity.ts';
 import { DigitalDeclarationOfConformity }   from '../src/qidigital/declarationOfConformity.ts';
 import { QIDigitalItem }                    from '../src/qidigital/parts.ts';
+import { Decimal }                          from '../src/json/decimal.ts';
 import { EVTalerRates, NetDecimal, writeAmount, writeDecimal } from '../src/evTaler/amounts.ts';
-import { EVTalerCovers }                    from '../src/evTaler/step.ts';
+import { EVTalerContractTerms, type EVTalerVerifiedStep } from '../src/evTaler/contractTerms.ts';
+import { EVTalerSignedMeterValue, verifyMeterValue, type EVTalerMeasurementKey, type EVTalerMeterReading } from '../src/evTaler/meterValue.ts';
+import { EVTalerPayURI }                    from '../src/evTaler/payURI.ts';
+import { EVTalerSettlement }                from '../src/evTaler/settlement.ts';
+import { EVTalerCovers, EVTalerStep }       from '../src/evTaler/step.ts';
+import type { EVTalerMerchant }             from '../src/network/evTaler.ts';
+import type { VerifiedChargingStation }     from '../src/verifier/chargingStation.ts';
 import { HistoricalTrustContext, initialTrustEpoch, KeyStatement, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes,
          PricePublicationReceipt, TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys, verifyHistoricalMeterEvidence,
          verifyMeterKey, verifySessionPriceEvidence, VerifiedTrustTransition, type HistoricalMeterPolicy, type WitnessPublicationPolicy } from '../src/index.ts';
@@ -727,6 +735,263 @@ describe('Golden vectors: the amounts of EV Taler, what a step and a session cos
 
             }
 
+        });
+
+    function need<T>(value: T | undefined, what: string): T {
+        if (value === undefined)
+            throw new Error(`Expected ${what} to be defined`);
+        return value;
+    }
+
+    function expectRefusalReason(actual: string, expected: string | undefined): void {
+        const wanted = need(expected, 'reason');
+        if (wanted.endsWith(':'))
+            expect(actual.startsWith(wanted), `Expected reason starting with "${wanted}", got "${actual}"`).toBe(true);
+        else
+            expect(actual).toBe(wanted);
+    }
+
+    function runCheck<T>(fn: () => T): { ok: true, value: T } | { ok: false, reason: string } {
+        try {
+            return { ok: true, value: fn() };
+        }
+        catch (error) {
+            return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+        }
+    }
+
+    function merchantOf(merchantBaseURL: string): EVTalerMerchant {
+        return {
+            merchantBaseURL,
+            merchantPublicKey: 'ESMBKNR5CMZPAYH9AD0QNKCPYSJSE0EN5MH4FMPKN683R63HMD3G',
+            exchanges: [{
+                masterPublicKey: 'F80MFRG8HVH6R9CQ47KRFQSJP3T6DBJ4K1D9B703RJY3Z39TBMJ0',
+                baseURL:         'https://exchange.demo.taler.net/',
+                currency:        'EUR',
+                name:            [['en', 'Demo']],
+            }],
+        };
+    }
+
+    function evidenceOf(vector: { evidenceFile: string, trustAnchor: string, at: string, evseId: string }): {
+        station:          VerifiedChargingStation;
+        priceStatements:  JSONValue;
+        contractTerms:    readonly JSONValue[];
+    } {
+        const evidence = runDocument(vector.evidenceFile);
+        if (!isObject(evidence))
+            throw new Error(`Evidence '${vector.evidenceFile}' is no JSON object`);
+
+        const anchor  = TrustAnchor.parse(runText(vector.trustAnchor));
+        const station = verifyChargingStation(anchor, evidence['stationProof'] ?? null, { at: vector.at, evseId: vector.evseId });
+        const terms   = evidence['contractTerms'];
+
+        return {
+            station,
+            priceStatements: evidence['priceStatements'] ?? [],
+            contractTerms:   isArray(terms) ? terms : [],
+        };
+    }
+
+    function verifyOCMF(value: EVTalerSignedMeterValue, key: EVTalerMeasurementKey): EVTalerMeterReading {
+
+        if (value.encodingMethod !== 'OCMF')
+            throw new Error(`Unsupported encoding method '${value.encodingMethod}'!`);
+
+        const text  = Buffer.from(value.signedMeterData, 'base64').toString('utf8');
+        const parts = text.split('|');
+
+        if (parts.length !== 3 || parts[0] !== 'OCMF')
+            throw new Error('Malformed OCMF frame!');
+
+        const payloadText = need(parts[1], 'OCMF payload');
+        const sigText     = need(parts[2], 'OCMF signature');
+        const sig         = JSON.parse(sigText) as { SD?: string };
+        if (sig.SD === undefined || sig.SD.length === 0)
+            throw new Error('Missing OCMF signature!');
+
+        const pub = createPublicKey({ key: Buffer.from(key.key), format: 'der', type: 'spki' });
+        if (!cryptoVerify('sha256', Buffer.from(payloadText, 'utf8'), pub, Buffer.from(sig.SD, 'hex')))
+            throw new Error('Invalid OCMF signature!');
+
+        const payload = parseJSON(payloadText);
+        if (!isObject(payload))
+            throw new Error('OCMF payload is no JSON object!');
+
+        const serial = payload['MS'];
+        const rdList = payload['RD'];
+        const rd     = isArray(rdList) && isObject(rdList[0]) ? rdList[0] : undefined;
+        const tmRaw  = rd?.['TM'];
+        const rv     = rd?.['RV'];
+
+        if (typeof serial !== 'string' || typeof tmRaw !== 'string' || !(rv instanceof Decimal))
+            throw new Error('Malformed OCMF reading!');
+
+        const tmHead = need(tmRaw.split(' ')[0], 'OCMF timestamp');
+        const tmIso  = tmHead.replace(',', '.').replace('+0000', 'Z');
+        return {
+            meterSerialNumber: serial,
+            timestamp:         Date.parse(tmIso),
+            energy:            NetDecimal.of(rv),
+        };
+
+    }
+
+    function verifyFixtureSteps(station: VerifiedChargingStation, priceStatements: JSONValue, contractTerms: readonly JSONValue[], count: number): EVTalerVerifiedStep[] {
+        const result: EVTalerVerifiedStep[] = [];
+        for (let i = 0; i < count; i++) {
+            const terms = EVTalerContractTerms.parse(contractTerms[i]);
+            result.push(terms.verify(station, priceStatements, i === 0 ? undefined : result[i - 1], verifyOCMF));
+        }
+        return result;
+    }
+
+    for (const vector of evTaler.payURIs.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const result = runCheck(() => {
+                const payURI = EVTalerPayURI.parse(vector.uri);
+                if (vector.merchantBaseURL !== undefined)
+                    payURI.verify(merchantOf(vector.merchantBaseURL));
+                return payURI;
+            });
+
+            if (vector.expected === 'refused') {
+                if (deviates(vector)) { expect(result.ok).toBe(true); return; }
+                expect(result.ok).toBe(false);
+                if (!result.ok)
+                    expectRefusalReason(result.reason, vector.reason);
+                return;
+            }
+
+            if (deviates(vector)) { expect(result.ok).toBe(false); return; }
+            if (!result.ok)
+                throw new Error(result.reason);
+
+            const parsed = need(vector.parsed, 'parsed');
+            expect(result.value.merchantBaseURL).toBe(parsed.merchantBaseURL);
+            expect(result.value.orderId).toBe(parsed.orderId);
+            expect(result.value.sessionId).toBe(parsed.sessionId);
+            expect(result.value.claimToken).toBe(parsed.claimToken);
+        });
+
+    for (const vector of evTaler.steps.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const doc    = patched(vector.document);
+            const result = runCheck(() => EVTalerStep.parse(doc));
+
+            if (vector.expected === 'refused') {
+                if (deviates(vector)) { expect(result.ok).toBe(true); return; }
+                expect(result.ok).toBe(false);
+                if (!result.ok)
+                    expectRefusalReason(result.reason, vector.reason);
+                return;
+            }
+
+            if (deviates(vector)) { expect(result.ok).toBe(false); return; }
+            if (!result.ok)
+                throw new Error(result.reason);
+
+            expect(canonicalJSON(result.value.toJSON())).toBe(vector.canonical);
+        });
+
+    for (const vector of evTaler.signedMeterValues.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const { station } = evidenceOf(vector);
+            const doc         = patched(vector.document);
+            const result      = runCheck(() => verifyMeterValue(station, vector.evseId, EVTalerSignedMeterValue.parse(doc), verifyOCMF));
+
+            if (vector.expected === 'refused') {
+                if (deviates(vector)) { expect(result.ok).toBe(true); return; }
+                expect(result.ok).toBe(false);
+                if (!result.ok)
+                    expectRefusalReason(result.reason, vector.reason);
+                return;
+            }
+
+            if (deviates(vector)) { expect(result.ok).toBe(false); return; }
+            if (!result.ok)
+                throw new Error(result.reason);
+
+            expect({
+                keyId:             result.value.keyId,
+                signedBy:          result.value.signedBy,
+                meterSerialNumber: result.value.reading.meterSerialNumber,
+                timestamp:         new Date(result.value.reading.timestamp).toISOString(),
+                energy:            writeDecimal(result.value.reading.energy),
+            }).toEqual(vector.verified);
+        });
+
+    for (const vector of evTaler.contractTerms.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const { station, priceStatements, contractTerms } = evidenceOf(vector);
+            const previous = vector.stepIndex > 0
+                                 ? verifyFixtureSteps(station, priceStatements, contractTerms, vector.stepIndex).at(-1)
+                                 : undefined;
+            const payURI   = vector.payURI !== undefined ? EVTalerPayURI.parse(vector.payURI) : undefined;
+            const doc      = patched(vector.document);
+            const result   = runCheck(() => EVTalerContractTerms.parse(doc).verify(station, priceStatements, previous, verifyOCMF, payURI));
+
+            if (vector.expected === 'refused') {
+                if (deviates(vector)) { expect(result.ok).toBe(true); return; }
+                expect(result.ok).toBe(false);
+                if (!result.ok)
+                    expectRefusalReason(result.reason, vector.reason);
+                return;
+            }
+
+            if (deviates(vector)) { expect(result.ok).toBe(false); return; }
+            if (!result.ok)
+                throw new Error(result.reason);
+
+            const v = result.value;
+            const actual: Record<string, string> = {
+                orderId:     v.terms.orderId,
+                currency:    v.currency,
+                amount:      writeAmount(v.terms.amount, v.currency),
+                amountCheck: v.amountCheck,
+                stepPrice:   writeAmount(need(v.stepPrice, 'stepPrice'), v.currency),
+            };
+            if (vector.verified?.flatFee !== undefined)
+                actual['flatFee'] = writeAmount(need(v.flatFee, 'flatFee'), v.currency);
+            if (vector.verified?.reserve !== undefined)
+                actual['reserve'] = writeAmount(need(v.reserve, 'reserve'), v.currency);
+            if (vector.verified?.startEnergy !== undefined)
+                actual['startEnergy'] = writeDecimal(need(v.start, 'start').reading.energy);
+
+            expect(actual).toEqual(vector.verified);
+        });
+
+    for (const vector of evTaler.settlements.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const { station, priceStatements, contractTerms } = evidenceOf(vector);
+            const steps  = verifyFixtureSteps(station, priceStatements, contractTerms, vector.stepCount);
+            const doc    = patched(vector.document);
+            const result = runCheck(() => EVTalerSettlement.parse(doc).verify(station, steps, verifyOCMF));
+
+            if (vector.expected === 'refused') {
+                if (deviates(vector)) { expect(result.ok).toBe(true); return; }
+                expect(result.ok).toBe(false);
+                if (!result.ok)
+                    expectRefusalReason(result.reason, vector.reason);
+                return;
+            }
+
+            if (deviates(vector)) { expect(result.ok).toBe(false); return; }
+            if (!result.ok)
+                throw new Error(result.reason);
+
+            const v        = result.value;
+            const currency = v.settlement.currency;
+
+            expect({
+                energy:        writeDecimal(v.energy),
+                computedPrice: writeAmount(need(v.computedPrice, 'computedPrice'), currency),
+                priceCheck:    v.priceCheck,
+                paid:          writeAmount(v.settlement.paid, currency),
+                refunded:      writeAmount(v.settlement.refunded, currency),
+                startEnergy:   writeDecimal(v.start.reading.energy),
+                endEnergy:     writeDecimal(v.end.reading.energy),
+            }).toEqual(vector.verified);
         });
 
 });
