@@ -494,6 +494,8 @@ export interface VerifierRequest {
     readonly measurementTimes?:     readonly string[];
     readonly chargingStarted?:      string;
     readonly startDocumentSHA256?:  string;
+    readonly chargingMode?:         string;
+    readonly providerId?:           string;
     readonly operatorId?:           string;
     readonly at?:                   string;
 }
@@ -503,6 +505,7 @@ export interface VerifierPolicy {
     readonly requiredWitnesses?:  number;
     readonly requirePublication?: boolean;
     readonly publicationPolicy?:  DocumentRef;
+    readonly consentPolicy?:      DocumentRef;
 }
 
 /** A check of a verifier vector: its inputs as documents of the fixtures. */
@@ -520,12 +523,14 @@ export interface VerifierCase {
     readonly keyStatement?:    DocumentRef;
     readonly priceStatement?:  DocumentRef;
     readonly tariff?:          DocumentRef;
+    readonly offer?:           DocumentRef;
+    readonly provider?:        DocumentRef;
     readonly receipt?:         DocumentRef;
 }
 
 export interface VerifierVector extends Vector, VerifierCase {
     readonly kind:         'meterKey' | 'historicalMeterEvidence' | 'sessionPrice' | 'trustTransition' | 'chargingDocumentKeys' | 'trustPolicyId' | 'keyStatementDigest' | 'offerHashes'
-                         | 'publicationReceipt';
+                         | 'publicationReceipt' | 'customerConsentReceipt' | 'customerConsentVerification';
     readonly basis:        string;
     readonly expected:     'accepted' | 'refused';
     /** Of an accepted vector: what both implementations give, normalized. */
@@ -537,6 +542,17 @@ export interface VerifierVector extends Vector, VerifierCase {
 }
 
 export const verifier = load('poi-verifier.json') as { readonly run: string, readonly vectors: readonly VerifierVector[] };
+
+export interface TariffCostVector extends Vector {
+    readonly basis:     string;
+    readonly expected:  'accepted' | 'refused';
+    readonly reason?:   string;
+    readonly request:   string;
+    readonly control?:  string;
+    readonly result?:   JSONObject;
+}
+
+export const tariffs = load('poi-tariffs.json') as { readonly vectors: readonly TariffCostVector[] };
 
 /** The vendored fixtures of ChargyWebApp: next to the vector files, by their name. */
 const CHARGY_RUN = join(VECTORS, verifier.run.split('/').pop() ?? verifier.run);

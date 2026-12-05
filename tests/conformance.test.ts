@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     applies, canonical, chargyDocument, deviates, encodings, evTaler, histories, history, historyDocument, patched, qiDigital, qiDigitalDocument,
-    refusals, runDocument, runText, specification, trust, verifier, type AnchoredSnapshotCase, type DocumentRef, type DocumentStep,
+    refusals, runDocument, runText, specification, tariffs, trust, verifier, type AnchoredSnapshotCase, type DocumentRef, type DocumentStep,
     type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector, type QIDigitalCase, type QIDigitalVector, type RefusalVector, type ReplayStep, type TrustCase, type VerifierCase, type VerifierPolicy,
     type KeyStatementChainOutcome, type VerifierVector,
 } from './conformance.ts';
@@ -39,9 +39,11 @@ import { EVTalerSettlement }                from '../src/evTaler/settlement.ts';
 import { EVTalerCovers, EVTalerStep }       from '../src/evTaler/step.ts';
 import type { EVTalerMerchant }             from '../src/network/evTaler.ts';
 import type { VerifiedChargingStation }     from '../src/verifier/chargingStation.ts';
-import { HistoricalTrustContext, initialTrustEpoch, KeyStatement, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes,
-         PricePublicationReceipt, TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyHistoricalMeterEvidence,
-         verifyMeterKey, verifySessionPriceEvidence, VerifiedTrustTransition, type HistoricalMeterPolicy, type VerifiedChargingTariffOffers, type WitnessPublicationPolicy } from '../src/index.ts';
+import { calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, KeyStatement,
+         parseCustomerConsentPolicy, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes, PricePublicationReceipt,
+         TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCustomerConsentReceipt,
+         verifyHistoricalMeterEvidence, verifyMeterKey, verifySessionPriceEvidence, VerifiedTrustTransition,
+         type ChargingSessionCost, type CustomerConsentPolicy, type HistoricalMeterPolicy, type VerifiedChargingTariffOffers, type WitnessPublicationPolicy } from '../src/index.ts';
 
 
 // The golden vectors of WWCPPOIConformanceTests (tests/conformance.ts says where they come from): what this library and
@@ -1065,11 +1067,12 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                    : TrustContext.create(trustAnchor, statement, { trustedIdentityKeyIds: trustAnchor.keys, at: time(at) });
     }
 
-    const policyOf = (policy: VerifierPolicy | undefined): HistoricalMeterPolicy & { readonly publicationPolicy?: WitnessPublicationPolicy } => ({
+    const policyOf = (policy: VerifierPolicy | undefined): HistoricalMeterPolicy & { readonly publicationPolicy?: WitnessPublicationPolicy; readonly consentPolicy?: CustomerConsentPolicy } => ({
         ...(policy?.witnesses          === undefined ? {} : { witnesses: parseTrustedWitnesses(chargyDocument(policy.witnesses)) }),
         ...(policy?.requiredWitnesses  === undefined ? {} : { requiredWitnesses: policy.requiredWitnesses }),
         ...(policy?.requirePublication === undefined ? {} : { requirePublication: policy.requirePublication }),
         ...(policy?.publicationPolicy  === undefined ? {} : { publicationPolicy: parseWitnessPublicationPolicy(chargyDocument(policy.publicationPolicy)) }),
+        ...(policy?.consentPolicy      === undefined ? {} : { consentPolicy: parseCustomerConsentPolicy(chargyDocument(policy.consentPolicy)) }),
     });
 
     /**
@@ -1148,6 +1151,54 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
             case 'publicationReceipt':
                 return { digest: PricePublicationReceipt.parse(chargyDocument(given(check.receipt, 'receipt'))).digest() };
 
+            case 'customerConsentReceipt': {
+                const r = CustomerConsentReceipt.parse(chargyDocument(given(check.receipt, 'receipt')));
+                return { digest: r.digest(), ephemeralKeyId: r.consent.ephemeralKey.id, role: r.role, signer: r.signer };
+            }
+
+            case 'customerConsentVerification': {
+                const current         = trustOf(check.trust);
+                const rawProof        = chargyDocument(given(check.proof, 'proof'));
+                const parsedProof     = ChargingStationProof.parse(rawProof);
+                const chargingStarted = time(request.chargingStarted);
+                const evseId          = given(request.evseId, 'EVSE');
+                const opContext       = historicalOperatorContext(current, parsedProof.roamingNetwork['operator'] ?? null, chargingStarted);
+                const station         = verifyChargingStation(opContext, rawProof, { evseId });
+                const pol             = policyOf(check.policy);
+                const obj             = (ref: DocumentRef | undefined, label: string): JSONObject | undefined => {
+                    if (ref === undefined) return undefined;
+                    const d = chargyDocument(ref);
+                    if (!isObject(d)) throw new Error(`${label} is no JSON object`);
+                    return d;
+                };
+                const tariff         = obj(check.tariff,         'tariff');
+                const priceStatement = obj(check.priceStatement, 'priceStatement');
+                const offer          = obj(check.offer,          'offer');
+                const provider       = obj(check.provider,       'provider');
+                const verified       = verifyCustomerConsentReceipt(chargyDocument(given(check.receipt, 'receipt')), station, {
+                    evseId,
+                    chargingStarted,
+                    now: current.evaluatedAt,
+                    ...(request.chargingMode === undefined ? {} : { chargingMode: request.chargingMode }),
+                    ...(tariff               === undefined ? {} : { tariff }),
+                    ...(priceStatement       === undefined ? {} : { statement: priceStatement }),
+                    ...(offer                === undefined ? {} : { offer }),
+                    ...(request.providerId   === undefined ? {} : { providerId: request.providerId }),
+                    ...(provider             === undefined ? {} : { provider }),
+                    ...(pol.revocations      === undefined ? {} : { revocations: pol.revocations }),
+                    ...(pol.consentPolicy    === undefined ? {} : { policy: pol.consentPolicy }),
+                });
+                return {
+                    status:                 verified.status,
+                    customerIdentity:       verified.customerIdentity,
+                    driverOrigin:           verified.driverOrigin,
+                    role:                   verified.role                   ?? null,
+                    signer:                 verified.signer                 ?? null,
+                    ephemeralKeyThumbprint: verified.ephemeralKeyThumbprint ?? null,
+                    receiptDigest:          verified.receiptDigest          ?? null,
+                };
+            }
+
             default:
                 throw new Error(`A verifier vector of the kind '${String(kind)}' is not known to these tests: the vector files are newer than the tests!`);
 
@@ -1178,6 +1229,64 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                 expect(() => results(vector.kind, vector)).toThrow();
             else
                 expect(() => results(vector.kind, vector)).toThrow(vector.reason);
+
+        });
+
+});
+
+
+describe('Golden vectors: deterministic session cost calculation (14.8, wwcp-poi-tariff-calculation/v1)', () => {
+
+    const normalizeCost = (cost: ChargingSessionCost): JSONObject => ({
+        currency:                   cost.currency,
+        totalEnergyKWh:             writeDecimal(cost.totalEnergyKWh),
+        chargingDurationSeconds:    writeDecimal(cost.chargingDurationSeconds),
+        parkingDurationSeconds:     writeDecimal(cost.parkingDurationSeconds),
+        reservationDurationSeconds: writeDecimal(cost.reservationDurationSeconds),
+        subtotalExcludingVAT:       writeDecimal(cost.subtotalExcludingVAT),
+        ...(cost.subtotalIncludingVAT === undefined ? {} : { subtotalIncludingVAT: writeDecimal(cost.subtotalIncludingVAT) }),
+        minPriceApplied:            cost.minPriceApplied,
+        maxPriceApplied:            cost.maxPriceApplied,
+        totalExcludingVAT:          writeAmount(cost.totalExcludingVAT, cost.currency),
+        ...(cost.totalIncludingVAT === undefined || cost.totalVAT === undefined ? {} : {
+            totalIncludingVAT: writeAmount(cost.totalIncludingVAT, cost.currency),
+            totalVAT:          writeAmount(cost.totalVAT,          cost.currency),
+        }),
+        lines: cost.lines.map(line => ({
+            source:         line.source,
+            elementIndex:   line.elementIndex,
+            dimension:      line.dimension,
+            rawQuantity:    writeDecimal(line.rawQuantity),
+            billedQuantity: writeDecimal(line.billedQuantity),
+            ...(line.stepSize    === undefined ? {} : { stepSize:    writeDecimal(line.stepSize) }),
+            unitPrice:      writeDecimal(line.unitPrice),
+            ...(line.vatPercent  === undefined ? {} : { vatPercent:  writeDecimal(line.vatPercent) }),
+            netAmount:      writeDecimal(line.netAmount),
+            ...(line.grossAmount === undefined ? {} : { grossAmount: writeDecimal(line.grossAmount) }),
+        })),
+    });
+
+    for (const vector of tariffs.vectors.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+
+            const run = (): ChargingSessionCost => calculateChargingSessionCostFromJSON(parseJSON(vector.request));
+
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted')
+                    expect(run).toThrow();
+                else
+                    run();
+                return;
+            }
+
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                calculateChargingSessionCostFromJSON(parseJSON(vector.control ?? '{}'));
+                expect(run).toThrow(vector.reason ?? '');
+                return;
+            }
+
+            expect(normalizeCost(run())).toEqual(vector.result);
 
         });
 

@@ -553,6 +553,14 @@ signature encodings nor changed tariff definitions reuse another original's rece
 
 `verifyChargingTariffOffers(basis, proof, { evseId, eMobilityProviderId?, at? })` (and `client.offers(evseId, { eMobilityProviderId?, at? })` against `GET …/EVSEs/{EVSE_Id}/offerProof`) implements section 14.7 of `SPECIFICATION.md`: it re-verifies the `proof/v1` envelope against a `TrustAnchor` or `TrustContext`, requires `chargingTariffOffers` of the operator and of a present requested provider to be complete, resolves strong operator group references and weak provider group references (including bounding-leaf absence proofs for non-existent providers), evaluates opening-time applicability in the pool's IANA time zone (defaulting to UTC), and resolves overlapping provider offers by `precedes` (`notBefore`, then ordinal `@id`), reporting `exhaustionStatus` and `sessionEligibility` explicitly as `'not-proven'`.
 
+### Deterministic session cost calculation
+
+`calculateChargingSessionCost({ periods, tariff?, priceStatementElements?, offer?, timeZone? })` (and `calculateChargingSessionCostFromJSON(json)`) implements section 14.8 of `SPECIFICATION.md` (`"wwcp-poi-tariff-calculation/v1"`): it slices session periods across offer windows (`notBefore`, `notAfter`, `openingTimes`), local dates/days/times (including DST transitions in the pool's IANA `timeZone`) and cumulative `minDuration`/`maxDuration` and `minEnergy`/`maxEnergy` thresholds, enforces metrological separability (refusing interpolated energy across a rate change without an intermediate meter reading), applies OCPI first-match per dimension, quantizes buckets by `stepSize` with `NetDecimal`, clamps `minPrice`/`maxPrice`, and rounds `totalExcludingVAT` and `totalIncludingVAT` half away from zero to the ISO 4217 minor unit.
+
+### Customer consent receipts
+
+`CustomerConsent`, `CustomerConsentReceipt`, `parseCustomerConsentPolicy`, `customerConsentHashes` and `verifyCustomerConsentReceipt` (plus optional `consentReceipt` in `sessionPriceEvidence/v1` and `consentPolicy` in `verifySessionPriceEvidence`) implement section 14.9 of `SPECIFICATION.md` (`customerConsent/v1` and `customerConsentReceipt/v1`): the driver's app signs the pre-start commercial hashes (`tariffSHA256`, `priceStatementDigest`/`priceStatementSHA256`, `offerSHA256`) and a short validity window (`<= 15 min`) with a single-session ephemeral `COSE_Key` (no `holder` or persistent customer identifier, disjoint from all RNO/CPO/EMSP keys), countersigned before `chargingStarted` by an authorized CPO or EMSP `priceStatements` signing key, yielding `'bilateral-receipt-verified'` (or `'driver-pinned-receipt-verified'` when matched against caller-held `CustomerConsentPolicy`).
+
 
 ## Publishing
 

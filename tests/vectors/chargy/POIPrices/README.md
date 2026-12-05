@@ -20,6 +20,16 @@ The fixed evaluation clock is **2026-11-01T00:16:21Z**; charging starts at 2026-
 | `broken-price-chain.chargy` | Genuine price chain with an incorrect previous digest |
 | `checkpoint-fork.chargy` | Genuine station/price checkpoints conflict at the same coordinate |
 | `conditional-price.chargy` | Conditional tariff elements are explicitly unsupported: an element restricted by maxEnergy |
+| `consent-after-start.chargy` | Customer consent receipt countersigned after chargingStarted: rejected |
+| `consent-cpo-key.chargy` | Customer consent receipt reusing the CPO signing key as the customer ephemeral key: rejected |
+| `consent-expired-before-start.chargy` | Customer consent window expired before chargingStarted: rejected |
+| `consent-mode-mismatch.chargy` | Customer consented to contract mode while the CPO agreement claims adhoc: rejected |
+| `consent-rno-key.chargy` | Customer consent receipt reusing an RNO signing key as the customer ephemeral key: rejected |
+| `consent-tampered-counter.chargy` | CPO consent countersignature tampered after signing: rejected |
+| `consent-tampered-customer.chargy` | Customer ephemeral consent signature tampered after signing: rejected |
+| `consent-valid.chargy` | Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted |
+| `consent-vectors.json` | Customer consent policies, EMSP-countersigned roaming offer receipt, and malformed consent receipt counterexamples (section 14.9) |
+| `consent-wrong-price.chargy` | Customer consented to 0.29 EUR/kWh while the session binds 0.35 EUR/kWh: rejected |
 | `contract-mode.chargy` | Contract mode requires an additional profile |
 | `contract-profile.chargy` | A session started through an e-mobility provider (contract) of the profile of contracts (chargy-contract-gross-rates/v1): the price the CPO charges the provider, bound |
 | `decimal-price.chargy` | Signed `0.3500` retained exactly through parse/display/export |

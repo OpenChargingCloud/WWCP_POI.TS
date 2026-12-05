@@ -1,0 +1,263 @@
+{
+  "driverPinPolicy": {
+    "expectedEphemeralKeyThumbprint": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1"
+  },
+  "receiptPinPolicy": {
+    "expectedReceiptSHA256": "17b3ed507d8c918e0766a007dc64b0b6018bde56c8277c32d488d7995d1bbb70"
+  },
+  "wrongPinPolicy": {
+    "expectedEphemeralKeyThumbprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "invalidHexPolicy": {
+    "expectedEphemeralKeyThumbprint": "not-64-hex"
+  },
+  "empProvider": {
+    "@id": "DE-GDF",
+    "name": {
+      "en": "GDF Mobility"
+    },
+    "signingKeys": [
+      {
+        "@id": "0c6bd9c63ca0bfae4eddd34b66d54d82a5285250aaa800ac69be2b16e25f4b9c",
+        "key": "owEBIAYhWCD5tDmDRkTUk7pSaTn3f3za31IgSGli6AiGe6wKUTuSuA==",
+        "usages": [
+          "priceStatements",
+          "tariffs"
+        ],
+        "notBefore": "2026-01-01T00:00:00.000Z",
+        "notAfter": "2030-01-01T00:00:00.000Z"
+      }
+    ],
+    "identityKeys": [
+      {
+        "@id": "7cc9146449c22a8552275b47f17c43a9eaffc1e08f86eec8bcf83cc60d411f60",
+        "key": "owEBIAYhWCBkoI5lnE51AMg6YORT7mCN502M9EN+igd5t7HPIFMsig==",
+        "notBefore": "2026-01-01T00:00:00.000Z",
+        "notAfter": "2030-01-01T00:00:00.000Z"
+      }
+    ],
+    "created": "2026-01-01T00:00:00.000Z",
+    "lastChange": "2026-01-01T00:00:00.000Z"
+  },
+  "empOffer": {
+    "@id": "gdf-roaming-flat",
+    "name": {
+      "en": "GDF Roaming"
+    },
+    "chargingTariff": {
+      "currency": "EUR",
+      "elements": [
+        {
+          "priceComponents": [
+            {
+              "type": "ENERGY",
+              "price": 0.39,
+              "stepSize": 1
+            }
+          ]
+        }
+      ]
+    },
+    "chargingStationOperatorIds": [
+      "DE*POI"
+    ],
+    "created": "2026-01-01T00:00:00.000Z",
+    "lastChange": "2026-01-01T00:00:00.000Z"
+  },
+  "empReceipt": {
+    "@context": "https://open.charging.cloud/contexts/wwcp/customerConsentReceipt/v1",
+    "consent": {
+      "@context": "https://open.charging.cloud/contexts/wwcp/customerConsent/v1",
+      "roamingNetworkId": "CHARGY-POI-DEMO",
+      "EVSEId": "DE*POI*E1*1",
+      "chargingMode": "contract",
+      "chargingTariffOfferId": "gdf-roaming-flat",
+      "offerSHA256": "b24c2aa5a0dca8137bbfcd319baecc7c0da36d6789ed176000a4d86caf15b782",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "ephemeralKey": {
+        "@id": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "key": "owEBIAYhWCAkisvbr54FAZbecEvqLWh3DlGRUNEDtYfa4tnK1T3ZMA=="
+      },
+      "consentedAt": "2026-06-01T09:59:40.000Z",
+      "notAfter": "2026-06-01T10:04:40.000Z",
+      "algorithm": "Ed25519",
+      "eMobilityProviderId": "DE-GDF",
+      "value": "ma3RnjkTdNWUZ6/uFVrbqRgKCBiha39K3y3YKZPtCIFxMcR82CSlj/vVZBoLZV529UE7SqXTDJ9VoYpQ3V+4DA=="
+    },
+    "role": "eMobilityProvider",
+    "signer": "DE-GDF",
+    "countersignedAt": "2026-06-01T09:59:41.000Z",
+    "algorithm": "Ed25519",
+    "keyId": "0c6bd9c63ca0bfae4eddd34b66d54d82a5285250aaa800ac69be2b16e25f4b9c",
+    "value": "zHttkWxDeL8a379SgeGpgQ4sPy2RxAQc9t0djkQ0qwqg6gSDSsgZY8FvMgWrxB02KJpnTnVpepb7tz9Ol/jdAQ=="
+  },
+  "windowTooLong": {
+    "@context": "https://open.charging.cloud/contexts/wwcp/customerConsentReceipt/v1",
+    "consent": {
+      "@context": "https://open.charging.cloud/contexts/wwcp/customerConsent/v1",
+      "roamingNetworkId": "CHARGY-POI-DEMO",
+      "EVSEId": "DE*POI*E1*1",
+      "chargingMode": "adhoc",
+      "chargingTariffId": "DE*POI*T1",
+      "tariffSHA256": "3a7325951936e115d7d8a27f58f91284b4efb5d5539311f62c3659d9db15f207",
+      "priceStatementDigest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+      "priceStatementSHA256": "4a190459c23dda26260f5feff36bb1c7faf38558dab12fcb740060f924f4f33a",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "ephemeralKey": {
+        "@id": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "key": "owEBIAYhWCAkisvbr54FAZbecEvqLWh3DlGRUNEDtYfa4tnK1T3ZMA=="
+      },
+      "consentedAt": "2026-06-01T09:59:40.000Z",
+      "notAfter": "2026-06-01T10:14:41.000Z",
+      "algorithm": "Ed25519",
+      "value": "k4CPNJbeq44sqU6j5rTxDIubuNyIwdYP/g3YYBcScbv3EmDVtzrEAcSh4YHLV0L8RtCZufXpLshd6fA4+UdGBQ=="
+    },
+    "role": "chargingStationOperator",
+    "signer": "DE*POI",
+    "countersignedAt": "2026-06-01T09:59:41.000Z",
+    "algorithm": "Ed25519",
+    "keyId": "d423a82879e62cfb33fc10d72b218b28b5656053233a9cd125952bd32053d393",
+    "value": "dP/i7X+VfKdfXuxpIkTFAdXLYagJXkgkpFDCGOtyBA0VCsjz5FSpjtQDbtj1jplgGaoyvLbNutZ4R/E0d5AYAw=="
+  },
+  "ephemeralHolder": {
+    "@context": "https://open.charging.cloud/contexts/wwcp/customerConsentReceipt/v1",
+    "consent": {
+      "@context": "https://open.charging.cloud/contexts/wwcp/customerConsent/v1",
+      "roamingNetworkId": "CHARGY-POI-DEMO",
+      "EVSEId": "DE*POI*E1*1",
+      "chargingMode": "adhoc",
+      "chargingTariffId": "DE*POI*T1",
+      "tariffSHA256": "3a7325951936e115d7d8a27f58f91284b4efb5d5539311f62c3659d9db15f207",
+      "priceStatementDigest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+      "priceStatementSHA256": "4a190459c23dda26260f5feff36bb1c7faf38558dab12fcb740060f924f4f33a",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "ephemeralKey": {
+        "@id": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "key": "owEBIAYhWCAkisvbr54FAZbecEvqLWh3DlGRUNEDtYfa4tnK1T3ZMA==",
+        "holder": "Alice"
+      },
+      "consentedAt": "2026-06-01T09:59:40.000Z",
+      "notAfter": "2026-06-01T10:04:40.000Z",
+      "algorithm": "Ed25519",
+      "value": "rMksR7uq33yY9hks64+SbnIz6SYdl2jTjcEjZw0jdPeipqkJkVBP3tGMRV+yULQNf6aiBryLRTWHyDTpOUZzDw=="
+    },
+    "role": "chargingStationOperator",
+    "signer": "DE*POI",
+    "countersignedAt": "2026-06-01T09:59:41.000Z",
+    "algorithm": "Ed25519",
+    "keyId": "d423a82879e62cfb33fc10d72b218b28b5656053233a9cd125952bd32053d393",
+    "value": "aOje6TYapbIIEErV8lyrO1rH3GBPH8i8eAx4W9XHFkGHLi+tAD5HsHPRsbkL94adHX9oKlBX7mvcDRxBuMPzCA=="
+  },
+  "shortNonce": {
+    "@context": "https://open.charging.cloud/contexts/wwcp/customerConsentReceipt/v1",
+    "consent": {
+      "@context": "https://open.charging.cloud/contexts/wwcp/customerConsent/v1",
+      "roamingNetworkId": "CHARGY-POI-DEMO",
+      "EVSEId": "DE*POI*E1*1",
+      "chargingMode": "adhoc",
+      "chargingTariffId": "DE*POI*T1",
+      "tariffSHA256": "3a7325951936e115d7d8a27f58f91284b4efb5d5539311f62c3659d9db15f207",
+      "priceStatementDigest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+      "priceStatementSHA256": "4a190459c23dda26260f5feff36bb1c7faf38558dab12fcb740060f924f4f33a",
+      "nonce": "00112233445566778899aabbccddee",
+      "ephemeralKey": {
+        "@id": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "key": "owEBIAYhWCAkisvbr54FAZbecEvqLWh3DlGRUNEDtYfa4tnK1T3ZMA=="
+      },
+      "consentedAt": "2026-06-01T09:59:40.000Z",
+      "notAfter": "2026-06-01T10:04:40.000Z",
+      "algorithm": "Ed25519",
+      "value": "hkuiqCORBR0piMRwQM9VPTdaBL0hQoIBTYsGjlThtH7is9Vr4UFd+dzRToJ2jkhApDyCTM7h83+hx8iwgi9nCA=="
+    },
+    "role": "chargingStationOperator",
+    "signer": "DE*POI",
+    "countersignedAt": "2026-06-01T09:59:41.000Z",
+    "algorithm": "Ed25519",
+    "keyId": "d423a82879e62cfb33fc10d72b218b28b5656053233a9cd125952bd32053d393",
+    "value": "Fb03sKwJoAH6aRisix/7XnD3tbRWuwtDg5e/wzFqzkIp7gnwAcT4zgIBZRIkMP6qZfa3epFRFjuYCBJ2Ki9mBw=="
+  },
+  "adhocWithProvider": {
+    "@context": "https://open.charging.cloud/contexts/wwcp/customerConsentReceipt/v1",
+    "consent": {
+      "@context": "https://open.charging.cloud/contexts/wwcp/customerConsent/v1",
+      "roamingNetworkId": "CHARGY-POI-DEMO",
+      "EVSEId": "DE*POI*E1*1",
+      "chargingMode": "adhoc",
+      "chargingTariffId": "DE*POI*T1",
+      "tariffSHA256": "3a7325951936e115d7d8a27f58f91284b4efb5d5539311f62c3659d9db15f207",
+      "priceStatementDigest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+      "priceStatementSHA256": "4a190459c23dda26260f5feff36bb1c7faf38558dab12fcb740060f924f4f33a",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "ephemeralKey": {
+        "@id": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "key": "owEBIAYhWCAkisvbr54FAZbecEvqLWh3DlGRUNEDtYfa4tnK1T3ZMA=="
+      },
+      "consentedAt": "2026-06-01T09:59:40.000Z",
+      "notAfter": "2026-06-01T10:04:40.000Z",
+      "algorithm": "Ed25519",
+      "eMobilityProviderId": "DE-GDF",
+      "value": "w1kYNj3fwYRJd44FtpIUTo5lPB87kM5172AT+CPrFyZGlH1eS8t1Aexo0SlPWv7BeH4fjfvgRdM1wsRBgaXQAQ=="
+    },
+    "role": "chargingStationOperator",
+    "signer": "DE*POI",
+    "countersignedAt": "2026-06-01T09:59:41.000Z",
+    "algorithm": "Ed25519",
+    "keyId": "d423a82879e62cfb33fc10d72b218b28b5656053233a9cd125952bd32053d393",
+    "value": "8AgOgJ5pObQlLblG8mehMd0CC4o6d9a3yNVd6lDOsWBK6T2Amt/bAT9we8LKiFXqui5u4NkMafxwuhsNuXMVAg=="
+  },
+  "empWrongSigner": {
+    "@context": "https://open.charging.cloud/contexts/wwcp/customerConsentReceipt/v1",
+    "consent": {
+      "@context": "https://open.charging.cloud/contexts/wwcp/customerConsent/v1",
+      "roamingNetworkId": "CHARGY-POI-DEMO",
+      "EVSEId": "DE*POI*E1*1",
+      "chargingMode": "contract",
+      "chargingTariffOfferId": "gdf-roaming-flat",
+      "offerSHA256": "b24c2aa5a0dca8137bbfcd319baecc7c0da36d6789ed176000a4d86caf15b782",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "ephemeralKey": {
+        "@id": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "key": "owEBIAYhWCAkisvbr54FAZbecEvqLWh3DlGRUNEDtYfa4tnK1T3ZMA=="
+      },
+      "consentedAt": "2026-06-01T09:59:40.000Z",
+      "notAfter": "2026-06-01T10:04:40.000Z",
+      "algorithm": "Ed25519",
+      "eMobilityProviderId": "NL-TNM",
+      "value": "Kg9CG9iFj/NPJHcYHE49pC2V0ap6mrGXgoLNLKEXVByYj/Zv9BfRIiX7gSVJBjxG1nv0Uks3cTbFGEN4ZZPHAg=="
+    },
+    "role": "eMobilityProvider",
+    "signer": "DE-GDF",
+    "countersignedAt": "2026-06-01T09:59:41.000Z",
+    "algorithm": "Ed25519",
+    "keyId": "0c6bd9c63ca0bfae4eddd34b66d54d82a5285250aaa800ac69be2b16e25f4b9c",
+    "value": "QJ10CJ4W5hZXO5itn9De4ZFw3BTKhdc9LVHE0G1p/TkGoAYmKYibkR35H4jr/bC3qYDNyRlbiX6VyXeIUM/zCA=="
+  },
+  "countersignedOutsideWindow": {
+    "@context": "https://open.charging.cloud/contexts/wwcp/customerConsentReceipt/v1",
+    "consent": {
+      "@context": "https://open.charging.cloud/contexts/wwcp/customerConsent/v1",
+      "roamingNetworkId": "CHARGY-POI-DEMO",
+      "EVSEId": "DE*POI*E1*1",
+      "chargingMode": "adhoc",
+      "chargingTariffId": "DE*POI*T1",
+      "tariffSHA256": "3a7325951936e115d7d8a27f58f91284b4efb5d5539311f62c3659d9db15f207",
+      "priceStatementDigest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+      "priceStatementSHA256": "4a190459c23dda26260f5feff36bb1c7faf38558dab12fcb740060f924f4f33a",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "ephemeralKey": {
+        "@id": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "key": "owEBIAYhWCAkisvbr54FAZbecEvqLWh3DlGRUNEDtYfa4tnK1T3ZMA=="
+      },
+      "consentedAt": "2026-06-01T09:59:40.000Z",
+      "notAfter": "2026-06-01T10:04:40.000Z",
+      "algorithm": "Ed25519",
+      "value": "8Snmc8+aVeWNbTVIs8a+UlwOWQV6YxtR6HNbjbfI4x+jyQE/vAT2fXBPfK/FJZWu28KNVrTD0S4ZD7WP0cfnDg=="
+    },
+    "role": "chargingStationOperator",
+    "signer": "DE*POI",
+    "countersignedAt": "2026-06-01T09:59:39.000Z",
+    "algorithm": "Ed25519",
+    "keyId": "d423a82879e62cfb33fc10d72b218b28b5656053233a9cd125952bd32053d393",
+    "value": "jif2BycPmw2TG5E8FcLLQXpieZrrgU6L6n3+d2oOVct/bLeaWXHuBKl1xOuchFqr9zC+EmJXxj7h4f8MkGASBg=="
+  }
+}

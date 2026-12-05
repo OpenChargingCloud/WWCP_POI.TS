@@ -2963,6 +2963,591 @@
     },
     {
       "expected": "accepted",
+      "id": "consent-session-bilateral",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; no local consentPolicy pinned.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-valid.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "bilateral-receipt-verified",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-driver-pinned",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; pinned to the driver's ephemeral key thumbprint.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-valid.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "policy": {
+        "consentPolicy": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-vectors.json",
+          "pointer": "/driverPinPolicy"
+        }
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "driver-pinned-receipt-verified",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-receipt-pinned",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; pinned to the expected receipt SHA-256.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-valid.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "policy": {
+        "consentPolicy": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-vectors.json",
+          "pointer": "/receiptPinPolicy"
+        }
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "driver-pinned-receipt-verified",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-wrong-pin",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; caller pins another ephemeral key thumbprint.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-valid.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "policy": {
+        "consentPolicy": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-vectors.json",
+          "pointer": "/wrongPinPolicy"
+        }
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-cpo-key-reused",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consent receipt reusing the CPO signing key as the customer ephemeral key: rejected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-cpo-key.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-cpo-key.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-cpo-key.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-rno-key-reused",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consent receipt reusing an RNO signing key as the customer ephemeral key: rejected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-rno-key.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-rno-key.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-rno-key.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-countersigned-after-start",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consent receipt countersigned after chargingStarted: rejected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-after-start.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-after-start.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-after-start.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-expired-before-start",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consent window expired before chargingStarted: rejected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-expired-before-start.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-expired-before-start.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-expired-before-start.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-wrong-price-statement",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consented to 0.29 EUR/kWh while the session binds 0.35 EUR/kWh: rejected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-wrong-price.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-wrong-price.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-wrong-price.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-mode-mismatch",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consented to contract mode while the CPO agreement claims adhoc: rejected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-mode-mismatch.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-mode-mismatch.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-mode-mismatch.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-tampered-customer-sig",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer ephemeral consent signature tampered after signing: rejected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-tampered-customer.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-tampered-customer.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-tampered-customer.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "consent-session-tampered-countersig",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "CPO consent countersignature tampered after signing: rejected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-tampered-counter.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-tampered-counter.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-tampered-counter.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "invalid",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": []
+      }
+    },
+    {
+      "expected": "accepted",
       "id": "trustTransition-policy",
       "kind": "trustTransition",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
@@ -5325,6 +5910,413 @@
       ],
       "documentChanges": [
         "/publicSourceURL"
+      ]
+    },
+    {
+      "expected": "accepted",
+      "id": "customerConsentReceipt-cpo-digest",
+      "kind": "customerConsentReceipt",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "The CPO-countersigned customer consent receipt of consent-valid.chargy, read standalone with its canonical SHA-256 digest.",
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-valid.chargy",
+        "pointer": "/poiEvidence/priceEvidence/consentReceipt"
+      },
+      "result": {
+        "digest": "17b3ed507d8c918e0766a007dc64b0b6018bde56c8277c32d488d7995d1bbb70",
+        "ephemeralKeyId": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "role": "chargingStationOperator",
+        "signer": "DE*POI"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "customerConsentReceipt-emp-digest",
+      "kind": "customerConsentReceipt",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "The EMSP-countersigned customer consent receipt of consent-vectors.json (DE-GDF contract roaming offer), read standalone with its canonical SHA-256 digest.",
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/empReceipt"
+      },
+      "result": {
+        "digest": "73c8bfa720dc51ebd8c02b54b37b6ed152733fae67497417674fb738de97fb03",
+        "ephemeralKeyId": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "role": "eMobilityProvider",
+        "signer": "DE-GDF"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "customerConsentVerification-emp-offer",
+      "kind": "customerConsentVerification",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Standalone verification of an EMSP-countersigned (DE-GDF) contract roaming offer consent receipt against the verified station and EMSP keys.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-valid.chargy",
+        "pointer": "/poiEvidence/priceEvidence/chargingStationProof"
+      },
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/empReceipt"
+      },
+      "offer": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/empOffer"
+      },
+      "provider": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/empProvider"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "chargingMode": "contract",
+        "providerId": "DE-GDF"
+      },
+      "result": {
+        "status": "bilateral-receipt-verified",
+        "customerIdentity": "ephemeral-unlinked",
+        "driverOrigin": "unpinned",
+        "role": "eMobilityProvider",
+        "signer": "DE-GDF",
+        "ephemeralKeyThumbprint": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "receiptDigest": "73c8bfa720dc51ebd8c02b54b37b6ed152733fae67497417674fb738de97fb03"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "customerConsentVerification-emp-offer-pinned",
+      "kind": "customerConsentVerification",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "The same EMSP-countersigned roaming offer consent receipt verified with the driver-pinned ephemeral key policy.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-valid.chargy",
+        "pointer": "/poiEvidence/priceEvidence/chargingStationProof"
+      },
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/empReceipt"
+      },
+      "offer": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/empOffer"
+      },
+      "provider": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/empProvider"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "chargingMode": "contract",
+        "providerId": "DE-GDF"
+      },
+      "policy": {
+        "consentPolicy": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-vectors.json",
+          "pointer": "/driverPinPolicy"
+        }
+      },
+      "result": {
+        "status": "driver-pinned-receipt-verified",
+        "customerIdentity": "ephemeral-unlinked",
+        "driverOrigin": "caller-pinned",
+        "role": "eMobilityProvider",
+        "signer": "DE-GDF",
+        "ephemeralKeyThumbprint": "4f7d84b4d442259b4805614686452a85a03ee9002776965d3403c083f94428b1",
+        "receiptDigest": "73c8bfa720dc51ebd8c02b54b37b6ed152733fae67497417674fb738de97fb03"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "customerConsentReceipt-window-too-long",
+      "kind": "customerConsentReceipt",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consent with notAfter 901 seconds after consentedAt (above the 15-minute maximum): refused as read.",
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/windowTooLong"
+      },
+      "control": {
+        "receipt": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/priceEvidence/consentReceipt"
+        }
+      },
+      "reason": "Customer consent validity window must be positive and at most 15 minutes",
+      "changes": [
+        "/receipt/file",
+        "/receipt/pointer"
+      ],
+      "documentChanges": [
+        "/consent/notAfter",
+        "/consent/value",
+        "/value"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "customerConsentReceipt-ephemeral-holder",
+      "kind": "customerConsentReceipt",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consent whose ephemeralKey carries a holder property (violating schema-enforced session unlinkability): refused as read.",
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/ephemeralHolder"
+      },
+      "control": {
+        "receipt": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/priceEvidence/consentReceipt"
+        }
+      },
+      "reason": "Invalid ephemeral customer consent key",
+      "changes": [
+        "/receipt/file",
+        "/receipt/pointer"
+      ],
+      "documentChanges": [
+        "/consent/ephemeralKey/holder",
+        "/consent/value",
+        "/value"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "customerConsentReceipt-short-nonce",
+      "kind": "customerConsentReceipt",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consent with a 15-byte nonce (below the 16-byte / 128-bit minimum): refused as read.",
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/shortNonce"
+      },
+      "control": {
+        "receipt": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/priceEvidence/consentReceipt"
+        }
+      },
+      "reason": "Customer consent nonce must be 16 to 64 bytes of lowercase hex",
+      "changes": [
+        "/receipt/file",
+        "/receipt/pointer"
+      ],
+      "documentChanges": [
+        "/consent/nonce",
+        "/consent/value",
+        "/value"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "customerConsentReceipt-adhoc-with-provider",
+      "kind": "customerConsentReceipt",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Ad-hoc customer consent naming an eMobilityProviderId: refused as read.",
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/adhocWithProvider"
+      },
+      "control": {
+        "receipt": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/priceEvidence/consentReceipt"
+        }
+      },
+      "reason": "Ad-hoc customer consent must not name an e-mobility provider",
+      "changes": [
+        "/receipt/file",
+        "/receipt/pointer"
+      ],
+      "documentChanges": [
+        "/consent/eMobilityProviderId",
+        "/consent/value",
+        "/value"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "customerConsentReceipt-emp-wrong-signer",
+      "kind": "customerConsentReceipt",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Provider-countersigned consent receipt where signer (DE-GDF) differs from consent.eMobilityProviderId (NL-TNM): refused as read.",
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/empWrongSigner"
+      },
+      "control": {
+        "receipt": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-vectors.json",
+          "pointer": "/empReceipt"
+        }
+      },
+      "reason": "Provider-countersigned consent receipt requires contract mode naming that provider",
+      "changes": [
+        "/receipt/pointer"
+      ],
+      "documentChanges": [
+        "/consent/eMobilityProviderId",
+        "/consent/value",
+        "/value"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "customerConsentReceipt-countersigned-outside-window",
+      "kind": "customerConsentReceipt",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Customer consent receipt countersigned 1 second before consent.consentedAt: refused as read.",
+      "receipt": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-vectors.json",
+        "pointer": "/countersignedOutsideWindow"
+      },
+      "control": {
+        "receipt": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/priceEvidence/consentReceipt"
+        }
+      },
+      "reason": "Customer consent receipt must be countersigned within the consent validity window",
+      "changes": [
+        "/receipt/file",
+        "/receipt/pointer"
+      ],
+      "documentChanges": [
+        "/countersignedAt",
+        "/value"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "sessionPrice-invalid-consent-policy",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.9; libs/WWCP_POI.TS/README.md, Customer consent receipts; WWCP_POI3/Verifier/CustomerConsentReceipt.cs",
+      "description": "Session price verification called with a malformed local consentPolicy thumbprint: refused.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/consent-valid.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "policy": {
+        "consentPolicy": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-vectors.json",
+          "pointer": "/invalidHexPolicy"
+        }
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "documents": "chargy",
+            "file": "POIPrices/consent-valid.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "documents": "chargy",
+            "file": "POIPrices/consent-valid.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "historical"
+        },
+        "evidence": {
+          "documents": "chargy",
+          "file": "POIPrices/consent-valid.chargy",
+          "pointer": "/poiEvidence/priceEvidence"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "chargingStarted": "2026-06-01T10:00:00.000Z",
+          "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+        },
+        "policy": {
+          "consentPolicy": {
+            "documents": "chargy",
+            "file": "POIPrices/consent-vectors.json",
+            "pointer": "/driverPinPolicy"
+          }
+        }
+      },
+      "reason": "Invalid customer consent evaluation context",
+      "changes": [
+        "/policy/consentPolicy/pointer"
+      ],
+      "documentChanges": [
+        "/expectedEphemeralKeyThumbprint"
       ]
     }
   ]

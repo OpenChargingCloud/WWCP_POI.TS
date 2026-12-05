@@ -28,6 +28,7 @@ import { verifyChargingStation, verifyPriceStatements, type VerifiedChargingStat
 import { HistoricalTrustContext, historicalOperatorContext, verifyAuthorizedCheckpoint, type HistoricalMeterPolicy } from './historicalMeasurements.ts';
 import { POIPublicKey } from '../keys.ts';
 import { verifyPricePublication, type WitnessPublicationPolicy, type PricePublicationVerification } from './pricePublication.ts';
+import { verifyCustomerConsentReceipt, type CustomerConsentPolicy, type CustomerConsentStatus, type CustomerConsentVerification } from './customerConsent.ts';
 import { POIError } from '../errors.ts';
 import { grossRates } from './grossRates.ts';
 
@@ -62,18 +63,19 @@ export class SessionPriceAgreement {
 export interface SessionPriceEvidence {
     readonly evseId: string; readonly proof: JSONValue; readonly priceStatements: readonly JSONValue[];
     readonly publicationReceipts: readonly JSONValue[]; readonly witnessCandidates: readonly JSONValue[];
-    readonly agreement?: JSONValue; readonly priceProofs: readonly JSONValue[];
+    readonly agreement?: JSONValue; readonly consentReceipt?: JSONValue; readonly priceProofs: readonly JSONValue[];
     readonly checkpoints: readonly { readonly checkpoint: JSONValue; readonly operator: JSONValue }[];
 }
 export function parseSessionPriceEvidence(value: JSONValue): SessionPriceEvidence {
     const json=requireObject(value,'Session price evidence');
-    onlyProperties(json,['@context','EVSEId','chargingStationProof','priceStatements','agreement','priceStatementProofs','checkpoints','publicationReceipts','witnessCandidates'],'Session price evidence');
+    onlyProperties(json,['@context','EVSEId','chargingStationProof','priceStatements','agreement','priceStatementProofs','checkpoints','publicationReceipts','witnessCandidates','consentReceipt'],'Session price evidence');
     if(json['@context']!==SESSION_PRICE_EVIDENCE_CONTEXT) throw new POIError('Unsupported session price evidence');
     const publicationReceipts=json['publicationReceipts']===undefined?[]:requireArray(json['publicationReceipts'],'Publication receipts');
     const witnessCandidates=json['witnessCandidates']===undefined?[]:requireArray(json['witnessCandidates'],'Untrusted witness recommendations');
     if(publicationReceipts.length>64||witnessCandidates.length>32)throw new POIError('Too many publication receipts or recommendations');
     return { publicationReceipts,witnessCandidates,evseId:requireString(json,'EVSEId'),proof:requireObject(json['chargingStationProof'],'The priced station proof'),priceStatements:requireArray(json['priceStatements'],'Price statements'),
-        ...(json['agreement']===undefined?{}:{agreement:json['agreement']}),priceProofs:json['priceStatementProofs']===undefined?[]:requireArray(json['priceStatementProofs'],'Price inclusion proofs'),
+        ...(json['agreement']===undefined?{}:{agreement:json['agreement']}),...(json['consentReceipt']===undefined?{}:{consentReceipt:json['consentReceipt']}),
+        priceProofs:json['priceStatementProofs']===undefined?[]:requireArray(json['priceStatementProofs'],'Price inclusion proofs'),
         checkpoints:(json['checkpoints']===undefined?[]:requireArray(json['checkpoints'],'Price checkpoints')).map(item=>{
             const entry=requireObject(item,'A price checkpoint entry');onlyProperties(entry,['checkpoint','operator'],'A price checkpoint entry');
             return {checkpoint:requireObject(entry['checkpoint'],'A price checkpoint'),operator:requireObject(entry['operator'],'The checkpoint authority')};
@@ -83,15 +85,16 @@ export interface SessionPriceRequest { readonly evseId:string;readonly meterSeri
 export interface SessionPriceVerification {
     readonly station:VerifiedChargingStation;readonly signatures:'valid'|'invalid'|'missing';
     readonly applicability:'bound'|'unbound'|'missing'|'invalid'|'ambiguous'|'unsupported';readonly agreement:'valid'|'invalid'|'missing';
-    readonly publication:'valid'|'invalid'|'missing'|'incomplete';readonly publicationBeforeStart:'not-proven'|'witnessed-before-signed-start'|'invalid';readonly publicationWitnesses?:PricePublicationVerification;readonly customerConsent:'not-proven';readonly latestOrSoleOffer:'not-proven';
+    readonly publication:'valid'|'invalid'|'missing'|'incomplete';readonly publicationBeforeStart:'not-proven'|'witnessed-before-signed-start'|'invalid';readonly publicationWitnesses?:PricePublicationVerification;readonly customerConsent:CustomerConsentStatus;readonly consentReceipt?:CustomerConsentVerification;readonly latestOrSoleOffer:'not-proven';
     readonly chainGaps:boolean;readonly checkedAt:number;readonly checkpointIds:readonly string[];readonly witnessedBy:readonly string[];readonly diagnostics:readonly string[];
     readonly selected?:{readonly statement:JSONObject;readonly digest:string;readonly tariff:JSONObject;readonly currency:string;readonly elements:readonly JSONObject[];
         readonly rates?:{readonly currency:string;readonly energyPerKWh?:string;readonly flatFee?:string;readonly timePerHour?:string}};
 }
 export function verifySessionPriceEvidence(current:TrustContext|HistoricalTrustContext,value:JSONValue,request:SessionPriceRequest,
-    policy:HistoricalMeterPolicy&{readonly publicationPolicy?:WitnessPublicationPolicy;readonly relatedCheckpoints?:readonly {readonly checkpoint:JSONValue;readonly operator:JSONValue}[]}={}):SessionPriceVerification {
+    policy:HistoricalMeterPolicy&{readonly publicationPolicy?:WitnessPublicationPolicy;readonly consentPolicy?:CustomerConsentPolicy;readonly relatedCheckpoints?:readonly {readonly checkpoint:JSONValue;readonly operator:JSONValue}[]}={}):SessionPriceVerification {
     if(!(current instanceof TrustContext)&&!(current instanceof HistoricalTrustContext))throw new POIError('Session prices require current local authorization');
     if(!Number.isFinite(request.chargingStarted)||request.chargingStarted>current.evaluatedAt||!isLowerHex(request.startDocumentSHA256,32))throw new POIError('Invalid original price context');
+    if(policy.consentPolicy!==undefined&&((policy.consentPolicy.expectedEphemeralKeyThumbprint!==undefined&&!isLowerHex(policy.consentPolicy.expectedEphemeralKeyThumbprint,32))||(policy.consentPolicy.expectedReceiptSHA256!==undefined&&!isLowerHex(policy.consentPolicy.expectedReceiptSHA256,32))))throw new POIError('Invalid customer consent evaluation context');
     for(const item of policy.revocations??[])if(!Number.isFinite(item.invalidFrom))throw new POIError('Invalid compromise time');
     const evidence=parseSessionPriceEvidence(value);if(evidence.evseId!==request.evseId)throw new POIError('Price evidence belongs to another EVSE');
     const proof=ChargingStationProof.parse(evidence.proof),context=historicalOperatorContext(current,proof.roamingNetwork['operator']??null,request.chargingStarted);
@@ -152,12 +155,22 @@ export function verifySessionPriceEvidence(current:TrustContext|HistoricalTrustC
         const certificates=Array.isArray(authority['signingKeyCertificates'])?authority['signingKeyCertificates']:[];
         for(const certificate of certificates)if(isObject(certificate)&&certificate['signingKey']!==undefined)partyKeys.push(POIPublicKey.parse(certificate['signingKey']));
     }
+    const excludedKeyMaterial=partyKeys.map(key=>toHex(key.key.thumbprint()));
     const publicationWitnesses=verifyPricePublication(evidence.publicationReceipts,policy.publicationPolicy,{
         roamingNetworkId:station.roamingNetwork.id,evseId:request.evseId,statement:selected.statement,tariff:selected.tariff,chargingStarted:request.chargingStarted,now:current.evaluatedAt,
         checkpoints:publication==='valid'?evidence.checkpoints.map(entry=>Checkpoint.parse(entry.checkpoint)).filter(cp=>checkpointIds.includes(cp.id)):[],
-        excludedKeyMaterial:partyKeys.map(key=>toHex(key.key.thumbprint())),excludedIdentities:[asText(station.operator['@id']),...authorities.map(authority=>asText(authority['@id']))]
+        excludedKeyMaterial,excludedIdentities:[asText(station.operator['@id']),...authorities.map(authority=>asText(authority['@id']))]
     });
+    const consentVerification=evidence.consentReceipt===undefined?undefined:verifyCustomerConsentReceipt(evidence.consentReceipt,station,{
+        evseId:request.evseId,chargingStarted:request.chargingStarted,now:current.evaluatedAt,tariff:selected.tariff,statement:selected.statement,excludedKeyMaterial,
+        ...(agreement===undefined?{}:{chargingMode:asText(agreement.json['chargingMode'])}),
+        ...(policy.revocations===undefined?{}:{revocations:policy.revocations}),
+        ...(policy.consentPolicy===undefined?{}:{policy:policy.consentPolicy})
+    });
+    if(consentVerification?.status==='invalid')diagnostics.push(consentVerification.detail);
     if(policy.requirePublication===true&&publication!=='valid')diagnostics.push('Required price publication evidence is incomplete');
-    return {...base,publicationWitnesses,publicationBeforeStart:publicationWitnesses.status,signatures:'valid',applicability,agreement:agreement===undefined?'missing':'valid',publication,chainGaps,diagnostics,checkpointIds,witnessedBy:[...witnessed],
+    return {...base,publicationWitnesses,publicationBeforeStart:publicationWitnesses.status,customerConsent:consentVerification?.status??'not-proven',
+        ...(consentVerification===undefined?{}:{consentReceipt:consentVerification}),
+        signatures:'valid',applicability,agreement:agreement===undefined?'missing':'valid',publication,chainGaps,diagnostics,checkpointIds,witnessedBy:[...witnessed],
         selected:{statement:selected.statement.json,digest:selected.digest,tariff:selected.tariff,currency,elements,...(rates===undefined||![...GROSS_PRICE_PROFILES.values()].includes(asText(agreement?.json['pricingProfile']))?{}:{rates})}};
 }

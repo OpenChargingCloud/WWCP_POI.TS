@@ -86,6 +86,8 @@ export { OperatorTrust }                                     from './verifier/tr
 export { verifyVersion, describeVersion, type VerifiedVersion } from './verifier/version.ts';
 export { verifyChargingStation, verifyPriceStatements, type Manufactured, type NamedCertificate, type NamedTransparencySoftware, type VerifiedChargingStation, type VerifiedPrice } from './verifier/chargingStation.ts';
 export { verifyChargingTariffOffers, type VerifiedChargingTariffOffers, type VerifyChargingTariffOffersOptions } from './verifier/offers.ts';
+export { TARIFF_CALCULATION_PROFILE, calculateChargingSessionCost, calculateChargingSessionCostFromJSON, type CalculateChargingSessionCostOptions,
+         type ChargingDimensionType, type ChargingSessionCost, type ChargingSessionCostLine, type ChargingSessionPeriodInput, type ChargingSessionPeriodMode } from './verifier/sessionCost.ts';
 export { evTalerExchangesAt, evTalerTariffOf } from './verifier/evTaler.ts';
 
 // EV Taler, phase 2: the steps of a session in their contract terms, and its settlement statement, read and verified
@@ -114,3 +116,5 @@ export * from './verifier/documentKeys.ts';
 export * from './verifier/trustTransitions.ts';
 
 export * from './verifier/pricePublication.ts';
+
+export * from './verifier/customerConsent.ts';

@@ -1,0 +1,966 @@
+{
+  "specification": "WWCP POI 3 SPECIFICATION.md, section 14.8 (libs/WWCP_POI/SPECIFICATION.md); WWCP_POI3 ChargingSessionCost and WWCP_POI.TS calculateChargingSessionCost",
+  "description": "Deterministic session cost calculation (\"wwcp-poi-tariff-calculation/v1\") over effective POI charging tariffs, price statement overrides and charging tariff offers: OCPI first-match per dimension, IANA time zones and DST transitions, energy/duration/power/current restrictions, metrological separability, stepSize quantization, VAT, minPrice/maxPrice limits and ISO 4217 minor-unit rounding.",
+  "vectors": [
+    {
+      "id": "tariff-ev-taler-settlement-parity",
+      "description": "The settled EV Taler session of example A16 (8.214 kWh in 34 minutes at 0.59 EUR/kWh): 4.85 EUR, matching EVTalerRates.SessionPrice.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-11-27T02:03:11.000Z\",\"energyKWh\":8.214,\"startTimestamp\":\"2026-11-27T01:29:11.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T_DC\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.59,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":0}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "8.214",
+        "chargingDurationSeconds": "2040",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "4.84626",
+        "subtotalIncludingVAT": "4.84626",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "4.85",
+        "totalIncludingVAT": "4.85",
+        "totalVAT": "0.00",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "8214",
+            "billedQuantity": "8214",
+            "stepSize": "1",
+            "unitPrice": "0.59",
+            "vatPercent": "0",
+            "netAmount": "4.84626",
+            "grossAmount": "4.84626"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-step-size-subdivision-invariance",
+      "description": "Three contiguous charging periods (10.120 + 5.110 + 4.830 = 20.060 kWh) under one ENERGY component (stepSize 100 Wh) and one FLAT fee: FLAT is billed once and stepSize quantizes the combined 20060 Wh once to 20100 Wh.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T10:20:00.000Z\",\"energyKWh\":10.120,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"},{\"endTimestamp\":\"2026-10-17T10:40:00.000Z\",\"energyKWh\":5.110,\"startTimestamp\":\"2026-10-17T10:20:00.000Z\"},{\"endTimestamp\":\"2026-10-17T11:00:00.000Z\",\"energyKWh\":4.830,\"startTimestamp\":\"2026-10-17T10:40:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":1.00,\"type\":\"FLAT\",\"vat\":19},{\"price\":0.50,\"stepSize\":100,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "20.06",
+        "chargingDurationSeconds": "3600",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "11.05",
+        "subtotalIncludingVAT": "13.1495",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "11.05",
+        "totalIncludingVAT": "13.15",
+        "totalVAT": "2.10",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "20060",
+            "billedQuantity": "20100",
+            "stepSize": "100",
+            "unitPrice": "0.5",
+            "vatPercent": "19",
+            "netAmount": "10.05",
+            "grossAmount": "11.9595"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "FLAT",
+            "rawQuantity": "1",
+            "billedQuantity": "1",
+            "unitPrice": "1",
+            "vatPercent": "19",
+            "netAmount": "1",
+            "grossAmount": "1.19"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-four-hour-blockiergebuehr-two-readings",
+      "description": "Five-hour session from two OCMF readings alone: Element 0 prices ENERGY unconditionally (0.40 EUR/kWh), Element 1 prices TIME from 4 hours on (minDuration 14400 s, 6.00 EUR/h): 3600 s of blocking fee without needing an intermediate reading.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T13:00:00.000Z\",\"energyKWh\":42.500,\"startTimestamp\":\"2026-10-17T08:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]},{\"priceComponents\":[{\"price\":6.00,\"stepSize\":60,\"type\":\"TIME\",\"vat\":19}],\"restrictions\":{\"minDuration\":14400}}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "42.5",
+        "chargingDurationSeconds": "18000",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "23",
+        "subtotalIncludingVAT": "27.37",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "23.00",
+        "totalIncludingVAT": "27.37",
+        "totalVAT": "4.37",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "42500",
+            "billedQuantity": "42500",
+            "stepSize": "1",
+            "unitPrice": "0.4",
+            "vatPercent": "19",
+            "netAmount": "17",
+            "grossAmount": "20.23"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "TIME",
+            "rawQuantity": "3600",
+            "billedQuantity": "3600",
+            "stepSize": "60",
+            "unitPrice": "6",
+            "vatPercent": "19",
+            "netAmount": "6",
+            "grossAmount": "7.14"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-energy-tiers-single-period",
+      "description": "Single 35 kWh charging period across a 20 kWh energy tier boundary (maxEnergy 20000 Wh at 0.35 EUR/kWh, minEnergy 20000 Wh at 0.50 EUR/kWh, plus 1.00 EUR FLAT): split deterministically in Wh.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T11:00:00.000Z\",\"energyKWh\":35.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"maxEnergy\":20000}},{\"priceComponents\":[{\"price\":0.50,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"minEnergy\":20000}},{\"priceComponents\":[{\"price\":1.00,\"type\":\"FLAT\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "35",
+        "chargingDurationSeconds": "3600",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "15.5",
+        "subtotalIncludingVAT": "18.445",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "15.50",
+        "totalIncludingVAT": "18.45",
+        "totalVAT": "2.95",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "20000",
+            "billedQuantity": "20000",
+            "stepSize": "1",
+            "unitPrice": "0.35",
+            "vatPercent": "19",
+            "netAmount": "7",
+            "grossAmount": "8.33"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "ENERGY",
+            "rawQuantity": "15000",
+            "billedQuantity": "15000",
+            "stepSize": "1",
+            "unitPrice": "0.5",
+            "vatPercent": "19",
+            "netAmount": "7.5",
+            "grossAmount": "8.925"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 2,
+            "dimension": "FLAT",
+            "rawQuantity": "1",
+            "billedQuantity": "1",
+            "unitPrice": "1",
+            "vatPercent": "19",
+            "netAmount": "1",
+            "grossAmount": "1.19"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-berlin-day-night-with-intermediate-reading",
+      "description": "Day/night ENERGY tariff in Europe/Berlin (20:00-06:00 local = 18:00Z CEST) with an intermediate meter reading at 18:00Z: 12 kWh at day rate (0.55) and 18 kWh at night rate (0.35).",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T18:00:00.000Z\",\"energyKWh\":12.000,\"startTimestamp\":\"2026-10-17T17:30:00.000Z\"},{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":18.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"endTime\":\"06:00\",\"startTime\":\"20:00\"}},{\"priceComponents\":[{\"price\":0.55,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "30",
+        "chargingDurationSeconds": "5400",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "12.9",
+        "subtotalIncludingVAT": "15.351",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "12.90",
+        "totalIncludingVAT": "15.35",
+        "totalVAT": "2.45",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "18000",
+            "billedQuantity": "18000",
+            "stepSize": "1",
+            "unitPrice": "0.35",
+            "vatPercent": "19",
+            "netAmount": "6.3",
+            "grossAmount": "7.497"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "ENERGY",
+            "rawQuantity": "12000",
+            "billedQuantity": "12000",
+            "stepSize": "1",
+            "unitPrice": "0.55",
+            "vatPercent": "19",
+            "netAmount": "6.6",
+            "grossAmount": "7.854"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-overnight-friday-on-saturday-morning",
+      "description": "Overnight restriction daysOfWeek [FRIDAY] 22:00-06:00 evaluated Saturday 2026-10-17 02:00-03:00 Europe/Berlin (00:00-01:00Z): previous local day is FRIDAY, so the Friday night rate (0.25) applies.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T01:00:00.000Z\",\"energyKWh\":10.000,\"startTimestamp\":\"2026-10-17T00:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.25,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"daysOfWeek\":[\"FRIDAY\"],\"endTime\":\"06:00\",\"startTime\":\"22:00\"}},{\"priceComponents\":[{\"price\":0.50,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "10",
+        "chargingDurationSeconds": "3600",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "2.5",
+        "subtotalIncludingVAT": "2.975",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "2.50",
+        "totalIncludingVAT": "2.98",
+        "totalVAT": "0.48",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "10000",
+            "billedQuantity": "10000",
+            "stepSize": "1",
+            "unitPrice": "0.25",
+            "vatPercent": "19",
+            "netAmount": "2.5",
+            "grossAmount": "2.975"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-overnight-friday-not-on-sunday-morning",
+      "description": "The same overnight FRIDAY 22:00-06:00 tariff evaluated Sunday 2026-10-18 02:00-03:00 Europe/Berlin: previous local day is SATURDAY, so the fallback rate (0.50) applies.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-18T01:00:00.000Z\",\"energyKWh\":10.000,\"startTimestamp\":\"2026-10-18T00:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.25,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"daysOfWeek\":[\"FRIDAY\"],\"endTime\":\"06:00\",\"startTime\":\"22:00\"}},{\"priceComponents\":[{\"price\":0.50,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "10",
+        "chargingDurationSeconds": "3600",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "5",
+        "subtotalIncludingVAT": "5.95",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "5.00",
+        "totalIncludingVAT": "5.95",
+        "totalVAT": "0.95",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "ENERGY",
+            "rawQuantity": "10000",
+            "billedQuantity": "10000",
+            "stepSize": "1",
+            "unitPrice": "0.5",
+            "vatPercent": "19",
+            "netAmount": "5",
+            "grossAmount": "5.95"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-dst-fallback-ambiguous-local-hour",
+      "description": "Across the 2026-10-25 Europe/Berlin DST fall-back (00:00Z to 02:00Z, 7200 s), local 02:30-03:00 occurs twice (00:30-01:00Z CEST and 01:30-02:00Z CET): both 1800 s stretches are billed at Element 0 (3600 s total), the other two at Element 1 (3600 s total).",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-25T02:00:00.000Z\",\"energyKWh\":20.000,\"startTimestamp\":\"2026-10-25T00:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":3.00,\"stepSize\":1,\"type\":\"TIME\",\"vat\":19}],\"restrictions\":{\"endTime\":\"03:00\",\"startTime\":\"02:30\"}},{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":1.20,\"stepSize\":1,\"type\":\"TIME\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "20",
+        "chargingDurationSeconds": "7200",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "12.2",
+        "subtotalIncludingVAT": "14.518",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "12.20",
+        "totalIncludingVAT": "14.52",
+        "totalVAT": "2.32",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "TIME",
+            "rawQuantity": "3600",
+            "billedQuantity": "3600",
+            "stepSize": "1",
+            "unitPrice": "3",
+            "vatPercent": "19",
+            "netAmount": "3",
+            "grossAmount": "3.57"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "ENERGY",
+            "rawQuantity": "20000",
+            "billedQuantity": "20000",
+            "stepSize": "1",
+            "unitPrice": "0.4",
+            "vatPercent": "19",
+            "netAmount": "8",
+            "grossAmount": "9.52"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "TIME",
+            "rawQuantity": "3600",
+            "billedQuantity": "3600",
+            "stepSize": "1",
+            "unitPrice": "1.2",
+            "vatPercent": "19",
+            "netAmount": "1.2",
+            "grossAmount": "1.428"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-power-tiers-and-parking-time",
+      "description": "HPC power tier (>= 100 kW at 0.65 EUR/kWh, < 100 kW at 0.45 EUR/kWh) followed by 1805 s of parking (PARKING_TIME stepSize 60 s -> 1860 s billed).",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T12:15:00.000Z\",\"energyKWh\":30.000,\"powerW\":150000,\"startTimestamp\":\"2026-10-17T12:00:00.000Z\"},{\"endTimestamp\":\"2026-10-17T12:30:00.000Z\",\"energyKWh\":10.000,\"powerW\":45000,\"startTimestamp\":\"2026-10-17T12:15:00.000Z\"},{\"endTimestamp\":\"2026-10-17T13:00:05.000Z\",\"energyKWh\":0,\"mode\":\"parking\",\"powerW\":0,\"startTimestamp\":\"2026-10-17T12:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.65,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"minPower\":100000}},{\"priceComponents\":[{\"price\":0.45,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":6.00,\"stepSize\":60,\"type\":\"PARKING_TIME\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "40",
+        "chargingDurationSeconds": "1800",
+        "parkingDurationSeconds": "1805",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "27.1",
+        "subtotalIncludingVAT": "32.249",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "27.10",
+        "totalIncludingVAT": "32.25",
+        "totalVAT": "5.15",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "30000",
+            "billedQuantity": "30000",
+            "stepSize": "1",
+            "unitPrice": "0.65",
+            "vatPercent": "19",
+            "netAmount": "19.5",
+            "grossAmount": "23.205"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "ENERGY",
+            "rawQuantity": "10000",
+            "billedQuantity": "10000",
+            "stepSize": "1",
+            "unitPrice": "0.45",
+            "vatPercent": "19",
+            "netAmount": "4.5",
+            "grossAmount": "5.355"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "PARKING_TIME",
+            "rawQuantity": "1805",
+            "billedQuantity": "1860",
+            "stepSize": "60",
+            "unitPrice": "6",
+            "vatPercent": "19",
+            "netAmount": "3.1",
+            "grossAmount": "3.689"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-reservation-then-charging",
+      "description": "A 900 s reservation period (FLAT 1.50 + TIME 2.00/h under reservation: RESERVATION) followed by a 1800 s, 20 kWh charging period.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T10:00:00.000Z\",\"mode\":\"reservation\",\"startTimestamp\":\"2026-10-17T09:45:00.000Z\"},{\"endTimestamp\":\"2026-10-17T10:30:00.000Z\",\"energyKWh\":20.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":1.50,\"type\":\"FLAT\",\"vat\":19},{\"price\":2.00,\"stepSize\":60,\"type\":\"TIME\",\"vat\":19}],\"restrictions\":{\"reservation\":\"RESERVATION\"}},{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "20",
+        "chargingDurationSeconds": "1800",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "900",
+        "subtotalExcludingVAT": "10",
+        "subtotalIncludingVAT": "11.9",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "10.00",
+        "totalIncludingVAT": "11.90",
+        "totalVAT": "1.90",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "FLAT",
+            "rawQuantity": "1",
+            "billedQuantity": "1",
+            "unitPrice": "1.5",
+            "vatPercent": "19",
+            "netAmount": "1.5",
+            "grossAmount": "1.785"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "TIME",
+            "rawQuantity": "900",
+            "billedQuantity": "900",
+            "stepSize": "60",
+            "unitPrice": "2",
+            "vatPercent": "19",
+            "netAmount": "0.5",
+            "grossAmount": "0.595"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 1,
+            "dimension": "ENERGY",
+            "rawQuantity": "20000",
+            "billedQuantity": "20000",
+            "stepSize": "1",
+            "unitPrice": "0.4",
+            "vatPercent": "19",
+            "netAmount": "8",
+            "grossAmount": "9.52"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-reservation-expires",
+      "description": "An expired reservation (mode reservationExpires): only elements with reservation RESERVATION_EXPIRES match.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T10:00:00.000Z\",\"mode\":\"reservationExpires\",\"startTimestamp\":\"2026-10-17T09:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":3.00,\"type\":\"FLAT\",\"vat\":19}],\"restrictions\":{\"reservation\":\"RESERVATION_EXPIRES\"}},{\"priceComponents\":[{\"price\":1.00,\"type\":\"FLAT\",\"vat\":19},{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "0",
+        "chargingDurationSeconds": "0",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "3",
+        "subtotalIncludingVAT": "3.57",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "3.00",
+        "totalIncludingVAT": "3.57",
+        "totalVAT": "0.57",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "FLAT",
+            "rawQuantity": "1",
+            "billedQuantity": "1",
+            "unitPrice": "3",
+            "vatPercent": "19",
+            "netAmount": "3",
+            "grossAmount": "3.57"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-max-and-min-current-dimensions",
+      "description": "Two periods with currentA 16 A and 29 A: MAX_CURRENT bills peak 29 A (quantized to 30 A), MIN_CURRENT bills minimum 16 A (quantized to 20 A).",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"currentA\":16,\"endTimestamp\":\"2026-10-17T10:30:00.000Z\",\"energyKWh\":5.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"},{\"currentA\":29,\"endTimestamp\":\"2026-10-17T11:00:00.000Z\",\"energyKWh\":9.000,\"startTimestamp\":\"2026-10-17T10:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.30,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":0.10,\"stepSize\":5,\"type\":\"MAX_CURRENT\",\"vat\":19},{\"price\":0.05,\"stepSize\":5,\"type\":\"MIN_CURRENT\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "14",
+        "chargingDurationSeconds": "3600",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "8.2",
+        "subtotalIncludingVAT": "9.758",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "8.20",
+        "totalIncludingVAT": "9.76",
+        "totalVAT": "1.56",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "14000",
+            "billedQuantity": "14000",
+            "stepSize": "1",
+            "unitPrice": "0.3",
+            "vatPercent": "19",
+            "netAmount": "4.2",
+            "grossAmount": "4.998"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "MAX_CURRENT",
+            "rawQuantity": "29",
+            "billedQuantity": "30",
+            "stepSize": "5",
+            "unitPrice": "0.1",
+            "vatPercent": "19",
+            "netAmount": "3",
+            "grossAmount": "3.57"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "MIN_CURRENT",
+            "rawQuantity": "16",
+            "billedQuantity": "20",
+            "stepSize": "5",
+            "unitPrice": "0.05",
+            "vatPercent": "19",
+            "netAmount": "1",
+            "grossAmount": "1.19"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-price-statement-elements-override",
+      "description": "priceStatementElements replace static tariff.elements (0.29 EUR/kWh dynamic rate instead of 0.59 EUR/kWh static rate) while preserving currency.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T10:30:00.000Z\",\"energyKWh\":20.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"priceStatementElements\":[{\"priceComponents\":[{\"price\":0.29,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.59,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "20",
+        "chargingDurationSeconds": "1800",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "5.8",
+        "subtotalIncludingVAT": "6.902",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "5.80",
+        "totalIncludingVAT": "6.90",
+        "totalVAT": "1.10",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "20000",
+            "billedQuantity": "20000",
+            "stepSize": "1",
+            "unitPrice": "0.29",
+            "vatPercent": "19",
+            "netAmount": "5.8",
+            "grossAmount": "6.902"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-offer-partial-session-dimension-discount",
+      "description": "Offer with 20% discount on ENERGY starting at 18:00Z: 10 kWh before 18:00Z at 0.50 EUR/kWh (source tariff), 20 kWh from 18:00Z on at 0.40 EUR/kWh (source offer), FLAT (1.00 EUR) untouched by ENERGY-only discount and billed once.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"offer\":{\"@id\":\"evening-20-off-energy\",\"chargingStationOperatorIds\":[\"DE*GEF\"],\"created\":\"2026-01-01T00:00:00.000Z\",\"discount\":{\"dimensions\":[\"ENERGY\"],\"percent\":20},\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"name\":{\"en\":\"evening-20-off-energy\"},\"notBefore\":\"2026-10-17T18:00:00.000Z\"},\"periods\":[{\"endTimestamp\":\"2026-10-17T18:00:00.000Z\",\"energyKWh\":10.000,\"startTimestamp\":\"2026-10-17T17:30:00.000Z\"},{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":20.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":1.00,\"type\":\"FLAT\",\"vat\":19},{\"price\":0.50,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "30",
+        "chargingDurationSeconds": "5400",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "14",
+        "subtotalIncludingVAT": "16.66",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "14.00",
+        "totalIncludingVAT": "16.66",
+        "totalVAT": "2.66",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "10000",
+            "billedQuantity": "10000",
+            "stepSize": "1",
+            "unitPrice": "0.5",
+            "vatPercent": "19",
+            "netAmount": "5",
+            "grossAmount": "5.95"
+          },
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "FLAT",
+            "rawQuantity": "1",
+            "billedQuantity": "1",
+            "unitPrice": "1",
+            "vatPercent": "19",
+            "netAmount": "1",
+            "grossAmount": "1.19"
+          },
+          {
+            "source": "offer",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "20000",
+            "billedQuantity": "20000",
+            "stepSize": "1",
+            "unitPrice": "0.4",
+            "vatPercent": "19",
+            "netAmount": "8",
+            "grossAmount": "9.52"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-offer-own-charging-tariff-without-base",
+      "description": "EMSP offer carrying its own chargingTariff (0.39 EUR/kWh, 19% VAT) covering the entire session without a base tariff.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"offer\":{\"@id\":\"emp-flat-rate\",\"chargingStationOperatorIds\":[\"DE*GEF\"],\"chargingTariff\":{\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.39,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}]},\"created\":\"2026-01-01T00:00:00.000Z\",\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"name\":{\"en\":\"emp-flat-rate\"},\"notAfter\":\"2026-10-18T00:00:00.000Z\",\"notBefore\":\"2026-10-17T00:00:00.000Z\"},\"periods\":[{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":25.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}]}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "25",
+        "chargingDurationSeconds": "3600",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "9.75",
+        "subtotalIncludingVAT": "11.6025",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "9.75",
+        "totalIncludingVAT": "11.60",
+        "totalVAT": "1.85",
+        "lines": [
+          {
+            "source": "offer",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "25000",
+            "billedQuantity": "25000",
+            "stepSize": "1",
+            "unitPrice": "0.39",
+            "vatPercent": "19",
+            "netAmount": "9.75",
+            "grossAmount": "11.6025"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-offer-whole-discount-scales-min-price",
+      "description": "Offer with 25% discount across all dimensions (dimensions omitted) covering the whole session scales minPrice (4.00 net / 4.76 gross -> 3.00 net / 3.57 gross).",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"offer\":{\"@id\":\"all-25-off\",\"chargingStationOperatorIds\":[\"DE*GEF\"],\"created\":\"2026-01-01T00:00:00.000Z\",\"discount\":{\"percent\":25},\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"name\":{\"en\":\"all-25-off\"}},\"periods\":[{\"endTimestamp\":\"2026-10-17T10:10:00.000Z\",\"energyKWh\":2.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"minPrice\":{\"excludingVAT\":4.00,\"includingVAT\":4.76}}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "2",
+        "chargingDurationSeconds": "600",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "0.6",
+        "subtotalIncludingVAT": "0.714",
+        "minPriceApplied": true,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "3.00",
+        "totalIncludingVAT": "3.57",
+        "totalVAT": "0.57",
+        "lines": [
+          {
+            "source": "offer",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "2000",
+            "billedQuantity": "2000",
+            "stepSize": "1",
+            "unitPrice": "0.3",
+            "vatPercent": "19",
+            "netAmount": "0.6",
+            "grossAmount": "0.714"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-max-price-clamping",
+      "description": "Large session (100 kWh at 0.50 EUR/kWh = 50.00 net / 59.50 gross) clamped to maxPrice (30.00 net / 35.70 gross).",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T11:00:00.000Z\",\"energyKWh\":100.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.50,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"maxPrice\":{\"excludingVAT\":30.00,\"includingVAT\":35.70}}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "100",
+        "chargingDurationSeconds": "3600",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "50",
+        "subtotalIncludingVAT": "59.5",
+        "minPriceApplied": false,
+        "maxPriceApplied": true,
+        "totalExcludingVAT": "30.00",
+        "totalIncludingVAT": "35.70",
+        "totalVAT": "5.70",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "100000",
+            "billedQuantity": "100000",
+            "stepSize": "1",
+            "unitPrice": "0.5",
+            "vatPercent": "19",
+            "netAmount": "50",
+            "grossAmount": "59.5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-unknown-vat-omits-gross-totals",
+      "description": "When a billed price component omits vat, totalExcludingVAT is calculated and totalIncludingVAT / totalVAT are omitted.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T10:30:00.000Z\",\"energyKWh\":12.500,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\"}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "EUR",
+        "totalEnergyKWh": "12.5",
+        "chargingDurationSeconds": "1800",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "5",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "5.00",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "12500",
+            "billedQuantity": "12500",
+            "stepSize": "1",
+            "unitPrice": "0.4",
+            "netAmount": "5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-jpy-zero-minor-digits-half-away-from-zero",
+      "description": "JPY (0 minor-unit digits): 2.51 kWh at 50 JPY/kWh = 125.5 JPY -> rounded half away from zero to 126 JPY.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T10:30:00.000Z\",\"energyKWh\":2.510,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"JPY\",\"elements\":[{\"priceComponents\":[{\"price\":50,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":0}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "JPY",
+        "totalEnergyKWh": "2.51",
+        "chargingDurationSeconds": "1800",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "125.5",
+        "subtotalIncludingVAT": "125.5",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "126",
+        "totalIncludingVAT": "126",
+        "totalVAT": "0",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "2510",
+            "billedQuantity": "2510",
+            "stepSize": "1",
+            "unitPrice": "50",
+            "vatPercent": "0",
+            "netAmount": "125.5",
+            "grossAmount": "125.5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-bhd-three-minor-digits-half-away-from-zero",
+      "description": "BHD (3 minor-unit digits): 10.01 kWh at 0.05 BHD/kWh = 0.5005 BHD -> rounded half away from zero to 0.501 BHD.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "accepted",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T10:30:00.000Z\",\"energyKWh\":10.010,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"BHD\",\"elements\":[{\"priceComponents\":[{\"price\":0.05,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":0}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "result": {
+        "currency": "BHD",
+        "totalEnergyKWh": "10.01",
+        "chargingDurationSeconds": "1800",
+        "parkingDurationSeconds": "0",
+        "reservationDurationSeconds": "0",
+        "subtotalExcludingVAT": "0.5005",
+        "subtotalIncludingVAT": "0.5005",
+        "minPriceApplied": false,
+        "maxPriceApplied": false,
+        "totalExcludingVAT": "0.501",
+        "totalIncludingVAT": "0.501",
+        "totalVAT": "0.000",
+        "lines": [
+          {
+            "source": "tariff",
+            "elementIndex": 0,
+            "dimension": "ENERGY",
+            "rawQuantity": "10010",
+            "billedQuantity": "10010",
+            "stepSize": "1",
+            "unitPrice": "0.05",
+            "vatPercent": "0",
+            "netAmount": "0.5005",
+            "grossAmount": "0.5005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tariff-refused-ambiguous-energy-across-time",
+      "description": "Single 30 kWh period (17:30-19:00Z) crossing the 20:00 Europe/Berlin (18:00Z) day/night ENERGY rate change without an intermediate meter reading.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "ambiguous energy distribution across a time or offer boundary; an intermediate meter reading is required!",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":30.000,\"startTimestamp\":\"2026-10-17T17:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"endTime\":\"06:00\",\"startTime\":\"20:00\"}},{\"priceComponents\":[{\"price\":0.55,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}",
+      "control": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T18:00:00.000Z\",\"energyKWh\":12.000,\"startTimestamp\":\"2026-10-17T17:30:00.000Z\"},{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":18.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"endTime\":\"06:00\",\"startTime\":\"20:00\"}},{\"priceComponents\":[{\"price\":0.55,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}"
+    },
+    {
+      "id": "tariff-refused-ambiguous-time-across-energy",
+      "description": "Single 35 kWh, 1 h period where TIME starts only above 20 kWh (minEnergy 20000 Wh) without an intermediate meter reading telling when 20 kWh was reached.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "ambiguous time distribution across an energy threshold; an intermediate meter reading is required!",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T11:00:00.000Z\",\"energyKWh\":35.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":3.00,\"stepSize\":60,\"type\":\"TIME\",\"vat\":19}],\"restrictions\":{\"minEnergy\":20000}},{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "control": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T11:00:00.000Z\",\"energyKWh\":35.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"maxEnergy\":20000}},{\"priceComponents\":[{\"price\":0.50,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"minEnergy\":20000}},{\"priceComponents\":[{\"price\":1.00,\"type\":\"FLAT\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}"
+    },
+    {
+      "id": "tariff-refused-missing-power",
+      "description": "Tariff element has minPower 100000 W while period omits powerW.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "missing 'powerW' required to evaluate power restrictions!",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T12:15:00.000Z\",\"energyKWh\":30.000,\"startTimestamp\":\"2026-10-17T12:00:00.000Z\"},{\"endTimestamp\":\"2026-10-17T12:30:00.000Z\",\"energyKWh\":10.000,\"powerW\":45000,\"startTimestamp\":\"2026-10-17T12:15:00.000Z\"},{\"endTimestamp\":\"2026-10-17T13:00:05.000Z\",\"energyKWh\":0,\"mode\":\"parking\",\"powerW\":0,\"startTimestamp\":\"2026-10-17T12:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.65,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"minPower\":100000}},{\"priceComponents\":[{\"price\":0.45,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":6.00,\"stepSize\":60,\"type\":\"PARKING_TIME\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "control": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T12:15:00.000Z\",\"energyKWh\":30.000,\"powerW\":150000,\"startTimestamp\":\"2026-10-17T12:00:00.000Z\"},{\"endTimestamp\":\"2026-10-17T12:30:00.000Z\",\"energyKWh\":10.000,\"powerW\":45000,\"startTimestamp\":\"2026-10-17T12:15:00.000Z\"},{\"endTimestamp\":\"2026-10-17T13:00:05.000Z\",\"energyKWh\":0,\"mode\":\"parking\",\"powerW\":0,\"startTimestamp\":\"2026-10-17T12:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.65,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"minPower\":100000}},{\"priceComponents\":[{\"price\":0.45,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":6.00,\"stepSize\":60,\"type\":\"PARKING_TIME\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}"
+    },
+    {
+      "id": "tariff-refused-missing-current-for-dimension",
+      "description": "Tariff element bills MAX_CURRENT while period omits currentA.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "missing 'currentA' required to bill a MAX_CURRENT price component!",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T10:30:00.000Z\",\"energyKWh\":5.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"},{\"currentA\":29,\"endTimestamp\":\"2026-10-17T11:00:00.000Z\",\"energyKWh\":9.000,\"startTimestamp\":\"2026-10-17T10:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.30,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":0.10,\"stepSize\":5,\"type\":\"MAX_CURRENT\",\"vat\":19},{\"price\":0.05,\"stepSize\":5,\"type\":\"MIN_CURRENT\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "control": "{\"periods\":[{\"currentA\":16,\"endTimestamp\":\"2026-10-17T10:30:00.000Z\",\"energyKWh\":5.000,\"startTimestamp\":\"2026-10-17T10:00:00.000Z\"},{\"currentA\":29,\"endTimestamp\":\"2026-10-17T11:00:00.000Z\",\"energyKWh\":9.000,\"startTimestamp\":\"2026-10-17T10:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.30,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":0.10,\"stepSize\":5,\"type\":\"MAX_CURRENT\",\"vat\":19},{\"price\":0.05,\"stepSize\":5,\"type\":\"MIN_CURRENT\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}"
+    },
+    {
+      "id": "tariff-refused-invalid-timezone",
+      "description": "Request names CET instead of an IANA region time zone.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "The time zone 'CET' is no time zone of a region of the IANA time zone database this reader knows!",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T18:00:00.000Z\",\"energyKWh\":12.000,\"startTimestamp\":\"2026-10-17T17:30:00.000Z\"},{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":18.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"endTime\":\"06:00\",\"startTime\":\"20:00\"}},{\"priceComponents\":[{\"price\":0.55,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"CET\"}",
+      "control": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T18:00:00.000Z\",\"energyKWh\":12.000,\"startTimestamp\":\"2026-10-17T17:30:00.000Z\"},{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":18.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"endTime\":\"06:00\",\"startTime\":\"20:00\"}},{\"priceComponents\":[{\"price\":0.55,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}"
+    },
+    {
+      "id": "tariff-refused-after-tariff-valid-until",
+      "description": "Session starts at tariff.validUntil (exclusive).",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "is not before the tariff's validUntil",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T12:30:00.000Z\",\"energyKWh\":10.000,\"startTimestamp\":\"2026-10-17T12:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"validUntil\":\"2026-10-17T12:00:00.000Z\"}}",
+      "control": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T12:00:00.000Z\",\"energyKWh\":10.000,\"startTimestamp\":\"2026-10-17T11:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.40,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"validUntil\":\"2026-10-17T12:00:00.000Z\"}}"
+    },
+    {
+      "id": "tariff-refused-partial-offer-without-base-tariff",
+      "description": "Offer with its own chargingTariff ends mid-session (notAfter 18:30Z) and no base tariff was supplied for 18:30-19:00Z.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "does not apply throughout the session and no base tariff was given!",
+      "request": "{\"offer\":{\"@id\":\"emp-flat-rate\",\"chargingStationOperatorIds\":[\"DE*GEF\"],\"chargingTariff\":{\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.39,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}]},\"created\":\"2026-01-01T00:00:00.000Z\",\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"name\":{\"en\":\"emp-flat-rate\"},\"notAfter\":\"2026-10-17T18:30:00.000Z\",\"notBefore\":\"2026-10-17T00:00:00.000Z\"},\"periods\":[{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":25.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}]}",
+      "control": "{\"offer\":{\"@id\":\"emp-flat-rate\",\"chargingStationOperatorIds\":[\"DE*GEF\"],\"chargingTariff\":{\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.39,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}]},\"created\":\"2026-01-01T00:00:00.000Z\",\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"name\":{\"en\":\"emp-flat-rate\"},\"notAfter\":\"2026-10-18T00:00:00.000Z\",\"notBefore\":\"2026-10-17T00:00:00.000Z\"},\"periods\":[{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":25.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}]}"
+    },
+    {
+      "id": "tariff-refused-offer-currency-mismatch",
+      "description": "Base tariff currency is EUR while offer.chargingTariff currency is CHF.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "The currency 'CHF' of the offer's chargingTariff does not match the currency 'EUR' of the base tariff!",
+      "request": "{\"offer\":{\"@id\":\"emp-chf\",\"chargingStationOperatorIds\":[\"DE*GEF\"],\"chargingTariff\":{\"currency\":\"CHF\",\"elements\":[{\"priceComponents\":[{\"price\":0.39,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":8}]}]},\"created\":\"2026-01-01T00:00:00.000Z\",\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"name\":{\"en\":\"emp-chf\"}},\"periods\":[{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":25.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.50,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "control": "{\"offer\":{\"@id\":\"emp-flat-rate\",\"chargingStationOperatorIds\":[\"DE*GEF\"],\"chargingTariff\":{\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.39,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}]},\"created\":\"2026-01-01T00:00:00.000Z\",\"lastChange\":\"2026-01-01T00:00:00.000Z\",\"name\":{\"en\":\"emp-flat-rate\"},\"notAfter\":\"2026-10-18T00:00:00.000Z\",\"notBefore\":\"2026-10-17T00:00:00.000Z\"},\"periods\":[{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":25.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}]}"
+    },
+    {
+      "id": "tariff-refused-non-contiguous-periods",
+      "description": "Two charging periods separated by a 1-second gap.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "contiguous charging and parking periods must match endTimestamp to next startTimestamp!",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T17:59:59.000Z\",\"energyKWh\":12.000,\"startTimestamp\":\"2026-10-17T17:30:00.000Z\"},{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":18.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"endTime\":\"06:00\",\"startTime\":\"20:00\"}},{\"priceComponents\":[{\"price\":0.55,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}",
+      "control": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T18:00:00.000Z\",\"energyKWh\":12.000,\"startTimestamp\":\"2026-10-17T17:30:00.000Z\"},{\"endTimestamp\":\"2026-10-17T19:00:00.000Z\",\"energyKWh\":18.000,\"startTimestamp\":\"2026-10-17T18:00:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.35,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"endTime\":\"06:00\",\"startTime\":\"20:00\"}},{\"priceComponents\":[{\"price\":0.55,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"},\"timeZone\":\"Europe/Berlin\"}"
+    },
+    {
+      "id": "tariff-refused-parking-with-energy",
+      "description": "A period of mode parking carries positive energyKWh.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
+      "expected": "refused",
+      "reason": "energyKWh must be 0 when mode is 'parking'!",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T12:15:00.000Z\",\"energyKWh\":30.000,\"powerW\":150000,\"startTimestamp\":\"2026-10-17T12:00:00.000Z\"},{\"endTimestamp\":\"2026-10-17T12:30:00.000Z\",\"energyKWh\":10.000,\"powerW\":45000,\"startTimestamp\":\"2026-10-17T12:15:00.000Z\"},{\"endTimestamp\":\"2026-10-17T13:00:05.000Z\",\"energyKWh\":0.500,\"mode\":\"parking\",\"powerW\":0,\"startTimestamp\":\"2026-10-17T12:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.65,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"minPower\":100000}},{\"priceComponents\":[{\"price\":0.45,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":6.00,\"stepSize\":60,\"type\":\"PARKING_TIME\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "control": "{\"periods\":[{\"endTimestamp\":\"2026-10-17T12:15:00.000Z\",\"energyKWh\":30.000,\"powerW\":150000,\"startTimestamp\":\"2026-10-17T12:00:00.000Z\"},{\"endTimestamp\":\"2026-10-17T12:30:00.000Z\",\"energyKWh\":10.000,\"powerW\":45000,\"startTimestamp\":\"2026-10-17T12:15:00.000Z\"},{\"endTimestamp\":\"2026-10-17T13:00:05.000Z\",\"energyKWh\":0,\"mode\":\"parking\",\"powerW\":0,\"startTimestamp\":\"2026-10-17T12:30:00.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T1\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.65,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19}],\"restrictions\":{\"minPower\":100000}},{\"priceComponents\":[{\"price\":0.45,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":19},{\"price\":6.00,\"stepSize\":60,\"type\":\"PARKING_TIME\",\"vat\":19}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}"
+    }
+  ]
+}
