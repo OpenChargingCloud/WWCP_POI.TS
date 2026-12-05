@@ -281,7 +281,55 @@ export interface QIDigitalVector extends Vector, QIDigitalCase {
     readonly reason?:   string;
 }
 
-export const qiDigital = load('poi-qidigital.json') as { readonly run: string, readonly at: string, readonly vectors: readonly QIDigitalVector[] };
+export interface QIDigitalBundlePolicyCase {
+    readonly requireTypeExamination?:                  boolean;
+    readonly requireQualitySystemApproval?:            boolean;
+    readonly requireDeclarationOfConformity?:          boolean;
+    readonly requireCalibrationCertificate?:           boolean;
+    readonly requireCompleteDeclarationCertificates?:  boolean;
+    readonly requirePassingCalibration?:               boolean;
+    readonly requireNotDueForRecalibration?:           boolean;
+    readonly revokedKeyIds?:                           readonly string[];
+}
+
+export interface QIDigitalBundleResult {
+    readonly trustSource:      string;
+    readonly complianceLevel:  string;
+    readonly targetItemType?:  string;
+    readonly targetItemId?:    string;
+    readonly validUntil?:      string;
+    readonly documentIds:      readonly string[];
+    readonly requiredBodyIds:  readonly string[];
+}
+
+export interface QIDigitalBundleCase {
+    readonly documents:                   readonly QIDigitalDocumentRef[];
+    readonly network?:                    DocumentRef & { readonly patch: readonly PatchOperation[] };
+    readonly trustAnchor?:                string;
+    readonly stationProof?:               string;
+    readonly at:                          string;
+    readonly chargingStationOperatorId?:  string;
+    readonly chargingStationId?:          string;
+    readonly evseId?:                     string;
+    readonly meterSource?:                'evse-meter' | 'station-meter' | 'charging-station';
+    readonly meterId?:                    string;
+    readonly policy?:                     QIDigitalBundlePolicyCase;
+}
+
+export interface QIDigitalBundleVector extends Vector, QIDigitalBundleCase {
+    readonly basis:     string;
+    readonly expected:  'accepted' | 'refused';
+    readonly result?:   QIDigitalBundleResult;
+    readonly control?:  QIDigitalBundleCase;
+    readonly reason?:   string;
+}
+
+export const qiDigital = load('poi-qidigital.json') as {
+    readonly run:      string;
+    readonly at:       string;
+    readonly vectors:  readonly QIDigitalVector[];
+    readonly bundles:  readonly QIDigitalBundleVector[];
+};
 
 /** A QI-Digital document of a vector, read as POI reads JSON. */
 export const qiDigitalDocument = (ref: QIDigitalDocumentRef): JSONValue =>

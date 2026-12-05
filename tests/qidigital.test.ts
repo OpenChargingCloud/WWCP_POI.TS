@@ -14,6 +14,12 @@ import { DigitalCalibrationCertificate } from '../src/qidigital/calibrationCerti
 import { DigitalCertificateOfConformity, approvesQualitySystem } from '../src/qidigital/certificateOfConformity.ts';
 import { DigitalDeclarationOfConformity } from '../src/qidigital/declarationOfConformity.ts';
 import { QIDigitalItem, QIDigitalManufacturer, QIDigitalModel, QIDigitalQuantity } from '../src/qidigital/parts.ts';
+import { POIClient, parseQIDigitalDocument, qiDigitalBodyIds, verifyQIDigitalBundle } from '../src/index.ts';
+import { etagToJSON } from '../src/etags.ts';
+import { auditPath, leafHash } from '../src/merkle.ts';
+import { skeleton, type TreeNodeKind } from '../src/network/tree.ts';
+import { PROOF_CONTEXT } from '../src/proofs/stationProof.ts';
+import { TrustAnchor } from '../src/proofs/trustAnchor.ts';
 
 
 // The QI-Digital documents of WWCP_POI (QIDigitalTests.cs, example A14), a proof of concept: the papers of the meter of
@@ -664,6 +670,274 @@ describe('QI-Digital: the parts', () => {
         expect(QIDigitalQuantity.parse({ value: 1, unit: '\\percent' }).isWithinTolerance).toBeUndefined();
 
         expect(calibration({ measurementResults: [ { name: { en: 'M' }, results: [ loadPoint('Imax', '63', '-0.95', '1.0', 'Fail') ] } ] }).passes).toBe(false);
+
+    });
+
+});
+
+
+describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigital (14.10)', () => {
+
+    const published = RoamingNetwork.parse(readJSON('published/QA.json'));
+    const docs      = (): JSONObject[] => [
+        readJSON('published/PTB-DE-26-M-PTB-0108.json') as JSONObject,
+        readJSON('published/PTB-DE-26-QS-PTB-0042.json') as JSONObject,
+        readJSON('published/SAALE-DoC-SM-3-2026-01.json') as JSONObject,
+        readJSON('published/EM-LAB-DCC-2026-0815.json') as JSONObject,
+    ];
+
+    const partial = (entities: readonly JSONObject[], kind: TreeNodeKind, indices: readonly number[]): JSONObject => {
+        const hashes = entities.map(entity => leafHash('sha256', canonicalJSONBytes(skeleton(entity, kind, 'sha256'))));
+        return {
+            '@size': entities.length,
+            '@leaves': [ ...indices ].sort((a, b) => a - b).map(index => ({
+                '@index': index,
+                '@auditPath': auditPath('sha256', hashes, index).map(bytes => Buffer.from(bytes).toString('hex')),
+                '@entity': skeleton(defined(entities[index]), kind, 'sha256'),
+            })),
+        };
+    };
+
+    const makeS2StationProof = (includeBodyIds: readonly string[]): { anchor: TrustAnchor, proof: JSONObject } => {
+        const netJSON   = clone(readJSON('published/QA.json') as JSONObject);
+        delete netJSON['eTags'];
+
+        const alphaId   = SAALE_MODELS;
+        const betaId    = FOREIGN;
+        const alphaSign = PTB_PARTY;
+        const betaSign  = LAB_CERTIFICATES;
+        const idKeys    = [ { '@id': alphaId.id, key: alphaId.cose, holder: 'Alpha' }, { '@id': betaId.id, key: betaId.cose, holder: 'Beta' } ].sort(byId);
+
+        const stmtFields: JSONObject = {
+            roamingNetworkId: 'QA',
+            roamingNetworkOperatorId: 'OCC',
+            identityKeys: idKeys,
+            minConsensus: 2,
+            signedAt: '2026-10-20T00:00:00.000Z',
+            validUntil: '2026-12-20T00:00:00.000Z',
+        };
+        const signObj = (signer: Key, ctx: string, fields: JSONObject): JSONObject => ({
+            algorithm: 'Ed25519',
+            keyId: signer.id,
+            value: signedBy(signer.seed, canonicalJSONBytes({ '@context': ctx, algorithm: 'Ed25519', keyId: signer.id, ...fields })),
+        });
+        const keyStatement: JSONObject = {
+            ...stmtFields,
+            signatures: [ alphaId, betaId ].map(s => signObj(s, 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/keyStatement/v3', stmtFields)),
+        };
+        const certOf = (sk: Key, ik: Key, holder: string): JSONObject => {
+            const fields: JSONObject = {
+                roamingNetworkOperatorId: 'OCC',
+                signedAt: '2026-10-20T00:00:00.000Z',
+                signingKey: { '@id': sk.id, key: sk.cose, notAfter: '2027-10-20T00:00:00.000Z', holder, usages: [ 'party' ] },
+            };
+            return { ...fields, ...signObj(ik, 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/signingKeyCertificate/v2', fields) };
+        };
+
+        netJSON['operator'] = {
+            '@id': 'OCC',
+            name: { en: 'Open Charging Cloud' },
+            minConsensus: 2,
+            keyStatement,
+            signingKeyCertificates: [ certOf(alphaSign, alphaId, 'Alpha'), certOf(betaSign, betaId, 'Beta') ]
+                                        .sort((a, b) => asText((a['signingKey'] as JSONObject)['@id']) < asText((b['signingKey'] as JSONObject)['@id']) ? -1 : 1),
+            identityKeys: idKeys,
+            created: '2026-10-01T00:00:00.000Z',
+            lastChange: '2026-10-20T00:00:00.000Z',
+        };
+
+        const net       = RoamingNetwork.parse(netJSON);
+        const eff       = net.effectiveContent;
+        const rootSkel  = skeleton(eff, 'roamingNetwork', 'sha256');
+        const operators = eff['chargingStationOperators'] as JSONObject[];
+        const op0       = defined(operators[0]);
+        const pools     = op0['chargingPools'] as JSONObject[];
+        const p2Index   = pools.findIndex(p => (p['chargingStations'] as JSONObject[]).some(s => s['@id'] === 'DE*GEF*S2'));
+        const p2        = defined(pools[p2Index]);
+        const stations  = p2['chargingStations'] as JSONObject[];
+        const s2Index   = stations.findIndex(s => s['@id'] === 'DE*GEF*S2');
+        const s2        = defined(stations[s2Index]);
+
+        const poolSkel  = skeleton(p2, 'chargingPool', 'sha256');
+        poolSkel['chargingStations'] = {
+            '@size': stations.length,
+            '@leaves': [ {
+                '@index': s2Index,
+                '@auditPath': auditPath('sha256', stations.map(st => leafHash('sha256', canonicalJSONBytes(skeleton(st, 'chargingStation', 'sha256')))), s2Index)
+                                  .map(b => Buffer.from(b).toString('hex')),
+                '@entity': s2,
+            } ],
+        };
+
+        const tariffs   = op0['chargingTariffs'] as JSONObject[];
+        const tAcIndex  = tariffs.findIndex(t => t['@id'] === 'DE*GEF*T_AC');
+        const opSkel    = skeleton(op0, 'chargingStationOperator', 'sha256');
+        opSkel['chargingPools'] = {
+            '@size': pools.length,
+            '@leaves': [ {
+                '@index': p2Index,
+                '@auditPath': auditPath('sha256', pools.map(pl => leafHash('sha256', canonicalJSONBytes(skeleton(pl, 'chargingPool', 'sha256')))), p2Index)
+                                  .map(b => Buffer.from(b).toString('hex')),
+                '@entity': poolSkel,
+            } ],
+        };
+        opSkel['chargingTariffs'] = partial(tariffs, 'leaf', [ tAcIndex ]);
+
+        rootSkel['chargingStationOperators'] = {
+            '@size': operators.length,
+            '@leaves': [ {
+                '@index': 0,
+                '@auditPath': auditPath('sha256', operators.map(o => leafHash('sha256', canonicalJSONBytes(skeleton(o, 'chargingStationOperator', 'sha256')))), 0)
+                                  .map(b => Buffer.from(b).toString('hex')),
+                '@entity': opSkel,
+            } ],
+        };
+
+        const csMakers  = eff['chargingStationManufacturers'] as JSONObject[];
+        const gdIndex   = csMakers.findIndex(m => m['@id'] === 'GraphDefined');
+        const gd        = defined(csMakers[gdIndex]);
+        const gdModels  = gd['chargingStationModels'] as JSONObject[];
+        const ac44Index = gdModels.findIndex(m => m['@id'] === 'GD-AC44');
+        const gdSkel    = skeleton(gd, 'chargingStationManufacturer', 'sha256');
+        gdSkel['chargingStationModels'] = partial(gdModels, 'leaf', [ ac44Index ]);
+        rootSkel['chargingStationManufacturers'] = {
+            '@size': csMakers.length,
+            '@leaves': [ {
+                '@index': gdIndex,
+                '@auditPath': auditPath('sha256', csMakers.map(m => leafHash('sha256', canonicalJSONBytes(skeleton(m, 'chargingStationManufacturer', 'sha256')))), gdIndex)
+                                  .map(b => Buffer.from(b).toString('hex')),
+                '@entity': gdSkel,
+            } ],
+        };
+
+        const emMakers   = eff['energyMeterManufacturers'] as JSONObject[];
+        const saaleIndex = emMakers.findIndex(m => m['@id'] === 'SAALE');
+        const saale      = defined(emMakers[saaleIndex]);
+        const emModels   = saale['energyMeterModels'] as JSONObject[];
+        const sm3Index   = emModels.findIndex(m => m['@id'] === 'SM-3');
+        const saaleSkel  = skeleton(saale, 'energyMeterManufacturer', 'sha256');
+        saaleSkel['energyMeterModels'] = partial(emModels, 'leaf', [ sm3Index ]);
+        rootSkel['energyMeterManufacturers'] = {
+            '@size': emMakers.length,
+            '@leaves': [ {
+                '@index': saaleIndex,
+                '@auditPath': auditPath('sha256', emMakers.map(m => leafHash('sha256', canonicalJSONBytes(skeleton(m, 'energyMeterManufacturer', 'sha256')))), saaleIndex)
+                                  .map(b => Buffer.from(b).toString('hex')),
+                '@entity': saaleSkel,
+            } ],
+        };
+
+        const bodies      = eff['conformityAssessmentBodies'] as JSONObject[];
+        const bodyIndices = includeBodyIds.map(id => bodies.findIndex(b => b['@id'] === id)).filter(i => i >= 0);
+        if (bodyIndices.length > 0)
+            rootSkel['conformityAssessmentBodies'] = partial(bodies, 'conformityAssessmentBody', bodyIndices);
+
+        const eTag     = net.effectiveTreeETag('sha256');
+        const commitId = createHash('sha256').update('s2-proof-commit').digest('hex');
+        const attestOf = (sk: Key): JSONObject => {
+            const fields: JSONObject = {
+                roamingNetworkId: 'QA',
+                commitId,
+                revision: 12,
+                eTag: etagToJSON(eTag),
+                role: 'roamingNetworkOperator',
+                signedAt: '2026-11-27T01:20:00.000Z',
+                validUntil: '2026-11-27T01:35:00.000Z',
+            };
+            return { ...fields, ...signObj(sk, 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/attestation/v1', fields) };
+        };
+
+        const anchor = TrustAnchor.fromJSON({
+            '@id': 'QA',
+            '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2',
+            urls: [ 'https://hub.example/poi/RNs/QA' ],
+            keys: idKeys.map(k => asText(k['@id'])),
+            minConsensus: 2,
+        });
+
+        return {
+            anchor,
+            proof: {
+                '@context': PROOF_CONTEXT,
+                hashAlgorithm: 'sha256',
+                commitId,
+                revision: 12,
+                roamingNetwork: rootSkel,
+                attestations: [ attestOf(alphaSign), attestOf(betaSign) ],
+            },
+        };
+    };
+
+    it('extracts body IDs, parses polymorphically, and verifies full bundles against QA and station proofs', async () => {
+
+        const allDocs = docs();
+        expect(qiDigitalBodyIds(allDocs)).toEqual([ 'EM-LAB', 'PTB' ]);
+        expect(allDocs.map(d => parseQIDigitalDocument(d).kind)).toEqual([
+            'certificateOfConformity',
+            'certificateOfConformity',
+            'declarationOfConformity',
+            'calibrationCertificate',
+        ]);
+
+        const netBundle = verifyQIDigitalBundle({
+            network: published,
+            documents: allDocs,
+            at: AT,
+            evseId: 'DE*GEF*E2*1',
+            policy: {
+                requireTypeExamination: true,
+                requireQualitySystemApproval: true,
+                requireDeclarationOfConformity: true,
+                requireCalibrationCertificate: true,
+            },
+        });
+        expect(netBundle.trustSource).toBe('roaming-network');
+        expect(netBundle.complianceLevel).toBe('full-metrological-chain');
+        expect(netBundle.targetItem?.id).toBe('DE*GEF*M2*1');
+        expect(netBundle.documents).toHaveLength(4);
+
+        const withoutBodies = makeS2StationProof([]);
+        expect(() => verifyQIDigitalBundle({
+            trust: withoutBodies.anchor,
+            stationProof: withoutBodies.proof,
+            documents: allDocs,
+            at: AT,
+            evseId: 'DE*GEF*E2*1',
+        })).toThrow("The conformity assessment body 'PTB'");
+
+        const withBodies  = makeS2StationProof([ 'EM-LAB', 'PTB' ]);
+        const proofBundle = verifyQIDigitalBundle({
+            trust: withBodies.anchor,
+            stationProof: withBodies.proof,
+            documents: allDocs,
+            at: AT,
+            evseId: 'DE*GEF*E2*1',
+        });
+        expect(proofBundle.trustSource).toBe('station-proof');
+        expect(proofBundle.complianceLevel).toBe('full-metrological-chain');
+        expect(proofBundle.validUntil).toBe(Date.parse('2026-11-27T01:35:00.000Z'));
+
+        // POIClient.qiDigital requests ?conformityAssessmentBodyIds=EM-LAB%2CPTB automatically
+        const requestedUrls: string[] = [];
+        const client = new POIClient(withBodies.anchor, {
+            fetch: async (url: string): Promise<{ ok: boolean, status: number, text(): Promise<string> }> => {
+                await Promise.resolve();
+                requestedUrls.push(url);
+                return {
+                    ok: true,
+                    status: 200,
+                    text: async (): Promise<string> => {
+                        await Promise.resolve();
+                        return canonicalJSON(withBodies.proof);
+                    },
+                };
+            },
+        });
+        const liveChecked = await client.qiDigital({ evseId: 'DE*GEF*E2*1' }, allDocs, { at: AT });
+        expect(requestedUrls).toEqual([
+            'https://hub.example/poi/RNs/QA/EVSEs/DE*GEF*E2*1/proof?conformityAssessmentBodyIds=EM-LAB%2CPTB',
+        ]);
+        expect(liveChecked.bundle.complianceLevel).toBe('full-metrological-chain');
 
     });
 

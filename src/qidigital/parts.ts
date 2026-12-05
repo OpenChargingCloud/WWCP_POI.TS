@@ -17,14 +17,13 @@
 
 import { get, type JSONObject } from '../json/value.ts';
 import { Decimal }              from '../json/decimal.ts';
-import type { RoamingNetwork }  from '../network/roamingNetwork.ts';
 import { POIError }             from '../errors.ts';
 import {
     hasWhitespace, i18nJSON, idOf, isBlank, isNegative, negated, numberJSON, only, optionalDecimal, optionalEnum,
     optionalI18N, optionalIds, optionalString, optionalStrings, optionalText, requiredText, sameId, sameText, sum, textOf,
     versionOf, type I18NText,
 } from './json.ts';
-import { chargingStationIdOf, chargingStationIdText, effectiveChargingStationOf, effectiveEnergyMeterOf, manufacturerOf } from './network.ts';
+import { chargingStationIdOf, chargingStationIdText, effectiveChargingStationOf, effectiveEnergyMeterOf, manufacturerOf, networkIdOf, type QIDigitalNetworkSource } from './network.ts';
 import { isText } from '../network/versionTexts.ts';
 
 
@@ -352,13 +351,13 @@ export class QIDigitalModel {
      * Refuses it unless its manufacturer is one of the roaming network, its model one of its manufacturer, and each of its
      * hardware revisions and firmware versions one of its model (`TryVerify`).
      */
-    public verify(network: RoamingNetwork): void {
+    public verify(network: QIDigitalNetworkSource): void {
 
         const kind          = kindOfModel(this.type);
         const manufacturer  = manufacturerOf(network, this.type === 'ChargingStationModel' ? 'chargingStation' : 'energyMeter', this.manufacturerId);
 
         if (manufacturer === undefined)
-            throw new POIError(`The ${kind} manufacturer '${this.manufacturerId}' is none of the roaming network '${network.id}'!`);
+            throw new POIError(`The ${kind} manufacturer '${this.manufacturerId}' is none of the roaming network '${networkIdOf(network)}'!`);
 
         const model = manufacturer.models.find(item => sameId(item.id, this.modelId));
 
@@ -466,9 +465,9 @@ export class QIDigitalManufacturer {
     }
 
     /** Refuses it unless it is a manufacturer of the roaming network, of the kind it names (`TryVerify`). */
-    public verify(network: RoamingNetwork): void {
+    public verify(network: QIDigitalNetworkSource): void {
         if (manufacturerOf(network, this.type === 'ChargingStationManufacturer' ? 'chargingStation' : 'energyMeter', this.manufacturerId) === undefined)
-            throw new POIError(`The ${kindOfModel(this.type)} manufacturer '${this.manufacturerId}' is none of the roaming network '${network.id}'!`);
+            throw new POIError(`The ${kindOfModel(this.type)} manufacturer '${this.manufacturerId}' is none of the roaming network '${networkIdOf(network)}'!`);
     }
 
     public toJSON(): JSONObject {
@@ -567,7 +566,7 @@ export class QIDigitalItem {
      * the manufacturer, the model, the serial number, the hardware revision and the firmware version it names: one
      * changed since does not match its certificate any more (`TryVerify`).
      */
-    public verify(network: RoamingNetwork): void {
+    public verify(network: QIDigitalNetworkSource): void {
 
         let actual: QIDigitalItem;
 
@@ -575,14 +574,14 @@ export class QIDigitalItem {
             const id       = chargingStationIdOf(this.id);
             const station  = id === undefined ? undefined : effectiveChargingStationOf(network, id);
             if (station === undefined)
-                throw new POIError(`The ${this.text} is none of the roaming network '${network.id}'!`);
+                throw new POIError(`The ${this.text} is none of the roaming network '${networkIdOf(network)}'!`);
             actual = QIDigitalItem.ofChargingStation(station);
         }
 
         else {
             const meter = effectiveEnergyMeterOf(network, this.id);
             if (meter === undefined)
-                throw new POIError(`The ${this.text} is none of the roaming network '${network.id}'!`);
+                throw new POIError(`The ${this.text} is none of the roaming network '${networkIdOf(network)}'!`);
             actual = QIDigitalItem.ofEnergyMeter(meter);
         }
 

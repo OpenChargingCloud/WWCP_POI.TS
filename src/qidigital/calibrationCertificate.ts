@@ -19,7 +19,6 @@ import { timeOf, toTimestamp }  from '../common.ts';
 import { parseJSON }            from '../json/parse.ts';
 import { isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { KeyUsages, type KeyUsage } from '../keys.ts';
-import type { RoamingNetwork }  from '../network/roamingNetwork.ts';
 import { POIError }             from '../errors.ts';
 import {
     contextOf, firstText, i18nJSON, idOf, only, optionalEnum, optionalI18N, optionalObject, optionalObjects, optionalString,
@@ -27,7 +26,7 @@ import {
 } from './json.ts';
 import { QIDigitalItem, QIDigitalPerson, QIDigitalQuantity, QIDigitalStandard, QI_DIGITAL_CONFORMITIES, type QIDigitalConformity } from './parts.ts';
 import { QIDigitalDocument, signatureOf, type QIDigitalSignature } from './document.ts';
-import { bodyOf } from './network.ts';
+import { bodyOf, networkIdOf, type QIDigitalNetworkSource } from './network.ts';
 
 
 /** Where a calibration was performed (dcc:performanceLocation). */
@@ -296,12 +295,12 @@ export class DigitalCalibrationCertificate extends QIDigitalDocument {
      * assessment body of the network, that may sign certificates; and its item a charging station or an energy meter of
      * the network as it calibrated it (`TryVerify`).
      */
-    public verify(network: RoamingNetwork, at?: number | Date | string): void {
+    public verify(network: QIDigitalNetworkSource, at?: number | Date | string): void {
 
         const laboratory = bodyOf(network, this.calibrationLaboratoryId);
 
         if (laboratory === undefined)
-            throw new POIError(`The calibration laboratory '${this.calibrationLaboratoryId}' of ${this.documentText} is no conformity assessment body of the roaming network '${network.id}'!`);
+            throw new POIError(`The calibration laboratory '${this.calibrationLaboratoryId}' of ${this.documentText} is no conformity assessment body of the roaming network '${networkIdOf(network)}'!`);
 
         this.verifyWith(laboratory.signingKeys, at);
         this.item.verify(network);

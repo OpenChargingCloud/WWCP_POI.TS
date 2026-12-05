@@ -74,13 +74,14 @@ export { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, sameEpoch, EPOC
 export { ArchiveSegment, parseArchiveSegmentInfo, verifySegmentLine, type ArchiveSegmentInfo } from './history/archive.ts';
 export { selectCanonicalHead, isCanonicalCommitOrder, type HeadSelectionInput, type HeadSelectionResult, type HeadSelectionTip } from './history/headSelection.ts';
 
-// QI-Digital documents, a proof of concept: read and checked, not signed
+// QI-Digital metrological documents (14.10; concepts/QIDigital.md): read and checked against roaming networks and station proofs
 export { QIDigitalDocument, QIDigitalSignature }            from './qidigital/document.ts';
 export { DigitalCalibrationCertificate, DCCMeasurementResult, DCCResult, DCCStatement, DCC_PERFORMANCE_LOCATIONS, type DCCPerformanceLocation } from './qidigital/calibrationCertificate.ts';
 export { DigitalCertificateOfConformity, DCOC_MODULES, approvesQualitySystem, type DCoCModule } from './qidigital/certificateOfConformity.ts';
 export { DigitalDeclarationOfConformity, DDoCNotifiedBody } from './qidigital/declarationOfConformity.ts';
 export { QIDigitalItem, QIDigitalLegislation, QIDigitalManufacturer, QIDigitalModel, QIDigitalPerson, QIDigitalQuantity, QIDigitalStandard, QI_DIGITAL_CONFORMITIES, type QIDigitalConformity, type QIDigitalItemType, type QIDigitalManufacturerType, type QIDigitalModelType } from './qidigital/parts.ts';
 export { qiDigitalContext, type I18NText as QIDigitalI18NText } from './qidigital/json.ts';
+export type { QIDigitalNetworkSource }                       from './qidigital/network.ts';
 
 // Verifiers
 export { OperatorTrust }                                     from './verifier/trust.ts';
@@ -101,7 +102,7 @@ export { EVTalerAmountChecks, EVTalerContractTerms, evTalerSessionPrices, evTale
 export { EVTalerSettlement, EV_TALER_SETTLEMENT_CONTEXT, type EVTalerSettledOrder, type EVTalerSettlementVerification } from './evTaler/settlement.ts';
 export { parseTrustedWitnesses, verifyCheckpointLine, verifyCheckpointSignatures, type CheckpointSignatures, type TrustedWitness } from './verifier/checkpoints.ts';
 export { parseEvidence, verifyEvidence, type Evidence, type VerifiedEvidence } from './verifier/evidence.ts';
-export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type Fetch } from './client.ts';
+export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type Fetch } from './client.ts';
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
 export {
@@ -131,3 +132,5 @@ export * from './verifier/trustTransitions.ts';
 export * from './verifier/pricePublication.ts';
 
 export * from './verifier/customerConsent.ts';
+
+export * from './verifier/qiDigital.ts';

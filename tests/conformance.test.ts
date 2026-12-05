@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
     applies, canonical, chargyDocument, deviates, encodings, evTaler, histories, history, historyDocument, patched, qiDigital, qiDigitalDocument,
     refusals, runDocument, runText, specification, tariffs, trust, verifier, type AnchoredSnapshotCase, type DocumentRef, type DocumentStep,
-    type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector, type QIDigitalCase, type QIDigitalVector, type RefusalVector, type ReplayStep, type TrustCase, type VerifierCase, type VerifierPolicy,
+    type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector, type QIDigitalBundleCase, type QIDigitalBundlePolicyCase,
+    type QIDigitalCase, type QIDigitalVector, type RefusalVector, type ReplayStep, type TrustCase, type VerifierCase, type VerifierPolicy,
     type KeyStatementChainOutcome, type VerifierVector,
 } from './conformance.ts';
 
@@ -41,9 +42,11 @@ import type { EVTalerMerchant }             from '../src/network/evTaler.ts';
 import type { VerifiedChargingStation }     from '../src/verifier/chargingStation.ts';
 import { calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, KeyStatement,
          parseCustomerConsentPolicy, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes, PricePublicationReceipt,
-         selectCanonicalHead, TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCustomerConsentReceipt,
-         verifyHistoricalMeterEvidence, verifyMeterKey, verifySessionPriceEvidence, VerifiedTrustTransition,
-         type ChargingSessionCost, type CustomerConsentPolicy, type HistoricalMeterPolicy, type VerifiedChargingTariffOffers, type WitnessPublicationPolicy } from '../src/index.ts';
+         qiDigitalBodyIds, selectCanonicalHead, TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys,
+         verifyChargingTariffOffers, verifyCustomerConsentReceipt, verifyHistoricalMeterEvidence, verifyMeterKey, verifyQIDigitalBundle,
+         verifySessionPriceEvidence, VerifiedTrustTransition,
+         type ChargingSessionCost, type CustomerConsentPolicy, type HistoricalMeterPolicy, type QIDigitalBundlePolicy,
+         type VerifiedChargingTariffOffers, type VerifiedQIDigitalBundle, type WitnessPublicationPolicy } from '../src/index.ts';
 
 
 // The golden vectors of WWCPPOIConformanceTests (tests/conformance.ts says where they come from): what this library and
@@ -691,6 +694,79 @@ describe('Golden vectors: the QI-Digital documents of example A14, checked as WW
                 expect(() => { check(vector, vector); }).toThrow();
             else
                 expect(() => { check(vector, vector); }).toThrow(vector.reason);
+
+        });
+
+    function bundlePolicyOf(policy: QIDigitalBundlePolicyCase | undefined): QIDigitalBundlePolicy | undefined {
+        if (policy === undefined)
+            return undefined;
+        return {
+            ...(policy.requireTypeExamination                 === undefined ? {} : { requireTypeExamination:                 policy.requireTypeExamination }),
+            ...(policy.requireQualitySystemApproval           === undefined ? {} : { requireQualitySystemApproval:           policy.requireQualitySystemApproval }),
+            ...(policy.requireDeclarationOfConformity         === undefined ? {} : { requireDeclarationOfConformity:         policy.requireDeclarationOfConformity }),
+            ...(policy.requireCalibrationCertificate          === undefined ? {} : { requireCalibrationCertificate:          policy.requireCalibrationCertificate }),
+            ...(policy.requireCompleteDeclarationCertificates === undefined ? {} : { requireCompleteDeclarationCertificates: policy.requireCompleteDeclarationCertificates }),
+            ...(policy.requirePassingCalibration              === undefined ? {} : { requirePassingCalibration:              policy.requirePassingCalibration }),
+            ...(policy.requireNotDueForRecalibration          === undefined ? {} : { requireNotDueForRecalibration:          policy.requireNotDueForRecalibration }),
+            ...(policy.revokedKeyIds === undefined ? {} : { revocations: policy.revokedKeyIds.map(keyId => ({ keyId, invalidFrom: 0 })) }),
+        };
+    }
+
+    function checkBundle(given: QIDigitalBundleCase): { readonly bundle: VerifiedQIDigitalBundle; readonly requiredBodyIds: readonly string[] } {
+        const documents       = given.documents.map(ref => qiDigitalDocument(ref));
+        const requiredBodyIds = qiDigitalBodyIds(documents);
+        const policy          = bundlePolicyOf(given.policy);
+        const common          = {
+            documents,
+            at: given.at,
+            ...(given.chargingStationOperatorId === undefined ? {} : { chargingStationOperatorId: given.chargingStationOperatorId }),
+            ...(given.chargingStationId         === undefined ? {} : { chargingStationId:         given.chargingStationId }),
+            ...(given.evseId                    === undefined ? {} : { evseId:                    given.evseId }),
+            ...(given.meterSource               === undefined ? {} : { meterSource:               given.meterSource }),
+            ...(given.meterId                   === undefined ? {} : { meterId:                   given.meterId }),
+            ...(policy                          === undefined ? {} : { policy }),
+        };
+
+        if (given.network !== undefined)
+            return { bundle: verifyQIDigitalBundle({ ...common, network: RoamingNetwork.parse(patched(given.network)) }), requiredBodyIds };
+
+        if (given.trustAnchor === undefined || given.stationProof === undefined)
+            throw new Error('The QI-Digital bundle case names neither network nor trustAnchor + stationProof');
+
+        return {
+            bundle: verifyQIDigitalBundle({ ...common, trust: parseJSON(given.trustAnchor), stationProof: parseJSON(given.stationProof) }),
+            requiredBodyIds,
+        };
+    }
+
+    for (const vector of qiDigital.bundles.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+
+            if (vector.expected === 'accepted') {
+                const { bundle, requiredBodyIds } = checkBundle(vector);
+                expect({
+                    trustSource:      bundle.trustSource,
+                    complianceLevel:  bundle.complianceLevel,
+                    targetItemType:   bundle.targetItem?.type,
+                    targetItemId:     bundle.targetItem?.id,
+                    validUntil:       bundle.validUntil === undefined ? undefined : new Date(bundle.validUntil).toISOString(),
+                    documentIds:      bundle.documents.map(doc => doc.id),
+                    requiredBodyIds,
+                }).toEqual(vector.result);
+                return;
+            }
+
+            if (vector.control === undefined)
+                throw new Error(`The bundle refusal ${vector.id} names no control`);
+
+            checkBundle(vector.control);
+
+            if (deviates(vector))
+                checkBundle(vector);
+            else if (vector.reason === undefined)
+                expect(() => { checkBundle(vector); }).toThrow();
+            else
+                expect(() => { checkBundle(vector); }).toThrow(vector.reason);
 
         });
 

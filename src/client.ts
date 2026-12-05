@@ -19,7 +19,9 @@ import { parseJSON }                      from './json/parse.ts';
 import type { JSONValue }                 from './json/value.ts';
 import { TrustAnchor }                    from './proofs/trustAnchor.ts';
 import { verifyChargingStation, verifyPriceStatements, type VerifiedChargingStation, type VerifiedPrice } from './verifier/chargingStation.ts';
+import type { MeasurementKeySource }      from './verifier/measurementKeys.ts';
 import { verifyChargingTariffOffers, type VerifiedChargingTariffOffers } from './verifier/offers.ts';
+import { qiDigitalBodyIds, verifyQIDigitalBundle, type QIDigitalBundlePolicy, type VerifiedQIDigitalBundle } from './verifier/qiDigital.ts';
 import { POIError }                       from './errors.ts';
 
 
@@ -46,6 +48,15 @@ export interface CheckedChargingTariffOffers {
     readonly checkedAt:   string;
     readonly source:      string;
     readonly documents:   { readonly offerProof: JSONValue };
+}
+
+/** What an app (`ChargyWebApp`) gets when verifying QI-Digital metrological documents against a live station proof. */
+export interface CheckedQIDigitalBundle {
+    readonly bundle:      VerifiedQIDigitalBundle;
+    readonly station:     VerifiedChargingStation;
+    readonly checkedAt:   string;
+    readonly source:      string;
+    readonly documents:   { readonly chargingStationProof: JSONValue, readonly qiDigitalDocuments: readonly (JSONValue | string)[] };
 }
 
 
@@ -97,10 +108,14 @@ export class POIClient {
      * default: `GET ~/RNs/{RN_Id}/EVSEs/{EVSE_Id}/proof` and `…/priceStatements`, or `~/RNs/{RN_Id}/CSs/{CS_Id}/…`.
      */
     public async chargingStation(id: { evseId: string } | { chargingStationId: string },
-                                 options: { at?: number | Date | string, signal?: AbortSignal } = {}): Promise<CheckedChargingStation> {
+                                 options: { at?: number | Date | string, conformityAssessmentBodyIds?: readonly string[], signal?: AbortSignal } = {}): Promise<CheckedChargingStation> {
 
         const at        = options.at ?? Date.now();
         const base      = 'evseId' in id ? `/EVSEs/${encodeURIComponent(id.evseId)}` : `/CSs/${encodeURIComponent(id.chargingStationId)}`;
+        const bodyIds   = (options.conformityAssessmentBodyIds ?? []).map(item => item.trim()).filter(item => item.length > 0);
+        const proofPath = bodyIds.length > 0
+                              ? `${base}/proof?conformityAssessmentBodyIds=${encodeURIComponent(bodyIds.join(','))}`
+                              : `${base}/proof`;
         const errors:   string[] = [];
 
         // The servers in their order, the preferred one first: one answering with something that does not verify is just
@@ -109,7 +124,7 @@ export class POIClient {
 
             try {
 
-                const proof       = await this.get(source, `${base}/proof`, options.signal);
+                const proof       = await this.get(source, proofPath, options.signal);
                 const station     = verifyChargingStation(this.anchor, proof, { at, ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }) });
                 const statements  = await this.get(source, `${base}/priceStatements`, options.signal);
 
@@ -171,6 +186,68 @@ export class POIClient {
         }
 
         throw new POIError(`No server of the roaming network '${this.anchor.id}' gave an offer proof that verifies: ${errors.join('; ')}`);
+
+    }
+
+
+    /**
+     * Fetches the charging station proof including all conformity assessment bodies referenced by `qiDigitalDocuments`
+     * (`?conformityAssessmentBodyIds=`) and verifies the complete QI-Digital bundle against the trust anchor
+     * (SPECIFICATION.md sections 8.4 and 14.10; concepts/QIDigital.md).
+     */
+    public async qiDigital(id: { evseId: string } | { chargingStationId: string },
+                           qiDigitalDocuments: readonly (JSONValue | string)[],
+                           options: {
+                               at?:          number | Date | string;
+                               meterSource?: MeasurementKeySource;
+                               meterId?:     string;
+                               policy?:      QIDigitalBundlePolicy;
+                               signal?:      AbortSignal;
+                           } = {}): Promise<CheckedQIDigitalBundle> {
+
+        const at        = options.at ?? Date.now();
+        const base      = 'evseId' in id ? `/EVSEs/${encodeURIComponent(id.evseId)}` : `/CSs/${encodeURIComponent(id.chargingStationId)}`;
+        const bodyIds   = qiDigitalBodyIds(qiDigitalDocuments);
+        const proofPath = bodyIds.length > 0
+                              ? `${base}/proof?conformityAssessmentBodyIds=${encodeURIComponent(bodyIds.join(','))}`
+                              : `${base}/proof`;
+        const errors:   string[] = [];
+
+        for (const source of this.anchor.urls) {
+
+            try {
+
+                const proof   = await this.get(source, proofPath, options.signal);
+                const station = verifyChargingStation(this.anchor, proof, {
+                    at,
+                    ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }),
+                });
+                const bundle  = verifyQIDigitalBundle({
+                    station,
+                    documents: qiDigitalDocuments,
+                    at,
+                    ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }),
+                    ...(options.meterSource !== undefined ? { meterSource: options.meterSource } : {}),
+                    ...(options.meterId     !== undefined ? { meterId:     options.meterId }     : {}),
+                    ...(options.policy      !== undefined ? { policy:      options.policy }      : {}),
+                });
+
+                return {
+                    bundle,
+                    station,
+                    checkedAt: new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
+                    source,
+                    documents: { chargingStationProof: proof, qiDigitalDocuments },
+                };
+
+            }
+            catch (e) {
+                errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
+            }
+
+        }
+
+        throw new POIError(`No server of the roaming network '${this.anchor.id}' gave a station proof verifying the QI-Digital documents: ${errors.join('; ')}`);
 
     }
 

@@ -58,6 +58,8 @@ export interface VerifiedChargingStation {
      */
     readonly transparencySoftware: readonly NamedTransparencySoftware[];
 
+    /** The roaming network with what the verified proof gives completely; pruned child arrays stay pruned objects. */
+    readonly attested:        JSONObject;
     readonly commitId:        string;
     readonly revision:        number;
     readonly eTag:            ETag;
@@ -360,6 +362,7 @@ export function verifyChargingStation(anchor:   TrustAnchor | TrustContext,
         energyMeterModels,
         certificates,
         transparencySoftware: transparencySoftwareOf(attested, station, energyMeters, certificates, warnings),
+        attested,
         commitId:             parsed.commitId,
         revision:             parsed.revision,
         eTag:                 verified.eTag,

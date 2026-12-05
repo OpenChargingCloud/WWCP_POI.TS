@@ -18,7 +18,6 @@
 import { parseJSON }            from '../json/parse.ts';
 import { isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { KeyUsages, type KeyUsage } from '../keys.ts';
-import type { RoamingNetwork }  from '../network/roamingNetwork.ts';
 import { POIError }             from '../errors.ts';
 import {
     capitalized, contextOf, distinct, i18nJSON, idOf, isBlank, only, optionalEnum, optionalI18N, optionalObject, optionalObjects,
@@ -27,7 +26,7 @@ import {
 import { QIDigitalLegislation, QIDigitalModel, QIDigitalPerson, QIDigitalStandard } from './parts.ts';
 import { QIDigitalDocument, signatureOf, type QIDigitalSignature } from './document.ts';
 import { DCOC_MODULES, type DCoCModule, type DigitalCertificateOfConformity } from './certificateOfConformity.ts';
-import { bodyOf, manufacturerOf } from './network.ts';
+import { bodyOf, manufacturerOf, networkIdOf, type QIDigitalNetworkSource } from './network.ts';
 
 
 /**
@@ -182,7 +181,7 @@ export class DigitalDeclarationOfConformity extends QIDigitalDocument {
      * versions of it; signed by a signing key of that manufacturer that may sign its models; and each notified body it
      * names a conformity assessment body of the network with that number (`TryVerify`).
      */
-    public verify(network: RoamingNetwork, at?: number | Date | string): void {
+    public verify(network: QIDigitalNetworkSource, at?: number | Date | string): void {
 
         this.model.verify(network);
 
@@ -195,7 +194,7 @@ export class DigitalDeclarationOfConformity extends QIDigitalDocument {
             const body = bodyOf(network, notifiedBody.conformityAssessmentBodyId);
 
             if (body === undefined)
-                throw new POIError(`The notified body '${notifiedBody.conformityAssessmentBodyId}' of ${this.documentText} is no conformity assessment body of the roaming network '${network.id}'!`);
+                throw new POIError(`The notified body '${notifiedBody.conformityAssessmentBodyId}' of ${this.documentText} is no conformity assessment body of the roaming network '${networkIdOf(network)}'!`);
 
             if (body.notifiedBodyNumber !== notifiedBody.notifiedBodyNumber)
                 throw new POIError(`The conformity assessment body '${body.id}' is the notified body '${body.notifiedBodyNumber ?? 'none'}', not '${notifiedBody.notifiedBodyNumber}' as ${this.documentText} says!`);

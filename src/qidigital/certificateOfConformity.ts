@@ -19,7 +19,6 @@ import { timeOf, toTimestamp }  from '../common.ts';
 import { parseJSON }            from '../json/parse.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { KeyUsages, type KeyUsage } from '../keys.ts';
-import type { RoamingNetwork }  from '../network/roamingNetwork.ts';
 import { trimmed }              from '../network/versionTexts.ts';
 import { POIError }             from '../errors.ts';
 import {
@@ -28,7 +27,7 @@ import {
 } from './json.ts';
 import { QIDigitalLegislation, QIDigitalManufacturer, QIDigitalModel, QIDigitalQuantity, QIDigitalStandard, type QIDigitalItem } from './parts.ts';
 import { QIDigitalDocument, signatureOf, type QIDigitalSignature } from './document.ts';
-import { bodyOf } from './network.ts';
+import { bodyOf, networkIdOf, type QIDigitalNetworkSource } from './network.ts';
 
 
 /**
@@ -202,12 +201,12 @@ export class DigitalCertificateOfConformity extends QIDigitalDocument {
      * in hardware revisions and firmware versions of it, or its manufacturer one of the network of the kind it names; and
      * signed by a signing key of its body that may sign certificates (`TryVerify`).
      */
-    public verify(network: RoamingNetwork, at?: number | Date | string): void {
+    public verify(network: QIDigitalNetworkSource, at?: number | Date | string): void {
 
         const body = bodyOf(network, this.conformityAssessmentBodyId);
 
         if (body === undefined)
-            throw new POIError(`The conformity assessment body '${this.conformityAssessmentBodyId}' of ${this.documentText} is none of the roaming network '${network.id}'!`);
+            throw new POIError(`The conformity assessment body '${this.conformityAssessmentBodyId}' of ${this.documentText} is none of the roaming network '${networkIdOf(network)}'!`);
 
         if (body.notifiedBodyNumber !== this.notifiedBodyNumber)
             throw new POIError(`The conformity assessment body '${body.id}' is the notified body '${body.notifiedBodyNumber ?? 'none'}', not '${this.notifiedBodyNumber}' as ${this.documentText} says!`);

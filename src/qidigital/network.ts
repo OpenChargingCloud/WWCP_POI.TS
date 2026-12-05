@@ -18,8 +18,18 @@
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { POIPublicKey }        from '../keys.ts';
 import { energyMetersOf }      from '../network/identifications.ts';
-import type { RoamingNetwork } from '../network/roamingNetwork.ts';
+import { RoamingNetwork }      from '../network/roamingNetwork.ts';
+import type { VerifiedChargingStation } from '../verifier/chargingStation.ts';
 import { idOf, sameId }        from './json.ts';
+
+
+export type QIDigitalNetworkSource = RoamingNetwork | VerifiedChargingStation;
+
+export const networkIdOf = (source: QIDigitalNetworkSource): string =>
+    source instanceof RoamingNetwork ? source.id : source.roamingNetwork.id;
+
+const rootOf = (source: QIDigitalNetworkSource): JSONObject =>
+    source instanceof RoamingNetwork ? source.content : source.attested;
 
 
 // What QI-Digital documents are checked against: the parties of a roaming network, their keys and models, its charging
@@ -36,9 +46,9 @@ export const entityId = (entity: JSONObject): string => {
     return typeof id === 'string' ? idOf(id) ?? '' : '';
 };
 
-/** The entity of the given array of the content with the given identification, compared without case. */
-const byId = (network: RoamingNetwork, property: string, id: string): JSONObject | undefined =>
-    objectsOf(get(network.content, property)).find(entity => sameId(entityId(entity), id));
+/** The entity of the given array of the content or attested proof with the given identification, compared without case. */
+const byId = (source: QIDigitalNetworkSource, property: string, id: string): JSONObject | undefined =>
+    objectsOf(get(rootOf(source), property)).find(entity => sameId(entityId(entity), id));
 
 
 /** A conformity assessment body of a roaming network, as a QI-Digital document checks it. */
@@ -49,8 +59,8 @@ export interface Body {
     readonly signingKeys:         readonly POIPublicKey[];
 }
 
-/** The conformity assessment body with the given identification, if the roaming network has it. */
-export function bodyOf(network: RoamingNetwork, id: string): Body | undefined {
+/** The conformity assessment body with the given identification, if the roaming network or verified proof has it. */
+export function bodyOf(network: QIDigitalNetworkSource, id: string): Body | undefined {
 
     const body = byId(network, 'conformityAssessmentBodies', id);
 
@@ -87,7 +97,7 @@ export interface Model {
 }
 
 /** The charging station manufacturer, or the energy meter manufacturer, with the given identification. */
-export function manufacturerOf(network: RoamingNetwork, kind: 'chargingStation' | 'energyMeter', id: string): Manufacturer | undefined {
+export function manufacturerOf(network: QIDigitalNetworkSource, kind: 'chargingStation' | 'energyMeter', id: string): Manufacturer | undefined {
 
     const manufacturer = byId(network, kind === 'chargingStation' ? 'chargingStationManufacturers' : 'energyMeterManufacturers', id);
 
@@ -148,7 +158,12 @@ export const sameChargingStation = (left: ChargingStationId, right: ChargingStat
     left.operatorId === right.operatorId && sameId(left.suffix.replaceAll('*', ''), right.suffix.replaceAll('*', ''));
 
 /** The effective charging station with the given identification, as it is at runtime, with what its templates give it. */
-export function effectiveChargingStationOf(network: RoamingNetwork, id: ChargingStationId): JSONObject | undefined {
+export function effectiveChargingStationOf(network: QIDigitalNetworkSource, id: ChargingStationId): JSONObject | undefined {
+
+    if (!(network instanceof RoamingNetwork)) {
+        const stationId = chargingStationIdOf(entityId(network.chargingStation));
+        return stationId !== undefined && sameChargingStation(stationId, id) ? network.chargingStation : undefined;
+    }
 
     const operator = objectsOf(get(network.effectiveContent, 'chargingStationOperators')).find(item => operatorIdOf(entityId(item)) === id.operatorId);
 
@@ -164,7 +179,19 @@ export function effectiveChargingStationOf(network: RoamingNetwork, id: Charging
 }
 
 /** The effective energy meter with the given identification, as it is at runtime: of a charging station operator or a grid operator. */
-export function effectiveEnergyMeterOf(network: RoamingNetwork, id: string): JSONObject | undefined {
+export function effectiveEnergyMeterOf(network: QIDigitalNetworkSource, id: string): JSONObject | undefined {
+
+    if (!(network instanceof RoamingNetwork)) {
+        const candidates = [
+            ...network.energyMeters,
+            ...objectsOf(get(network.chargingPool, 'energyMeters')),
+            ...objectsOf(get(network.attested, 'gridOperators')).
+                   flatMap(go => objectsOf(get(go, 'gridConnectionPoints'))).
+                   map(gcp => get(gcp, 'energyMeter')).
+                   filter(isObject),
+        ];
+        return candidates.find(meter => sameId(entityId(meter), id));
+    }
 
     const content = network.effectiveContent;
 
