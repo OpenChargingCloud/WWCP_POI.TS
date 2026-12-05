@@ -1,13 +1,13 @@
 {
-  "specification": "WWCP_POI.TS 0.2.0 (README, experimental) and WWCP_POI3/Verifier of WWCP_POI; documents of test-vectors/runs/chargy-fc513cd",
-  "description": "The verifier extensions of WWCP_POI.TS 0.2.0, which WWCP_POI3 has as well: no part of SPECIFICATION.md but the usages chargeTransparencyRecords and witnessPublications. Each vector names a check (\"kind\"), its inputs as documents of the run (a file and a JSON pointer, read on into a string, which is a JSON document of its own) and what both implementations give of it (\"result\", normalized), or that it is refused: then its \"control\", the same check of what the refusal is about given otherwise, is taken first, and \"reason\" is what both name, where they word it alike. \"changes\" are the JSON pointers of the case in which it differs from its control, \"documentChanges\", where a document of the run is another one, prefixes of every pointer in which that document differs. \"trust\" is a trust anchor and a key statement, every identity key of the anchor trusted, current or historical, at a time.",
+  "specification": "WWCP POI 3 SPECIFICATION.md, sections 13 and 14 (libs/WWCP_POI/SPECIFICATION.md); WWCP_POI3/Verifier and WWCP_POI.TS; documents of test-vectors/runs/chargy-fc513cd",
+  "description": "Local trust contexts, compact trust transitions and session, meter and price publication verification (SPECIFICATION.md, sections 13 and 14), run against WWCP_POI3 and WWCP_POI.TS. Each vector names a check (\"kind\"), its inputs as documents of the run (a file and a JSON pointer, read on into a string, which is a JSON document of its own) and what both implementations give of it (\"result\", normalized), or that it is refused: then its \"control\", the same check of what the refusal is about given otherwise, is taken first, and \"reason\" is what both name, where they word it alike. \"changes\" are the JSON pointers of the case in which it differs from its control, \"documentChanges\", where a document of the run is another one, prefixes of every pointer in which that document differs. \"trust\" is a trust anchor and a key statement, every identity key of the anchor trusted, current or historical, at a time.",
   "run": "runs/chargy-fc513cd",
   "vectors": [
     {
       "expected": "accepted",
       "id": "meterKey-session",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "The key of the meter of DE*POI*E1*1 its station proof gives, at the time the session was generated.",
       "trust": {
         "anchor": {
@@ -45,7 +45,7 @@
       "expected": "accepted",
       "id": "meterKey-container-key-conflict",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "Container key differs; signatures pass with the proven EVSE key; conflict stays visible, including after export/reimport: the proof gives the same key; the key of the container is no input of the binding.",
       "trust": {
         "anchor": {
@@ -83,7 +83,7 @@
       "expected": "accepted",
       "id": "meterKey-foreign-key",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "Valid attested station associates another key; original reading signatures fail with it: the binding is of the key the proof gives; that the readings do not verify with it is the app's check.",
       "trust": {
         "anchor": {
@@ -121,7 +121,7 @@
       "expected": "accepted",
       "id": "meterKey-tampered-end-reading",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "End reading changed without signing again; static proof still passes but measurement signature fails: the binding is of the proof alone.",
       "trust": {
         "anchor": {
@@ -159,7 +159,7 @@
       "expected": "accepted",
       "id": "meterKey-ambiguous-by-id",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "Valid proof lists two candidates; no automatic trial selection: asked for one by its identification, that one is bound.",
       "trust": {
         "anchor": {
@@ -198,7 +198,7 @@
       "expected": "accepted",
       "id": "historical-archived",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Original signatures and RNO assignment at signed times pass; commit inclusion passes; independent witness/time pending.",
       "trust": {
         "anchor": {
@@ -248,7 +248,7 @@
       "expected": "accepted",
       "id": "historical-archived-witnessed",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "The same, with the witness of trusted-witnesses.json trusted and one witness required: the checkpoint is witnessed.",
       "trust": {
         "anchor": {
@@ -305,7 +305,7 @@
       "expected": "accepted",
       "id": "historical-archived-saved-statement",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "The same, from a historical trust context of the key statement the proof of that time gives, expired today.",
       "trust": {
         "anchor": {
@@ -355,7 +355,7 @@
       "expected": "accepted",
       "id": "historical-expired-bootstrap",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Expired bootstrap can be inspected/imported explicitly as a historical reference; current validity stays expired and each unknown key requires manual trust. No newly issued statement/server is needed: a historical trust context of it.",
       "trust": {
         "anchor": {
@@ -405,7 +405,7 @@
       "expected": "accepted",
       "id": "historical-missing-checkpoint",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Assignment and signatures pass; inclusion remains pending.",
       "trust": {
         "anchor": {
@@ -455,7 +455,7 @@
       "expected": "accepted",
       "id": "historical-key-rotation",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Two non-overlapping RNO-attested assignments validate both original signatures with different keys; the container's single key conflicts with the second key; inclusion/succession history deliberately absent.",
       "trust": {
         "anchor": {
@@ -506,7 +506,7 @@
       "expected": "accepted",
       "id": "sessionPrice-session-with-price",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Valid Ed25519 CPO assignment, original start, rate match and inclusion.",
       "trust": {
         "anchor": {
@@ -553,7 +553,7 @@
       "expected": "accepted",
       "id": "sessionPrice-pqc-price",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Same checks with genuine ML-DSA-65 CPO signatures.",
       "trust": {
         "anchor": {
@@ -597,7 +597,7 @@
       "expected": "accepted",
       "id": "sessionPrice-decimal-price",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Signed `0.3500` retained exactly through parse/display/export.",
       "trust": {
         "anchor": {
@@ -644,7 +644,7 @@
       "expected": "accepted",
       "id": "sessionPrice-empty-prices",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Missing price evidence.",
       "trust": {
         "anchor": {
@@ -687,7 +687,7 @@
       "expected": "accepted",
       "id": "sessionPrice-missing-agreement",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Valid offer/inclusion, actual session assignment unproven.",
       "trust": {
         "anchor": {
@@ -734,7 +734,7 @@
       "expected": "accepted",
       "id": "sessionPrice-missing-publication",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Valid assignment, missing price inclusion.",
       "trust": {
         "anchor": {
@@ -781,7 +781,7 @@
       "expected": "accepted",
       "id": "sessionPrice-invalid-signature",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Invalid CPO price signature.",
       "trust": {
         "anchor": {
@@ -824,7 +824,7 @@
       "expected": "accepted",
       "id": "sessionPrice-wrong-evse",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Genuine price signature for another EVSE.",
       "trust": {
         "anchor": {
@@ -867,7 +867,7 @@
       "expected": "accepted",
       "id": "sessionPrice-expired-price",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Genuine price not active at start.",
       "trust": {
         "anchor": {
@@ -910,7 +910,7 @@
       "expected": "accepted",
       "id": "sessionPrice-unauthorized-key",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "RNO-authenticated CPO key without `priceStatements` usage.",
       "trust": {
         "anchor": {
@@ -953,7 +953,7 @@
       "expected": "accepted",
       "id": "sessionPrice-wrong-session",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Genuine CPO assignment to a different original-start digest.",
       "trust": {
         "anchor": {
@@ -996,7 +996,7 @@
       "expected": "accepted",
       "id": "sessionPrice-contract-mode",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Contract mode requires an additional profile.",
       "trust": {
         "anchor": {
@@ -1043,7 +1043,7 @@
       "expected": "accepted",
       "id": "sessionPrice-variable-binding",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Variable binding requires an additional profile.",
       "trust": {
         "anchor": {
@@ -1090,7 +1090,7 @@
       "expected": "accepted",
       "id": "sessionPrice-signed-rate-conflict",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Genuine 65-cent OCMF start conflicts with genuine 35-cent CPO price.",
       "trust": {
         "anchor": {
@@ -1137,7 +1137,7 @@
       "expected": "accepted",
       "id": "sessionPrice-tampered-publication",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Inclusion's embedded price signature is invalid.",
       "trust": {
         "anchor": {
@@ -1184,7 +1184,7 @@
       "expected": "accepted",
       "id": "sessionPrice-checkpoint-fork",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Genuine station/price checkpoints conflict at the same coordinate.",
       "trust": {
         "anchor": {
@@ -1231,7 +1231,7 @@
       "expected": "accepted",
       "id": "sessionPrice-split-price-chain",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Genuine conflicting price statements at one sequence.",
       "trust": {
         "anchor": {
@@ -1274,7 +1274,7 @@
       "expected": "accepted",
       "id": "sessionPrice-broken-price-chain",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Genuine price chain with an incorrect previous digest.",
       "trust": {
         "anchor": {
@@ -1317,7 +1317,7 @@
       "expected": "accepted",
       "id": "sessionPrice-ambiguous-offers",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Pool and EVSE candidates without a signed selection.",
       "trust": {
         "anchor": {
@@ -1440,7 +1440,7 @@
       "expected": "accepted",
       "id": "sessionPrice-tariff-of-another-evse",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Genuine price naming a tariff outside this EVSE's references: DE*POI*T2, of the pattern {operatorId}*T{suffix}: the references of DE*POI*E1*1 name DE*POI*T1. Its signature holds, but no price of it applies to the EVSE: none is selected, nor its agreement and publication looked at, as of a price of another EVSE.",
       "trust": {
         "anchor": {
@@ -1483,7 +1483,7 @@
       "expected": "accepted",
       "id": "sessionPrice-conditional-element",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Conditional tariff elements are explicitly unsupported: an element restricted by maxEnergy, a restriction POI defines. Signed, agreed and published, its price is selected, but its rate is not given: an element under a restriction is no rate a verifier applies to the session.",
       "trust": {
         "anchor": {
@@ -1530,7 +1530,7 @@
       "expected": "accepted",
       "id": "sessionPrice-flat-fee",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI c4c3c5a",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI c4c3c5a",
       "description": "A flat fee of 1.00 besides the energy price of 0.35 per kWh, the flat fee without a step size, as a FLAT price component has none: of the simple profile of gross rates, bound. A flat fee has no step size, so the profile asks none of it: signed, agreed and published, the price is bound, its rate of energy given.",
       "trust": {
         "anchor": {
@@ -1577,7 +1577,7 @@
       "expected": "accepted",
       "id": "sessionPrice-contract-profile",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI b414296",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI b414296",
       "description": "A session started through an e-mobility provider (contract) of the profile of contracts (chargy-contract-gross-rates/v1): the price the CPO charges the provider, bound. Its profile is the one of its charging mode: signed, agreed and published, the price is bound, its rate of energy given.",
       "trust": {
         "anchor": {
@@ -1624,7 +1624,7 @@
       "expected": "accepted",
       "id": "sessionPrice-adhoc-contract-profile",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI b414296",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI b414296",
       "description": "A session paid ad hoc (adhoc) of the profile of contracts (chargy-contract-gross-rates/v1), not the one of its charging mode: unsupported. Its profile is not the one of its charging mode, the simple one: the price is selected and its rate given, but not bound.",
       "trust": {
         "anchor": {
@@ -1671,7 +1671,7 @@
       "expected": "accepted",
       "id": "sessionPrice-subscription-mode",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI b414296",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI b414296",
       "description": "A session of another charging mode (subscription) of the profile of contracts (chargy-contract-gross-rates/v1): no profile is the one of it, unsupported. Neither profile is one of its charging mode: the price is selected and its rate given, but not bound.",
       "trust": {
         "anchor": {
@@ -1718,7 +1718,7 @@
       "expected": "accepted",
       "id": "publication-session-before-start",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Receipts of organizations A and B, both before the signed start; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -1762,7 +1762,7 @@
       "expected": "accepted",
       "id": "publication-session-before-start-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "Receipts of organizations A and B, both before the signed start; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -1815,7 +1815,7 @@
       "expected": "accepted",
       "id": "publication-no-receipts",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "No receipts; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -1859,7 +1859,7 @@
       "expected": "accepted",
       "id": "publication-no-receipts-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "No receipts; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -1909,7 +1909,7 @@
       "expected": "accepted",
       "id": "publication-late-receipt",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "The receipt of organization B after the signed start; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -1953,7 +1953,7 @@
       "expected": "accepted",
       "id": "publication-late-receipt-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "The receipt of organization B after the signed start; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2005,7 +2005,7 @@
       "expected": "accepted",
       "id": "publication-clock-overlap",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "The receipt of organization B within its clock error of the signed start; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2049,7 +2049,7 @@
       "expected": "accepted",
       "id": "publication-clock-overlap-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "The receipt of organization B within its clock error of the signed start; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2101,7 +2101,7 @@
       "expected": "accepted",
       "id": "publication-same-organization",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "Both receipts of organization A, of its two keys: one organization; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2145,7 +2145,7 @@
       "expected": "accepted",
       "id": "publication-same-organization-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "Both receipts of organization A, of its two keys: one organization; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2197,7 +2197,7 @@
       "expected": "accepted",
       "id": "publication-unknown-witness",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "A receipt of a witness the policy does not name; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2241,7 +2241,7 @@
       "expected": "accepted",
       "id": "publication-unknown-witness-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "A receipt of a witness the policy does not name; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2293,7 +2293,7 @@
       "expected": "accepted",
       "id": "publication-wrong-price",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "A receipt of another price statement; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2337,7 +2337,7 @@
       "expected": "accepted",
       "id": "publication-wrong-price-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "A receipt of another price statement; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2389,7 +2389,7 @@
       "expected": "accepted",
       "id": "publication-wrong-signed-price",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "A receipt binding another signed price statement; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2433,7 +2433,7 @@
       "expected": "accepted",
       "id": "publication-wrong-signed-price-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "A receipt binding another signed price statement; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2485,7 +2485,7 @@
       "expected": "accepted",
       "id": "publication-wrong-tariff",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "A receipt binding another tariff; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2529,7 +2529,7 @@
       "expected": "accepted",
       "id": "publication-wrong-tariff-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "A receipt binding another tariff; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2581,7 +2581,7 @@
       "expected": "accepted",
       "id": "publication-wrong-checkpoint",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "A receipt naming another checkpoint; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2625,7 +2625,7 @@
       "expected": "accepted",
       "id": "publication-wrong-checkpoint-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "A receipt naming another checkpoint; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2677,7 +2677,7 @@
       "expected": "accepted",
       "id": "publication-tampered-receipt",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "A receipt whose source URL was changed after it was signed; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2721,7 +2721,7 @@
       "expected": "accepted",
       "id": "publication-tampered-receipt-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "A receipt whose source URL was changed after it was signed; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2773,7 +2773,7 @@
       "expected": "accepted",
       "id": "publication-future-receipt",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "A receipt signed after the time of the verification; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2817,7 +2817,7 @@
       "expected": "accepted",
       "id": "publication-future-receipt-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "A receipt signed after the time of the verification; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2869,7 +2869,7 @@
       "expected": "accepted",
       "id": "publication-private-source",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "A receipt of a private source URL, changed after it was signed; no policy of witnesses accepted.",
       "trust": {
         "anchor": {
@@ -2913,7 +2913,7 @@
       "expected": "accepted",
       "id": "publication-private-source-accepted",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "A receipt of a private source URL, changed after it was signed; witness-policy.json accepted.",
       "trust": {
         "anchor": {
@@ -2965,7 +2965,7 @@
       "expected": "accepted",
       "id": "trustTransition-policy",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates.",
       "trust": {
         "anchor": {
@@ -3001,7 +3001,7 @@
       "expected": "accepted",
       "id": "trustTransition-epoch",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "A transition opening epoch 2: the final checkpoint of epoch 1, the deterministic genesis of epoch 2 and its first checkpoint.",
       "trust": {
         "anchor": {
@@ -3037,7 +3037,7 @@
       "expected": "accepted",
       "id": "trustTransition-policy-of-vectors",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "The policy transition of vectors.json, which WWCP_POI.TS and WWCP_POI3 share.",
       "trust": {
         "anchor": {
@@ -3073,7 +3073,7 @@
       "expected": "accepted",
       "id": "trustTransition-epoch-of-vectors",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "The epoch transition of vectors.json, which WWCP_POI.TS and WWCP_POI3 share.",
       "trust": {
         "anchor": {
@@ -3109,7 +3109,7 @@
       "expected": "accepted",
       "id": "chargingDocumentKeys-base",
       "kind": "chargingDocumentKeys",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
       "description": "The keys DE*POI may sign its charging documents with, of the proof of DE*POI*E1*1: its one Ed25519 key, as COSE names its algorithm.",
       "trust": {
         "anchor": {
@@ -3146,7 +3146,7 @@
       "expected": "accepted",
       "id": "trustPolicyId-anchor",
       "kind": "trustPolicyId",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "The trust anchor of vectors.json. Its policy identity: the SHA-256 of the canonical JSON of {network, holders, minConsensus, urls}.",
       "trustAnchor": {
         "file": "POITrustTransitions/vectors.json",
@@ -3160,7 +3160,7 @@
       "expected": "accepted",
       "id": "trustPolicyId-target",
       "kind": "trustPolicyId",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "The trust anchor a transition of vectors.json delegates to. Its policy identity: the SHA-256 of the canonical JSON of {network, holders, minConsensus, urls}.",
       "trustAnchor": {
         "file": "POITrustTransitions/vectors.json",
@@ -3174,7 +3174,7 @@
       "expected": "accepted",
       "id": "keyStatementDigest-operator",
       "kind": "keyStatementDigest",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "The key statement of the operator of vectors.json. Its digest: the SHA-256 of its content, with its @context, without its signatures.",
       "keyStatement": {
         "file": "POITrustTransitions/vectors.json",
@@ -3188,7 +3188,7 @@
       "expected": "accepted",
       "id": "keyStatementDigest-target",
       "kind": "keyStatementDigest",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "The key statement of the operator a transition of vectors.json delegates to. Its digest: the SHA-256 of its content, with its @context, without its signatures.",
       "keyStatement": {
         "file": "POITrustTransitions/vectors.json",
@@ -3202,7 +3202,7 @@
       "expected": "accepted",
       "id": "offerHashes-session-before-start",
       "kind": "offerHashes",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "What a receipt binds of an offer: the SHA-256 of the canonical JSON of the price statement as signed, its value included, and of the tariff selected.",
       "priceStatement": {
         "file": "POIPublication/session-before-start.chargy",
@@ -3221,7 +3221,7 @@
       "expected": "refused",
       "id": "meterKey-ambiguous",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "Valid proof lists two candidates; no automatic trial selection: no key asked for by its identification.",
       "trust": {
         "anchor": {
@@ -3277,7 +3277,7 @@
       "expected": "refused",
       "id": "meterKey-unknown-key",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "A key of the meter asked for by an identification the proof does not give.",
       "trust": {
         "anchor": {
@@ -3334,7 +3334,7 @@
       "expected": "refused",
       "id": "meterKey-wrong-meter-proof",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "Valid proof names a different meter serial; no association: the proof, attested again, names another serial number for the meter of the EVSE.",
       "trust": {
         "anchor": {
@@ -3395,7 +3395,7 @@
       "expected": "refused",
       "id": "meterKey-other-serial",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "The key of a meter of another serial number than the proof gives the EVSE.",
       "trust": {
         "anchor": {
@@ -3450,7 +3450,7 @@
       "expected": "refused",
       "id": "meterKey-other-meter",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "The key of the meter of the EVSE asked for with the identification of another meter.",
       "trust": {
         "anchor": {
@@ -3507,7 +3507,7 @@
       "expected": "refused",
       "id": "meterKey-other-evse",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "The key of the meter of an EVSE the proof does not give.",
       "trust": {
         "anchor": {
@@ -3562,7 +3562,7 @@
       "expected": "refused",
       "id": "meterKey-cose-key",
       "kind": "meterKey",
-      "basis": "libs/WWCP_POI.TS/README.md, Meter-key association (experimental); WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
       "description": "The key of the meter, a SubjectPublicKeyInfo, read as a COSE key. Both refuse it as no COSE key, worded otherwise: WWCP_POI3 names the COSE key, WWCP_POI.TS its CBOR decoder.",
       "trust": {
         "anchor": {
@@ -3616,7 +3616,7 @@
       "expected": "refused",
       "id": "historical-conflicting-assignments",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Different keys are genuinely attested for the same reading time; conflict fails: its second version gives another key at the same times.",
       "trust": {
         "anchor": {
@@ -3682,7 +3682,7 @@
       "expected": "refused",
       "id": "historical-wrong-period",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Start reading lies outside the signed attestation interval: the attestations of the proof of its first version, signed again at another time.",
       "trust": {
         "anchor": {
@@ -3748,7 +3748,7 @@
       "expected": "refused",
       "id": "historical-tampered-checkpoint",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Modified commit leaf cannot validate against the signed checkpoint: the commit its inclusion proof names is another.",
       "trust": {
         "anchor": {
@@ -3814,7 +3814,7 @@
       "expected": "refused",
       "id": "historical-missing-checkpoint-witness-required",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Assignment and signatures pass; inclusion remains pending; one witness of trusted-witnesses.json required.",
       "trust": {
         "anchor": {
@@ -3884,7 +3884,7 @@
       "expected": "refused",
       "id": "historical-key-rotation-publication-required",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Two non-overlapping RNO-attested assignments validate both original signatures with different keys; the container's single key conflicts with the second key; inclusion/succession history deliberately absent; a publication required.",
       "trust": {
         "anchor": {
@@ -3950,7 +3950,7 @@
       "expected": "refused",
       "id": "historical-archived-two-witnesses",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "archived-session.chargy, two witnesses required: the checkpoint is witnessed by one.",
       "trust": {
         "anchor": {
@@ -4027,7 +4027,7 @@
       "expected": "refused",
       "id": "historical-expired-bootstrap-current",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "Expired bootstrap can be inspected/imported explicitly as a historical reference; current validity stays expired and each unknown key requires manual trust. No newly issued statement/server is needed: a current trust context of it.",
       "trust": {
         "anchor": {
@@ -4090,7 +4090,7 @@
       "expected": "refused",
       "id": "historical-other-evse",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "archived-session.chargy, asked for another EVSE.",
       "trust": {
         "anchor": {
@@ -4153,7 +4153,7 @@
       "expected": "refused",
       "id": "historical-other-serial",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "archived-session.chargy, asked for a meter of another serial number.",
       "trust": {
         "anchor": {
@@ -4216,7 +4216,7 @@
       "expected": "refused",
       "id": "historical-before-statement",
       "kind": "historicalMeterEvidence",
-      "basis": "libs/WWCP_POI.TS/README.md, Historical meter evidence (experimental); WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
       "description": "archived-session.chargy, its first reading at a time before the key statement its first version gives was signed.",
       "trust": {
         "anchor": {
@@ -4279,7 +4279,7 @@
       "expected": "refused",
       "id": "sessionPrice-other-evse",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "The price of session-with-price.chargy, asked for another EVSE.",
       "trust": {
         "anchor": {
@@ -4342,7 +4342,7 @@
       "expected": "refused",
       "id": "sessionPrice-started-after-verification",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "The price of session-with-price.chargy, of a session started after the time of the verification.",
       "trust": {
         "anchor": {
@@ -4405,7 +4405,7 @@
       "expected": "refused",
       "id": "sessionPrice-started-before-statement",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "The price of session-with-price.chargy, of a session started before the key statement its station proof gives was signed.",
       "trust": {
         "anchor": {
@@ -4468,7 +4468,7 @@
       "expected": "accepted",
       "id": "sessionPrice-other-meter",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "The price of session-with-price.chargy, asked for a meter of another serial number: the agreement binds the meter, so neither it nor the price holds.",
       "trust": {
         "anchor": {
@@ -4511,7 +4511,7 @@
       "expected": "accepted",
       "id": "sessionPrice-other-start-document",
       "kind": "sessionPrice",
-      "basis": "libs/WWCP_POI.TS/README.md, Session-bound prices (experimental); WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
       "description": "The price of session-with-price.chargy, with the SHA-256 of its end reading as the start document: the agreement binds the start, so neither it nor the price holds.",
       "trust": {
         "anchor": {
@@ -4554,7 +4554,7 @@
       "expected": "refused",
       "id": "trustTransition-missing-old-quorum",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "policy-transition.json signed by the new holders alone.",
       "trust": {
         "anchor": {
@@ -4614,7 +4614,7 @@
       "expected": "refused",
       "id": "trustTransition-missing-new-quorum",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "policy-transition.json signed by the old holders alone.",
       "trust": {
         "anchor": {
@@ -4674,7 +4674,7 @@
       "expected": "refused",
       "id": "trustTransition-tampered-target-url",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "policy-transition.json, the trust anchor it delegates to changed after both quorums signed.",
       "trust": {
         "anchor": {
@@ -4734,7 +4734,7 @@
       "expected": "refused",
       "id": "trustTransition-invalid-target-certificate",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "policy-transition.json, both quorums signing genuinely an invalid certificate of the next operator.",
       "trust": {
         "anchor": {
@@ -4795,7 +4795,7 @@
       "expected": "refused",
       "id": "trustTransition-invalid-target-certificate-of-vectors",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "The same of vectors.json, which WWCP_POI.TS and WWCP_POI3 share.",
       "trust": {
         "anchor": {
@@ -4856,7 +4856,7 @@
       "expected": "refused",
       "id": "trustTransition-wrong-genesis",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "epoch-transition.json, signed again with another genesis of epoch 2.",
       "trust": {
         "anchor": {
@@ -4917,7 +4917,7 @@
       "expected": "refused",
       "id": "trustTransition-out-of-order",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "policy-transition.json, its sequence 0, applied as the second transition.",
       "trust": {
         "anchor": {
@@ -4974,7 +4974,7 @@
       "expected": "refused",
       "id": "trustTransition-accepted-before-signed",
       "kind": "trustTransition",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/TrustTransition.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
       "description": "policy-transition.json, accepted a second before it was signed.",
       "trust": {
         "anchor": {
@@ -5031,7 +5031,7 @@
       "expected": "refused",
       "id": "chargingDocumentKeys-price-only-key",
       "kind": "chargingDocumentKeys",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
       "description": "live-price-only-key.json: a genuine station proof gives DE*POI one key, for price statements only. Its control is the proof of live-wrong-cpo.json, whose key is for charge transparency records as well. WWCP_POI3 words it \"charge transparency records\", WWCP_POI.TS \"charging transparency records\".",
       "trust": {
         "anchor": {
@@ -5091,7 +5091,7 @@
       "expected": "refused",
       "id": "chargingDocumentKeys-foreign-cpo",
       "kind": "chargingDocumentKeys",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
       "description": "live-wrong-cpo.json: the document names FOREIGN-CPO as its CPO, the proof DE*POI as the operator of the EVSE.",
       "trust": {
         "anchor": {
@@ -5146,7 +5146,7 @@
       "expected": "refused",
       "id": "chargingDocumentKeys-after-verification",
       "kind": "chargingDocumentKeys",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
       "description": "The keys of DE*POI of the proof of vectors.json, at a time after the verification.",
       "trust": {
         "anchor": {
@@ -5201,7 +5201,7 @@
       "expected": "accepted",
       "id": "chargingDocumentKeys-key-transition",
       "kind": "chargingDocumentKeys",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
       "description": "live-key-transition.json: the station proof gives DE*POI a second key, attested by the RNO: both keys are authorized.",
       "trust": {
         "anchor": {
@@ -5242,7 +5242,7 @@
       "expected": "accepted",
       "id": "chargingDocumentKeys-key-change-without-poi",
       "kind": "chargingDocumentKeys",
-      "basis": "libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession (experimental); WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/AuthorizedChargingDocumentKeys.cs",
       "description": "live-key-change-without-poi.json: the document names a second key of DE*POI the station proof does not give: only the key of the proof is authorized.",
       "trust": {
         "anchor": {
@@ -5279,7 +5279,7 @@
       "expected": "accepted",
       "id": "publicationReceipt-a",
       "kind": "publicationReceipt",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "The receipt of organization A of session-before-start.chargy (Ed25519). Its digest: the SHA-256 of its canonical JSON, its signature included.",
       "receipt": {
         "file": "POIPublication/session-before-start.chargy",
@@ -5293,7 +5293,7 @@
       "expected": "accepted",
       "id": "publicationReceipt-b",
       "kind": "publicationReceipt",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "The receipt of organization B of session-before-start.chargy (ML-DSA-65). Its digest: the SHA-256 of its canonical JSON, its signature included.",
       "receipt": {
         "file": "POIPublication/session-before-start.chargy",
@@ -5307,7 +5307,7 @@
       "expected": "refused",
       "id": "publicationReceipt-private-source",
       "kind": "publicationReceipt",
-      "basis": "libs/WWCP_POI.TS/README.md, Independent price publication receipts (experimental); WWCP_POI3/Verifier/PricePublication.cs",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.6; libs/WWCP_POI.TS/README.md, Independent price publication receipts; WWCP_POI3/Verifier/PricePublication.cs",
       "description": "private-source.chargy: the receipt of organization B names https://127.0.0.1/private as its source, no public DNS host name - refused as read, before its signature is looked at.",
       "receipt": {
         "file": "POIPublication/private-source.chargy",

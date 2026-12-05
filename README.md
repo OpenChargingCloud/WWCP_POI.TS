@@ -28,7 +28,8 @@ ML-DSA-44/65/87.
 the roaming network operator in the place of its conformity assessment body, and passes over a signature of a key
 statement by an identity key the statement names no longer, so that the key statements of an operator lead on where a
 holder leaves. See [the changelog](CHANGELOG.md) for the changes and migration requirements: versions 0.5.0 took are
-refused. The experimental profiles below remain experimental; a package release does not establish production witness
+refused. Local trust contexts, compact trust transitions and session, meter and price publication verification are
+specified in sections 13 and 14 of `SPECIFICATION.md`; a package release does not establish production witness
 services or independently verified actual measurement time.
 
 **Milestone 1: the examples of WWCP_POI, checked in TypeScript.** The examples A1 to A16 of
@@ -320,8 +321,8 @@ never edit them here, and its `VendoredCopiesTests` fail when these copies drift
   the documents of the run below, documents to refuse, the QI-Digital documents of example A14 of that run
   taken and refused as WWCP_POI checks them, small histories WWCPPOIConformanceTests signs itself, replayed step by
   step, the amounts of EV Taler (`poi-evtaler.json`: the rates of a charging tariff, what a step and a session cost),
-  and the verifier extensions (`poi-verifier.json`) checked against the fixtures of ChargyWebApp below as
-  WWCP_POI3 checks them (the format: the
+  and session, meter and price publication verification (`poi-verifier.json`, `SPECIFICATION.md` sections 13 and 14)
+  checked against the fixtures of ChargyWebApp below as WWCP_POI3 checks them (the format: the
   [README of the vectors](https://github.com/OpenChargingCloud/WWCPPOIConformanceTests/blob/master/test-vectors/README.md));
 - `tests/vectors/csharp-c94c762`, what one run of the C# examples A1 to A16 of WWCP_POI at commit `c94c762` published
   (public data only; its output is `csharp-output.log` there): QA beginning with AlphaOrg alone, BetaOrg and GammaOrg
@@ -407,12 +408,12 @@ npx tsx examples/validate-examples.ts D:\Coding\OpenChargingCloud\WWCP_POI\examp
 ```
 
 
-## Shared trust and session verification in 0.2.0
+## Shared trust and session verification (sections 13 and 14)
 
-These APIs were previously supplied in the unpublished 0.1.2-dev.0 candidate. WWCP_POI3 has them as well
-(`WWCP_POI3/Verifier`), except for the local journal of observed versions, which is the app's. The versioned historical
-and session-price evidence, compact trust delegation and publication-receipt profiles remain experimental; they do not
-change the strict standard Evidence schema. See [Migration](CHANGELOG.md#migration) before upgrading a consumer.
+These APIs implement sections 13.2, 13.3 and 14 of `SPECIFICATION.md` (introduced in 0.2.0, previously in the
+unpublished 0.1.2-dev.0 candidate). WWCP_POI3 has them as well (`WWCP_POI3/Verifier`), except for the local journal of
+observed versions, which is the app's. They compose separate envelopes rather than changing the Evidence schema of
+example A10. See [Migration](CHANGELOG.md#migration) before upgrading a consumer.
 
 ### Meter-key association
 
@@ -445,8 +446,8 @@ meter serial and explicit key format. Expired historical statements and operatio
 times; each later checkpoint uses its own supplied operator and signature times. The output is an immutable per-time
 binding for Core, not a serialized trust token.
 
-The versioned `historicalMeterEvidence/v1` envelope is a TS-library extension, not a change to the existing strict
-Evidence schema. It contains `EVSEId` and `versions`, each with `chargingStationProof`, optional `commitProof`, and
+The versioned `historicalMeterEvidence/v1` envelope (section 14.2) composes separate historical station proofs without
+changing the Evidence schema of example A10. It contains `EVSEId` and `versions`, each with `chargingStationProof`, optional `commitProof`, and
 optional `checkpoints` entries shaped as `{checkpoint, operator}`. Missing inclusion stays visible; malformed supplied
 inclusion fails. Prices are not required just to verify a meter assignment. Only caller-authorized witnesses/revocations
 count. `invalidFrom` compromise times apply to signature times or measurement-key use; ordinary expiry does not
@@ -473,7 +474,7 @@ succession still fails.
 generic algorithms (including Ed25519 and ML-DSA), usage/validity, entity/tariff references, supplied chains and
 explicit selection. `SessionPriceAgreement` binds the exact original start document SHA-256, meter/EVSE, time, tariff,
 statement digest, mode and binding/profile in a CPO signature. This is a CPO assertion, not customer consent. Unknown
-agreements never authorize themselves. The experimental `chargy-gross-rates/v1` profile fixes unconditional gross rates
+agreements never authorize themselves. The `chargy-gross-rates/v1` profile (section 14.4) fixes unconditional gross rates
 at start: one element without restrictions, of an energy, a flat and a time component each once at most, energy and
 time in a step size of at least one, a flat fee in none, as a FLAT price component has none - of a session paid ad hoc
 (`adhoc`). The profile of contracts, `chargy-contract-gross-rates/v1`, fixes the same rates of a session started
@@ -512,8 +513,8 @@ P-256/OCMF meter pilot.
 
 A transition names the policy it continues by `trustPolicyId(anchor)`: the SHA-256 of the canonical JSON of `{network,
 holders, minConsensus, urls}`, the URLs as a WHATWG URL serializes them without trailing slashes, in their ordinal order,
-as WWCP_POI3 calculates it. `TrustTransition` and `VerifiedTrustTransition` implement an experimental compact delegation
-certificate, signed by both old authorized and target identity holder quorums, binding exact policies, statements,
+as WWCP_POI3 calculates it. `TrustTransition` and `VerifiedTrustTransition` implement the compact delegation
+certificate of section 13.3, signed by both old authorized and target identity holder quorums, binding exact policies, statements,
 sources and predecessor. It is not History owner/change-set replay and does not misuse `followedBy`.
 `applyVerifiedTrustTransition` preserves negative journal knowledge while adopting explicit policy delegation and exact
 final-checkpoint/genesis/first-checkpoint epoch evidence. Unverified epoch jumps and quorum reductions fail closed.
@@ -526,8 +527,8 @@ green flags. See the app's illustrated trust-succession guide and genuine public
 `parseWitnessPublicationPolicy` parses separately authorized organization, network, key and clock decisions. Parsing a
 recommendation grants no trust. Pass the accepted policy as `publicationPolicy` to `verifySessionPriceEvidence`; its
 optional `publicationReceipts` and `witnessCandidates` do not authorize themselves. `PricePublicationReceipt` signs a
-versioned public-retrieval assertion for the exact selected price/EVSE/network/checkpoint and public source. The
-experimental key usage is `witnessPublications`; existing usage restrictions still apply.
+versioned public-retrieval assertion for the exact selected price/EVSE/network/checkpoint and public source (section 14.6). The
+key usage is `witnessPublications` (section 4.1); existing usage restrictions still apply.
 
 The result `publicationBeforeStart: 'witnessed-before-signed-start'` requires the separate distinct-organization quorum,
 valid original signatures and inclusion, and every counted latest signing bound (including locally accepted clock error)
