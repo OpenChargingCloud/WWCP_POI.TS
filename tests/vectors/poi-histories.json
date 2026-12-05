@@ -244,13 +244,16 @@
         "branch-b-2": "{\"@id\":\"6e100928fd1ed049c75b4ae5c54e414a92dbaec8b1145e52fad47b60a62f4863\",\"changeSet\":{\"@id\":\"e51a74ce2ef3229f801b5a87192459f1945fe2df36fe496031b33598a87679a6\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"8e28dc3d94f3d198ac876f47c8b26c0eb0d597aadacebe9b78d68e97f58ce51e\"],[\"cbor\",\"sha256\",\"hex\",\"48076f4665efb53bf906880df806c18849d1fe84f06b30fa68dd9015956c9f52\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"21131b41b8da9aa9e1413ea604302ab9f833f364af417177736974f25196b0d2\"],[\"cbor\",\"sha256\",\"hex\",\"046c83f5bf94d8055920dffd523857374a9bfd4b4bc75779c110a95c0a881a53\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":\"https://rogue.example/poi/v1\",\"oldValue\":null,\"propertyName\":\"dataSource\"}],\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"description\":{\"en\":\"Conflicting DE*GEF dataSource v1\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"nQCM9jvegdli7tSInvShFr2dWxAvXtN3FRTJnXFzTHt0HcFfMEtmS/TPJDw4ADL6/PcdcWbifNAXqhxMOUs2Bw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"8e28dc3d94f3d198ac876f47c8b26c0eb0d597aadacebe9b78d68e97f58ce51e\"],[\"cbor\",\"sha256\",\"hex\",\"48076f4665efb53bf906880df806c18849d1fe84f06b30fa68dd9015956c9f52\"],[\"effectiveTree\",\"sha256\",\"hex\",\"a9c3e42daafb836b6a525a8e19ff7a22551f668bc8bc9e08c08e073955f1be5f\"]],\"parentIds\":[\"5a079914fdb7a2274b168f04760273ebf1e1390dd87eb968a1ed025b5a9ed630\"],\"revision\":2,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"leader\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"hub-1\",\"value\":\"Ykth78m/ZVeCzH8VH+d9rm6kJ+MHHzMZ335oLetWHzCbqdQy0ZyxBIVUzovfj65TNzxWucs9uFn+YaujmKUQCw==\"}]}",
         "branch-b-3": "{\"@id\":\"5dc3b2040d524c75b7d1db0cdc63b2a9d4ca587450530c2f40198ff7e9b621ce\",\"changeSet\":{\"@id\":\"66551b2b8c7bd26e42d20949b6cc853b266fe7a85c3c760efc40d68f6366869b\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"a47241611f736f61cd3a417bebdcc30796a76a07982c37342c315bd69b5792a3\"],[\"cbor\",\"sha256\",\"hex\",\"e0625e2a5baf9a8e12a3435d989fdb3aff7c0c7e13729f486893c8bf078b183f\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"8e28dc3d94f3d198ac876f47c8b26c0eb0d597aadacebe9b78d68e97f58ce51e\"],[\"cbor\",\"sha256\",\"hex\",\"48076f4665efb53bf906880df806c18849d1fe84f06b30fa68dd9015956c9f52\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":\"https://rogue.example/poi/v2\",\"oldValue\":\"https://rogue.example/poi/v1\",\"propertyName\":\"dataSource\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Conflicting DE*GEF dataSource v2\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"4zHOvNEnAfEjS62DuQmwwh2A7RtX4gIS1jPlsc3uKrD9Ik2+340vi7D0MBP3dWVuueG61H+JbqctDErhjLtlBA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a47241611f736f61cd3a417bebdcc30796a76a07982c37342c315bd69b5792a3\"],[\"cbor\",\"sha256\",\"hex\",\"e0625e2a5baf9a8e12a3435d989fdb3aff7c0c7e13729f486893c8bf078b183f\"],[\"effectiveTree\",\"sha256\",\"hex\",\"826aa3f1438a91980a45ce6c92401a29a045c7b433d5f4f30d7c6219dc21576b\"]],\"parentIds\":[\"6e100928fd1ed049c75b4ae5c54e414a92dbaec8b1145e52fad47b60a62f4863\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"leader\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"hub-1\",\"value\":\"b9lYgFYi0eUg/KhoAyDnrBDptGd75ytVpakbbOLRSWSOG3wgh1AzdRxCIini6bq4jI6vScf4Ra1z8Z1downyBw==\"}]}",
         "branch-b-4": "{\"@id\":\"d846b4d6255bcd47cc257af45da9fc1c0af446f7df6554cf6aeff56be4e9cea0\",\"changeSet\":{\"@id\":\"6dcd07215cc34e7ece41f61998a09ed8e0539040d6171ca6ea4ebd46a30635bd\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"fb9026cb9bb221c461a9ddfd2ed472759317cc98392e119151c18e12f705f4e7\"],[\"cbor\",\"sha256\",\"hex\",\"2d5198cf1e018fa7b4a9bf06435d78f3f7bff999bed1dcfd73e7ba518bc2969b\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"a47241611f736f61cd3a417bebdcc30796a76a07982c37342c315bd69b5792a3\"],[\"cbor\",\"sha256\",\"hex\",\"e0625e2a5baf9a8e12a3435d989fdb3aff7c0c7e13729f486893c8bf078b183f\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":\"https://rogue.example/poi/v3\",\"oldValue\":\"https://rogue.example/poi/v2\",\"propertyName\":\"dataSource\"}],\"createdAt\":\"2026-10-18T08:04:00.000Z\",\"description\":{\"en\":\"Conflicting DE*GEF dataSource v3\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"XEktBwgUXvHT6L7lS08nuTchg+9yLItgqrV4ovi/sjBZ17Tr+vgZ2msx3YaDPOK/JkOys7IsWdL6Xmzy/5j8Dw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"fb9026cb9bb221c461a9ddfd2ed472759317cc98392e119151c18e12f705f4e7\"],[\"cbor\",\"sha256\",\"hex\",\"2d5198cf1e018fa7b4a9bf06435d78f3f7bff999bed1dcfd73e7ba518bc2969b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"698a33b32de330a370e8a9ffe18ad5437793560692133cc49379ad5733743a9d\"]],\"parentIds\":[\"5dc3b2040d524c75b7d1db0cdc63b2a9d4ca587450530c2f40198ff7e9b621ce\"],\"revision\":4,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"leader\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"hub-1\",\"value\":\"Qj/4hLmGDd8aBh/a7fV6yVV5Ff3kMUcZXk3kR9nqSLmB8iwGlO+HfYQ5FsWdwW3+Pz03AO0mKIJV+tsIYKhaDw==\"}]}",
+        "branch-a-2-rno-forged": "{\"@id\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"changeSet\":{\"@id\":\"28afd00a319d82ff370d0f4729a86873a48f156f50cb4cab0fa197796b76b387\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"892889ebfe9502e7e946f079b9148c9008e73d786842b7ee5a61cfa49bd1d63a\"],[\"cbor\",\"sha256\",\"hex\",\"f1da911d34ebdbce5b65ad5de5bdd78386f4ae5f3010a35d3633473c6d3743ea\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"21131b41b8da9aa9e1413ea604302ab9f833f364af417177736974f25196b0d2\"],[\"cbor\",\"sha256\",\"hex\",\"046c83f5bf94d8055920dffd523857374a9bfd4b4bc75779c110a95c0a881a53\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":\"https://canonical.example/poi\",\"oldValue\":null,\"propertyName\":\"dataSource\"}],\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"description\":{\"en\":\"Canonical DE*GEF dataSource\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"6rpgI37MsJsQwGC9fnCD0uC7/FThojGis6GAE9Q/NPaEz0Vq50aNX3BWTFJj93XjeLcFjT6XlZUm10HE1QY+CQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"892889ebfe9502e7e946f079b9148c9008e73d786842b7ee5a61cfa49bd1d63a\"],[\"cbor\",\"sha256\",\"hex\",\"f1da911d34ebdbce5b65ad5de5bdd78386f4ae5f3010a35d3633473c6d3743ea\"],[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"]],\"parentIds\":[\"5a079914fdb7a2274b168f04760273ebf1e1390dd87eb968a1ed025b5a9ed630\"],\"revision\":2,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"y7V/mvI+06rlnZ+zUhFkGW1ZFuyuy+aX7jmcr7gK8Q6YOmoIli2OEoVF/RPIn4KYff+9UlfpnCJ/BzJxRiG6DQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"mSReczcuZZGSC9RDm5lVoeXzrgchDj3mBy735GnYfXd6heH16tJhzx4/3jbtq+f7/j7ZNouQ1oziA4SWlRWCDw==\"}]}",
         "checkpoint-branch-a-2": "{\"@id\":\"180b489e08108be7fd5d579ed1eb4d3a1c924d71afbaddd9462565d661c0dc14\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"commits\":{\"@merkleRoot\":\"506fc9d90eafa2916ddb027be8a07702b4c12d590be4b8dfd3641203d776e396\",\"@size\":3},\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"892889ebfe9502e7e946f079b9148c9008e73d786842b7ee5a61cfa49bd1d63a\"],[\"cbor\",\"sha256\",\"hex\",\"f1da911d34ebdbce5b65ad5de5bdd78386f4ae5f3010a35d3633473c6d3743ea\"],[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"]],\"epoch\":1,\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"9gbSAjke2hk4QNWD/UEJP40vnNvzNhi1NKzFuQOI95xsGkXYCeLt4tZ1VhkDVGqQuAW3xCE3Q05IVy7k9RULCw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"U3vT8EKlQyZRMOAulpEW/sXzRtYPP+F0j51ea3FRA/qeRnIPEeXUNqUJK3fBQGgN2hn8tPMcMACHK+QozHHpBA==\"}]}",
+        "checkpoint-branch-a-2-forged": "{\"@id\":\"180b489e08108be7fd5d579ed1eb4d3a1c924d71afbaddd9462565d661c0dc14\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"commits\":{\"@merkleRoot\":\"506fc9d90eafa2916ddb027be8a07702b4c12d590be4b8dfd3641203d776e396\",\"@size\":3},\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"892889ebfe9502e7e946f079b9148c9008e73d786842b7ee5a61cfa49bd1d63a\"],[\"cbor\",\"sha256\",\"hex\",\"f1da911d34ebdbce5b65ad5de5bdd78386f4ae5f3010a35d3633473c6d3743ea\"],[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"]],\"epoch\":1,\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"9gbSAjke2hk4QNWD/UEJP40vnNvzNhi1NKzFuQOI95xsGkXYCeLt4tZ1VhkDVGqQuAW3xCE3Q05IVy7k9RULCw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"36wAwVhP1YBILVA5h+sNO1Et/qIkOHoI39/mtMxfqFIp8LDZRQKHOm2bqsSxjz6Jq4+3+oVKni5eNpGzo6YGDw==\"}]}",
         "attest-a2-quorum": "[{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"fBfQdPf94hpQNgnoDRhoQmnfB92v3vE+bbivNOm8v488TjBruiBJqQ9tZyypwF9Up/l1pi7w4vDCdb9UGFBxCg==\"},{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"yuKNb1tOUrGg1P40BQu1oLNmXtEYgeLCvLRpeRsNrSUCX9Mly7S3GhHsZuNWLVJebEIjNkQfMnqoqojpOBMCBA==\"}]",
         "attest-a2-alpha-only": "[{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"fBfQdPf94hpQNgnoDRhoQmnfB92v3vE+bbivNOm8v488TjBruiBJqQ9tZyypwF9Up/l1pi7w4vDCdb9UGFBxCg==\"}]",
         "attest-a2-one-holder": "[{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"fBfQdPf94hpQNgnoDRhoQmnfB92v3vE+bbivNOm8v488TjBruiBJqQ9tZyypwF9Up/l1pi7w4vDCdb9UGFBxCg==\"},{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"1b818e02531b05cecd9a9afa0395fda405dbda1c0479ee1f9b58f074e753693a\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"uavyVmNRiWsH/oaaoDwNVYweUZg9jBkeAPEGE8Xn1+JXKzxMArMOZRZASIM0YPDMwbEBuiaWnl3ON/cEDhMtDA==\"}]",
         "attest-a2-wrong-usage": "[{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"fBfQdPf94hpQNgnoDRhoQmnfB92v3vE+bbivNOm8v488TjBruiBJqQ9tZyypwF9Up/l1pi7w4vDCdb9UGFBxCg==\"},{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"a4084c55b72d27647fa537acd466b0bff76d0fa3b5104ba0f8deffbd5d44c6ed\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"f/6FwiMeWl/5uUwSjQpHPgQVwE6AtNh0O7gMrOGIyK4vT22drKT5gU/o+GXuUEt1JbsO8FltcTxSq2+qVhxSBw==\"}]",
         "attest-a2-witness-role": "[{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"fBfQdPf94hpQNgnoDRhoQmnfB92v3vE+bbivNOm8v488TjBruiBJqQ9tZyypwF9Up/l1pi7w4vDCdb9UGFBxCg==\"},{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"witness\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"I92t7Kz93CYRpTgYKBApu29tHKyDPepG+MM2R+LC1YDy4Hvme/Q7ku71Y8GtA0Gsr8F2Uv5V/hFT8i9YOSpPAA==\"}]",
-        "attest-a2-key-ending": "[{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"fBfQdPf94hpQNgnoDRhoQmnfB92v3vE+bbivNOm8v488TjBruiBJqQ9tZyypwF9Up/l1pi7w4vDCdb9UGFBxCg==\"},{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"a3f1be9b0cb0df5053f32f9d2b042120274815fb1370eff0ebf2d786f7924bd9\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"hvg2t1HwO8wtbeiaoZmLd+v3i1KlYnRsuV1GYh1WjhksyMEH2sd38yWqZaM314Dvy11B5VWCXURfFLmp6zg8Cg==\"}]"
+        "attest-a2-key-ending": "[{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"fBfQdPf94hpQNgnoDRhoQmnfB92v3vE+bbivNOm8v488TjBruiBJqQ9tZyypwF9Up/l1pi7w4vDCdb9UGFBxCg==\"},{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"a3f1be9b0cb0df5053f32f9d2b042120274815fb1370eff0ebf2d786f7924bd9\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"hvg2t1HwO8wtbeiaoZmLd+v3i1KlYnRsuV1GYh1WjhksyMEH2sd38yWqZaM314Dvy11B5VWCXURfFLmp6zg8Cg==\"}]",
+        "attest-a2-forged": "[{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"fBfQdPf94hpQNgnoDRhoQmnfB92v3vE+bbivNOm8v488TjBruiBJqQ9tZyypwF9Up/l1pi7w4vDCdb9UGFBxCg==\"},{\"algorithm\":\"Ed25519\",\"commitId\":\"1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456\",\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"466efb86b1309de1b260c2628dc466a2706f0a49bfb4ff9c33200a3ba105e2ad\"],\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:10:00.000Z\",\"signer\":\"DE*RNO\",\"validUntil\":\"2026-10-18T08:25:00.000Z\",\"value\":\"t+wRqKYSGJ9/R+2JTLde2ayGRpn70E+8P051OR4H8engup2fZjucw+pyNZW5YyGQjgmXpgiL4aCaXRiyq1+4Bg==\"}]"
       }
     }
   ],
@@ -9548,6 +9551,109 @@
       ],
       "attestations": "attest-a2-key-ending",
       "at": "2026-10-18T08:15:00.000Z",
+      "result": {
+        "headCommitId": "d846b4d6255bcd47cc257af45da9fc1c0af446f7df6554cf6aeff56be4e9cea0",
+        "headRevision": 4,
+        "headQuorumAnchoredRevision": null,
+        "tips": [
+          {
+            "commitId": "d846b4d6255bcd47cc257af45da9fc1c0af446f7df6554cf6aeff56be4e9cea0",
+            "revision": 4,
+            "quorumAnchoredRevision": null
+          },
+          {
+            "commitId": "1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456",
+            "revision": 2,
+            "quorumAnchoredRevision": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "head-selection-forged-attestation-not-quorum",
+      "description": "A root attestation of Beta whose signature does not verify (the value of another attestation of its key) does not count toward RNO quorum, so conflicting revision 4 still leads.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 8.5; libs/WWCP_POI/SPECIFICATION.md, 5.3, Conflicting tips and quorum-anchored head selection; 7; 8.5",
+      "history": "history-quorum-head",
+      "expected": "accepted",
+      "root": "genesis",
+      "commits": [
+        "commit-1",
+        "branch-a-2",
+        "branch-b-2",
+        "branch-b-3",
+        "branch-b-4"
+      ],
+      "attestations": "attest-a2-forged",
+      "at": "2026-10-18T08:15:00.000Z",
+      "result": {
+        "headCommitId": "d846b4d6255bcd47cc257af45da9fc1c0af446f7df6554cf6aeff56be4e9cea0",
+        "headRevision": 4,
+        "headQuorumAnchoredRevision": null,
+        "tips": [
+          {
+            "commitId": "d846b4d6255bcd47cc257af45da9fc1c0af446f7df6554cf6aeff56be4e9cea0",
+            "revision": 4,
+            "quorumAnchoredRevision": null
+          },
+          {
+            "commitId": "1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456",
+            "revision": 2,
+            "quorumAnchoredRevision": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "head-selection-forged-commit-signature-not-quorum",
+      "description": "A roamingNetworkOperator commit signature of Beta that does not verify (the value of another signature of its key) does not count toward RNO quorum, so conflicting revision 4 still leads.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.3, Conflicting tips and quorum-anchored head selection; 7; 8.5",
+      "history": "history-quorum-head",
+      "expected": "accepted",
+      "root": "genesis",
+      "commits": [
+        "commit-1",
+        "branch-a-2-rno-forged",
+        "branch-b-2",
+        "branch-b-3",
+        "branch-b-4"
+      ],
+      "at": "2026-10-18T10:00:00.000Z",
+      "result": {
+        "headCommitId": "d846b4d6255bcd47cc257af45da9fc1c0af446f7df6554cf6aeff56be4e9cea0",
+        "headRevision": 4,
+        "headQuorumAnchoredRevision": null,
+        "tips": [
+          {
+            "commitId": "d846b4d6255bcd47cc257af45da9fc1c0af446f7df6554cf6aeff56be4e9cea0",
+            "revision": 4,
+            "quorumAnchoredRevision": null
+          },
+          {
+            "commitId": "1b3c62f5a57d310ffd0331bb619ed96d029a21704a17056a9c2452b5d062d456",
+            "revision": 2,
+            "quorumAnchoredRevision": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "head-selection-forged-checkpoint-signature-not-quorum",
+      "description": "A roamingNetworkOperator checkpoint signature of Beta that does not verify (the value of another signature of its key) does not count toward RNO quorum, so conflicting revision 4 still leads.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.3, Conflicting tips and quorum-anchored head selection; 7; 8.5; libs/WWCP_POI/SPECIFICATION.md, 10.2",
+      "history": "history-quorum-head",
+      "expected": "accepted",
+      "root": "genesis",
+      "commits": [
+        "commit-1",
+        "branch-a-2",
+        "branch-b-2",
+        "branch-b-3",
+        "branch-b-4"
+      ],
+      "checkpoints": [
+        "checkpoint-branch-a-2-forged"
+      ],
+      "at": "2026-10-18T10:00:00.000Z",
       "result": {
         "headCommitId": "d846b4d6255bcd47cc257af45da9fc1c0af446f7df6554cf6aeff56be4e9cea0",
         "headRevision": 4,
