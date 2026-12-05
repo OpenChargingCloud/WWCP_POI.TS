@@ -42,11 +42,11 @@ export { fromBase45, fromBase64, fromHex, toBase45, toBase64, toHex } from './en
 export { CONTEXT_PREFIX, parseTimestamp, toTimestamp }       from './common.ts';
 
 // Hashes, keys, signatures, ETags and trees
-export { hash, type HashAlgorithm }                          from './crypto/hash.ts';
+export { hash, isHashAlgorithm, type HashAlgorithm }         from './crypto/hash.ts';
 export { SIGNATURE_ALGORITHMS, verifySignature, type SignatureAlgorithm } from './crypto/signature.ts';
 export { KeyUsages, POIPublicKey, type KeyUsage }            from './keys.ts';
 export { cborETag, etagToJSON, etagToText, jsonETag, parseETag, parseETags, sameETag, sameETags, type ETag, type ETagFormat } from './etags.ts';
-export { auditPath, leafHash, merkleRoot, merkleRootOfLeafHashes, nodeHash, rootFromAuditPath, type MerkleTreeHead } from './merkle.ts';
+export { auditPath, leafHash, merkleRoot, merkleRootOfLeafHashes, merkleTreeHeadToJSON, nodeHash, rootFromAuditPath, type MerkleTreeHead } from './merkle.ts';
 
 // Roaming networks
 export { RoamingNetwork, RoamingNetworkOperator, ROAMING_NETWORK_CONTEXT } from './network/roamingNetwork.ts';
@@ -61,7 +61,7 @@ export { KeyStatement, KEY_STATEMENT_CONTEXT, type KeyStatementSignature } from 
 export { SigningKeyCertificate, SIGNING_KEY_CERTIFICATE_CONTEXT } from './proofs/signingKeyCertificate.ts';
 export { Attestation, ATTESTATION_CONTEXT }                  from './proofs/attestation.ts';
 export { ChargingStationProof, PROOF_CONTEXT, type VerifiedProof } from './proofs/stationProof.ts';
-export { MAX_PRICE_STATEMENT_SEQUENCE, PriceStatement, PriceStatementProof, parsePriceStatements, priceStatementChainOf, priceStatementsRoot, verifyCheckpointPriceStatements, verifyPriceStatementChain } from './proofs/priceStatement.ts';
+export { MAX_PRICE_STATEMENT_SEQUENCE, PRICE_STATEMENT_CONTEXT, PRICE_STATEMENT_PROOF_CONTEXT, PriceStatement, PriceStatementProof, parsePriceStatements, priceStatementChainOf, priceStatementsRoot, verifyCheckpointPriceStatements, verifyPriceStatementChain } from './proofs/priceStatement.ts';
 export { EVSE_ADMIN_STATUSES, EVSE_STATUSES, MAX_STATUS_STATEMENT_SEQUENCE, STATION_AND_POOL_ADMIN_STATUSES, STATION_AND_POOL_STATUSES, STATUS_RESERVATION_CONTEXT, STATUS_STATEMENT_CONTEXT, STATUS_STATEMENT_ENTITY_TYPES, STATUS_STATEMENT_PROOF_CONTEXT, StatusReservation, StatusStatement, StatusStatementProof, USABLE_STATUSES, isUsableStatus, isValidAdminStatus, isValidOperationalStatus, parseStatusStatements, statusStatementChainOf, statusStatementsRoot, verifyCheckpointStatusStatements, verifyStatusStatementChain, type StatusStatementEntityType } from './proofs/statusStatement.ts';
 
 // History
@@ -72,7 +72,7 @@ export { applyChangeSet, checkOwnership }                    from './history/app
 export { Checkpoint, CheckpointProof, commitsRoot, CHECKPOINT_CONTEXT, CHECKPOINT_PROOF_CONTEXT, CHECKPOINT_SIGNATURE_CONTEXT } from './history/checkpoint.ts';
 export { History, keyMaySignIn, type EpochStatus, type HistoryOptions, type SnapshotOptions, type Version } from './history/history.ts';
 export { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, sameEpoch, EPOCH_CONTEXT, EPOCH_LINK_CONTEXT, EPOCH_PROFILES_CONTEXT, STYX_CANONICAL_JSON, type Epoch, type EpochLink } from './history/epoch.ts';
-export { ArchiveSegment, parseArchiveSegmentInfo, verifySegmentLine, type ArchiveSegmentInfo } from './history/archive.ts';
+export { ARCHIVE_SEGMENT_CONTEXT, ARCHIVE_SEGMENT_INFO_CONTEXT, ArchiveSegment, parseArchiveSegmentInfo, verifySegmentLine, type ArchiveSegmentInfo } from './history/archive.ts';
 export { selectCanonicalHead, isCanonicalCommitOrder, type HeadSelectionInput, type HeadSelectionResult, type HeadSelectionTip } from './history/headSelection.ts';
 
 // QI-Digital metrological documents (14.10; concepts/QIDigital.md): read and checked against roaming networks and station proofs
@@ -103,7 +103,7 @@ export { EVTalerAmountChecks, EVTalerContractTerms, evTalerSessionPrices, evTale
 export { EVTalerSettlement, EV_TALER_SETTLEMENT_CONTEXT, type EVTalerSettledOrder, type EVTalerSettlementVerification } from './evTaler/settlement.ts';
 export { parseTrustedWitnesses, verifyCheckpointLine, verifyCheckpointSignatures, type CheckpointSignatures, type TrustedWitness } from './verifier/checkpoints.ts';
 export { parseEvidence, verifyEvidence, type Evidence, type VerifiedEvidence } from './verifier/evidence.ts';
-export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type CheckedStatusStatements, type CheckedTrustList, type Fetch } from './client.ts';
+export { POIClient, type CheckedAbsenceProof, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type CheckedStatusStatements, type CheckedTrustList, type Fetch } from './client.ts';
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
 export {
@@ -139,3 +139,11 @@ export * from './verifier/qiDigital.ts';
 export * from './verifier/statusAvailability.ts';
 
 export * from './verifier/trustList.ts';
+
+export * from './verifier/absenceProof.ts';
+
+export * from './verifier/archiveRedaction.ts';
+
+export * from './verifier/checkpointEvidenceRecord.ts';
+
+export * from './verifier/epochRecovery.ts';

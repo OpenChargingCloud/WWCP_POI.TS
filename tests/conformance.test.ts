@@ -2,10 +2,12 @@ import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import {
-    applies, canonical, chargyDocument, deviates, discovery, encodings, evTaler, histories, history, historyDocument, patched, qiDigital, qiDigitalDocument,
+    applies, canonical, chargyDocument, deviates, discovery, encodings, evTaler, histories, history, historyDocument, lifecycle, patched, qiDigital, qiDigitalDocument,
     refusals, runDocument, runText, specification, status, tariffs, trust, verifier, type AnchoredSnapshotCase, type DiscoveryReviewCase,
     type DiscoveryTrustListCase, type DocumentRef, type DocumentStep,
-    type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector, type QIDigitalBundleCase, type QIDigitalBundlePolicyCase,
+    type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector,
+    type LifecycleAbsenceCase, type LifecycleArchiveCase, type LifecycleEvidenceCase, type LifecycleRecoveryCase,
+    type QIDigitalBundleCase, type QIDigitalBundlePolicyCase,
     type QIDigitalCase, type QIDigitalVector, type RefusalVector, type ReplayStep, type StatusAvailabilityCase, type StatusPointInTimeCase,
     type StatusStatementCase, type TrustCase, type VerifierCase, type VerifierPolicy,
     type KeyStatementChainOutcome, type VerifierVector,
@@ -20,8 +22,8 @@ import { fromBase45, fromBase64, fromHex, toBase45, toHex } from '../src/encodin
 import { hash, type HashAlgorithm }         from '../src/crypto/hash.ts';
 import { verifySignature }                  from '../src/crypto/signature.ts';
 import { POIPublicKey }                     from '../src/keys.ts';
-import { etagToText }                       from '../src/etags.ts';
-import { RoamingNetwork }                   from '../src/network/roamingNetwork.ts';
+import { etagToText, type ETag, type ETagFormat } from '../src/etags.ts';
+import { RoamingNetwork, RoamingNetworkOperator } from '../src/network/roamingNetwork.ts';
 import { effectiveChargingStationOperator } from '../src/network/effective.ts';
 import { Commit }                           from '../src/history/commit.ts';
 import { Checkpoint, CheckpointProof }      from '../src/history/checkpoint.ts';
@@ -45,10 +47,11 @@ import { EVTalerSettlement }                from '../src/evTaler/settlement.ts';
 import { EVTalerCovers, EVTalerStep }       from '../src/evTaler/step.ts';
 import type { EVTalerMerchant }             from '../src/network/evTaler.ts';
 import type { VerifiedChargingStation }     from '../src/verifier/chargingStation.ts';
-import { applyTrustListSelection, calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, KeyStatement,
+import { applyTrustListSelection, calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, isHashAlgorithm, KeyStatement,
          parseCustomerConsentPolicy, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes, PricePublicationReceipt,
-         qiDigitalBodyIds, reviewTrustList, selectCanonicalHead, TrustContext, TrustList, TrustListCuratorAnchor, TrustTransition, trustPolicyId, trustStatementDigest,
-         verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCustomerConsentReceipt, verifyHistoricalMeterEvidence, verifyMeterKey, verifyQIDigitalBundle,
+         qiDigitalBodyIds, redactArchiveSegment, reviewTrustList, selectCanonicalHead, TrustContext, TrustList, TrustListCuratorAnchor, TrustTransition, trustPolicyId, trustStatementDigest,
+         verifyAbsenceProof, verifyAbsenceProofAgainstETag, verifyArchiveSegment, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCheckpointEvidenceRecord,
+         verifyCustomerConsentReceipt, verifyEpochRecovery, verifyHistoricalMeterEvidence, verifyMeterKey, verifyQIDigitalBundle,
          verifySessionPriceEvidence, verifyTrustList, VerifiedTrustTransition,
          type ChargingSessionCost, type CustomerConsentPolicy, type HistoricalMeterPolicy, type QIDigitalBundlePolicy,
          type VerifiedChargingTariffOffers, type VerifiedQIDigitalBundle, type VerifiedTrustList, type WitnessPublicationPolicy } from '../src/index.ts';
@@ -1684,6 +1687,212 @@ describe('Golden vectors: curator-signed trust and witness discovery lists and r
                 expect(vector.control).toBeDefined();
                 if (vector.control !== undefined) runReviewCase(vector.control);
                 expect(run).toThrow(vector.reason ?? '');
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+});
+
+
+describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence records & epoch recovery (poi-lifecycle.json)', () => {
+
+    function parseLifecycleETag(text: string): ETag {
+        const parts = text.split(':');
+        if (parts.length !== 4 || parts[2] !== 'hex' || !isHashAlgorithm(parts[1]))
+            throw new Error(`Invalid ETag text '${text}'`);
+        return {
+            format:    parts[0] as ETagFormat,
+            algorithm: parts[1],
+            digest:    fromHex(parts[3] ?? '', true),
+        };
+    }
+
+    function runAbsenceVector(c: LifecycleAbsenceCase): JSONObject {
+        const proof = parseJSON(c.proof);
+        const query = {
+            ...(c.path === undefined ? {} : { path: c.path }),
+            childArray: c.childArray,
+            targetIds:  c.targetIds,
+        };
+        const verified = c.expectedETag !== undefined
+            ? verifyAbsenceProofAgainstETag(c.roamingNetworkId, parseLifecycleETag(c.expectedETag), proof, query)
+            : verifyAbsenceProof(
+                  TrustAnchor.fromJSON(parseJSON(c.trustAnchor ?? '')),
+                  proof,
+                  query,
+                  c.at === undefined ? {} : { at: c.at }
+              );
+        return {
+            trustSource: verified.trustSource,
+            ...(verified.absentAncestor === undefined
+                ? {}
+                : {
+                    absentAncestor: {
+                        stepIndex:  verified.absentAncestor.stepIndex,
+                        childArray: verified.absentAncestor.childArray,
+                        absentId:   verified.absentAncestor.absentId,
+                        proofForm:  verified.absentAncestor.proofForm,
+                    },
+                }),
+            resolutions: verified.resolutions.map(r => ({
+                targetId:  r.targetId,
+                proofForm: r.proofForm,
+                arraySize: r.arraySize,
+                ...(r.lowerBound === undefined ? {} : { lowerBoundId: r.lowerBound.id }),
+                ...(r.upperBound === undefined ? {} : { upperBoundId: r.upperBound.id }),
+            })),
+        };
+    }
+
+    function runArchiveVector(c: LifecycleArchiveCase): JSONObject {
+        let segment = parseJSON(c.segment);
+        if (c.redactTargets !== undefined) {
+            const redacted = redactArchiveSegment(segment, c.redactTargets, c.erasedAt ?? '', c.reasonText);
+            const baseText = canonicalJSON(redacted['base'] ?? null);
+            for (const t of c.redactTargets) {
+                if (baseText.includes(t.entityId))
+                    throw new Error(`Redacted base still contains erased entity '${t.entityId}'!`);
+            }
+            segment = redacted;
+        }
+        const verified = verifyArchiveSegment(segment, (c.checkpoints ?? []).map(cp => parseJSON(cp)));
+        return {
+            segmentNumber:                 verified.segmentNumber,
+            baseRedacted:                  verified.baseRedacted,
+            redactedCommitIds:             [ ...verified.redactedCommitIds ],
+            verifiedCheckpointIds:         [ ...verified.verifiedCheckpointIds ],
+            archivedPriceCheckpointCount:  verified.archivedPriceCheckpointCount,
+            archivedStatusCheckpointCount: verified.archivedStatusCheckpointCount,
+        };
+    }
+
+    function runEvidenceVector(c: LifecycleEvidenceCase): JSONObject {
+        const anchor   = TrustAnchor.fromJSON(parseJSON(c.trustAnchor));
+        const opJson   = parseJSON(c.operator);
+        const parsedOp = RoamingNetworkOperator.parse(opJson, anchor.id);
+        if (parsedOp.keyStatement === undefined)
+            throw new Error('Missing operator keyStatement!');
+
+        const trustCtx = TrustContext.create(anchor, KeyStatement.parse(parsedOp.keyStatement.json), {
+            trustedIdentityKeyIds: anchor.keys,
+            otherIdentityKeys:     parsedOp.identityKeys,
+            ...(c.at === undefined ? {} : { at: Date.parse(c.at) }),
+        });
+
+        const verified = verifyCheckpointEvidenceRecord(trustCtx, parseJSON(c.record), c.checkpoints.map(cp => parseJSON(cp)), {
+            operator: opJson,
+            ...(c.previousRecord === undefined ? {} : { previousRecord: parseJSON(c.previousRecord) }),
+            policy: {
+                requireOperatorQuorum: c.requireOperatorQuorum ?? true,
+                witnesses:             (c.witnesses ?? []).map(w => ({ witness: w.witness, key: POIPublicKey.parse(parseJSON(w.key)) })),
+                requiredWitnesses:     c.requiredWitnesses ?? 0,
+                ...(c.at === undefined ? {} : { at: c.at }),
+            },
+        });
+
+        return {
+            recordDigest:          verified.recordDigest,
+            sequence:              verified.record.sequence,
+            signedByHoldersCount:  verified.signedByHolders.length,
+            witnessedBy:           [ ...verified.witnessedBy ],
+            verifiedCheckpointIds: [ ...verified.verifiedCheckpointIds ],
+        };
+    }
+
+    function runRecoveryVector(c: LifecycleRecoveryCase): JSONObject {
+        const oldAnchor = TrustAnchor.fromJSON(parseJSON(c.oldAnchor));
+        const verified  = verifyEpochRecovery(oldAnchor, parseJSON(c.recovery), parseJSON(c.anchorCheckpoint), {
+            witnesses: c.witnesses.map(w => ({
+                witness: w.witness,
+                key:     POIPublicKey.parse(parseJSON(w.key)),
+                ...(w.organization === undefined ? {} : { organization: w.organization }),
+            })),
+            oldIdentityKeys:           c.oldIdentityKeys.map(k => POIPublicKey.parse(parseJSON(k))),
+            requiredAnchorWitnesses:   c.requiredAnchorWitnesses,
+            requiredRecoveryWitnesses: c.requiredRecoveryWitnesses,
+            requiredSurvivingHolders:  c.requiredSurvivingHolders,
+            ...(c.allowZeroSurvivingHolders === undefined ? {} : { allowZeroSurvivingHolders: c.allowZeroSurvivingHolders }),
+            ...(c.at === undefined ? {} : { at: c.at }),
+        }, {
+            ...(c.anchorVersion   === undefined ? {} : { anchorVersion:   parseJSON(c.anchorVersion) }),
+            ...(c.recoveryVersion === undefined ? {} : { recoveryVersion: parseJSON(c.recoveryVersion) }),
+        });
+
+        return {
+            recoveryDigest:             verified.recoveryDigest,
+            oldPolicyId:                verified.oldPolicyId,
+            newPolicyId:                verified.newPolicyId,
+            newEpoch:                   verified.newEpoch.number,
+            anchorWitnesses:            [ ...verified.anchorWitnesses ],
+            signedBySurvivingHolderIds: [ ...verified.signedBySurvivingHolderIds ],
+            signedByWitnesses:          [ ...verified.signedByWitnesses ],
+            contentPreserved:           verified.contentPreserved,
+        };
+    }
+
+    const reasonRe = (reason: string | undefined): RegExp =>
+        new RegExp((reason ?? '').replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'), 'iu');
+
+    for (const vector of lifecycle.absenceProofs.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runAbsenceVector(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runAbsenceVector(vector.control);
+                expect(run).toThrow(reasonRe(vector.reason));
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+    for (const vector of lifecycle.archiveSegments.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runArchiveVector(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runArchiveVector(vector.control);
+                expect(run).toThrow(reasonRe(vector.reason));
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+    for (const vector of lifecycle.evidenceRecords.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runEvidenceVector(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runEvidenceVector(vector.control);
+                expect(run).toThrow(reasonRe(vector.reason));
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+    for (const vector of lifecycle.epochRecoveries.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runRecoveryVector(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runRecoveryVector(vector.control);
+                expect(run).toThrow(reasonRe(vector.reason));
                 return;
             }
             expect(run()).toEqual(vector.result);

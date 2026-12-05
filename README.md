@@ -574,6 +574,10 @@ signature encodings nor changed tariff definitions reuse another original's rece
 
 `StatusStatement`, `StatusStatementProof`, `verifyCheckpointStatusStatements`, `verifyStatusStatements`, `verifyStatusAvailability` and `client.statusStatements` implement sections 12.6 and 14.11 of `SPECIFICATION.md` (`statusStatement/v1` and `statusStatementProof/v1`): verifying CPO-signed operational `status`, optional `adminStatus`, privacy-preserving `reservation` commitments (`reservationId`, `expiresAt`, `eMobilityProviderId`, `holderCommitment`) and windowed AFIR / SLA availability (`upMs`, `downMs`, `unknownMs`, `availabilityBasisPoints`, `meetsTarget`) with optional witnessed checkpoint inclusion proofs, while keeping unsigned live WebSocket status pushes unchanged.
 
+### General proofs of absence, archive redaction, post-quantum evidence records and epoch recovery
+
+`History.keyStatements`, `verifyAbsenceProof`, `redactArchiveSegment`, `verifyArchiveSegment`, `CheckpointEvidenceRecord`, `verifyCheckpointEvidenceRecord`, `EpochRecovery` and `verifyEpochRecovery` implement sections 8.4, 8.6, 10.6 and 14.12–14.14 of `SPECIFICATION.md`: retaining RNO `keyStatements` across compactions and epoch handoffs, proving entity absence via bounding leaves in any sorted `effectiveTree` child array, verifying archived `priceStatements`/`statusStatements` and GDPR-redacted archive segments (`prunedRoamingNetwork` + `redacted` commit stubs), re-attesting historical checkpoints under `sha384`/`sha512` and post-quantum `ML-DSA` signatures (`checkpointEvidenceRecord/v1`), and validating witness-anchored emergency epoch recovery ceremonies (`epochRecovery/v1`) without silent auto-trust.
+
 
 ## Publishing
 

@@ -23,6 +23,8 @@ import type { MeasurementKeySource }      from './verifier/measurementKeys.ts';
 import { verifyChargingTariffOffers, type VerifiedChargingTariffOffers } from './verifier/offers.ts';
 import { qiDigitalBodyIds, verifyQIDigitalBundle, type QIDigitalBundlePolicy, type VerifiedQIDigitalBundle } from './verifier/qiDigital.ts';
 import { TrustListCuratorAnchor, verifyTrustList, type TrustListChainState, type VerifiedTrustList } from './verifier/trustList.ts';
+import { verifyAbsenceProof, type AbsenceProofQuery, type VerifiedAbsenceProof } from './verifier/absenceProof.ts';
+import type { HashAlgorithm }             from './crypto/hash.ts';
 import { POIError }                       from './errors.ts';
 
 
@@ -76,6 +78,14 @@ export interface CheckedTrustList {
     readonly checkedAt:   string;
     readonly source:      string;
     readonly documents:   { readonly trustList: JSONValue };
+}
+
+/** What an app gets when fetching and verifying a general proof of absence (8.4, 8.8 p. 5, 14.12). */
+export interface CheckedAbsenceProof {
+    readonly absence:     VerifiedAbsenceProof;
+    readonly checkedAt:   string;
+    readonly source:      string;
+    readonly documents:   { readonly absenceProof: JSONValue };
 }
 
 
@@ -309,6 +319,57 @@ export class POIClient {
         }
 
         throw new POIError(`No server of the roaming network '${this.anchor.id}' gave a proof and status statements that verify: ${errors.join('; ')}`);
+
+    }
+
+
+    /**
+     * Fetches a general proof of absence (`GET ~/RNs/{RN_Id}/absenceProof`) and verifies it against the trust anchor
+     * (SPECIFICATION.md sections 8.4, 8.8 point 5, and 14.12).
+     */
+    public async absenceProof(query:   AbsenceProofQuery,
+                              options: { at?: number | Date | string; hashAlgorithm?: HashAlgorithm; signal?: AbortSignal } = {}): Promise<CheckedAbsenceProof> {
+
+        const at     = options.at ?? Date.now();
+        const params: string[] = [];
+
+        if (query.path !== undefined && query.path.length > 0) {
+            const pathStr = query.path.map(step => `${step.childArray}:${step.id}`).join('/');
+            params.push(`path=${encodeURIComponent(pathStr)}`);
+        }
+
+        params.push(`childArray=${encodeURIComponent(query.childArray)}`);
+        for (const target of query.targetIds)
+            params.push(`targetId=${encodeURIComponent(target)}`);
+
+        if (options.hashAlgorithm !== undefined)
+            params.push(`hashAlgorithm=${encodeURIComponent(options.hashAlgorithm)}`);
+
+        const reqPath = `/absenceProof?${params.join('&')}`;
+        const errors: string[] = [];
+
+        for (const source of this.anchor.urls) {
+
+            try {
+
+                const proof   = await this.get(source, reqPath, options.signal);
+                const absence = verifyAbsenceProof(this.anchor, proof, query, { at });
+
+                return {
+                    absence,
+                    checkedAt: new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
+                    source,
+                    documents: { absenceProof: proof },
+                };
+
+            }
+            catch (e) {
+                errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
+            }
+
+        }
+
+        throw new POIError(`No server of the roaming network '${this.anchor.id}' gave a verifying absence proof: ${errors.join('; ')}`);
 
     }
 

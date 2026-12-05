@@ -1,0 +1,860 @@
+import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto';
+
+import { describe, expect, it } from 'vitest';
+
+import { without } from '../src/json/value.ts';
+
+import {
+    ARCHIVE_SEGMENT_CONTEXT,
+    ARCHIVE_SEGMENT_INFO_CONTEXT,
+    CHECKPOINT_CONTEXT,
+    CHECKPOINT_EVIDENCE_RECORD_CONTEXT,
+    CHECKPOINT_SIGNATURE_CONTEXT,
+    COMMIT_CONTEXT,
+    EPOCH_RECOVERY_CONTEXT,
+    Decimal,
+    EpochProfiles,
+    History,
+    KEY_STATEMENT_CONTEXT,
+    KeyStatement,
+    KeyUsages,
+    POIClient,
+    POIPublicKey,
+    PRICE_STATEMENT_CONTEXT,
+    PriceStatement,
+    ROAMING_NETWORK_CONTEXT,
+    SIGNING_KEY_CERTIFICATE_CONTEXT,
+    STATUS_STATEMENT_CONTEXT,
+    StatusStatement,
+    SignatureRoles,
+    TrustAnchor,
+    TrustContext,
+    buildAbsenceProof,
+    buildCheckpointEvidenceContent,
+    canonicalJSON,
+    canonicalJSONBytes,
+    clone,
+    checkpointEvidenceSigningBytes,
+    epochRecoverySurvivingHolderSigningBytes,
+    epochRecoveryWitnessSigningBytes,
+    etagToJSON,
+    leafHash,
+    merkleRootOfLeafHashes,
+    merkleTreeHeadToJSON,
+    priceStatementsRoot,
+    redactArchiveSegment,
+    RoamingNetwork,
+    statusStatementsRoot,
+    verifyAbsenceProof,
+    verifyAbsenceProofAgainstETag,
+    verifyArchiveSegment,
+    verifyCheckpointEvidenceRecord,
+    verifyEpochRecovery,
+    type ETag,
+    type JSONObject,
+} from '../src/index.ts';
+
+
+function makeEdKey(seedByte: number): { id: string; cose: string; seed: string } {
+    const seedBuf = Buffer.alloc(32, seedByte);
+    const pkcs8   = Buffer.concat([ Buffer.from('302e020100300506032b657004220420', 'hex'), seedBuf ]);
+    const priv    = createPrivateKey({ key: pkcs8, format: 'der', type: 'pkcs8' });
+    const spki    = createPublicKey(priv).export({ format: 'der', type: 'spki' });
+    const rawPub  = spki.subarray(spki.length - 32);
+    const coseBuf = Buffer.concat([ Buffer.from('a301012006215820', 'hex'), rawPub ]);
+    return {
+        id:   createHash('sha256').update(coseBuf).digest('hex'),
+        cose: coseBuf.toString('base64'),
+        seed: seedBuf.toString('hex'),
+    };
+}
+
+function signEd25519(seedHex: string, message: Uint8Array): string {
+    const pkcs8 = Buffer.concat([
+        Buffer.from('302e020100300506032b657004220420', 'hex'),
+        Buffer.from(seedHex, 'hex'),
+    ]);
+    const priv = createPrivateKey({ key: pkcs8, format: 'der', type: 'pkcs8' });
+    return sign(null, message, priv).toString('base64');
+}
+
+function shaHex(alg: 'sha256' | 'sha384' | 'sha512', bytes: Uint8Array): string {
+    return createHash(alg).update(bytes).digest('hex');
+}
+
+function signKeyStatement(params: {
+    rnId:       string;
+    rnoId:      string;
+    keys:       readonly POIPublicKey[];
+    minCons:    number;
+    signedAt:   string;
+    validUntil: string;
+    signers:    readonly { id: string; seed: string }[];
+}): JSONObject {
+    const orderedKeys = [ ...params.keys ].sort((a, b) => a.id < b.id ? -1 : 1);
+    const content: JSONObject = {
+        '@context':               KEY_STATEMENT_CONTEXT,
+        roamingNetworkId:         params.rnId,
+        roamingNetworkOperatorId: params.rnoId,
+        identityKeys:             orderedKeys.map(k => without(k.json, '@context')),
+        minConsensus:             params.minCons,
+        signedAt:                 params.signedAt,
+        validUntil:               params.validUntil,
+    };
+    const signatures = params.signers.map(s => ({
+        algorithm: 'Ed25519',
+        keyId:     s.id,
+        value:     signEd25519(s.seed, canonicalJSONBytes({ ...content, algorithm: 'Ed25519', keyId: s.id })),
+    }));
+    return { ...without(content, '@context'), signatures };
+}
+
+function signSigningCert(params: {
+    rnoId:      string;
+    signingKey: POIPublicKey;
+    signedAt:   string;
+    signerId:   string;
+    signerSeed: string;
+}): JSONObject {
+    const content: JSONObject = {
+        '@context':               SIGNING_KEY_CERTIFICATE_CONTEXT,
+        roamingNetworkOperatorId: params.rnoId,
+        signingKey:               without(params.signingKey.json, '@context'),
+        signedAt:                 params.signedAt,
+        algorithm:                'Ed25519',
+        keyId:                    params.signerId,
+    };
+    return {
+        ...without(content, '@context'),
+        value: signEd25519(params.signerSeed, canonicalJSONBytes(content)),
+    };
+}
+
+
+const T0      = '2026-08-01T12:00:00.000Z';
+const T0_EXP  = '2026-09-01T12:00:00.000Z';
+const KEY_EXP = '2027-08-01T12:00:00.000Z';
+
+const ALPHA_ID1 = makeEdKey(0x21);
+const ALPHA_ID2 = makeEdKey(0x22);
+const BETA_ID1  = makeEdKey(0x23);
+const ALPHA_SIG = makeEdKey(0x24);
+const BETA_SIG  = makeEdKey(0x25);
+const GEF_SIG   = makeEdKey(0x26);
+const WIT_1     = makeEdKey(0x27);
+const WIT_2     = makeEdKey(0x28);
+const GAMMA_ID1 = makeEdKey(0x29);
+const GAMMA_SIG = makeEdKey(0x2a);
+
+
+function buildSampleNetwork(operatorObj: JSONObject, gefSigningKey: POIPublicKey): RoamingNetwork {
+    return RoamingNetwork.parse({
+        '@context':           ROAMING_NETWORK_CONTEXT,
+        '@id':                'rn1',
+        name:                 { en: 'Lifecycle Test Network' },
+        created:              '2026-01-01T00:00:00.000Z',
+        lastChange:           T0,
+        treeHashAlgorithms:   [ 'sha256' ],
+        operator:             operatorObj,
+        chargingStationOperators: [
+            {
+                '@id':        'DE*GEF',
+                name:         { en: 'GEF Operator' },
+                created:      '2026-01-01T00:00:00.000Z',
+                lastChange:   T0,
+                signingKeys:  [ without(gefSigningKey.json, '@context') ],
+                chargingTariffs: [
+                    {
+                        '@id':      'DE*GEF*T1',
+                        created:    '2026-01-01T00:00:00.000Z',
+                        lastChange: T0,
+                        currency:   'EUR',
+                        elements:   [ { priceComponents: [ { type: 'ENERGY', price: Decimal.parse('0.40'), stepSize: 1 } ] } ],
+                    },
+                ],
+                chargingPools: [
+                    {
+                        '@id':      'DE*GEF*P1',
+                        name:       { en: 'Pool 1' },
+                        created:    '2026-01-01T00:00:00.000Z',
+                        lastChange: T0,
+                        chargingStations: [
+                            {
+                                '@id':      'DE*GEF*S1',
+                                created:    '2026-01-01T00:00:00.000Z',
+                                lastChange: T0,
+                                EVSEs: [
+                                    {
+                                        '@id':               'DE*GEF*E1*1',
+                                        created:             '2026-01-01T00:00:00.000Z',
+                                        lastChange:          T0,
+                                        chargingTariffIds:   [ 'DE*GEF*T1' ],
+                                        chargingConnectors:  [ { '@id': '1', type: 'IEC_62196_T2_COMBO', format: 'CABLE' } ],
+                                    },
+                                    {
+                                        '@id':               'DE*GEF*E1*3',
+                                        created:             '2026-01-01T00:00:00.000Z',
+                                        lastChange:          T0,
+                                        chargingTariffIds:   [ 'DE*GEF*T1' ],
+                                        chargingConnectors:  [ { '@id': '1', type: 'IEC_62196_T2_COMBO', format: 'CABLE' } ],
+                                    },
+                                ],
+                            },
+                            {
+                                '@id':      'DE*GEF*S2',
+                                created:    '2026-01-01T00:00:00.000Z',
+                                lastChange: T0,
+                                EVSEs: [
+                                    {
+                                        '@id':               'DE*GEF*E2*1',
+                                        created:             '2026-01-01T00:00:00.000Z',
+                                        lastChange:          T0,
+                                        chargingTariffIds:   [ 'DE*GEF*T1' ],
+                                        chargingConnectors:  [ { '@id': '1', type: 'IEC_62196_T2_COMBO', format: 'CABLE' } ],
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+    });
+}
+
+
+describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4, 8.6, 10.6, 14.12-14.14)', () => {
+
+    it('retains keyStatements across snapshots & epochs and verifies general proofs of absence', async () => {
+
+        const alphaId1 = POIPublicKey.parse({ '@id': ALPHA_ID1.id, key: ALPHA_ID1.cose, holder: 'Alpha', notAfter: KEY_EXP });
+        const alphaId2 = POIPublicKey.parse({ '@id': ALPHA_ID2.id, key: ALPHA_ID2.cose, holder: 'Alpha', notAfter: KEY_EXP });
+        const alphaSig = POIPublicKey.parse({ '@id': ALPHA_SIG.id, key: ALPHA_SIG.cose, holder: 'Alpha', usages: [ KeyUsages.Party ], notAfter: KEY_EXP });
+        const gefSig   = POIPublicKey.parse({ '@id': GEF_SIG.id,   key: GEF_SIG.cose,   usages: [ KeyUsages.PriceStatements, KeyUsages.StatusStatements ], notAfter: KEY_EXP });
+
+        const ks1Json = signKeyStatement({
+            rnId: 'rn1', rnoId: 'rn1-RNO', keys: [ alphaId1 ], minCons: 1,
+            signedAt: '2026-08-01T11:50:00.000Z', validUntil: T0_EXP,
+            signers: [ ALPHA_ID1 ],
+        });
+        const ks2Json = signKeyStatement({
+            rnId: 'rn1', rnoId: 'rn1-RNO', keys: [ alphaId2 ], minCons: 1,
+            signedAt: T0, validUntil: T0_EXP,
+            signers: [ ALPHA_ID1, ALPHA_ID2 ],
+        });
+        const cert2 = signSigningCert({
+            rnoId: 'rn1-RNO', signingKey: alphaSig, signedAt: T0,
+            signerId: ALPHA_ID2.id, signerSeed: ALPHA_ID2.seed,
+        });
+
+        const net = buildSampleNetwork({
+            '@id':                    'rn1-RNO',
+            name:                     { en: 'Operator' },
+            created:                  '2026-01-01T00:00:00.000Z',
+            lastChange:               T0,
+            identityKeys:             [ without(alphaId2.json, '@context') ],
+            keyStatement:             ks2Json,
+            signingKeyCertificates:   [ cert2 ],
+        }, gefSig);
+
+        const etags = net.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
+        const genesisUnsigned: JSONObject = {
+            '@context':         COMMIT_CONTEXT,
+            roamingNetworkId:   'rn1',
+            revision:           0,
+            eTags:              etags,
+        };
+        const genesisId = shaHex('sha256', canonicalJSONBytes(genesisUnsigned));
+        const genesisJson: JSONObject = { '@id': genesisId, ...genesisUnsigned };
+
+        // Snapshot carrying retained historical ks1 + head ks2
+        const history = History.fromSnapshot({
+            commit:         genesisJson,
+            roamingNetwork: net.content,
+            keyStatements:  [ { '@context': KEY_STATEMENT_CONTEXT, ...ks1Json } ],
+        }, { unanchored: true });
+
+        expect(history.keyStatements()).toHaveLength(2);
+        const chainVerified = KeyStatement.verifyChain(
+            history.keyStatements(),
+            [ [ alphaId1.id ] ],
+            { at: Date.parse('2026-08-01T12:10:00.000Z') }
+        );
+        expect(chainVerified.holderOf.has(alphaId2.id)).toBe(true);
+
+        // Close epoch 1 and carry retained keyStatements into epoch 2!
+        const finalCpLeaf = leafHash('sha256', canonicalJSONBytes({ commitId: genesisId, eTags: etags, revision: 0 }));
+        const finalCpContent: JSONObject = {
+            '@context':         CHECKPOINT_CONTEXT,
+            roamingNetworkId:   'rn1',
+            epoch:              1,
+            sequence:           0,
+            commitId:           genesisId,
+            revision:           0,
+            eTags:              etags,
+            commits:            merkleTreeHeadToJSON({ root: merkleRootOfLeafHashes('sha256', [ finalCpLeaf ]), size: 1 }),
+            createdAt:          '2026-08-01T12:15:00.000Z',
+            final:              true,
+            next:               { epoch: 2, profiles: EpochProfiles.parse({ canonicalization: 'styx-canonical-json-v1', identificationHash: 'sha512', commit: COMMIT_CONTEXT, checkpoint: CHECKPOINT_CONTEXT, priceStatement: PRICE_STATEMENT_CONTEXT }).toJSON() },
+        };
+        const finalCpId = shaHex('sha256', canonicalJSONBytes(finalCpContent));
+        history.takeCheckpoint({ '@id': finalCpId, ...finalCpContent });
+
+        const epoch2 = history.startNextEpoch();
+        expect(epoch2.keyStatements()).toHaveLength(2);
+
+        // Build & verify general proofs of absence (between-adjacent, before-first, after-last, empty-array, absent-ancestor)!
+        const effTag = net.effectiveTreeETag('sha256');
+        const attContent: JSONObject = {
+            '@context':       'https://open.charging.cloud/contexts/wwcp/roamingNetwork/attestation/v1',
+            roamingNetworkId: 'rn1',
+            commitId:         genesisId,
+            revision:         0,
+            eTag:             etagToJSON(effTag, 'hex'),
+            role:             SignatureRoles.RoamingNetworkOperator,
+            signer:           'rn1-RNO',
+            signedAt:         T0,
+            validUntil:       '2026-08-01T13:00:00.000Z',
+            algorithm:        'Ed25519',
+            keyId:            alphaSig.id,
+        };
+        const attJson: JSONObject = {
+            ...attContent,
+            value: signEd25519(ALPHA_SIG.seed, canonicalJSONBytes(attContent)),
+        };
+
+        const anchor2 = TrustAnchor.fromJSON({
+            '@id':          'rn1',
+            urls:           [ 'https://poi.example.org/RNs/rn1' ],
+            keys:           [ alphaId2.id ],
+            minConsensus:   1,
+        });
+
+        const pathS1 = [
+            { childArray: 'chargingStationOperators', id: 'DE*GEF' },
+            { childArray: 'chargingPools',            id: 'DE*GEF*P1' },
+            { childArray: 'chargingStations',         id: 'DE*GEF*S1' },
+        ];
+        const absProof = buildAbsenceProof(net, { id: genesisId, revision: 0 }, {
+            path:       pathS1,
+            childArray: 'EVSEs',
+            targetIds:  [ 'DE*GEF*E1*0', 'DE*GEF*E1*2', 'DE*GEF*E1*9' ],
+        });
+        const absProofSigned: JSONObject = { ...absProof.json, attestations: [ attJson ] };
+
+        const verifiedAbs = verifyAbsenceProof(anchor2, absProofSigned, {
+            path:       pathS1,
+            childArray: 'EVSEs',
+            targetIds:  [ 'DE*GEF*E1*0', 'DE*GEF*E1*2', 'DE*GEF*E1*9' ],
+        }, { at: '2026-08-01T12:05:00.000Z' });
+        expect(verifiedAbs.resolutions.map(r => r.proofForm)).toEqual([ 'before-first', 'between-adjacent', 'after-last' ]);
+
+        const verifiedByETag = verifyAbsenceProofAgainstETag('rn1', effTag, absProof, {
+            path:       pathS1,
+            childArray: 'EVSEs',
+            targetIds:  [ 'DE*GEF*E1*0', 'DE*GEF*E1*2', 'DE*GEF*E1*9' ],
+        });
+        expect(verifiedByETag.trustSource).toBe('checkpoint-etag');
+
+        // Empty array (gridOperators omitted on root)
+        const emptyProof = buildAbsenceProof(net, { id: genesisId, revision: 0 }, {
+            childArray: 'gridOperators',
+            targetIds:  [ 'DE*GRID' ],
+        });
+        const verifiedEmpty = verifyAbsenceProofAgainstETag('rn1', effTag, emptyProof, {
+            childArray: 'gridOperators',
+            targetIds:  [ 'DE*GRID' ],
+        });
+        expect(verifiedEmpty.resolutions[0]?.proofForm).toBe('empty-array');
+
+        // Absent ancestor (missing station DE*GEF*S15 between S1 and S2)
+        const ancProof = buildAbsenceProof(net, { id: genesisId, revision: 0 }, {
+            path: [
+                { childArray: 'chargingStationOperators', id: 'DE*GEF' },
+                { childArray: 'chargingPools',            id: 'DE*GEF*P1' },
+                { childArray: 'chargingStations',         id: 'DE*GEF*S15' },
+            ],
+            childArray: 'EVSEs',
+            targetIds:  [ 'DE*GEF*E15*1' ],
+        });
+        const verifiedAnc = verifyAbsenceProofAgainstETag('rn1', effTag, ancProof, {
+            path: [
+                { childArray: 'chargingStationOperators', id: 'DE*GEF' },
+                { childArray: 'chargingPools',            id: 'DE*GEF*P1' },
+                { childArray: 'chargingStations',         id: 'DE*GEF*S15' },
+            ],
+            childArray: 'EVSEs',
+            targetIds:  [ 'DE*GEF*E15*1' ],
+        });
+        expect(verifiedAnc.absentAncestor?.absentId).toBe('DE*GEF*S15');
+        expect(verifiedAnc.absentAncestor?.proofForm).toBe('between-adjacent');
+
+        // POIClient.absenceProof over custom fetch
+        const client = new POIClient(anchor2, {
+            fetch: async (): Promise<{ ok: boolean; status: number; text(): Promise<string> }> => {
+                await Promise.resolve();
+                return {
+                    ok:     true,
+                    status: 200,
+                    text:   async (): Promise<string> => {
+                        await Promise.resolve();
+                        return JSON.stringify(absProofSigned);
+                    },
+                };
+            },
+        });
+        const checkedAbs = await client.absenceProof({
+            path:       pathS1,
+            childArray: 'EVSEs',
+            targetIds:  [ 'DE*GEF*E1*0', 'DE*GEF*E1*2', 'DE*GEF*E1*9' ],
+        }, { at: '2026-08-01T12:05:00.000Z' });
+        expect(checkedAbs.absence.resolutions).toHaveLength(3);
+
+    });
+
+
+    it('verifies GDPR archive redaction, sha512 checkpoint evidence renewal chains and witness-anchored epoch recovery', () => {
+
+        const alphaId = POIPublicKey.parse({ '@id': ALPHA_ID1.id, key: ALPHA_ID1.cose, holder: 'Alpha', notAfter: KEY_EXP });
+        const betaId  = POIPublicKey.parse({ '@id': BETA_ID1.id,  key: BETA_ID1.cose,  holder: 'Beta',  notAfter: KEY_EXP });
+        const alphaSg = POIPublicKey.parse({ '@id': ALPHA_SIG.id, key: ALPHA_SIG.cose, holder: 'Alpha', usages: [ KeyUsages.Party ], notAfter: KEY_EXP });
+        const betaSg  = POIPublicKey.parse({ '@id': BETA_SIG.id,  key: BETA_SIG.cose,  holder: 'Beta',  usages: [ KeyUsages.Party ], notAfter: KEY_EXP });
+        const gefSig  = POIPublicKey.parse({ '@id': GEF_SIG.id,   key: GEF_SIG.cose,   usages: [ KeyUsages.PriceStatements, KeyUsages.StatusStatements ], notAfter: KEY_EXP });
+        const wit1Key = POIPublicKey.parse({ '@id': WIT_1.id,     key: WIT_1.cose,     notAfter: KEY_EXP });
+        const wit2Key = POIPublicKey.parse({ '@id': WIT_2.id,     key: WIT_2.cose,     notAfter: KEY_EXP });
+
+        const orderedIds = [ alphaId, betaId ].sort((a, b) => a.id < b.id ? -1 : 1);
+        const ksJson = signKeyStatement({
+            rnId: 'rn1', rnoId: 'rn1-RNO', keys: orderedIds, minCons: 2,
+            signedAt: T0, validUntil: T0_EXP,
+            signers: [ ALPHA_ID1, BETA_ID1 ],
+        });
+        const certA = signSigningCert({ rnoId: 'rn1-RNO', signingKey: alphaSg, signedAt: T0, signerId: ALPHA_ID1.id, signerSeed: ALPHA_ID1.seed });
+        const certB = signSigningCert({ rnoId: 'rn1-RNO', signingKey: betaSg,  signedAt: T0, signerId: BETA_ID1.id,  signerSeed: BETA_ID1.seed });
+        const orderedCerts = [ certA, certB ].sort((a, b) => {
+            const ka = typeof (a['signingKey'] as JSONObject)['@id'] === 'string' ? (a['signingKey'] as JSONObject)['@id'] as string : '';
+            const kb = typeof (b['signingKey'] as JSONObject)['@id'] === 'string' ? (b['signingKey'] as JSONObject)['@id'] as string : '';
+            return ka < kb ? -1 : 1;
+        });
+
+        const operatorJson: JSONObject = {
+            '@id':                  'rn1-RNO',
+            name:                   { en: 'Operator' },
+            created:                '2026-01-01T00:00:00.000Z',
+            lastChange:             T0,
+            minConsensus:           2,
+            identityKeys:           orderedIds.map(k => without(k.json, '@context')),
+            keyStatement:           ksJson,
+            signingKeyCertificates: orderedCerts,
+        };
+
+        const net0   = buildSampleNetwork(operatorJson, gefSig);
+        const etags0 = net0.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
+        const genUnsigned: JSONObject = {
+            '@context':       COMMIT_CONTEXT,
+            roamingNetworkId: 'rn1',
+            revision:         0,
+            eTags:            etags0,
+        };
+        const genId   = shaHex('sha256', canonicalJSONBytes(genUnsigned));
+        const genJson = { '@id': genId, ...genUnsigned };
+
+        // Commit 1 removes station DE*GEF*S2
+        const net1Raw = clone(net0.content);
+        const csoArr  = net1Raw['chargingStationOperators'] as JSONObject[];
+        const firstCso = csoArr[0];
+        if (firstCso === undefined)
+            throw new Error('Missing CSO');
+        const poolArr = firstCso['chargingPools'] as JSONObject[];
+        const firstPool = poolArr[0];
+        if (firstPool === undefined)
+            throw new Error('Missing pool');
+        firstPool['chargingStations'] = (firstPool['chargingStations'] as JSONObject[]).filter(s => s['@id'] !== 'DE*GEF*S2');
+        const net1   = RoamingNetwork.parse(net1Raw);
+        const etags1 = net1.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
+
+        const cs1: JSONObject = {
+            '@context':         'https://open.charging.cloud/contexts/wwcp/roamingNetwork/changeSet/v3',
+            '@id':              'cs-remove-s2',
+            roamingNetworkId:   'rn1',
+            timestamp:          '2026-08-01T12:02:00.000Z',
+            before:             etags0,
+            after:              etags1,
+            changes: [
+                {
+                    type:       'removeElement',
+                    entityType: 'ChargingPool',
+                    entityId:   'DE*GEF*P1',
+                    property:   'chargingStations',
+                    oldValue:   { '@id': 'DE*GEF*S2' },
+                },
+            ],
+        };
+        const c1Unsigned: JSONObject = {
+            '@context':       COMMIT_CONTEXT,
+            roamingNetworkId: 'rn1',
+            revision:         1,
+            eTags:            etags1,
+            parentIds:        [ genId ],
+            changeSet:        cs1,
+        };
+        const c1Id   = shaHex('sha256', canonicalJSONBytes(c1Unsigned));
+        const c1Json = { '@id': c1Id, ...c1Unsigned };
+
+        // PriceStatement + StatusStatement in Checkpoint 0!
+        const psUnsigned: JSONObject = {
+            '@context':       PRICE_STATEMENT_CONTEXT,
+            roamingNetworkId: 'rn1',
+            entityType:       'EVSE',
+            entityId:         'DE*GEF*E1*1',
+            priceStatus:      { prices: [ { chargingTariffId: 'DE*GEF*T1', elements: [ { priceComponents: [ { type: 'ENERGY', price: Decimal.parse('0.42'), stepSize: 1 } ] } ] } ] },
+            validFrom:        '2026-08-01T12:01:00.000Z',
+            sequence:         0,
+            role:             'chargingStationOperator',
+            signer:           'DE*GEF',
+            signedAt:         '2026-08-01T12:01:00.000Z',
+            algorithm:        'Ed25519',
+            keyId:            gefSig.id,
+        };
+        const psJson: JSONObject = { ...psUnsigned, value: signEd25519(GEF_SIG.seed, canonicalJSONBytes(psUnsigned)) };
+        const parsedPs           = PriceStatement.parse(psJson);
+
+        const ssUnsigned: JSONObject = {
+            '@context':       STATUS_STATEMENT_CONTEXT,
+            roamingNetworkId: 'rn1',
+            entityType:       'EVSE',
+            entityId:         'DE*GEF*E1*1',
+            status:           'charging',
+            validFrom:        '2026-08-01T12:01:00.000Z',
+            sequence:         0,
+            role:             'chargingStationOperator',
+            signer:           'DE*GEF',
+            signedAt:         '2026-08-01T12:01:00.000Z',
+            algorithm:        'Ed25519',
+            keyId:            gefSig.id,
+        };
+        const ssJson: JSONObject = { ...ssUnsigned, value: signEd25519(GEF_SIG.seed, canonicalJSONBytes(ssUnsigned)) };
+        const parsedSs           = StatusStatement.parse(ssJson);
+
+        const cp0Commits = [
+            leafHash('sha256', canonicalJSONBytes({ commitId: genId, eTags: etags0, revision: 0 })),
+            leafHash('sha256', canonicalJSONBytes({ commitId: c1Id,  eTags: etags1, revision: 1 })),
+        ];
+        const cp0Unsigned: JSONObject = {
+            '@context':         CHECKPOINT_CONTEXT,
+            roamingNetworkId:   'rn1',
+            epoch:              1,
+            sequence:           0,
+            commitId:           c1Id,
+            revision:           1,
+            eTags:              etags1,
+            commits:            merkleTreeHeadToJSON({ root: merkleRootOfLeafHashes('sha256', cp0Commits), size: 2 }),
+            priceStatements:    merkleTreeHeadToJSON(priceStatementsRoot([ parsedPs ], 'sha256')),
+            statusStatements:   merkleTreeHeadToJSON(statusStatementsRoot([ parsedSs ], 'sha256')),
+            createdAt:          '2026-08-01T12:05:00.000Z',
+        };
+
+        const cp0Id = shaHex('sha256', canonicalJSONBytes(cp0Unsigned));
+        const signCp = (role: string, signer: string, keyId: string, seed: string): JSONObject => {
+            const sigInput: JSONObject = {
+                '@context': CHECKPOINT_SIGNATURE_CONTEXT,
+                algorithm:  'Ed25519',
+                keyId,
+                role,
+                signedAt:   '2026-08-01T12:05:00.000Z',
+                signer,
+                checkpoint: { '@id': cp0Id, ...cp0Unsigned },
+            };
+            return {
+                role,
+                signer,
+                signedAt:  '2026-08-01T12:05:00.000Z',
+                algorithm: 'Ed25519',
+                keyId,
+                value:     signEd25519(seed, canonicalJSONBytes(sigInput)),
+            };
+        };
+        const cp0Json: JSONObject = {
+            '@id': cp0Id,
+            ...cp0Unsigned,
+            signatures: [
+                signCp(SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   alphaSg.id, ALPHA_SIG.seed),
+                signCp(SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   betaSg.id,  BETA_SIG.seed),
+                signCp(SignatureRoles.Witness,                'WITNESS-1', wit1Key.id, WIT_1.seed),
+                signCp(SignatureRoles.Witness,                'WITNESS-2', wit2Key.id, WIT_2.seed),
+            ],
+        };
+
+        // 1. Archive Segment with archived price/status statements + GDPR redaction of DE*GEF*S2!
+        const segmentJson: JSONObject = {
+            '@context': ARCHIVE_SEGMENT_CONTEXT,
+            info: {
+                '@context':   ARCHIVE_SEGMENT_INFO_CONTEXT,
+                number:       1,
+                rootId:       genId,
+                endId:        c1Id,
+                fromRevision: 0,
+                toRevision:   1,
+                size:         1,
+                archivedAt:   '2026-08-01T12:06:00.000Z',
+                commitIds:    [ c1Id ],
+            },
+            base: {
+                commit:         genJson,
+                roamingNetwork: net0.content,
+            },
+            commits: [ c1Json ],
+            checkpointPriceStatements:  [ { checkpointId: cp0Id, priceStatements:  [ psJson ] } ],
+            checkpointStatusStatements: [ { checkpointId: cp0Id, statusStatements: [ ssJson ] } ],
+        };
+
+        const redactedSeg = redactArchiveSegment(
+            segmentJson,
+            [ { entityType: 'ChargingStation', entityId: 'DE*GEF*S2' } ],
+            '2026-08-01T12:08:00.000Z',
+            'GDPR Art. 17 erasure'
+        );
+        expect(canonicalJSON(redactedSeg['base'] ?? null).includes('DE*GEF*S2')).toBe(false);
+        expect(canonicalJSON(redactedSeg).includes('DE*GEF*E2*1')).toBe(false);
+        expect(canonicalJSON(redactedSeg).includes('cs-remove-s2')).toBe(false);
+
+        const verifiedSeg = verifyArchiveSegment(redactedSeg, [ cp0Json ]);
+        expect(verifiedSeg.baseRedacted).toBe(true);
+        expect(verifiedSeg.redactedCommitIds).toEqual([ c1Id ]);
+        expect(verifiedSeg.archivedPriceCheckpointCount).toBe(1);
+        expect(verifiedSeg.archivedStatusCheckpointCount).toBe(1);
+
+        // Refuses redacted commit when checkpoint coverage is missing
+        expect(() => verifyArchiveSegment(redactedSeg, [])).toThrow(/checkpoint/i);
+
+        // 2. Post-Quantum / SHA-512 CheckpointEvidenceRecord + renewal chain!
+        const oldAnchor = TrustAnchor.fromJSON({
+            '@id':        'rn1',
+            urls:         [ 'https://poi.example.org/RNs/rn1' ],
+            keys:         orderedIds.map(k => [ k.id ]),
+            minConsensus: 2,
+        });
+        const ksObj    = KeyStatement.parse({ '@context': KEY_STATEMENT_CONTEXT, ...ksJson });
+        const trustCtx = TrustContext.create(oldAnchor, ksObj, {
+            trustedIdentityKeyIds: oldAnchor.keys,
+            at:                    Date.parse('2026-08-01T12:15:00.000Z'),
+        });
+
+        const er0Unsigned = buildCheckpointEvidenceContent({
+            roamingNetworkId:    'rn1',
+            sourceEpoch:         1,
+            targetEpoch:         2,
+            sequence:            0,
+            hashAlgorithm:       'sha512',
+            signatureAlgorithms: [ 'Ed25519' ],
+            checkpoints:         [ cp0Json ],
+            createdAt:           '2026-08-01T12:10:00.000Z',
+        });
+        const signEr = (unsigned: JSONObject, role: string, signer: string, keyId: string, seed: string, atIso: string): JSONObject => ({
+            role,
+            signer,
+            signedAt:  atIso,
+            algorithm: 'Ed25519',
+            keyId,
+            value:     signEd25519(seed, checkpointEvidenceSigningBytes(unsigned, role, signer, 'Ed25519', keyId, atIso)),
+        });
+        const er0Json: JSONObject = {
+            ...er0Unsigned,
+            signatures: [
+                signEr(er0Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   alphaSg.id, ALPHA_SIG.seed, '2026-08-01T12:10:00.000Z'),
+                signEr(er0Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   betaSg.id,  BETA_SIG.seed,  '2026-08-01T12:10:00.000Z'),
+                signEr(er0Unsigned, SignatureRoles.Witness,                'WITNESS-1', wit1Key.id, WIT_1.seed,     '2026-08-01T12:10:00.000Z'),
+            ],
+        };
+
+        const verEr0 = verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
+            operator: operatorJson,
+            policy: {
+                requireOperatorQuorum: true,
+                witnesses:             [ { witness: 'WITNESS-1', key: wit1Key } ],
+                requiredWitnesses:     1,
+            },
+        });
+        expect(verEr0.signedByHolders).toHaveLength(2);
+        expect(verEr0.witnessedBy).toEqual([ 'WITNESS-1' ]);
+
+        // Renewal sequence 1
+        const er1Unsigned = buildCheckpointEvidenceContent({
+            roamingNetworkId:     'rn1',
+            sourceEpoch:          1,
+            targetEpoch:          3,
+            sequence:             1,
+            previousRecordDigest: verEr0.recordDigest,
+            hashAlgorithm:        'sha512',
+            signatureAlgorithms:  [ 'Ed25519' ],
+            checkpoints:          [ cp0Json ],
+            createdAt:            '2026-08-01T12:12:00.000Z',
+        });
+        const er1Json: JSONObject = {
+            ...er1Unsigned,
+            signatures: [
+                signEr(er1Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   alphaSg.id, ALPHA_SIG.seed, '2026-08-01T12:12:00.000Z'),
+                signEr(er1Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   betaSg.id,  BETA_SIG.seed,  '2026-08-01T12:12:00.000Z'),
+                signEr(er1Unsigned, SignatureRoles.Witness,                'WITNESS-1', wit1Key.id, WIT_1.seed,     '2026-08-01T12:12:00.000Z'),
+            ],
+        };
+        const verEr1 = verifyCheckpointEvidenceRecord(trustCtx, er1Json, [ cp0Json ], {
+            operator:       operatorJson,
+            previousRecord: er0Json,
+            policy: {
+                requireOperatorQuorum: true,
+                witnesses:             [ { witness: 'WITNESS-1', key: wit1Key } ],
+                requiredWitnesses:     1,
+            },
+        });
+        expect(verEr1.record.sequence).toBe(1);
+
+        // Refuses sha256 on evidence record
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, {
+            ...er0Json,
+            '@context':    CHECKPOINT_EVIDENCE_RECORD_CONTEXT,
+            hashAlgorithm: 'sha256',
+        }, [ cp0Json ])).toThrow(/sha384 or sha512/i);
+
+        // 3. Emergency EpochRecovery when Beta loses its HSM identity key!
+        const gammaId  = POIPublicKey.parse({ '@id': GAMMA_ID1.id, key: GAMMA_ID1.cose, holder: 'Gamma', notAfter: KEY_EXP });
+        const gammaSg  = POIPublicKey.parse({ '@id': GAMMA_SIG.id, key: GAMMA_SIG.cose, holder: 'Gamma', usages: [ KeyUsages.Party ], notAfter: KEY_EXP });
+        const newIds   = [ alphaId, gammaId ].sort((a, b) => a.id < b.id ? -1 : 1);
+        const newKs    = signKeyStatement({
+            rnId: 'rn1', rnoId: 'rn1-RNO', keys: newIds, minCons: 2,
+            signedAt: '2026-08-01T12:14:00.000Z', validUntil: T0_EXP,
+            signers: [ ALPHA_ID1, GAMMA_ID1 ],
+        });
+        const newCertA = signSigningCert({ rnoId: 'rn1-RNO', signingKey: alphaSg, signedAt: '2026-08-01T12:14:00.000Z', signerId: ALPHA_ID1.id, signerSeed: ALPHA_ID1.seed });
+        const newCertG = signSigningCert({ rnoId: 'rn1-RNO', signingKey: gammaSg, signedAt: '2026-08-01T12:14:00.000Z', signerId: GAMMA_ID1.id, signerSeed: GAMMA_ID1.seed });
+        const newCerts = [ newCertA, newCertG ].sort((a, b) => {
+            const ka = typeof (a['signingKey'] as JSONObject)['@id'] === 'string' ? (a['signingKey'] as JSONObject)['@id'] as string : '';
+            const kb = typeof (b['signingKey'] as JSONObject)['@id'] === 'string' ? (b['signingKey'] as JSONObject)['@id'] as string : '';
+            return ka < kb ? -1 : 1;
+        });
+
+        const newOperatorJson: JSONObject = {
+            '@id':                  'rn1-RNO',
+            name:                   { en: 'Operator' },
+            created:                '2026-01-01T00:00:00.000Z',
+            lastChange:             '2026-08-01T12:14:00.000Z',
+            minConsensus:           2,
+            identityKeys:           newIds.map(k => without(k.json, '@context')),
+            keyStatement:           newKs,
+            signingKeyCertificates: newCerts,
+        };
+
+        const recNetRaw = clone(net1.content);
+        recNetRaw['operator'] = newOperatorJson;
+        const recNet = RoamingNetwork.parse(recNetRaw);
+
+        const newAnchor = TrustAnchor.fromJSON({
+            '@id':        'rn1',
+            urls:         [ 'https://poi.example.org/RNs/rn1' ],
+            keys:         newIds.map(k => [ k.id ]),
+            minConsensus: 2,
+        });
+
+        const ep2Profiles = EpochProfiles.parse({
+            canonicalization:    'styx-canonical-json-v1',
+            identificationHash:  'sha512',
+            commit:              COMMIT_CONTEXT,
+            checkpoint:          CHECKPOINT_CONTEXT,
+            priceStatement:      PRICE_STATEMENT_CONTEXT,
+            signatureAlgorithms: [ 'Ed25519' ],
+        });
+        const recGenEtags = recNet.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
+        const recGenUnsigned: JSONObject = {
+            '@context':       COMMIT_CONTEXT,
+            roamingNetworkId: 'rn1',
+            epoch:            2,
+            profiles:         ep2Profiles.toJSON(),
+            revision:         0,
+            eTags:            recGenEtags,
+        };
+        const recGenId   = shaHex('sha512', canonicalJSONBytes(recGenUnsigned));
+        const recGenJson = { '@id': recGenId, ...recGenUnsigned };
+        if (recNet.operator === undefined)
+            throw new Error('Missing operator');
+
+        const recContent: JSONObject = {
+            '@context':       EPOCH_RECOVERY_CONTEXT,
+            roamingNetworkId: 'rn1',
+            abandonedEpoch:   1,
+            newEpoch:         { epoch: 2, profiles: ep2Profiles.toJSON() },
+            anchorCheckpoint: {
+                checkpointId: cp0Id,
+                sequence:     0,
+                commitId:     c1Id,
+                revision:     1,
+                eTags:        etags1,
+            },
+            newAnchor:        without(newAnchor.toJSON(), '@context'),
+            recoveryGenesis:  recGenJson,
+            newOperator:      recNet.operator.json,
+            reason:           'Emergency recovery after loss of Beta HSM key',
+            signedAt:         '2026-08-01T12:14:00.000Z',
+            validUntil:       '2026-08-08T12:14:00.000Z',
+        };
+
+        const recFull: JSONObject = {
+            ...recContent,
+            survivingHolderSignatures: [
+                {
+                    algorithm: 'Ed25519',
+                    keyId:     alphaId.id,
+                    value:     signEd25519(ALPHA_ID1.seed, epochRecoverySurvivingHolderSigningBytes(recContent, 'Ed25519', alphaId.id)),
+                },
+            ],
+            witnessSignatures: [
+                {
+                    witness:   'WITNESS-1',
+                    algorithm: 'Ed25519',
+                    keyId:     wit1Key.id,
+                    signedAt:  '2026-08-01T12:14:00.000Z',
+                    value:     signEd25519(WIT_1.seed, epochRecoveryWitnessSigningBytes(recContent, 'WITNESS-1', 'Ed25519', wit1Key.id, '2026-08-01T12:14:00.000Z')),
+                },
+                {
+                    witness:   'WITNESS-2',
+                    algorithm: 'Ed25519',
+                    keyId:     wit2Key.id,
+                    signedAt:  '2026-08-01T12:14:00.000Z',
+                    value:     signEd25519(WIT_2.seed, epochRecoveryWitnessSigningBytes(recContent, 'WITNESS-2', 'Ed25519', wit2Key.id, '2026-08-01T12:14:00.000Z')),
+                },
+            ],
+        };
+
+        const verifiedRec = verifyEpochRecovery(oldAnchor, recFull, cp0Json, {
+            witnesses: [
+                { witness: 'WITNESS-1', key: wit1Key, organization: 'PTB Metrology' },
+                { witness: 'WITNESS-2', key: wit2Key, organization: 'ADAC Consumer' },
+            ],
+            oldIdentityKeys:           orderedIds,
+            requiredAnchorWitnesses:   2,
+            requiredRecoveryWitnesses: 2,
+            requiredSurvivingHolders:  1,
+            at:                        '2026-08-01T12:15:00.000Z',
+        }, {
+            anchorVersion:   net1,
+            recoveryVersion: recNet,
+        });
+
+        expect(verifiedRec.contentPreserved).toBe(true);
+        expect(verifiedRec.signedByWitnesses).toEqual([ 'WITNESS-1', 'WITNESS-2' ]);
+
+        // Anti-Sybil: two witnesses of the SAME organization count as only 1 witness organization!
+        expect(() => verifyEpochRecovery(oldAnchor, recFull, cp0Json, {
+            witnesses: [
+                { witness: 'WITNESS-1', key: wit1Key, organization: 'SameOrg' },
+                { witness: 'WITNESS-2', key: wit2Key, organization: 'SameOrg' },
+            ],
+            oldIdentityKeys:           orderedIds,
+            requiredAnchorWitnesses:   2,
+            requiredRecoveryWitnesses: 2,
+            requiredSurvivingHolders:  1,
+            at:                        '2026-08-01T12:15:00.000Z',
+        })).toThrow(/organization/i);
+
+    });
+
+});

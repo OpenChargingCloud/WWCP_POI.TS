@@ -92,9 +92,11 @@ export function verifySegmentLine(segments: readonly ArchiveSegmentInfo[]): void
 export class ArchiveSegment {
 
     private constructor(
-        public readonly info:     ArchiveSegmentInfo,
-        public readonly base:     JSONObject,
-        public readonly commits:  readonly JSONValue[]
+        public readonly info:                       ArchiveSegmentInfo,
+        public readonly base:                       JSONObject,
+        public readonly commits:                    readonly JSONValue[],
+        public readonly checkpointPriceStatements:  readonly JSONValue[] = [],
+        public readonly checkpointStatusStatements: readonly JSONValue[] = []
     ) {}
 
     public static parse(value: JSONValue): ArchiveSegment {
@@ -102,11 +104,16 @@ export class ArchiveSegment {
         const json = requireObject(value, 'An archive segment');
 
         checkContext(json, ARCHIVE_SEGMENT_CONTEXT, 'an archive segment');
-        onlyProperties(json, [ '@context', 'info', 'base', 'commits' ], 'An archive segment');
+        onlyProperties(json, [ '@context', 'info', 'base', 'commits', 'checkpointPriceStatements', 'checkpointStatusStatements' ], 'An archive segment');
+
+        const priceBatches  = get(json, 'checkpointPriceStatements')  === undefined ? [] : requireArray(get(json, 'checkpointPriceStatements'),  'The checkpointPriceStatements of an archive segment');
+        const statusBatches = get(json, 'checkpointStatusStatements') === undefined ? [] : requireArray(get(json, 'checkpointStatusStatements'), 'The checkpointStatusStatements of an archive segment');
 
         return new ArchiveSegment(parseArchiveSegmentInfo(get(json, 'info')),
                                   requireObject(get(json, 'base'), 'The base of an archive segment'),
-                                  requireArray(get(json, 'commits'), 'The commits of an archive segment'));
+                                  requireArray(get(json, 'commits'), 'The commits of an archive segment'),
+                                  priceBatches,
+                                  statusBatches);
 
     }
 

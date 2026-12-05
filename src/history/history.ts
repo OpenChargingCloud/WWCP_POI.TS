@@ -22,7 +22,9 @@ import { compactJSON }                    from '../qidigital/json.ts';
 import { sameETags }                      from '../etags.ts';
 import { RoamingNetwork }                 from '../network/roamingNetwork.ts';
 import { Attestation }                    from '../proofs/attestation.ts';
+import { KeyStatement }                   from '../proofs/keyStatement.ts';
 import { ChargingStationProof }           from '../proofs/stationProof.ts';
+import { canonicalJSON }                  from '../json/canonical.ts';
 import type { TrustAnchor }               from '../proofs/trustAnchor.ts';
 import { Commit, SignatureRoles, describeRoleSignature, ofTheSameKeyAndRole, sameRoleSignature, type RoleSignature } from './commit.ts';
 import { Checkpoint }                     from './checkpoint.ts';
@@ -159,6 +161,7 @@ export class History {
 
     private readonly versions:        Version[] = [];
     private readonly checkpointList:  Checkpoint[] = [];
+    private readonly retainedKeys:    KeyStatement[] = [];
     private nextEpochStarted = false;
 
     private constructor(/** The version the history started from. */
@@ -168,8 +171,35 @@ export class History {
                         /** The final checkpoint of the epoch before, which the first checkpoint of this one names (11.3). */
                         public readonly previousEpoch: EpochLink | undefined,
                         private readonly previousProfiles: EpochProfiles | undefined,
-                        private readonly options:  HistoryOptions) {
+                        private readonly options:  HistoryOptions,
+                        retainedKeyStatements: readonly KeyStatement[] = []) {
         this.versions.push(root);
+        for (const statement of retainedKeyStatements)
+            History.appendDistinctKeyStatement(this.retainedKeys, statement);
+    }
+
+    private static appendDistinctKeyStatement(list: KeyStatement[], statement: KeyStatement): void {
+        const last = list.at(-1);
+        if (last === undefined || canonicalJSON(last.json) !== canonicalJSON(statement.json))
+            list.push(statement);
+    }
+
+    /**
+     * The distinct key statements of the roaming network operator retained across compaction and epochs, followed by those
+     * of the versions held in memory, oldest first, capped at `maxCount` latest statements (SPECIFICATION.md 8.6, 8.8 p. 9, 11.4).
+     */
+    public keyStatements(maxCount = 100): readonly KeyStatement[] {
+        if (!Number.isInteger(maxCount) || maxCount < 1)
+            return [];
+        const merged: KeyStatement[] = [];
+        for (const ks of this.retainedKeys)
+            History.appendDistinctKeyStatement(merged, ks);
+        for (const v of this.versions) {
+            const ks = v.network.operator?.keyStatement;
+            if (ks !== undefined)
+                History.appendDistinctKeyStatement(merged, ks);
+        }
+        return merged.length <= maxCount ? merged : merged.slice(merged.length - maxCount);
     }
 
     /**
@@ -234,7 +264,7 @@ export class History {
 
         const json = requireObject(value, 'A snapshot');
 
-        onlyProperties(json, [ '@context', 'timestamp', 'commit', 'roamingNetwork', 'effectiveLastChanges', 'runtimeStatus', 'epoch', 'checkpoint', 'attestations' ], 'A snapshot');
+        onlyProperties(json, [ '@context', 'timestamp', 'commit', 'roamingNetwork', 'effectiveLastChanges', 'runtimeStatus', 'epoch', 'checkpoint', 'attestations', 'keyStatements' ], 'A snapshot');
 
         if (get(json, 'checkpoint') !== undefined && get(json, 'attestations') !== undefined)
             throw new POIError('A snapshot of a checkpoint carries no attestations: the checkpoint anchors it!');
@@ -273,6 +303,17 @@ export class History {
 
         checkEffectiveLastChanges(get(json, 'effectiveLastChanges'));
 
+        const rawKeyStatements = get(json, 'keyStatements');
+        const snapshotKeyStatements: KeyStatement[] = [];
+        if (rawKeyStatements !== undefined && rawKeyStatements !== null) {
+            for (const item of requireArray(rawKeyStatements, 'The keyStatements of a snapshot')) {
+                const parsedKs = KeyStatement.parse(item);
+                if (parsedKs.roamingNetworkId !== network.id)
+                    throw new POIError(`Snapshot keyStatement names '${parsedKs.roamingNetworkId}', not '${network.id}'!`);
+                History.appendDistinctKeyStatement(snapshotKeyStatements, parsedKs);
+            }
+        }
+
         if (get(json, 'epoch') !== undefined) {
             const epochJSON = requireObject(get(json, 'epoch'), 'The epoch of a snapshot');
             epoch     = parseEpoch(epochJSON, 'The epoch of a snapshot');
@@ -293,7 +334,7 @@ export class History {
            (!sameEpoch(epoch, { number: commit.epoch, profiles: commit.profiles }) || (previous !== undefined && !sameETags(commit.eTags, previous.eTags))))
             throw new POIError(`The genesis '${commit.id}' of the snapshot is not one of its epoch ${epoch.number}!`);
 
-        const history = new History({ network, commit }, epoch, previous, previousProfiles, options);
+        const history = new History({ network, commit }, epoch, previous, previousProfiles, options, snapshotKeyStatements);
 
         history.checkCommitEpoch(commit);
 
@@ -716,7 +757,7 @@ export class History {
         const genesis  = this.nextEpochGenesis();
         const final    = required(this.finalCheckpoint,  `The epoch ${this.epoch.number} has no final checkpoint yet!`);
         const epoch    = required(final.next,            `The epoch ${this.epoch.number} has no final checkpoint yet!`);
-        const next     = new History(genesis, epoch, { epoch: final.epoch, checkpointId: final.id, eTags: final.eTags }, this.epoch.profiles, options);
+        const next     = new History(genesis, epoch, { epoch: final.epoch, checkpointId: final.id, eTags: final.eTags }, this.epoch.profiles, options, this.keyStatements(4096));
 
 
         this.nextEpochStarted = true;
