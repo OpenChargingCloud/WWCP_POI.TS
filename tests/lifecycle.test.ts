@@ -716,6 +716,99 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             hashAlgorithm: 'sha256',
         }, [ cp0Json ])).toThrow(/sha384 or sha512/i);
 
+        // As WWCP_POI3 verifies an evidence record (14.13): a signature that does not count is passed over.
+        const erWith = (signatures: JSONObject[]): JSONObject => ({ ...er0Unsigned, signatures });
+        const alphaEr = signEr(er0Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO', alphaSg.id, ALPHA_SIG.seed, '2026-08-01T12:10:00.000Z');
+        const betaEr  = signEr(er0Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO', betaSg.id,  BETA_SIG.seed,  '2026-08-01T12:10:00.000Z');
+        const wit1Er  = signEr(er0Unsigned, SignatureRoles.Witness,                'WITNESS-1', wit1Key.id, WIT_1.seed,  '2026-08-01T12:10:00.000Z');
+        const forged  = (sig: JSONObject): JSONObject => ({ ...sig, value: signEd25519(WIT_2.seed, new TextEncoder().encode('another input')) });
+        const bothWitnesses = { witnesses: [ { witness: 'WITNESS-1', key: wit1Key }, { witness: 'WITNESS-2', key: wit2Key } ] };
+
+        // An invalid signature of a known witness key does not spoil the record another witness signed.
+        const wit2Forged = forged(signEr(er0Unsigned, SignatureRoles.Witness, 'WITNESS-2', wit2Key.id, WIT_2.seed, '2026-08-01T12:10:00.000Z'));
+        expect(verifyCheckpointEvidenceRecord(trustCtx, erWith([ alphaEr, betaEr, wit1Er, wit2Forged ]), [ cp0Json ], {
+            operator: operatorJson,
+            policy:   { ...bothWitnesses, requiredWitnesses: 1 },
+        }).witnessedBy).toEqual([ 'WITNESS-1' ]);
+
+        // An invalid signature of a known operator key counts for no holder: the quorum is missed, nothing thrown before.
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, erWith([ alphaEr, forged(betaEr), wit1Er ]), [ cp0Json ], {
+            operator: operatorJson,
+        })).toThrow('Checkpoint evidence record carries 1 RNO holder signature(s), requiring 2!');
+
+        // A signature made before the record was created counts for nothing.
+        const wit1Early = signEr(er0Unsigned, SignatureRoles.Witness, 'WITNESS-1', wit1Key.id, WIT_1.seed, '2026-08-01T12:09:59.999Z');
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, erWith([ alphaEr, betaEr, wit1Early ]), [ cp0Json ], {
+            operator: operatorJson,
+            policy:   { ...bothWitnesses, requiredWitnesses: 1 },
+        })).toThrow('Checkpoint evidence record is witnessed by 0 trusted witness(es), requiring 1!');
+
+        // Revoked keys: a witness key, and the identity key that certified the signing key of Alpha.
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
+            operator: operatorJson,
+            policy:   { ...bothWitnesses, requiredWitnesses: 1, revocations: [ { keyId: wit1Key.id, invalidFrom: '2026-08-01T12:10:00.000Z' } ] },
+        })).toThrow('Checkpoint evidence record is witnessed by 0 trusted witness(es), requiring 1!');
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
+            operator: operatorJson,
+            policy:   { revocations: [ { keyId: alphaId.id, invalidFrom: '2026-08-01T12:00:00.000Z' } ] },
+        })).toThrow('Checkpoint evidence record carries 1 RNO holder signature(s), requiring 2!');
+        // Revoked only after it signed: it still counts.
+        expect(verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
+            operator: operatorJson,
+            policy:   { revocations: [ { keyId: alphaId.id, invalidFrom: '2026-08-01T12:10:00.001Z' } ] },
+        }).signedByHolders).toHaveLength(2);
+
+        // Without the quorum of the operator required, its holders still count: Alpha alone suffices for a record.
+        expect(verifyCheckpointEvidenceRecord(trustCtx, erWith([ alphaEr ]), [ cp0Json ], {
+            operator: operatorJson,
+            policy:   { requireOperatorQuorum: false },
+        }).signedByHolders).toEqual([ 'Alpha' ]);
+
+        // Without the operator, no holder is found: the quorum is missed.
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ]))
+            .toThrow('Checkpoint evidence record carries 0 RNO holder signature(s), requiring 2!');
+
+        // A renewal moving from sha384 to sha512 names the record before by its sha512 digest.
+        const er384Unsigned = buildCheckpointEvidenceContent({
+            roamingNetworkId:    'rn1',
+            sourceEpoch:         1,
+            targetEpoch:         2,
+            sequence:            0,
+            hashAlgorithm:       'sha384',
+            signatureAlgorithms: [ 'Ed25519' ],
+            checkpoints:         [ cp0Json ],
+            createdAt:           '2026-08-01T12:10:00.000Z',
+        });
+        const er384Json: JSONObject = {
+            ...er384Unsigned,
+            signatures: [
+                signEr(er384Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO', alphaSg.id, ALPHA_SIG.seed, '2026-08-01T12:10:00.000Z'),
+                signEr(er384Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO', betaSg.id,  BETA_SIG.seed,  '2026-08-01T12:10:00.000Z'),
+            ],
+        };
+        const er512Unsigned = buildCheckpointEvidenceContent({
+            roamingNetworkId:     'rn1',
+            sourceEpoch:          1,
+            targetEpoch:          2,
+            sequence:             1,
+            previousRecordDigest: shaHex('sha512', canonicalJSONBytes(er384Unsigned)),
+            hashAlgorithm:        'sha512',
+            signatureAlgorithms:  [ 'Ed25519' ],
+            checkpoints:          [ cp0Json ],
+            createdAt:            '2026-08-01T12:12:00.000Z',
+        });
+        const er512Json: JSONObject = {
+            ...er512Unsigned,
+            signatures: [
+                signEr(er512Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO', alphaSg.id, ALPHA_SIG.seed, '2026-08-01T12:12:00.000Z'),
+                signEr(er512Unsigned, SignatureRoles.RoamingNetworkOperator, 'rn1-RNO', betaSg.id,  BETA_SIG.seed,  '2026-08-01T12:12:00.000Z'),
+            ],
+        };
+        expect(verifyCheckpointEvidenceRecord(trustCtx, er512Json, [ cp0Json ], {
+            operator:       operatorJson,
+            previousRecord: er384Json,
+        }).record.sequence).toBe(1);
+
         // 3. Emergency EpochRecovery when Beta loses its HSM identity key!
         const gammaId  = POIPublicKey.parse({ '@id': GAMMA_ID1.id, key: GAMMA_ID1.cose, holder: 'Gamma', notAfter: KEY_EXP });
         const gammaSg  = POIPublicKey.parse({ '@id': GAMMA_SIG.id, key: GAMMA_SIG.cose, holder: 'Gamma', usages: [ KeyUsages.Party ], notAfter: KEY_EXP });
@@ -854,6 +947,35 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             requiredSurvivingHolders:  1,
             at:                        '2026-08-01T12:15:00.000Z',
         })).toThrow(/organization/i);
+
+        // A witness signature made before the recovery was signed counts for nothing, as in WWCP_POI3.
+        const recEarly: JSONObject = {
+            ...recFull,
+            witnessSignatures: [
+                (recFull['witnessSignatures'] as JSONObject[])[0] ?? {},
+                {
+                    witness:   'WITNESS-2',
+                    algorithm: 'Ed25519',
+                    keyId:     wit2Key.id,
+                    signedAt:  '2026-08-01T12:13:59.999Z',
+                    value:     signEd25519(WIT_2.seed, epochRecoveryWitnessSigningBytes(recContent, 'WITNESS-2', 'Ed25519', wit2Key.id, '2026-08-01T12:13:59.999Z')),
+                },
+            ],
+        };
+        expect(() => verifyEpochRecovery(oldAnchor, recEarly, cp0Json, {
+            witnesses: [
+                { witness: 'WITNESS-1', key: wit1Key, organization: 'PTB Metrology' },
+                { witness: 'WITNESS-2', key: wit2Key, organization: 'ADAC Consumer' },
+            ],
+            oldIdentityKeys:           orderedIds,
+            requiredAnchorWitnesses:   2,
+            requiredRecoveryWitnesses: 2,
+            requiredSurvivingHolders:  1,
+            at:                        '2026-08-01T12:15:00.000Z',
+        }, {
+            anchorVersion:   net1,
+            recoveryVersion: recNet,
+        })).toThrow('Epoch recovery carries 1 trusted witness organization(s), requiring 2!');
 
     });
 

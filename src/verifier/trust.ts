@@ -168,7 +168,11 @@ export class OperatorTrust {
 
     }
 
-    private certificateOf(signature: RoleSignature, usage: KeyUsage): SigningKeyCertificate | undefined {
+    /**
+     * The certificate of the signing key a signature names, as `signingKeyOf` finds it: verified against a trusted
+     * identity key. Its `keyId` is that identity key.
+     */
+    public certificateOf(signature: Pick<RoleSignature, 'role' | 'keyId' | 'signedAt'>, usage: KeyUsage = KeyUsages.Party): SigningKeyCertificate | undefined {
 
         if (signature.role !== SignatureRoles.RoamingNetworkOperator)
             return undefined;

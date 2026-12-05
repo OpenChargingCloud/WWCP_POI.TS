@@ -15,6 +15,23 @@
   array one of the last kind, "Unknown target child array '…'!" (D22 of WWCPPOIConformanceTests).
 - The vectors of WWCPPOIConformanceTests `2bd1736`: every refusal names its reason, and where the two implementations
   word it otherwise, `reasons` by implementation; the tests hold this library to its own words there.
+- `verifyCheckpointEvidenceRecord` counts signatures as WWCP_POI3 and SPECIFICATION.md 14.13 do:
+  - A signature that does not count is passed over and spoils no valid quorum. Before, an invalid signature of a known
+    key refused the record ("Invalid roamingNetworkOperator signature by …", "Invalid witness signature by …"), so
+    anybody could spoil a valid record by adding one.
+  - A signature made before `createdAt` counts for nothing.
+  - The operator is trusted as it was at the `signedAt` of each signature, not at `createdAt`.
+  - The new `policy.revocations` (`[{ keyId, invalidFrom }]`) names compromised keys. A signature by one, or by a
+    signing key one certified, made at `invalidFrom` or later, counts for nothing.
+  - A witness key counts once.
+  - Holders of the operator count also where `requireOperatorQuorum` is `false`, so their signature alone suffices for
+    a record.
+  - Without the operator, the record is refused for its quorum ("… carries 0 RNO holder signature(s), requiring N!"),
+    no longer for the missing operator.
+  - A renewal names the record before by its digest in its own `hashAlgorithm`, so it can move from sha384 to sha512.
+  Found by a review of WWCPPOIConformanceTests.
+- `verifyEpochRecovery` passes over a witness signature made outside `[signedAt, validUntil]` of the recovery, as
+  WWCP_POI3 does.
 - `poi-histories.json` of WWCPPOIConformanceTests `0c358ae`: three head selections where Beta's root attestation, RNO
   commit signature or RNO checkpoint signature is the value its key gave another input. It is not counted, Alpha alone
   is no quorum, and B4 leads; `selectCanonicalHead` already chose so.

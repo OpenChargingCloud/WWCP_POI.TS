@@ -456,6 +456,11 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
     const recWitOrgs = new Set<string>();
 
     for (const wsig of recovery.witnessSignatures) {
+
+        // A signature outside [signedAt, validUntil] of the recovery counts for nothing, as in WWCP_POI3.
+        if (wsig.signedAt < recovery.signedAt || wsig.signedAt > recovery.validUntil)
+            continue;
+
         const tw = policy.witnesses.find(w => w.witness === wsig.witness && w.key.id === wsig.keyId);
         if (tw === undefined)
             continue;

@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import type { CoseKey }                                   from '@vanaheimr/cose';
 import { onlyProperties, optionalString, requireArray, requireInteger, requireObject, requireString, requireTimestamp, timeOf, toTimestamp } from '../common.ts';
 import { canonicalJSONBytes, ordinal }                    from '../json/canonical.ts';
 import { clone, get, without, type JSONObject, type JSONValue } from '../json/value.ts';
@@ -26,8 +27,6 @@ import { leafHash, merkleRootOfLeafHashes, parseMerkleTreeHead } from '../merkle
 import { KeyUsages }                                      from '../keys.ts';
 import { SignatureRoles }                                 from '../history/commit.ts';
 import { Checkpoint }                                     from '../history/checkpoint.ts';
-import { RoamingNetworkOperator }                         from '../network/roamingNetwork.ts';
-import type { SigningKeyCertificate }                     from '../proofs/signingKeyCertificate.ts';
 import { TrustContext }                                   from '../proofs/trustContext.ts';
 import type { TrustAnchor }                               from '../proofs/trustAnchor.ts';
 import { OperatorTrust }                                  from './trust.ts';
@@ -65,6 +64,8 @@ export interface CheckpointEvidencePolicy {
     readonly witnesses?:             readonly TrustedWitness[];
     readonly requiredWitnesses?:     number;
     readonly at?:                    number | Date | string;
+    /** Keys compromised from `invalidFrom` on: a signature by one, or certified by one, signed then or later counts for nothing. */
+    readonly revocations?:           readonly { readonly keyId: string; readonly invalidFrom: number | Date | string }[];
 }
 
 export interface VerifiedCheckpointEvidenceRecord {
@@ -391,11 +392,14 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
                          ? options.previousRecord
                          : CheckpointEvidenceRecord.parse(options.previousRecord);
 
+        // The digest of the record before in the hash algorithm of this one, as a renewal may move to a stronger one.
+        const expectedPrevDigest = toHex(hash(record.hashAlgorithm, canonicalJSONBytes(prev.unsignedContent)));
+
         if (prev.roamingNetworkId       !== record.roamingNetworkId ||
             prev.sourceEpoch            !== record.sourceEpoch      ||
             record.targetEpoch           < prev.targetEpoch         ||
             prev.sequence + 1           !== record.sequence         ||
-            record.previousRecordDigest !== prev.digest             ||
+            record.previousRecordDigest !== expectedPrevDigest      ||
             record.createdAt             < prev.createdAt)
             throw new POIError('Renewal evidence record does not validly chain from previous evidence record!');
     }
@@ -425,74 +429,80 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
         verifiedIds.push(cp.id);
     }
 
-    const signedHolders = new Set<string>();
     const requireOpQuorum = policy.requireOperatorQuorum ?? true;
+    const revocations     = (policy.revocations ?? []).map(r => ({ keyId: r.keyId, invalidFrom: timeOf(r.invalidFrom) }));
+    const isRevoked       = (keyId: string, at: number): boolean => revocations.some(r => r.keyId === keyId && at >= r.invalidFrom);
+    const witnesses       = policy.witnesses ?? [];
 
-    if (requireOpQuorum) {
-        if (options.operator === undefined)
-            throw new POIError('Target operator JSON is required when requireOperatorQuorum is enabled!');
+    const signedHolders   = new Set<string>();
+    const witnessedBy     = new Set<string>();
+    const witnessKeys     = new Set<string>();
+    let   requiredHolders = authority instanceof TrustContext || authority instanceof HistoricalTrustContext
+                                ? authority.requiredConsensus
+                                : authority.minConsensus;
 
-        const parsedOp = RoamingNetworkOperator.parse(options.operator, expectedRnId);
-        const trust    = authority instanceof TrustContext || authority instanceof HistoricalTrustContext
-                             ? OperatorTrust.fromOperatorJSON(historicalOperatorContext(authority, options.operator, record.createdAt), options.operator)
-                             : OperatorTrust.fromOperatorJSON(authority, options.operator, record.createdAt);
-
-        for (const sig of record.signatures) {
-            if (sig.role !== SignatureRoles.RoamingNetworkOperator)
-                continue;
-            if (evaluatedAt !== undefined && sig.signedAt > evaluatedAt)
-                continue;
-            if (sig.signer !== undefined && sig.signer !== parsedOp.id)
-                continue;
-
-            const cert = parsedOp.signingKeyCertificates.find((c: SigningKeyCertificate) =>
-                c.signingKey.id === sig.keyId &&
-                c.signingKey.isValidAt(sig.signedAt) &&
-                c.signingKey.maySign(KeyUsages.Party)
-            );
-            if (cert === undefined)
-                continue;
-
-            const holder = trust.identityKeyHolders.get(cert.keyId);
-            if (holder === undefined)
-                continue;
-
-            try {
-                const signingBytes = checkpointEvidenceSigningBytes(record.unsignedContent, sig.role, sig.signer, sig.algorithm, sig.keyId, sig.signedAt);
-                verifySignature(sig.algorithm, cert.signingKey.key, signingBytes, sig.value);
-                signedHolders.add(holder);
-            }
-            catch {
-                throw new POIError(`Invalid roamingNetworkOperator signature by '${sig.keyId}' on checkpoint evidence record!`);
-            }
-        }
-
-        if (signedHolders.size < trust.requiredConsensus)
-            throw new POIError(`Checkpoint evidence record carries ${String(signedHolders.size)} RNO holder signature(s), requiring ${String(trust.requiredConsensus)}!`);
-    }
-
-    const witnessedBy = new Set<string>();
-    const witnesses   = policy.witnesses ?? [];
-
-    for (const sig of record.signatures) {
-        if (sig.role !== SignatureRoles.Witness)
-            continue;
-        if (evaluatedAt !== undefined && sig.signedAt > evaluatedAt)
-            continue;
-
-        const tw = witnesses.find(w => w.witness === sig.signer && w.key.id === sig.keyId);
-        if (tw === undefined || !tw.key.isValidAt(sig.signedAt) || !tw.key.maySign(KeyUsages.Party))
-            continue;
-
+    const verifies = (sig: CheckpointEvidenceSignature, key: CoseKey): boolean => {
         try {
-            const signingBytes = checkpointEvidenceSigningBytes(record.unsignedContent, sig.role, sig.signer, sig.algorithm, sig.keyId, sig.signedAt);
-            verifySignature(sig.algorithm, tw.key.key, signingBytes, sig.value);
-            witnessedBy.add(tw.witness);
+            verifySignature(sig.algorithm, key, checkpointEvidenceSigningBytes(record.unsignedContent, sig.role, sig.signer, sig.algorithm, sig.keyId, sig.signedAt), sig.value);
+            return true;
         }
         catch {
-            throw new POIError(`Invalid witness signature by '${sig.keyId}' on checkpoint evidence record!`);
+            return false;
         }
+    };
+
+    // Every signature that does not count is passed over without spoiling a valid quorum (14.13, 10.2): one signed before
+    // the record was created or after it is evaluated, by a revoked key, by an unknown one, or one that does not verify.
+    for (const sig of record.signatures) {
+
+        if (sig.signedAt < record.createdAt                            ||
+            (evaluatedAt !== undefined && sig.signedAt > evaluatedAt) ||
+            isRevoked(sig.keyId, sig.signedAt))
+            continue;
+
+        if (sig.role === SignatureRoles.RoamingNetworkOperator) {
+
+            if (options.operator === undefined)
+                continue;
+
+            // The trust in the operator when it signed.
+            let trust: OperatorTrust;
+            try {
+                trust = authority instanceof TrustContext || authority instanceof HistoricalTrustContext
+                            ? OperatorTrust.fromOperatorJSON(historicalOperatorContext(authority, options.operator, sig.signedAt), options.operator, sig.signedAt)
+                            : OperatorTrust.fromOperatorJSON(authority, options.operator, sig.signedAt);
+            }
+            catch {
+                continue;
+            }
+
+            requiredHolders = Math.max(requiredHolders, trust.requiredConsensus);
+
+            if (sig.signer !== undefined && sig.signer !== trust.operator.id)
+                continue;
+
+            const cert   = trust.certificateOf(sig);
+            const holder = cert === undefined ? undefined : trust.identityKeyHolders.get(cert.keyId);
+            if (cert !== undefined && holder !== undefined && !isRevoked(cert.keyId, sig.signedAt) && verifies(sig, cert.signingKey.key))
+                signedHolders.add(holder);
+
+        }
+
+        else if (sig.role === SignatureRoles.Witness) {
+
+            const tw = witnesses.find(w => w.witness === sig.signer && w.key.id === sig.keyId);
+            if (tw !== undefined && tw.key.isValidAt(sig.signedAt) && tw.key.maySign(KeyUsages.Party) && !witnessKeys.has(tw.key.id) &&
+                verifies(sig, tw.key.key)) {
+                witnessedBy.add(tw.witness);
+                witnessKeys.add(tw.key.id);
+            }
+
+        }
+
     }
+
+    if (requireOpQuorum && signedHolders.size < requiredHolders)
+        throw new POIError(`Checkpoint evidence record carries ${String(signedHolders.size)} RNO holder signature(s), requiring ${String(requiredHolders)}!`);
 
     const reqWitnesses = policy.requiredWitnesses ?? 0;
     // A record neither a holder of the operator nor a trusted witness signed is refused, also where neither is required,
