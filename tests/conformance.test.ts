@@ -2,8 +2,9 @@ import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import {
-    applies, canonical, chargyDocument, deviates, encodings, evTaler, histories, history, historyDocument, patched, qiDigital, qiDigitalDocument,
-    refusals, runDocument, runText, specification, status, tariffs, trust, verifier, type AnchoredSnapshotCase, type DocumentRef, type DocumentStep,
+    applies, canonical, chargyDocument, deviates, discovery, encodings, evTaler, histories, history, historyDocument, patched, qiDigital, qiDigitalDocument,
+    refusals, runDocument, runText, specification, status, tariffs, trust, verifier, type AnchoredSnapshotCase, type DiscoveryReviewCase,
+    type DiscoveryTrustListCase, type DocumentRef, type DocumentStep,
     type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector, type QIDigitalBundleCase, type QIDigitalBundlePolicyCase,
     type QIDigitalCase, type QIDigitalVector, type RefusalVector, type ReplayStep, type StatusAvailabilityCase, type StatusPointInTimeCase,
     type StatusStatementCase, type TrustCase, type VerifierCase, type VerifierPolicy,
@@ -44,13 +45,13 @@ import { EVTalerSettlement }                from '../src/evTaler/settlement.ts';
 import { EVTalerCovers, EVTalerStep }       from '../src/evTaler/step.ts';
 import type { EVTalerMerchant }             from '../src/network/evTaler.ts';
 import type { VerifiedChargingStation }     from '../src/verifier/chargingStation.ts';
-import { calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, KeyStatement,
+import { applyTrustListSelection, calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, KeyStatement,
          parseCustomerConsentPolicy, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes, PricePublicationReceipt,
-         qiDigitalBodyIds, selectCanonicalHead, TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys,
-         verifyChargingTariffOffers, verifyCustomerConsentReceipt, verifyHistoricalMeterEvidence, verifyMeterKey, verifyQIDigitalBundle,
-         verifySessionPriceEvidence, VerifiedTrustTransition,
+         qiDigitalBodyIds, reviewTrustList, selectCanonicalHead, TrustContext, TrustList, TrustListCuratorAnchor, TrustTransition, trustPolicyId, trustStatementDigest,
+         verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCustomerConsentReceipt, verifyHistoricalMeterEvidence, verifyMeterKey, verifyQIDigitalBundle,
+         verifySessionPriceEvidence, verifyTrustList, VerifiedTrustTransition,
          type ChargingSessionCost, type CustomerConsentPolicy, type HistoricalMeterPolicy, type QIDigitalBundlePolicy,
-         type VerifiedChargingTariffOffers, type VerifiedQIDigitalBundle, type WitnessPublicationPolicy } from '../src/index.ts';
+         type VerifiedChargingTariffOffers, type VerifiedQIDigitalBundle, type VerifiedTrustList, type WitnessPublicationPolicy } from '../src/index.ts';
 
 
 // The golden vectors of WWCPPOIConformanceTests (tests/conformance.ts says where they come from): what this library and
@@ -1569,6 +1570,119 @@ describe('Golden vectors: operational status statements and AFIR availability (1
             if (vector.expected === 'refused') {
                 expect(vector.control).toBeDefined();
                 if (vector.control !== undefined) runAvailabilityCase(vector.control);
+                expect(run).toThrow(vector.reason ?? '');
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+});
+
+
+describe('Golden vectors: curator-signed trust and witness discovery lists and review-before-trust import (13.4)', () => {
+
+    const verifyDiscoveryCase = (c: DiscoveryTrustListCase): VerifiedTrustList => {
+        const curator = TrustListCuratorAnchor.parse(c.curator);
+        const list    = TrustList.parse(c.trustList);
+        return verifyTrustList(list, curator, {
+            ...(c.at       === undefined ? {} : { at: c.at }),
+            ...(c.previous === undefined ? {} : { previous: c.previous }),
+        });
+    };
+
+    const runTrustListCase = (c: DiscoveryTrustListCase): JSONObject => {
+        const verified = verifyDiscoveryCase(c);
+
+        const networkPolicyIds: JSONObject = {};
+        for (const net of verified.list.networks)
+            networkPolicyIds[net.trustAnchor.id] = net.policyId;
+
+        const witnessFingerprints: JSONObject = {};
+        for (const wit of verified.list.witnesses)
+            witnessFingerprints[wit.id] = wit.fingerprint;
+
+        return {
+            issuerId:              verified.list.issuer.id,
+            sequence:              verified.list.sequence,
+            listDigest:            verified.listDigest,
+            curatorFingerprint:    verified.curatorFingerprint,
+            requiredConsensus:     verified.requiredConsensus,
+            signedByHolderIndices: [ ...verified.signedByHolderIndices ],
+            networkIds:            verified.list.networks.map(n => n.trustAnchor.id),
+            networkPolicyIds,
+            witnessIds:            verified.list.witnesses.map(w => w.id),
+            witnessFingerprints,
+        };
+    };
+
+    const runReviewCase = (c: DiscoveryReviewCase): JSONObject => {
+        const verified     = verifyDiscoveryCase(c);
+        const localAnchors = (c.localAnchors ?? []).map(text => TrustAnchor.fromJSON(parseJSON(text)));
+        const review       = reviewTrustList(verified, {
+            localAnchors,
+            ...(c.localWitnesses === undefined ? {} : { localWitnesses: c.localWitnesses }),
+        });
+        const selection    = applyTrustListSelection(review, c.selection ?? {});
+
+        const networkDiffs: JSONObject = {};
+        for (const n of review.networks)
+            networkDiffs[n.roamingNetworkId] = n.diffStatus;
+
+        const witnessDiffs: JSONObject = {};
+        for (const w of review.witnesses)
+            witnessDiffs[w.witnessId] = w.diffStatus;
+
+        const pubWitnessCountRnDe = selection.witnesses.filter(
+            w => w.networks.includes('rn-de') && w.publicationKeys.length > 0
+        ).length;
+
+        const result: JSONObject = {
+            listDigest:                 review.listDigest,
+            curatorFingerprint:         review.curatorFingerprint,
+            networkDiffs,
+            witnessDiffs,
+            importedNetworkIds:         [ ...selection.trustAnchors.keys() ].sort(ordinal),
+            importedWitnessIds:         selection.witnesses.map(w => w.id).sort(ordinal),
+            checkpointWitnessCountRnDe: selection.checkpointWitnessesFor('rn-de').length,
+        };
+
+        if (pubWitnessCountRnDe >= 2) {
+            const policy = selection.publicationPolicyFor('rn-de', 2);
+            result['publicationPolicyRnDe'] = {
+                requiredOrganizations: policy.requiredOrganizations,
+                witnessIds:            policy.witnesses.map(w => w.id).sort(ordinal),
+            };
+        }
+
+        return result;
+    };
+
+    for (const vector of discovery.trustLists.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runTrustListCase(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runTrustListCase(vector.control);
+                expect(run).toThrow(vector.reason ?? '');
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+    for (const vector of discovery.reviews.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runReviewCase(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runReviewCase(vector.control);
                 expect(run).toThrow(vector.reason ?? '');
                 return;
             }

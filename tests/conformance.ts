@@ -694,6 +694,60 @@ export const status = load('poi-status.json') as {
     readonly availability: readonly StatusAvailabilityVector[];
 };
 
+export interface DiscoveryPreviousState {
+    readonly issuerId:  string;
+    readonly sequence:  number;
+    readonly digest:    string;
+    readonly signedAt:  string;
+}
+
+export interface DiscoveryTrustListCase {
+    readonly curator:    string;
+    readonly trustList:  string;
+    readonly at?:        string;
+    readonly previous?:  DiscoveryPreviousState;
+}
+
+export interface DiscoveryTrustListVector extends Vector, DiscoveryTrustListCase {
+    readonly basis:     string;
+    readonly expected:  'accepted' | 'refused';
+    readonly reason?:   string;
+    readonly control?:  DiscoveryTrustListCase;
+    readonly result?:   JSONObject;
+}
+
+export interface DiscoveryLocalWitnessCase {
+    readonly id:             string;
+    readonly organization?:  string;
+    readonly keyIds:         readonly string[];
+    readonly fingerprint?:   string;
+}
+
+export interface DiscoverySelectionCase {
+    readonly approvedNetworkIds?:  readonly string[];
+    readonly approvedWitnessIds?:  readonly string[];
+    readonly allowWarnings?:       boolean;
+}
+
+export interface DiscoveryReviewCase extends DiscoveryTrustListCase {
+    readonly localAnchors?:    readonly string[];
+    readonly localWitnesses?:  readonly DiscoveryLocalWitnessCase[];
+    readonly selection?:       DiscoverySelectionCase;
+}
+
+export interface DiscoveryReviewVector extends Vector, DiscoveryReviewCase {
+    readonly basis:     string;
+    readonly expected:  'accepted' | 'refused';
+    readonly reason?:   string;
+    readonly control?:  DiscoveryReviewCase;
+    readonly result?:   JSONObject;
+}
+
+export const discovery = load('poi-discovery.json') as {
+    readonly trustLists:  readonly DiscoveryTrustListVector[];
+    readonly reviews:     readonly DiscoveryReviewVector[];
+};
+
 /** The vendored fixtures of ChargyWebApp: next to the vector files, by their name. */
 const CHARGY_RUN = join(VECTORS, verifier.run.split('/').pop() ?? verifier.run);
 

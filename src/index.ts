@@ -103,7 +103,7 @@ export { EVTalerAmountChecks, EVTalerContractTerms, evTalerSessionPrices, evTale
 export { EVTalerSettlement, EV_TALER_SETTLEMENT_CONTEXT, type EVTalerSettledOrder, type EVTalerSettlementVerification } from './evTaler/settlement.ts';
 export { parseTrustedWitnesses, verifyCheckpointLine, verifyCheckpointSignatures, type CheckpointSignatures, type TrustedWitness } from './verifier/checkpoints.ts';
 export { parseEvidence, verifyEvidence, type Evidence, type VerifiedEvidence } from './verifier/evidence.ts';
-export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type CheckedStatusStatements, type Fetch } from './client.ts';
+export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type CheckedStatusStatements, type CheckedTrustList, type Fetch } from './client.ts';
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
 export {
@@ -137,3 +137,5 @@ export * from './verifier/customerConsent.ts';
 export * from './verifier/qiDigital.ts';
 
 export * from './verifier/statusAvailability.ts';
+
+export * from './verifier/trustList.ts';

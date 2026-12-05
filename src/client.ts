@@ -22,6 +22,7 @@ import { verifyChargingStation, verifyPriceStatements, verifyStatusStatements, t
 import type { MeasurementKeySource }      from './verifier/measurementKeys.ts';
 import { verifyChargingTariffOffers, type VerifiedChargingTariffOffers } from './verifier/offers.ts';
 import { qiDigitalBodyIds, verifyQIDigitalBundle, type QIDigitalBundlePolicy, type VerifiedQIDigitalBundle } from './verifier/qiDigital.ts';
+import { TrustListCuratorAnchor, verifyTrustList, type TrustListChainState, type VerifiedTrustList } from './verifier/trustList.ts';
 import { POIError }                       from './errors.ts';
 
 
@@ -67,6 +68,14 @@ export interface CheckedStatusStatements {
     readonly checkedAt:   string;
     readonly source:      string;
     readonly documents:   { readonly chargingStationProof: JSONValue, readonly statusStatements: JSONValue };
+}
+
+/** What an app (`ChargyWebApp`) gets when fetching and verifying a curator-signed trust and witness discovery list (13.4). */
+export interface CheckedTrustList {
+    readonly verified:    VerifiedTrustList;
+    readonly checkedAt:   string;
+    readonly source:      string;
+    readonly documents:   { readonly trustList: JSONValue };
 }
 
 
@@ -300,6 +309,70 @@ export class POIClient {
         }
 
         throw new POIError(`No server of the roaming network '${this.anchor.id}' gave a proof and status statements that verify: ${errors.join('; ')}`);
+
+    }
+
+
+    /**
+     * Downloads and cryptographically verifies a curator-signed trust and witness discovery list across `curator.urls`
+     * (or explicit `options.urls`), ready for `reviewTrustList` and `applyTrustListSelection` (SPECIFICATION.md 13.4).
+     */
+    public static async trustList(curatorInput: TrustListCuratorAnchor | string,
+                                  options: {
+                                      urls?:     readonly string[];
+                                      at?:       number | Date | string;
+                                      previous?: TrustListChainState;
+                                      fetch?:    Fetch;
+                                      signal?:   AbortSignal;
+                                  } = {}): Promise<CheckedTrustList> {
+
+        const curator = typeof curatorInput === 'string' ? TrustListCuratorAnchor.parse(curatorInput) : curatorInput;
+        const global  = (globalThis as { fetch?: Fetch }).fetch;
+        const fetchFn = options.fetch ?? global;
+
+        if (fetchFn === undefined)
+            throw new POIError('No fetch is given, and this platform has none!');
+
+        const urls = options.urls ?? curator.urls;
+        if (urls.length === 0)
+            throw new POIError(`Curator '${curator.issuerId}' specifies no discovery URLs!`);
+
+        const at     = options.at ?? Date.now();
+        const errors: string[] = [];
+
+        for (const source of urls) {
+
+            try {
+
+                const response = await fetchFn(source, {
+                    headers: { Accept: 'application/json' },
+                    ...(options.signal !== undefined ? { signal: options.signal } : {}),
+                });
+
+                if (!response.ok)
+                    throw new POIError(`HTTP ${response.status}`);
+
+                const raw      = parseJSON(await response.text());
+                const verified = verifyTrustList(raw, curator, {
+                    at,
+                    ...(options.previous !== undefined ? { previous: options.previous } : {}),
+                });
+
+                return {
+                    verified,
+                    checkedAt: new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
+                    source,
+                    documents: { trustList: raw },
+                };
+
+            }
+            catch (e) {
+                errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
+            }
+
+        }
+
+        throw new POIError(`No discovery endpoint of curator '${curator.issuerId}' served a verifying trust list: ${errors.join('; ')}`);
 
     }
 
