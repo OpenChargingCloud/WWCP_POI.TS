@@ -406,6 +406,21 @@ function verifyAbsenceStructure(expectedRoamingNetworkId: string,
         }
 
         const ancRes = resolveTargetAbsenceInForm(form, step.id, step.childArray);
+
+        // Below the absent ancestor the query is still checked to its end, as WWCP_POI3 does: every remaining step a child
+        // array of the kind before it, and the target child array one of the last kind.
+        let walkKind: TreeNodeKind = childKind;
+        for (let r = s + 1; r < steps.length; r++) {
+            const next     = steps[r];
+            const nextKind = next === undefined ? undefined : CHILD_ARRAYS[walkKind][next.childArray];
+            if (next === undefined || nextKind === undefined)
+                throw new POIError(`Unknown child array '${next?.childArray ?? ''}' on kind '${walkKind}'!`);
+            walkKind = nextKind;
+        }
+
+        if (CHILD_ARRAYS[walkKind][query.childArray] === undefined)
+            throw new POIError(`Unknown target child array '${query.childArray}'!`);
+
         const absentAncestor: ProvenAncestorAbsence = {
             stepIndex:  s,
             childArray: step.childArray,

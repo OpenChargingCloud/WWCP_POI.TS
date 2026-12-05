@@ -27,8 +27,16 @@ const KNOWN_CAPABILITIES: ReadonlySet<string> = new Set([ 'signing' ]);
 
 const VECTORS = join(import.meta.dirname, 'vectors');
 
+/** A refusal worded otherwise by each implementation names its `reasons` by implementation: this library's is its `reason`. */
 const load = (file: string): unknown =>
-    JSON.parse(readFileSync(join(VECTORS, file), 'utf8'));
+    JSON.parse(readFileSync(join(VECTORS, file), 'utf8'), (_key, value: unknown) => {
+        if (typeof value === 'object' && value !== null && !Array.isArray(value) && 'reasons' in value && !('reason' in value)) {
+            const reasons = value.reasons;
+            if (typeof reasons === 'object' && reasons !== null && IMPLEMENTATION_NAME in reasons)
+                return { ...value, reason: (reasons as Record<string, unknown>)[IMPLEMENTATION_NAME] };
+        }
+        return value;
+    });
 
 
 // ---- Who a vector applies to --------------------------------------------------------------------------------------

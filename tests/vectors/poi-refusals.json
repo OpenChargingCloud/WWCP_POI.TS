@@ -7,7 +7,7 @@
       "expected": "refused",
       "id": "commit-revision",
       "kind": "commit",
-      "reason": "is not the one of its content",
+      "reason": "The commit identification '72bc5352d5ca91c893b549ffa72e802a0a667a9cbfb9604fb022e513f059386a' is not the one of its content",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.1",
       "description": "The revision of the genesis commit changed: its @id is no longer the digest of its content.",
       "document": {
@@ -26,7 +26,7 @@
       "expected": "refused",
       "id": "commit-id",
       "kind": "commit",
-      "reason": "is not the one of its content",
+      "reason": "The commit identification '0000000000000000000000000000000000000000000000000000000000000000' is not the one of its content, '72bc5352d5ca91c893b549ffa72e802a0a667a9cbfb9604fb022e513f059386a'!",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.1",
       "description": "Another @id.",
       "document": {
@@ -88,6 +88,10 @@
       "expected": "refused",
       "id": "commit-etag-uppercase",
       "kind": "commit",
+      "reasons": {
+        "wwcp-poi3": "A sha256 digest requires 64 lowercase hexadecimal digits.",
+        "wwcp-poi.ts": "'4FB78B6663BEAB8A9C2328A36A1CA40E9B7B222B9947141CA6C9C4CA09836184' is no lowercase hexadecimal text!"
+      },
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 3.1",
       "description": "An ETag digest of a commit in uppercase hex.",
       "document": {
@@ -143,6 +147,10 @@
       "expected": "refused",
       "id": "commit-etag-algorithm",
       "kind": "commit",
+      "reasons": {
+        "wwcp-poi3": "Unsupported ETag hash algorithm.",
+        "wwcp-poi.ts": "Unknown ETag hash algorithm 'sha1'!"
+      },
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 3.1",
       "description": "An ETag of an algorithm POI does not know.",
       "document": {
@@ -161,7 +169,7 @@
       "expected": "refused",
       "id": "commit-network",
       "kind": "commit",
-      "reason": "is not the one of its content",
+      "reason": "The commit identification '72bc5352d5ca91c893b549ffa72e802a0a667a9cbfb9604fb022e513f059386a' is not the one of its content",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.1",
       "description": "Another roaming network.",
       "document": {
@@ -507,7 +515,7 @@
       "expected": "refused",
       "id": "checkpoint-sequence",
       "kind": "checkpoint",
-      "reason": "is not the one of its content",
+      "reason": "The checkpoint identification '2154d516e996de7322180f1c7542bf3e5ff5b4642ac0f0c0abe2d49411bcdec6' is not the one of its content",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 10.1",
       "description": "Another sequence.",
       "document": {
@@ -526,7 +534,7 @@
       "expected": "refused",
       "id": "checkpoint-previous",
       "kind": "checkpoint",
-      "reason": "is not the one of its content",
+      "reason": "The checkpoint identification '2154d516e996de7322180f1c7542bf3e5ff5b4642ac0f0c0abe2d49411bcdec6' is not the one of its content",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 10.1",
       "description": "Another previous checkpoint.",
       "document": {
@@ -545,7 +553,7 @@
       "expected": "refused",
       "id": "checkpoint-commits-root",
       "kind": "checkpoint",
-      "reason": "is not the one of its content",
+      "reason": "The checkpoint identification '2154d516e996de7322180f1c7542bf3e5ff5b4642ac0f0c0abe2d49411bcdec6' is not the one of its content",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 10.1",
       "description": "Another root of its commits.",
       "document": {
@@ -564,6 +572,10 @@
       "expected": "refused",
       "id": "checkpoint-epoch",
       "kind": "checkpoint",
+      "reasons": {
+        "wwcp-poi3": "Missing or invalid 'epoch'!",
+        "wwcp-poi.ts": "The epoch of the checkpoint '2154d516e996de7322180f1c7542bf3e5ff5b4642ac0f0c0abe2d49411bcdec6' must be a whole number from 1 to 4294967295!"
+      },
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 10.1, 11",
       "description": "A checkpoint of epoch 1 without \"epoch\": its @id is calculated with it (csharp-review 11).",
       "document": {
@@ -3735,7 +3747,7 @@
       "kind": "version",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 2, 4.1",
       "description": "The signing key of DE*GEF for price statements and tariffs gives its COSE key with the label 1 (kty) in two bytes, 0x18 0x01, not in its shortest form: CBOR that is not deterministic, of the same key; the version keeps its eTags.",
-      "reason": "deterministic CBOR",
+      "reason": "Invalid deterministic CBOR: the key of the public key '050c714b3266e4547c4d68844b0e965ab43e0a2938e9d52a3fb732b0809c550d' is not written as the deterministic CBOR of its COSE key!",
       "document": {
         "file": "published/QA.json",
         "pointer": "",
@@ -18190,6 +18202,10 @@
       "expected": "refused",
       "id": "priceStatement-sequence",
       "kind": "priceStatement",
+      "reasons": {
+        "wwcp-poi3": "A price statement names the digest of the one before it, unless it is the first one of its entity!",
+        "wwcp-poi.ts": "The price statement 7 must name the digest of the one before as its previous!"
+      },
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
       "description": "Another sequence.",
       "document": {
@@ -18899,6 +18915,10 @@
       "expected": "refused",
       "id": "trustAnchor-prefix",
       "kind": "trustAnchor",
+      "reasons": {
+        "wwcp-poi3": "A trust anchor names the identity keys once: ?keys=…!",
+        "wwcp-poi.ts": "A trust anchor is the text of its QR code, 'WWCP/TA-2:' and the Base45 of its CBOR, or its URL!"
+      },
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 8.6",
       "description": "Another version of the QR code.",
       "text": "WWCP/TA-1:B7LJ683VCBCACVCC$C6REF6BW6FA-E: 0XS5$MRN ERFHVUL$J2/G1ZR2MH21974992AW:HIF6B5%I 5WP%JXVPFXGD0IGQU F3U+DSET4BGO-HFPTVSGWE43*0F6B4WMUU6QXFCA3H*H-P0TPPAR1KND*JFD-RH$VQ3EABKZ3HSCMFVCBEC7%CYJCD/DIDAAEC-ED3EFFC8$QEVKE:.D  C6%E/VD-RGRQ3MWEW9E0G7O:5+VD 8D.%5$9FQ$DTVD9:5D-98:5KC8-K3MWEW9E0G7P:57$C%CCB$CBECP9ESZCAIACPEBCAD8FA9DIWENPEJ/553DN$D%CCB$CBECP9ESZCAIACPEBCA38DUPCG/DB$CQWEA19MWEW9E0G7%:5I9E -DNPCGECD3D3/D+%5*VD$$EQ:5-3E7WEBAFCPES4FVPC-:5S3EJ$D3/D:+9PWE04EYODKWE7%EGVE:.D59DQJEI.E.PD6$CXPC$EDBWE-3E4IK1$CK8F8UADZC0LEBECZEDU1D1/DPWE04EJODX3ES44+8DD44$9FQ$DTVDSQEJ$DC.D-3ELQEF/D7%E20"
@@ -18907,6 +18927,7 @@
       "expected": "refused",
       "id": "trustAnchor-truncated",
       "kind": "trustAnchor",
+      "reason": "The QR code of a trust anchor is not Base45:",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 8.6",
       "description": "The QR code without its last characters.",
       "text": "WWCP/TA-2:B7LJ683VCBCACVCC$C6REF6BW6FA-E: 0XS5$MRN ERFHVUL$J2/G1ZR2MH21974992AW:HIF6B5%I 5WP%JXVPFXGD0IGQU F3U+DSET4BGO-HFPTVSGWE43*0F6B4WMUU6QXFCA3H*H-P0TPPAR1KND*JFD-RH$VQ3EABKZ3HSCMFVCBEC7%CYJCD/DIDAAEC-ED3EFFC8$QEVKE:.D  C6%E/VD-RGRQ3MWEW9E0G7O:5+VD 8D.%5$9FQ$DTVD9:5D-98:5KC8-K3MWEW9E0G7P:57$C%CCB$CBECP9ESZCAIACPEBCAD8FA9DIWENPEJ/553DN$D%CCB$CBECP9ESZCAIACPEBCA38DUPCG/DB$CQWEA19MWEW9E0G7%:5I9E -DNPCGECD3D3/D+%5*VD$$EQ:5-3E7WEBAFCPES4FVPC-:5S3EJ$D3/D:+9PWE04EYODKWE7%EGVE:.D59DQJEI.E.PD6$CXPC$EDBWE-3E4IK1$CK8F8UADZC0LEBECZEDU1D1/DPWE04EJODX3ES44+8DD44$9FQ$DTVDSQEJ$DC.D-3ELQEF/D7%"

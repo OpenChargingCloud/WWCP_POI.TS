@@ -495,7 +495,10 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
     }
 
     const reqWitnesses = policy.requiredWitnesses ?? 0;
-    if (witnessedBy.size < reqWitnesses)
+    // A record neither a holder of the operator nor a trusted witness signed is refused, also where neither is required,
+    // in the words of WWCP_POI3.
+    if (witnessedBy.size < reqWitnesses ||
+        (!requireOpQuorum && reqWitnesses === 0 && signedHolders.size === 0 && witnessedBy.size === 0))
         throw new POIError(`Checkpoint evidence record is witnessed by ${String(witnessedBy.size)} trusted witness(es), requiring ${String(reqWitnesses)}!`);
 
     return {

@@ -7,6 +7,14 @@
   out of order are refused, as before, as "… is not valid at …". No verdict and no words change. WWCP_POI `b1d4113`,
   the one commit after `c94c762`, takes it out of `TryVerifyChain`, with "… do not lead to the last of them!", which
   this library never had.
+- `verifyCheckpointEvidenceRecord` refuses a record that neither a holder of the operator nor a trusted witness signed,
+  also where the policy requires neither the operator's quorum nor a witness, as WWCP_POI3 does: "Checkpoint evidence
+  record is witnessed by 0 trusted witness(es), requiring 0!" (D21 of WWCPPOIConformanceTests).
+- `verifyAbsenceProof` checks a query to its end also below an ancestor proven absent, as WWCP_POI3 does: every
+  remaining step a child array of the kind before it, "Unknown child array '…' on kind '…'!", and the target child
+  array one of the last kind, "Unknown target child array '…'!" (D22 of WWCPPOIConformanceTests).
+- The vectors of WWCPPOIConformanceTests `2bd1736`: every refusal names its reason, and where the two implementations
+  word it otherwise, `reasons` by implementation; the tests hold this library to its own words there.
 
 ## 0.6.0 (2026-11-27)
 

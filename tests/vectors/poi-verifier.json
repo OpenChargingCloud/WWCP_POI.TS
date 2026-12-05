@@ -4823,6 +4823,10 @@
         "meterSerialNumber": "CHARGY-POI-METER-001",
         "keyFormat": "cose-key"
       },
+      "reasons": {
+        "wwcp-poi3": "The measurement COSE key is invalid: 90 unexpected trailing byte(s) after the CBOR data item!",
+        "wwcp-poi.ts": "90 bytes follow the decoded item. (at byte 1)"
+      },
       "control": {
         "trust": {
           "anchor": {

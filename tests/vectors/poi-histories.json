@@ -2040,7 +2040,10 @@
         }
       ],
       "control": "commit-11-renewed",
-      "reason": "is no key of a party of"
+      "reasons": {
+        "wwcp-poi3": "Revision 11: Signature 0: the key '27f1f00d788c61088c1ad1a70b2f5200c09cd79dac2ba34911333cff88532561' is no key of a party of the roaming network 'rn1'!",
+        "wwcp-poi.ts": "Signature 0 is by the key '27f1f00d788c61088c1ad1a70b2f5200c09cd79dac2ba34911333cff88532561', which is no key of a party of this roaming network!"
+      }
     },
     {
       "id": "evse-above-its-model",
@@ -6844,7 +6847,11 @@
           "document": "change-set-unread-property-commit-as-written"
         }
       ],
-      "control": "change-set-as-written"
+      "control": "change-set-as-written",
+      "reasons": {
+        "wwcp-poi3": "A change set must not name the property 'note'!",
+        "wwcp-poi.ts": "The commit identification 'cab1095444b4f1f1ce1071836be7a9399e43ec48a29da75693f359932edc9a9c' is not the one of its content"
+      }
     },
     {
       "id": "change-unread-property",
@@ -7003,7 +7010,11 @@
           "document": "change-unread-property-commit-as-written"
         }
       ],
-      "control": "change-set-as-written"
+      "control": "change-set-as-written",
+      "reasons": {
+        "wwcp-poi3": "Change 0 must not name the property 'note'!",
+        "wwcp-poi.ts": "The commit identification 'cab1095444b4f1f1ce1071836be7a9399e43ec48a29da75693f359932edc9a9c' is not the one of its content"
+      }
     },
     {
       "id": "change-set-created-at-without-milliseconds",
@@ -7162,7 +7173,11 @@
           "document": "created-at-without-milliseconds-commit-as-written"
         }
       ],
-      "control": "change-set-as-written"
+      "control": "change-set-as-written",
+      "reasons": {
+        "wwcp-poi3": "The createdAt of the change set 'd0edf51431fb763c81b0dcd9d90c40e834524e27a267783193b7d3c6ae9d3c8e' must be written as yyyy-MM-ddTHH:mm:ss.fffZ, not '2026-10-18T08:25:00Z'!",
+        "wwcp-poi.ts": "The commit identification 'cab1095444b4f1f1ce1071836be7a9399e43ec48a29da75693f359932edc9a9c' is not the one of its content"
+      }
     },
     {
       "id": "change-set-created-at-with-an-offset",
@@ -7321,7 +7336,11 @@
           "document": "created-at-with-an-offset-commit-as-written"
         }
       ],
-      "control": "change-set-as-written"
+      "control": "change-set-as-written",
+      "reasons": {
+        "wwcp-poi3": "The createdAt of the change set 'd0edf51431fb763c81b0dcd9d90c40e834524e27a267783193b7d3c6ae9d3c8e' must be written as yyyy-MM-ddTHH:mm:ss.fffZ, not '2026-10-18T08:25:00.000+00:00'!",
+        "wwcp-poi.ts": "The commit identification 'cab1095444b4f1f1ce1071836be7a9399e43ec48a29da75693f359932edc9a9c' is not the one of its content"
+      }
     },
     {
       "id": "change-set-roaming-network-as-a-number",
@@ -7480,7 +7499,11 @@
           "document": "roaming-network-as-a-number-commit-as-written"
         }
       ],
-      "control": "change-set-as-written"
+      "control": "change-set-as-written",
+      "reasons": {
+        "wwcp-poi3": "The roaming network of the change set 'd0edf51431fb763c81b0dcd9d90c40e834524e27a267783193b7d3c6ae9d3c8e' must be a text!",
+        "wwcp-poi.ts": "The commit identification 'cab1095444b4f1f1ce1071836be7a9399e43ec48a29da75693f359932edc9a9c' is not the one of its content"
+      }
     },
     {
       "id": "precondition-unread-property",
@@ -8092,7 +8115,11 @@
           "document": "gamma-joins-unsigned"
         }
       ],
-      "control": "gamma-joins"
+      "control": "gamma-joins",
+      "reasons": {
+        "wwcp-poi3": "Change 0: UpdateProperty of the RoamingNetworkOperator 'DE*RNO' ('identityKeys') needs a signature by the new identity key '2b4e778069ee315c032188733cd66be6aca36b41a5ea2fcc97c0735a9a61e40a' of the roaming network operator 'DE*RNO', as the proof that it holds it!",
+        "wwcp-poi.ts": "The new identity key '2b4e778069ee315c032188733cd66be6aca36b41a5ea2fcc97c0735a9a61e40a' did not sign the change set: no proof of possession!"
+      }
     },
     {
       "id": "holder-joins-by-one-holder",
@@ -8115,7 +8142,8 @@
           "document": "gamma-joins-by-alpha"
         }
       ],
-      "control": "gamma-joins"
+      "control": "gamma-joins",
+      "reason": "Change 0: UpdateProperty of the RoamingNetworkOperator 'DE*RNO' ('identityKeys') needs signatures by identity keys of 2 holders of the roaming network operator 'DE*RNO'!"
     },
     {
       "id": "holder-joins-by-identity-keys-alone",
@@ -8228,7 +8256,8 @@
           "document": "beta-leaves-by-alpha"
         }
       ],
-      "control": "beta-leaves"
+      "control": "beta-leaves",
+      "reason": "Change 0: UpdateProperty of the RoamingNetworkOperator 'DE*RNO' ('identityKeys') needs signatures by identity keys of 2 holders of the roaming network operator 'DE*RNO'!"
     },
     {
       "id": "holder-leaves-quorum-kept",
@@ -8425,7 +8454,11 @@
           "document": "beta-joins-unsigned"
         }
       ],
-      "control": "beta-joins"
+      "control": "beta-joins",
+      "reasons": {
+        "wwcp-poi3": "Change 1: UpdateProperty of the RoamingNetworkOperator 'DE*RNO' ('identityKeys') needs a signature by the new identity key 'a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f' of the roaming network operator 'DE*RNO', as the proof that it holds it!",
+        "wwcp-poi.ts": "The new identity key 'a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f' did not sign the change set: no proof of possession!"
+      }
     },
     {
       "id": "holder-joins-one-quorum-kept",
@@ -8745,7 +8778,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "No attestation of the head"
+      "reason": "No attestation of the head 'afba3fb808a0a459e5143a859482d925a52dd0d1e25eeef0630d7c29e960213b' of the roaming network 'rn1' is given!"
     },
     {
       "id": "anchored-head-other-commit",
@@ -8763,7 +8796,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "of 0 holders attest the root"
+      "reason": "Valid attestations of trusted keys of 0 holders attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-other-root",
@@ -8781,7 +8814,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "of 0 holders attest the root"
+      "reason": "Valid attestations of trusted keys of 0 holders attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-expired",
@@ -8799,7 +8832,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "of 0 holders attest the root"
+      "reason": "Valid attestations of trusted keys of 0 holders attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-not-yet-valid",
@@ -8817,7 +8850,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "of 0 holders attest the root"
+      "reason": "Valid attestations of trusted keys of 0 holders attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-key-ended",
@@ -8835,7 +8868,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:11:00.000Z"
       },
-      "reason": "of 1 holder attest the root"
+      "reason": "Valid attestations of trusted keys of 1 holder attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-uncertified-key",
@@ -8853,7 +8886,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "of 1 holder attest the root"
+      "reason": "Valid attestations of trusted keys of 1 holder attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-one-holder",
@@ -8871,7 +8904,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "of 1 holder attest the root"
+      "reason": "Valid attestations of trusted keys of 1 holder attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-role",
@@ -8889,7 +8922,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "of 1 holder attest the root"
+      "reason": "Valid attestations of trusted keys of 1 holder attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-subject",
@@ -8907,7 +8940,7 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "of 1 holder attest the root"
+      "reason": "Valid attestations of trusted keys of 1 holder attest the root effectiveTree:sha256:hex:7515dd4ba0a01c3bdbc881c9160c2b9dedb99a586001574dd336d438eec4106e of the proof, not of 2!"
     },
     {
       "id": "anchored-head-other-network",
@@ -8943,7 +8976,10 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "Invalid attestation"
+      "reasons": {
+        "wwcp-poi3": "Invalid attestation 2 of the snapshot: The signing timestamp must be written as yyyy-MM-ddTHH:mm:ss.fffZ!",
+        "wwcp-poi.ts": "Invalid attestation of the snapshot: The signedAt of an attestation must be a text!"
+      }
     },
     {
       "id": "anchored-head-attestation-not-an-object",
@@ -8961,7 +8997,10 @@
         "trustAnchor": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2\",\"@id\":\"rn1\",\"keys\":[\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\"],\"minConsensus\":2,\"name\":{\"en\":\"Example\"},\"urls\":[\"https://hub.example/poi/RNs/rn1\",\"https://mirror.example/poi/RNs/rn1\"]}",
         "at": "2026-10-18T08:15:00.000Z"
       },
-      "reason": "Invalid attestation"
+      "reasons": {
+        "wwcp-poi3": "Invalid attestation 2 of the snapshot: it must be a JSON object!",
+        "wwcp-poi.ts": "Invalid attestation of the snapshot: An attestation must be a JSON object!"
+      }
     },
     {
       "id": "anchored-checkpoint",
