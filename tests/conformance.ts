@@ -213,10 +213,28 @@ export interface AnchoredSnapshotVector extends Vector, AnchoredSnapshotCase {
     readonly reason?:        string;
 }
 
+export interface HeadSelectionVector extends Vector {
+    readonly basis:         string;
+    readonly history:       string;
+    readonly expected:      'accepted';
+    readonly root:          string;
+    readonly commits:       readonly string[];
+    readonly checkpoints?:  readonly string[];
+    readonly attestations?: string;
+    readonly at:            string;
+    readonly result: {
+        readonly headCommitId:                string;
+        readonly headRevision:                number;
+        readonly headQuorumAnchoredRevision:  number | null;
+        readonly tips:                        ReadonlyArray<{ readonly commitId: string, readonly revision: number, readonly quorumAnchoredRevision: number | null }>;
+    };
+}
+
 export const histories = load('poi-histories.json') as {
     readonly histories:          ReadonlyArray<{ readonly id: string, readonly description: string, readonly documents: Readonly<Record<string, string>> }>;
     readonly replays:            readonly HistoryReplayVector[];
     readonly anchoredSnapshots:  readonly AnchoredSnapshotVector[];
+    readonly headSelections:     readonly HeadSelectionVector[];
 };
 
 /** A document of a history of poi-histories.json, read as POI reads JSON. */

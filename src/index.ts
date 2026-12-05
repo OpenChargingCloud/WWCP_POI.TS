@@ -72,6 +72,7 @@ export { Checkpoint, CheckpointProof, commitsRoot, CHECKPOINT_CONTEXT } from './
 export { History, keyMaySignIn, type EpochStatus, type HistoryOptions, type SnapshotOptions, type Version } from './history/history.ts';
 export { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, sameEpoch, EPOCH_CONTEXT, EPOCH_LINK_CONTEXT, EPOCH_PROFILES_CONTEXT, STYX_CANONICAL_JSON, type Epoch, type EpochLink } from './history/epoch.ts';
 export { ArchiveSegment, parseArchiveSegmentInfo, verifySegmentLine, type ArchiveSegmentInfo } from './history/archive.ts';
+export { selectCanonicalHead, isCanonicalCommitOrder, type HeadSelectionInput, type HeadSelectionResult, type HeadSelectionTip } from './history/headSelection.ts';
 
 // QI-Digital documents, a proof of concept: read and checked, not signed
 export { QIDigitalDocument, QIDigitalSignature }            from './qidigital/document.ts';

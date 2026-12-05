@@ -41,7 +41,7 @@ import type { EVTalerMerchant }             from '../src/network/evTaler.ts';
 import type { VerifiedChargingStation }     from '../src/verifier/chargingStation.ts';
 import { calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, KeyStatement,
          parseCustomerConsentPolicy, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes, PricePublicationReceipt,
-         TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCustomerConsentReceipt,
+         selectCanonicalHead, TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCustomerConsentReceipt,
          verifyHistoricalMeterEvidence, verifyMeterKey, verifySessionPriceEvidence, VerifiedTrustTransition,
          type ChargingSessionCost, type CustomerConsentPolicy, type HistoricalMeterPolicy, type VerifiedChargingTariffOffers, type WitnessPublicationPolicy } from '../src/index.ts';
 
@@ -489,6 +489,30 @@ describe('Golden vectors: snapshots of another server, a history started from th
                 expect(() => start(vector)).toThrow();
             else
                 expect(() => start(vector)).toThrow(vector.reason);
+
+        });
+
+});
+
+
+describe('Golden vectors: conflicting tips and quorum-anchored head selection (5.3)', () => {
+
+    for (const vector of histories.headSelections.filter(applies))
+        it(`${vector.id}: ${vector.description}`, () => {
+
+            const root         = historyDocument(vector.history, vector.root);
+            const commits      = vector.commits.map(name => historyDocument(vector.history, name));
+            const checkpoints  = (vector.checkpoints ?? []).map(name => historyDocument(vector.history, name));
+            const attestDoc    = vector.attestations === undefined ? [] : historyDocument(vector.history, vector.attestations);
+            const attestations = isArray(attestDoc) ? attestDoc : [];
+
+            expect(selectCanonicalHead({
+                root,
+                commits,
+                checkpoints,
+                attestations,
+                at: vector.at,
+            })).toEqual(vector.result);
 
         });
 
