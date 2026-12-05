@@ -624,6 +624,76 @@ export interface TariffCostVector extends Vector {
 
 export const tariffs = load('poi-tariffs.json') as { readonly vectors: readonly TariffCostVector[] };
 
+export interface StatusStatementCase {
+    readonly roamingNetworkId:  string;
+    readonly operatorId:        string;
+    readonly statement:         string;
+    readonly signingKeys:       readonly string[];
+}
+
+export interface StatusStatementVector extends Vector, StatusStatementCase {
+    readonly basis:     string;
+    readonly expected:  'accepted' | 'refused';
+    readonly reason?:   string;
+    readonly control?:  StatusStatementCase;
+    readonly result?:   JSONObject;
+}
+
+export interface StatusPointInTimeCase {
+    readonly trustAnchor:        string;
+    readonly stationProof:       string;
+    readonly evseId:             string;
+    readonly stationVerifiedAt:  string;
+    readonly at:                 string;
+    readonly statements:         string;
+}
+
+export interface StatusPointInTimeVector extends Vector, StatusPointInTimeCase {
+    readonly basis:     string;
+    readonly expected:  'accepted' | 'refused';
+    readonly reason?:   string;
+    readonly control?:  StatusPointInTimeCase;
+    readonly result?:   readonly JSONObject[];
+}
+
+export interface StatusAvailabilityPolicyCase {
+    readonly minimumAvailabilityBasisPoints?:  number;
+    readonly requireCompleteCoverage?:         boolean;
+    readonly requireCheckpoints?:              boolean;
+    readonly requiredWitnesses?:               number;
+    readonly witnesses?:                       readonly { readonly id: string, readonly publicKey: string }[];
+    readonly revocations?:                     readonly { readonly keyId: string, readonly invalidFrom: string }[];
+}
+
+export interface StatusAvailabilityCase {
+    readonly trustAnchor:        string;
+    readonly stationProof:       string;
+    readonly evseId:             string;
+    readonly stationVerifiedAt:  string;
+    readonly entityType:         string;
+    readonly entityId:           string;
+    readonly windowStart:        string;
+    readonly windowEnd:          string;
+    readonly statements:         string;
+    readonly checkpoints?:       string;
+    readonly proofs?:            string;
+    readonly policy?:            StatusAvailabilityPolicyCase;
+}
+
+export interface StatusAvailabilityVector extends Vector, StatusAvailabilityCase {
+    readonly basis:     string;
+    readonly expected:  'accepted' | 'refused';
+    readonly reason?:   string;
+    readonly control?:  StatusAvailabilityCase;
+    readonly result?:   JSONObject;
+}
+
+export const status = load('poi-status.json') as {
+    readonly statements:   readonly StatusStatementVector[];
+    readonly pointInTime:  readonly StatusPointInTimeVector[];
+    readonly availability: readonly StatusAvailabilityVector[];
+};
+
 /** The vendored fixtures of ChargyWebApp: next to the vector files, by their name. */
 const CHARGY_RUN = join(VECTORS, verifier.run.split('/').pop() ?? verifier.run);
 

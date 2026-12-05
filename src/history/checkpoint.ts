@@ -52,6 +52,7 @@ export class Checkpoint {
         public readonly eTags:               readonly ETag[],
         public readonly commits:             MerkleTreeHead,
         public readonly priceStatements:     MerkleTreeHead | undefined,
+        public readonly statusStatements:    MerkleTreeHead | undefined,
         public readonly createdAt:           number,
         public readonly signatures:          readonly RoleSignature[],
         public readonly identificationHash:  HashAlgorithm,
@@ -87,7 +88,7 @@ export class Checkpoint {
         return kept.length === this.signatures.length
                    ? this
                    : new Checkpoint(this.id, this.roamingNetworkId, this.epoch, this.sequence, this.previousId, this.commitId, this.revision, this.eTags,
-                                    this.commits, this.priceStatements, this.createdAt, kept, this.identificationHash, this.next, this.previous,
+                                    this.commits, this.priceStatements, this.statusStatements, this.createdAt, kept, this.identificationHash, this.next, this.previous,
                                     { ...this.json, signatures: kept.map(signature => signature.json) });
 
     }
@@ -99,7 +100,7 @@ export class Checkpoint {
 
         checkContext(json, CHECKPOINT_CONTEXT, 'a checkpoint');
         onlyProperties(json, [ '@id', '@context', 'roamingNetworkId', 'epoch', 'sequence', 'previousId', 'commitId', 'revision', 'eTags',
-                               'commits', 'priceStatements', 'createdAt', 'final', 'next', 'previous', 'signatures' ], 'A checkpoint');
+                               'commits', 'priceStatements', 'statusStatements', 'createdAt', 'final', 'next', 'previous', 'signatures' ], 'A checkpoint');
 
         const id = requireString(json, '@id', 'The identification of a checkpoint');
 
@@ -155,7 +156,8 @@ export class Checkpoint {
             requireInteger  (json, 'revision', 0, Number.MAX_SAFE_INTEGER, `The revision of the checkpoint '${id}'`),
             parseETags(get(json, 'eTags'), true, `The ETags of the checkpoint '${id}'`),
             parseMerkleTreeHead(get(json, 'commits'), identificationHash, `The commits of the checkpoint '${id}'`),
-            get(json, 'priceStatements') === undefined ? undefined : parseMerkleTreeHead(get(json, 'priceStatements'), identificationHash, `The price statements of the checkpoint '${id}'`),
+            get(json, 'priceStatements')  === undefined ? undefined : parseMerkleTreeHead(get(json, 'priceStatements'),  identificationHash, `The price statements of the checkpoint '${id}'`),
+            get(json, 'statusStatements') === undefined ? undefined : parseMerkleTreeHead(get(json, 'statusStatements'), identificationHash, `The status statements of the checkpoint '${id}'`),
             requireTimestamp(json, 'createdAt', `The createdAt of the checkpoint '${id}'`),
             signaturesJSON === undefined ? [] : requireArray(signaturesJSON, 'The signatures of a checkpoint').map(signature => parseRoleSignature(signature, 'A signature of a checkpoint')),
             identificationHash,

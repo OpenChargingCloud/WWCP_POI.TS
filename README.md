@@ -566,6 +566,14 @@ signature encodings nor changed tariff definitions reuse another original's rece
 
 `CustomerConsent`, `CustomerConsentReceipt`, `parseCustomerConsentPolicy`, `customerConsentHashes` and `verifyCustomerConsentReceipt` (plus optional `consentReceipt` in `sessionPriceEvidence/v1` and `consentPolicy` in `verifySessionPriceEvidence`) implement section 14.9 of `SPECIFICATION.md` (`customerConsent/v1` and `customerConsentReceipt/v1`): the driver's app signs the pre-start commercial hashes (`tariffSHA256`, `priceStatementDigest`/`priceStatementSHA256`, `offerSHA256`) and a short validity window (`<= 15 min`) with a single-session ephemeral `COSE_Key` (no `holder` or persistent customer identifier, disjoint from all RNO/CPO/EMSP keys), countersigned before `chargingStarted` by an authorized CPO or EMSP `priceStatements` signing key, yielding `'bilateral-receipt-verified'` (or `'driver-pinned-receipt-verified'` when matched against caller-held `CustomerConsentPolicy`).
 
+### QI-Digital metrological documents and bundles
+
+`qiDigitalBodyIds`, `parseQIDigitalDocument`, `verifyQIDigitalBundle` and `client.qiDigital` (with optional `conformityAssessmentBodyIds` on `client.chargingStation`) implement section 14.10 of `SPECIFICATION.md` and `concepts/QIDigital.md`: verifying `DigitalCertificateOfConformity`, `DigitalDeclarationOfConformity` and `DigitalCalibrationCertificate` documents and bundles offline against a `RoamingNetwork` or an RNO-attested `ChargingStationProof`.
+
+### Operational status statements and availability verification
+
+`StatusStatement`, `StatusStatementProof`, `verifyCheckpointStatusStatements`, `verifyStatusStatements`, `verifyStatusAvailability` and `client.statusStatements` implement sections 12.6 and 14.11 of `SPECIFICATION.md` (`statusStatement/v1` and `statusStatementProof/v1`): verifying CPO-signed operational `status`, optional `adminStatus`, privacy-preserving `reservation` commitments (`reservationId`, `expiresAt`, `eMobilityProviderId`, `holderCommitment`) and windowed AFIR / SLA availability (`upMs`, `downMs`, `unknownMs`, `availabilityBasisPoints`, `meetsTarget`) with optional witnessed checkpoint inclusion proofs, while keeping unsigned live WebSocket status pushes unchanged.
+
 
 ## Publishing
 

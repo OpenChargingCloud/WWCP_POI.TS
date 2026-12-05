@@ -38,7 +38,7 @@ const refusal = (json: JSONObject): string => {
     return 'taken';
 };
 
-const UNKNOWN = 'is unknown: it is one of certificates, chargeTransparencyRecords, infrastructure, models, party, payments, priceStatements, software, tariffs, witnessPublications!';
+const UNKNOWN = 'is unknown: it is one of certificates, chargeTransparencyRecords, infrastructure, models, party, payments, priceStatements, software, statusStatements, tariffs, witnessPublications!';
 
 
 describe('The keys of the parties of a roaming network, read with it (D12)', () => {

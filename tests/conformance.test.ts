@@ -3,14 +3,16 @@ import { describe, expect, it } from 'vitest';
 
 import {
     applies, canonical, chargyDocument, deviates, encodings, evTaler, histories, history, historyDocument, patched, qiDigital, qiDigitalDocument,
-    refusals, runDocument, runText, specification, tariffs, trust, verifier, type AnchoredSnapshotCase, type DocumentRef, type DocumentStep,
+    refusals, runDocument, runText, specification, status, tariffs, trust, verifier, type AnchoredSnapshotCase, type DocumentRef, type DocumentStep,
     type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector, type QIDigitalBundleCase, type QIDigitalBundlePolicyCase,
-    type QIDigitalCase, type QIDigitalVector, type RefusalVector, type ReplayStep, type TrustCase, type VerifierCase, type VerifierPolicy,
+    type QIDigitalCase, type QIDigitalVector, type RefusalVector, type ReplayStep, type StatusAvailabilityCase, type StatusPointInTimeCase,
+    type StatusStatementCase, type TrustCase, type VerifierCase, type VerifierPolicy,
     type KeyStatementChainOutcome, type VerifierVector,
 } from './conformance.ts';
 
 import { parseJSON, parseJSONObject }       from '../src/json/parse.ts';
-import { canonicalJSON, canonicalJSONBytes } from '../src/json/canonical.ts';
+import { canonicalJSON, canonicalJSONBytes, ordinal } from '../src/json/canonical.ts';
+import { toTimestamp }                      from '../src/common.ts';
 import { asText, isArray, isObject, type JSONObject, type JSONValue } from '../src/json/value.ts';
 import { deterministicCbor }                from '../src/encoding/cbor.ts';
 import { fromBase45, fromBase64, fromHex, toBase45, toHex } from '../src/encoding/text.ts';
@@ -26,7 +28,9 @@ import { History, type SnapshotOptions }    from '../src/history/history.ts';
 import { PriceStatement, parsePriceStatements, verifyCheckpointPriceStatements } from '../src/proofs/priceStatement.ts';
 import { TrustAnchor }                      from '../src/proofs/trustAnchor.ts';
 import { ChargingStationProof }             from '../src/proofs/stationProof.ts';
-import { verifyChargingStation, verifyPriceStatements } from '../src/verifier/chargingStation.ts';
+import { verifyChargingStation, verifyPriceStatements, verifyStatusStatements } from '../src/verifier/chargingStation.ts';
+import { StatusStatement }                  from '../src/proofs/statusStatement.ts';
+import { verifyStatusAvailability, type StatusAvailabilityPolicy } from '../src/verifier/statusAvailability.ts';
 import { DigitalCalibrationCertificate }    from '../src/qidigital/calibrationCertificate.ts';
 import { DigitalCertificateOfConformity }   from '../src/qidigital/certificateOfConformity.ts';
 import { DigitalDeclarationOfConformity }   from '../src/qidigital/declarationOfConformity.ts';
@@ -1418,6 +1422,157 @@ describe('Golden vectors: deterministic session cost calculation (14.8, wwcp-poi
 
             expect(normalizeCost(run())).toEqual(vector.result);
 
+        });
+
+});
+
+
+describe('Golden vectors: operational status statements and AFIR availability (12.6, 14.11)', () => {
+
+    const runStatementCase = (c: StatusStatementCase): JSONObject => {
+        const keys   = c.signingKeys.map(text => POIPublicKey.parse(parseJSON(text)));
+        const parsed = StatusStatement.parse(parseJSON(c.statement));
+        parsed.verify(c.roamingNetworkId, c.operatorId, keys);
+        return {
+            digest:     parsed.digestHex(),
+            entityType: parsed.entityType,
+            entityId:   parsed.entityId,
+            sequence:   parsed.sequence,
+            status:     parsed.status,
+            ...(parsed.adminStatus === undefined ? {} : { adminStatus: parsed.adminStatus }),
+            usable:     parsed.isUsable,
+            ...(parsed.reservation === undefined ? {} : {
+                reservationId: parsed.reservation.reservationId,
+                ...(parsed.reservation.expiresAt           === undefined ? {} : { expiresAt:           toTimestamp(parsed.reservation.expiresAt) }),
+                ...(parsed.reservation.eMobilityProviderId === undefined ? {} : { eMobilityProviderId: parsed.reservation.eMobilityProviderId }),
+                ...(parsed.reservation.holderCommitment    === undefined ? {} : { holderCommitment:    parsed.reservation.holderCommitment }),
+            }),
+        };
+    };
+
+    const runPointInTimeCase = (c: StatusPointInTimeCase): JSONObject[] => {
+        const anchor   = TrustAnchor.fromJSON(parseJSON(c.trustAnchor));
+        const station  = verifyChargingStation(anchor, parseJSON(c.stationProof), {
+            evseId: c.evseId,
+            at:     c.stationVerifiedAt,
+        });
+        const verified = verifyStatusStatements(station, parseJSON(c.statements), { at: c.at });
+        return [ ...verified.entries() ]
+                   .sort(([ a ], [ b ]) => ordinal(a, b))
+                   .map(([ key, item ]) => ({
+                       key,
+                       entityType: item.statement.entityType,
+                       entityId:   item.statement.entityId,
+                       sequence:   item.statement.sequence,
+                       status:     item.statement.status,
+                       ...(item.statement.adminStatus === undefined ? {} : { adminStatus: item.statement.adminStatus }),
+                       usable:     item.statement.isUsable,
+                       validFrom:  toTimestamp(item.statement.validFrom),
+                       ...(item.statement.validUntil  === undefined ? {} : { validUntil:  toTimestamp(item.statement.validUntil) }),
+                       digest:     item.digest,
+                       ...(item.statement.reservation === undefined ? {} : { reservationId: item.statement.reservation.reservationId }),
+                   }));
+    };
+
+    const runAvailabilityCase = (c: StatusAvailabilityCase): JSONObject => {
+        const anchor  = TrustAnchor.fromJSON(parseJSON(c.trustAnchor));
+        const station = verifyChargingStation(anchor, parseJSON(c.stationProof), {
+            evseId: c.evseId,
+            at:     c.stationVerifiedAt,
+        });
+        const policy: StatusAvailabilityPolicy | undefined = c.policy === undefined ? undefined : {
+            ...(c.policy.minimumAvailabilityBasisPoints === undefined ? {} : { minimumAvailabilityBasisPoints: c.policy.minimumAvailabilityBasisPoints }),
+            ...(c.policy.requireCompleteCoverage        === undefined ? {} : { requireCompleteCoverage:        c.policy.requireCompleteCoverage }),
+            ...(c.policy.requireCheckpoints             === undefined ? {} : { requireCheckpoints:             c.policy.requireCheckpoints }),
+            ...(c.policy.requiredWitnesses              === undefined ? {} : { requiredWitnesses:              c.policy.requiredWitnesses }),
+            ...(c.policy.witnesses === undefined ? {} : {
+                witnesses: c.policy.witnesses.map(w => ({ witness: w.id, key: POIPublicKey.parse(parseJSON(w.publicKey)) })),
+            }),
+            ...(c.policy.revocations === undefined ? {} : { revocations: c.policy.revocations }),
+        };
+        const avail = verifyStatusAvailability({
+            station,
+            entityType:  c.entityType,
+            entityId:    c.entityId,
+            windowStart: c.windowStart,
+            windowEnd:   c.windowEnd,
+            statements:  parseJSON(c.statements),
+            ...(c.checkpoints === undefined ? {} : { checkpoints: parseJSON(c.checkpoints) }),
+            ...(c.proofs      === undefined ? {} : { proofs:      parseJSON(c.proofs) }),
+            ...(policy        === undefined ? {} : { policy }),
+        });
+        return {
+            entityType:              avail.entityType,
+            entityId:                avail.entityId,
+            windowStart:             avail.windowStart,
+            windowEnd:               avail.windowEnd,
+            totalMs:                 avail.totalMs,
+            upMs:                    avail.upMs,
+            downMs:                  avail.downMs,
+            unknownMs:               avail.unknownMs,
+            availabilityBasisPoints: avail.availabilityBasisPoints,
+            meetsTarget:             avail.meetsTarget,
+            checkpointAnchored:      avail.checkpointIds.length > 0,
+            checkpointIds:           [ ...avail.checkpointIds ],
+            witnessedBy:             [ ...avail.witnessedBy ],
+            timeline:                avail.timeline.map(seg => ({
+                from:           seg.from,
+                until:          seg.until,
+                durationMs:     seg.durationMs,
+                classification: seg.classification,
+                ...(seg.status          === undefined ? {} : { status:          seg.status }),
+                ...(seg.adminStatus     === undefined ? {} : { adminStatus:     seg.adminStatus }),
+                ...(seg.statementDigest === undefined ? {} : { statementDigest: seg.statementDigest }),
+            })),
+        };
+    };
+
+    for (const vector of status.statements.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runStatementCase(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runStatementCase(vector.control);
+                expect(run).toThrow(vector.reason ?? '');
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+    for (const vector of status.pointInTime.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject[] => runPointInTimeCase(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runPointInTimeCase(vector.control);
+                expect(run).toThrow(vector.reason ?? '');
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+    for (const vector of status.availability.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runAvailabilityCase(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runAvailabilityCase(vector.control);
+                expect(run).toThrow(vector.reason ?? '');
+                return;
+            }
+            expect(run()).toEqual(vector.result);
         });
 
 });

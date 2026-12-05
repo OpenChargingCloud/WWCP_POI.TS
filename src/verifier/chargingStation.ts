@@ -21,6 +21,7 @@ import type { ETag }                        from '../etags.ts';
 import { POIPublicKey }                     from '../keys.ts';
 import { ChargingStationProof }             from '../proofs/stationProof.ts';
 import { PriceStatement, priceStatementChainOf, verifyPriceStatementChain } from '../proofs/priceStatement.ts';
+import { StatusStatement, statusStatementChainOf, verifyStatusStatementChain } from '../proofs/statusStatement.ts';
 import { TrustContext }                     from '../proofs/trustContext.ts';
 import type { TrustAnchor }                 from '../proofs/trustAnchor.ts';
 import { POIError }                         from '../errors.ts';
@@ -129,6 +130,13 @@ export interface NamedTransparencySoftware {
     readonly certificates:   readonly NamedCertificate[];
 }
 
+
+const STATION_BASIS = new WeakMap<VerifiedChargingStation, TrustAnchor | TrustContext>();
+
+/** Internal accessor returning the trust anchor or trust context that verified `station`. */
+export function stationBasisOf(station: VerifiedChargingStation): TrustAnchor | TrustContext | undefined {
+    return STATION_BASIS.get(station);
+}
 
 const objects = (value: JSONValue | undefined): JSONObject[] =>
     isArray(value) ? value.filter(isObject) : [];
@@ -345,7 +353,7 @@ export function verifyChargingStation(anchor:   TrustAnchor | TrustContext,
             if (!isObject(proven) || get(proven, language) !== text)
                 warnings.push(`the trust anchor shows the ${kind} '${text}' (${language}), not the one of the network in the proof`);
 
-    return {
+    const resultStation: VerifiedChargingStation = {
         roamingNetwork: {
             id:          asText(attested['@id']),
             name:        firstText(get(attested, 'name')),
@@ -371,6 +379,10 @@ export function verifyChargingStation(anchor:   TrustAnchor | TrustContext,
             validUntil: verified.validUntil },
         warnings,
     };
+
+    STATION_BASIS.set(resultStation, anchor);
+
+    return resultStation;
 
 }
 
@@ -460,6 +472,88 @@ export function verifyPriceStatements(station:     VerifiedChargingStation,
         });
 
         // The latest statement valid now: a later one replaces it from its validFrom on. Valid no longer than its key.
+        const valid = [ ...chain ].reverse().find(statement => statement.validFrom <= time);
+
+        if (valid?.isValidAt(time) === true && signedWith.get(valid.digestHex())?.isValidAt(time) === true)
+            current.set(key, { statement: valid, digest: valid.digestHex() });
+
+    }
+
+    return current;
+
+}
+
+
+/** The verified operational status (and optional reservation) of an entity at an evaluation instant (12.6, 14.11). */
+export interface VerifiedStatus {
+    readonly statement:  StatusStatement;
+    /** The digest of the statement, which a checkpoint names and its proof proves (12.6). */
+    readonly digest:     string;
+}
+
+
+/**
+ * Verifies operational status statements (12.6, 14.11) against a verified proof of a charging station: each one of its
+ * pool, the station or one of its EVSEs in exact spelling, signed by a signing key of the operator that may sign
+ * `statusStatements` and was valid when it signed, forming a contiguous `follows` chain with non-decreasing `validFrom`
+ * per entity. Returns the active statement of each entity at `options.at` (`station.verification.at` by default).
+ */
+export function verifyStatusStatements(station:     VerifiedChargingStation,
+                                       statements:  JSONValue | readonly StatusStatement[],
+                                       options:     { at?: number | Date | string } = {}): Map<string, VerifiedStatus> {
+
+    let items: readonly (JSONValue | StatusStatement)[] | undefined;
+
+    if (Array.isArray(statements))
+        items = statements;
+    else if (isObject(statements as JSONValue) && isArray(get(statements as JSONObject, 'statusStatements')))
+        items = get(statements as JSONObject, 'statusStatements') as JSONValue[];
+
+    if (items === undefined)
+        throw new POIError('Status statements are an array, or {"statusStatements": [ … ]}!');
+
+    const time       = options.at !== undefined ? timeOf(options.at) : station.verification.at;
+    const operatorId = asText(station.operator['@id']);
+    const entities   = new Map([
+        { type: 'ChargingPool',    id: asText(station.chargingPool['@id']) },
+        { type: 'ChargingStation', id: asText(station.chargingStation['@id']) },
+        ...station.evses.map(evse => ({ type: 'EVSE', id: asText(evse['@id']) })),
+    ].map((entity): [ string, { type: string, id: string } ] => [ statusStatementChainOf(entity.type, entity.id), entity ]));
+
+    const byEntity   = new Map<string, StatusStatement[]>();
+    const signedWith = new Map<string, POIPublicKey>();
+
+    for (const item of items) {
+
+        const statement = item instanceof StatusStatement ? item : StatusStatement.parse(item);
+        const key       = `${statement.entityType}:${statement.entityId}`;
+        const entity    = entities.get(statement.chain);
+
+        if (entity === undefined)
+            throw new POIError(`The status statement of the ${statement.entityType} '${statement.entityId}' is none of the station, its pool or its EVSEs!`);
+
+        if (entity.id !== statement.entityId)
+            throw new POIError(`The status statement names the ${statement.entityType} '${entity.id}' as '${statement.entityId}': it has to name it as the roaming network does!`);
+
+        signedWith.set(statement.digestHex(), statement.verify(station.roamingNetwork.id, operatorId, station.operatorSigningKeys));
+
+        const known = byEntity.get(key) ?? [];
+        if (!known.some(other => other.digestHex() === statement.digestHex()))
+            byEntity.set(key, [ ...known, statement ]);
+
+    }
+
+    const current = new Map<string, VerifiedStatus>();
+
+    for (const [key, chain] of byEntity) {
+
+        chain.sort((left, right) => left.sequence - right.sequence);
+
+        if (new Set(chain.map(statement => statement.sequence)).size !== chain.length)
+            throw new POIError(`Two status statements of one sequence of '${key}': a split view!`);
+
+        verifyStatusStatementChain(chain);
+
         const valid = [ ...chain ].reverse().find(statement => statement.validFrom <= time);
 
         if (valid?.isValidAt(time) === true && signedWith.get(valid.digestHex())?.isValidAt(time) === true)

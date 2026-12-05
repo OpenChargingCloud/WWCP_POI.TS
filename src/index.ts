@@ -35,7 +35,7 @@ export { POIError, check, type Checked }                     from './errors.ts';
 // JSON, CBOR and encodings
 export { Decimal, MAX_DECIMAL_SCALE }                        from './json/decimal.ts';
 export { parseJSON, parseJSONObject, parseJSONBytes }        from './json/parse.ts';
-export { canonicalJSON, canonicalJSONBytes, canonicalString, prettyJSON } from './json/canonical.ts';
+export { canonicalJSON, canonicalJSONBytes, canonicalString, ordinal, prettyJSON } from './json/canonical.ts';
 export { clone, fromJavaScript, get, isArray, isObject, sameValue, type JSONArray, type JSONObject, type JSONValue } from './json/value.ts';
 export { cborToJson, decodeDeterministicCbor, deterministicCbor, jsonToCbor } from './encoding/cbor.ts';
 export { fromBase45, fromBase64, fromHex, toBase45, toBase64, toHex } from './encoding/text.ts';
@@ -62,13 +62,14 @@ export { SigningKeyCertificate, SIGNING_KEY_CERTIFICATE_CONTEXT } from './proofs
 export { Attestation, ATTESTATION_CONTEXT }                  from './proofs/attestation.ts';
 export { ChargingStationProof, PROOF_CONTEXT, type VerifiedProof } from './proofs/stationProof.ts';
 export { MAX_PRICE_STATEMENT_SEQUENCE, PriceStatement, PriceStatementProof, parsePriceStatements, priceStatementChainOf, priceStatementsRoot, verifyCheckpointPriceStatements, verifyPriceStatementChain } from './proofs/priceStatement.ts';
+export { EVSE_ADMIN_STATUSES, EVSE_STATUSES, MAX_STATUS_STATEMENT_SEQUENCE, STATION_AND_POOL_ADMIN_STATUSES, STATION_AND_POOL_STATUSES, STATUS_RESERVATION_CONTEXT, STATUS_STATEMENT_CONTEXT, STATUS_STATEMENT_ENTITY_TYPES, STATUS_STATEMENT_PROOF_CONTEXT, StatusReservation, StatusStatement, StatusStatementProof, USABLE_STATUSES, isUsableStatus, isValidAdminStatus, isValidOperationalStatus, parseStatusStatements, statusStatementChainOf, statusStatementsRoot, verifyCheckpointStatusStatements, verifyStatusStatementChain, type StatusStatementEntityType } from './proofs/statusStatement.ts';
 
 // History
 export { Commit, SignatureRoles, COMMIT_CONTEXT, type RoleSignature } from './history/commit.ts';
 export { ChangeSet, CHANGE_SET_CONTEXT, MERGE_CHANGE_SET_ID_PREFIX, changeSetIdentification, type Change, type ChangeKind, type ChangeSetSignature, type ElementPathSegment } from './history/changeSet.ts';
 export { type Precondition }                                 from './history/preconditions.ts';
 export { applyChangeSet, checkOwnership }                    from './history/apply.ts';
-export { Checkpoint, CheckpointProof, commitsRoot, CHECKPOINT_CONTEXT } from './history/checkpoint.ts';
+export { Checkpoint, CheckpointProof, commitsRoot, CHECKPOINT_CONTEXT, CHECKPOINT_PROOF_CONTEXT, CHECKPOINT_SIGNATURE_CONTEXT } from './history/checkpoint.ts';
 export { History, keyMaySignIn, type EpochStatus, type HistoryOptions, type SnapshotOptions, type Version } from './history/history.ts';
 export { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, sameEpoch, EPOCH_CONTEXT, EPOCH_LINK_CONTEXT, EPOCH_PROFILES_CONTEXT, STYX_CANONICAL_JSON, type Epoch, type EpochLink } from './history/epoch.ts';
 export { ArchiveSegment, parseArchiveSegmentInfo, verifySegmentLine, type ArchiveSegmentInfo } from './history/archive.ts';
@@ -86,7 +87,7 @@ export type { QIDigitalNetworkSource }                       from './qidigital/n
 // Verifiers
 export { OperatorTrust }                                     from './verifier/trust.ts';
 export { verifyVersion, describeVersion, type VerifiedVersion } from './verifier/version.ts';
-export { verifyChargingStation, verifyPriceStatements, type Manufactured, type NamedCertificate, type NamedTransparencySoftware, type VerifiedChargingStation, type VerifiedPrice } from './verifier/chargingStation.ts';
+export { verifyChargingStation, verifyPriceStatements, verifyStatusStatements, type Manufactured, type NamedCertificate, type NamedTransparencySoftware, type VerifiedChargingStation, type VerifiedPrice, type VerifiedStatus } from './verifier/chargingStation.ts';
 export { verifyChargingTariffOffers, type VerifiedChargingTariffOffers, type VerifyChargingTariffOffersOptions } from './verifier/offers.ts';
 export { TARIFF_CALCULATION_PROFILE, calculateChargingSessionCost, calculateChargingSessionCostFromJSON, type CalculateChargingSessionCostOptions,
          type ChargingDimensionType, type ChargingSessionCost, type ChargingSessionCostLine, type ChargingSessionPeriodInput, type ChargingSessionPeriodMode } from './verifier/sessionCost.ts';
@@ -102,7 +103,7 @@ export { EVTalerAmountChecks, EVTalerContractTerms, evTalerSessionPrices, evTale
 export { EVTalerSettlement, EV_TALER_SETTLEMENT_CONTEXT, type EVTalerSettledOrder, type EVTalerSettlementVerification } from './evTaler/settlement.ts';
 export { parseTrustedWitnesses, verifyCheckpointLine, verifyCheckpointSignatures, type CheckpointSignatures, type TrustedWitness } from './verifier/checkpoints.ts';
 export { parseEvidence, verifyEvidence, type Evidence, type VerifiedEvidence } from './verifier/evidence.ts';
-export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type Fetch } from './client.ts';
+export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type CheckedStatusStatements, type Fetch } from './client.ts';
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
 export {
@@ -134,3 +135,5 @@ export * from './verifier/pricePublication.ts';
 export * from './verifier/customerConsent.ts';
 
 export * from './verifier/qiDigital.ts';
+
+export * from './verifier/statusAvailability.ts';

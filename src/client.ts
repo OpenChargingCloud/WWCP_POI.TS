@@ -18,7 +18,7 @@
 import { parseJSON }                      from './json/parse.ts';
 import type { JSONValue }                 from './json/value.ts';
 import { TrustAnchor }                    from './proofs/trustAnchor.ts';
-import { verifyChargingStation, verifyPriceStatements, type VerifiedChargingStation, type VerifiedPrice } from './verifier/chargingStation.ts';
+import { verifyChargingStation, verifyPriceStatements, verifyStatusStatements, type VerifiedChargingStation, type VerifiedPrice, type VerifiedStatus } from './verifier/chargingStation.ts';
 import type { MeasurementKeySource }      from './verifier/measurementKeys.ts';
 import { verifyChargingTariffOffers, type VerifiedChargingTariffOffers } from './verifier/offers.ts';
 import { qiDigitalBodyIds, verifyQIDigitalBundle, type QIDigitalBundlePolicy, type VerifiedQIDigitalBundle } from './verifier/qiDigital.ts';
@@ -57,6 +57,16 @@ export interface CheckedQIDigitalBundle {
     readonly checkedAt:   string;
     readonly source:      string;
     readonly documents:   { readonly chargingStationProof: JSONValue, readonly qiDigitalDocuments: readonly (JSONValue | string)[] };
+}
+
+/** What an app gets when fetching and verifying CPO-signed operational status statements for a station or EVSE (12.6, 14.11). */
+export interface CheckedStatusStatements {
+    readonly station:     VerifiedChargingStation;
+    /** Active verified status statement of each entity at `checkedAt`, by `EntityType:EntityId`. */
+    readonly statuses:    ReadonlyMap<string, VerifiedStatus>;
+    readonly checkedAt:   string;
+    readonly source:      string;
+    readonly documents:   { readonly chargingStationProof: JSONValue, readonly statusStatements: JSONValue };
 }
 
 
@@ -248,6 +258,48 @@ export class POIClient {
         }
 
         throw new POIError(`No server of the roaming network '${this.anchor.id}' gave a station proof verifying the QI-Digital documents: ${errors.join('; ')}`);
+
+    }
+
+
+    /**
+     * Fetches the charging station proof and CPO-signed operational status statements for an EVSE or charging station
+     * (`GET …/proof` and `GET …/statusStatements`) and verifies them against the trust anchor (SPECIFICATION.md 12.6, 14.11).
+     */
+    public async statusStatements(id: { evseId: string } | { chargingStationId: string },
+                                  options: { at?: number | Date | string, signal?: AbortSignal } = {}): Promise<CheckedStatusStatements> {
+
+        const at      = options.at ?? Date.now();
+        const base    = 'evseId' in id ? `/EVSEs/${encodeURIComponent(id.evseId)}` : `/CSs/${encodeURIComponent(id.chargingStationId)}`;
+        const errors: string[] = [];
+
+        for (const source of this.anchor.urls) {
+
+            try {
+
+                const proof      = await this.get(source, `${base}/proof`, options.signal);
+                const station    = verifyChargingStation(this.anchor, proof, {
+                    at,
+                    ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }),
+                });
+                const statements = await this.get(source, `${base}/statusStatements`, options.signal);
+
+                return {
+                    station,
+                    statuses:   verifyStatusStatements(station, statements, { at }),
+                    checkedAt:  new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
+                    source,
+                    documents:  { chargingStationProof: proof, statusStatements: statements },
+                };
+
+            }
+            catch (e) {
+                errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
+            }
+
+        }
+
+        throw new POIError(`No server of the roaming network '${this.anchor.id}' gave a proof and status statements that verify: ${errors.join('; ')}`);
 
     }
 
