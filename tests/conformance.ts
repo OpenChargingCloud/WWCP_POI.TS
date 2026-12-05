@@ -103,10 +103,22 @@ export interface KeyStatementChainOutcome {
     readonly reason?:    string;
 }
 
+export interface OfferProofOutcome {
+    readonly timeZone?:                   string;
+    readonly regularTariffIds:            string[];
+    readonly providerPresent:             boolean;
+    readonly operatorCoveringOfferIds:    string[];
+    readonly operatorApplicableOfferIds:  string[];
+    readonly providerCoveringOfferIds:    string[];
+    readonly providerApplicableOfferId?:  string;
+    readonly applicableOfferIds:          string[];
+}
+
 export const trust = load('poi-trust.json') as {
     readonly stationProofs:       ReadonlyArray<Vector & { expected: 'accepted' | 'refused', trustAnchor: string, proof: string, at: string, evseId: string, root: string }>;
     /** The key statements of an operator, the oldest first, as JSON text of `{ "keyStatements": [ … ] }`, against identity keys trusted per holder. */
     readonly keyStatementChains:  ReadonlyArray<Vector & KeyStatementChainOutcome & { keyStatements: string, trustedHolders: string[][], minConsensus?: number, otherIdentityKeys?: string[] }>;
+    readonly offerProofs:         ReadonlyArray<Vector & { expected: 'accepted' | 'refused', reason?: string, trustAnchor: string, proof: string, control?: string, at: string, evseId: string, eMobilityProviderId?: string, root: string, result?: OfferProofOutcome }>;
 };
 
 /** A step of a replay: its document a file of the frozen run (poi-history.json), or one of its history (poi-histories.json). */

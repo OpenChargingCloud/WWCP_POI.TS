@@ -415,3 +415,46 @@ export function firstOverlap(offer1: Offer, offer2: Offer, evses: ReadonlyMap<st
     return undefined;
 
 }
+
+/**
+ * Whether the given offer applies at the given point in time (ms since 1970) at an EVSE it covers in the given time zone
+ * (`ChargingTariffOffer.AppliesAt`): within its `notBefore` and `notAfter`, both inclusive, and open by its `openingTimes`.
+ */
+export function appliesAt(offer: Offer, atMs: number, zone: TimeZone = UTC): boolean {
+
+    const atTicks = BigInt(atMs) * TICKS_PER_MS;
+
+    if ((offer.notBefore !== undefined && atTicks < offer.notBefore) ||
+        (offer.notAfter  !== undefined && atTicks > offer.notAfter))
+        return false;
+
+    const openness = openIn(offer.times, atTicks);
+
+    if (openness !== 'regularly' || offer.times === undefined)
+        return openness === 'open';
+
+    const local  = new Date(atMs + zone.offsetAt(atMs) * MINUTE);
+    const minute = ((local.getUTCDay() + 6) % 7) * MINUTES_PER_DAY + local.getUTCHours() * 60 + local.getUTCMinutes();
+
+    return regularWeekOf(offer.times)[minute] === 1;
+
+}
+
+/**
+ * Whether the first offer applies in place of the second where two offers of an e-mobility provider came to overlap by the
+ * changes of others (`ChargingTariffOffer.Precedes`): the one with the later `notBefore` (none being the earliest), of the
+ * same `notBefore` the one with the ordinally lower identification.
+ */
+export function precedes(offer1: Offer, offer2: Offer): boolean {
+
+    if (offer1.notBefore !== offer2.notBefore) {
+        if (offer1.notBefore === undefined)
+            return false;
+        if (offer2.notBefore === undefined)
+            return true;
+        return offer1.notBefore > offer2.notBefore;
+    }
+
+    return offer1.id < offer2.id;
+
+}

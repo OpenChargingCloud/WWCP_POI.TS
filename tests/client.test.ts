@@ -57,4 +57,24 @@ describe('POIClient', () => {
 
     });
 
+    it('checks an offer proof of an EVSE, passing over servers that are down or omit complete offers', async () => {
+
+        // QA-proof-station-DE_GEF_S1 has no chargingTariffOffers at all (absent = complete empty); forged.example tampers maxPower.
+        const offerFetch: Fetch = async url => {
+            if (url.startsWith('https://down.example/'))
+                throw new Error('connection refused');
+            const proof = readText('proofs/QA-proof-station-DE_GEF_S1.json');
+            const body  = url.startsWith('https://forged.example/') ? proof.replace('"maxPower": 300000', '"maxPower": 400000') : proof;
+            return Promise.resolve({ ok: true, status: 200, text: async () => Promise.resolve(body) });
+        };
+
+        const checked = await new POIClient(anchor, { fetch: offerFetch }).offers('DE*GEF*E1*1', { at: AT });
+
+        expect(checked.source).toBe('https://open.charging.cloud/RNs/QA');
+        expect(checked.offers.evseId).toBe('DE*GEF*E1*1');
+        expect(checked.offers.operatorCoveringOffers).toEqual([]);
+        expect(checked.offers.regularTariffs.length).toBeGreaterThan(0);
+
+    });
+
 });

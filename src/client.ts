@@ -19,6 +19,7 @@ import { parseJSON }                      from './json/parse.ts';
 import type { JSONValue }                 from './json/value.ts';
 import { TrustAnchor }                    from './proofs/trustAnchor.ts';
 import { verifyChargingStation, verifyPriceStatements, type VerifiedChargingStation, type VerifiedPrice } from './verifier/chargingStation.ts';
+import { verifyChargingTariffOffers, type VerifiedChargingTariffOffers } from './verifier/offers.ts';
 import { POIError }                       from './errors.ts';
 
 
@@ -37,6 +38,14 @@ export interface CheckedChargingStation {
     readonly source:      string;
     /** The documents as they came, to keep as evidence of the session (see `verifyEvidence`). */
     readonly documents:   { readonly chargingStationProof: JSONValue, readonly priceStatements: JSONValue };
+}
+
+/** What an app gets for the charging tariff offers at an EVSE: checked, and kept as it came, as evidence. */
+export interface CheckedChargingTariffOffers {
+    readonly offers:      VerifiedChargingTariffOffers;
+    readonly checkedAt:   string;
+    readonly source:      string;
+    readonly documents:   { readonly offerProof: JSONValue };
 }
 
 
@@ -120,6 +129,48 @@ export class POIClient {
         }
 
         throw new POIError(`No server of the roaming network '${this.anchor.id}' gave a proof and price statements that verify: ${errors.join('; ')}`);
+
+    }
+
+
+    /**
+     * The charging tariff offers covering and applying at the given EVSE, optionally including those of an e-mobility
+     * provider, checked at `at`, now by default: `GET ~/RNs/{RN_Id}/EVSEs/{EVSE_Id}/offerProof`.
+     */
+    public async offers(evseId: string,
+                        options: { eMobilityProviderId?: string, at?: number | Date | string, signal?: AbortSignal } = {}): Promise<CheckedChargingTariffOffers> {
+
+        const at      = options.at ?? Date.now();
+        const query   = options.eMobilityProviderId !== undefined ? `?eMobilityProviderId=${encodeURIComponent(options.eMobilityProviderId)}` : '';
+        const path    = `/EVSEs/${encodeURIComponent(evseId)}/offerProof${query}`;
+        const errors: string[] = [];
+
+        for (const source of this.anchor.urls) {
+
+            try {
+
+                const proof  = await this.get(source, path, options.signal);
+                const offers = verifyChargingTariffOffers(this.anchor, proof, {
+                    evseId,
+                    at,
+                    ...(options.eMobilityProviderId !== undefined ? { eMobilityProviderId: options.eMobilityProviderId } : {}),
+                });
+
+                return {
+                    offers,
+                    checkedAt:  new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
+                    source,
+                    documents:  { offerProof: proof },
+                };
+
+            }
+            catch (e) {
+                errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
+            }
+
+        }
+
+        throw new POIError(`No server of the roaming network '${this.anchor.id}' gave an offer proof that verifies: ${errors.join('; ')}`);
 
     }
 

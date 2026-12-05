@@ -40,8 +40,8 @@ import { EVTalerCovers, EVTalerStep }       from '../src/evTaler/step.ts';
 import type { EVTalerMerchant }             from '../src/network/evTaler.ts';
 import type { VerifiedChargingStation }     from '../src/verifier/chargingStation.ts';
 import { HistoricalTrustContext, initialTrustEpoch, KeyStatement, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes,
-         PricePublicationReceipt, TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys, verifyHistoricalMeterEvidence,
-         verifyMeterKey, verifySessionPriceEvidence, VerifiedTrustTransition, type HistoricalMeterPolicy, type WitnessPublicationPolicy } from '../src/index.ts';
+         PricePublicationReceipt, TrustContext, TrustTransition, trustPolicyId, trustStatementDigest, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyHistoricalMeterEvidence,
+         verifyMeterKey, verifySessionPriceEvidence, VerifiedTrustTransition, type HistoricalMeterPolicy, type VerifiedChargingTariffOffers, type WitnessPublicationPolicy } from '../src/index.ts';
 
 
 // The golden vectors of WWCPPOIConformanceTests (tests/conformance.ts says where they come from): what this library and
@@ -163,6 +163,59 @@ describe('Golden vectors: station proofs of the example network against a trust 
                 verify();
             else
                 expect(verify).toThrow();
+
+        });
+
+});
+
+
+describe('Golden vectors: charging tariff offer proofs against a trust anchor (8.4 and 14.7)', () => {
+
+    const idsOf = (items: readonly JSONObject[]): string[] => items.map(item => asText(item['@id']));
+
+    for (const vector of trust.offerProofs.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+
+            const proof   = parseJSONObject(vector.proof);
+            const anchor  = TrustAnchor.fromJSON(parseJSON(vector.trustAnchor));
+            const options = {
+                evseId: vector.evseId,
+                at:     vector.at,
+                ...(vector.eMobilityProviderId === undefined ? {} : { eMobilityProviderId: vector.eMobilityProviderId }),
+            };
+            const verify  = (): VerifiedChargingTariffOffers => verifyChargingTariffOffers(anchor, proof, options);
+
+            expect(etagToText(ChargingStationProof.parse({ ...proof, attestations: [] }).calculate().eTag)).toBe(vector.root);
+
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted')
+                    expect(verify).toThrow();
+                else
+                    verify();
+                return;
+            }
+
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                verifyChargingTariffOffers(anchor, parseJSONObject(vector.control ?? '{}'), options);
+                expect(verify).toThrow(vector.reason ?? '');
+                return;
+            }
+
+            const offers   = verify();
+            const expected = vector.result;
+            expect(expected).toBeDefined();
+
+            expect(offers.timeZone).toBe(expected?.timeZone);
+            expect(idsOf(offers.regularTariffs)).toEqual(expected?.regularTariffIds);
+            expect(offers.provider !== undefined).toBe(expected?.providerPresent);
+            expect(idsOf(offers.operatorCoveringOffers)).toEqual(expected?.operatorCoveringOfferIds);
+            expect(idsOf(offers.operatorApplicableOffers)).toEqual(expected?.operatorApplicableOfferIds);
+            expect(idsOf(offers.providerCoveringOffers)).toEqual(expected?.providerCoveringOfferIds);
+            expect(offers.providerApplicableOffer?.['@id']).toBe(expected?.providerApplicableOfferId);
+            expect(idsOf(offers.applicableOffers)).toEqual(expected?.applicableOfferIds);
+            expect(offers.exhaustionStatus).toBe('not-proven');
+            expect(offers.sessionEligibility).toBe('not-proven');
 
         });
 

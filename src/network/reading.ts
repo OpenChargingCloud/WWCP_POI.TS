@@ -270,10 +270,14 @@ const group = (kind: GroupKind) => (json: JSONObject): Checked =>
     });
 
 /** The groups of EVSEs, charging stations and charging pools of a charging station operator or an e-mobility provider. */
+export const evseGroup             = group(EVSE_GROUP);
+export const chargingStationGroup  = group(CHARGING_STATION_GROUP);
+export const chargingPoolGroup     = group(CHARGING_POOL_GROUP);
+
 const memberGroups = (json: JSONObject): Checked =>
-    children(json, 'EVSEGroups',            'EVSEGroupIds',            'EVSEGroups',            group(EVSE_GROUP)) ??
-    children(json, 'chargingStationGroups', 'chargingStationGroupIds', 'ChargingStationGroups', group(CHARGING_STATION_GROUP)) ??
-    children(json, 'chargingPoolGroups',    'chargingPoolGroupIds',    'ChargingPoolGroups',    group(CHARGING_POOL_GROUP));
+    children(json, 'EVSEGroups',            'EVSEGroupIds',            'EVSEGroups',            evseGroup) ??
+    children(json, 'chargingStationGroups', 'chargingStationGroupIds', 'ChargingStationGroups', chargingStationGroup) ??
+    children(json, 'chargingPoolGroups',    'chargingPoolGroupIds',    'ChargingPoolGroups',    chargingPoolGroup);
 
 /** The energy meter templates and groups of a charging station operator or a grid operator. */
 export const energyMeterTemplates = (json: JSONObject): Checked =>

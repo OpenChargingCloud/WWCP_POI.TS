@@ -85,6 +85,7 @@ export { qiDigitalContext, type I18NText as QIDigitalI18NText } from './qidigita
 export { OperatorTrust }                                     from './verifier/trust.ts';
 export { verifyVersion, describeVersion, type VerifiedVersion } from './verifier/version.ts';
 export { verifyChargingStation, verifyPriceStatements, type Manufactured, type NamedCertificate, type NamedTransparencySoftware, type VerifiedChargingStation, type VerifiedPrice } from './verifier/chargingStation.ts';
+export { verifyChargingTariffOffers, type VerifiedChargingTariffOffers, type VerifyChargingTariffOffersOptions } from './verifier/offers.ts';
 export { evTalerExchangesAt, evTalerTariffOf } from './verifier/evTaler.ts';
 
 // EV Taler, phase 2: the steps of a session in their contract terms, and its settlement statement, read and verified
@@ -97,7 +98,7 @@ export { EVTalerAmountChecks, EVTalerContractTerms, evTalerSessionPrices, evTale
 export { EVTalerSettlement, EV_TALER_SETTLEMENT_CONTEXT, type EVTalerSettledOrder, type EVTalerSettlementVerification } from './evTaler/settlement.ts';
 export { parseTrustedWitnesses, verifyCheckpointLine, verifyCheckpointSignatures, type CheckpointSignatures, type TrustedWitness } from './verifier/checkpoints.ts';
 export { parseEvidence, verifyEvidence, type Evidence, type VerifiedEvidence } from './verifier/evidence.ts';
-export { POIClient, type CheckedChargingStation, type Fetch } from './client.ts';
+export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type Fetch } from './client.ts';
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
 export { parseMeasurementPublicKey, verifyMeterKey, MeasurementKeyError, type MeasurementPublicKey, type MeasurementKeyFormat, type MeasurementKeyProblem, type VerifiedMeterKeyBinding } from './verifier/measurementKeys.ts';
