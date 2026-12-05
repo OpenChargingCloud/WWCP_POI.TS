@@ -24,7 +24,7 @@ import { ChargingStationProof } from '../proofs/stationProof.ts';
 import { Checkpoint, CheckpointProof } from '../history/checkpoint.ts';
 import { OperatorTrust } from './trust.ts';
 import type { TrustedWitness } from './checkpoints.ts';
-import { verifyMeterKey, type MeasurementKeyFormat, type VerifiedMeterKeyBinding } from './measurementKeys.ts';
+import { verifyMeterKey, type MeasurementKeyFormat, type MeasurementKeySource, type VerifiedMeterKeyBinding } from './measurementKeys.ts';
 import { POIError } from '../errors.ts';
 
 /** Versioned TS-library extension, not a change to the existing Evidence wire schema. */
@@ -154,7 +154,9 @@ export class HistoricalTrustContext {
 /** Current caller authorization and historical document validity are deliberately different clocks. */
 export function verifyHistoricalMeterEvidence(current: TrustContext | HistoricalTrustContext, value: JSONValue, request: {
     readonly evseId: string; readonly meterSerialNumber: string; readonly measurementTimes: readonly number[];
-    readonly keyFormat: MeasurementKeyFormat;
+    readonly keyFormat: MeasurementKeyFormat; readonly meterId?: string; readonly keyId?: string;
+    readonly meterSource?: MeasurementKeySource; readonly signatureMethod?: string;
+    readonly trustedCertificates?: readonly string[]; readonly requireCertificateChain?: boolean;
 }, policy: HistoricalMeterPolicy = {}): HistoricalMeterVerification {
     if (!(current instanceof TrustContext) && !(current instanceof HistoricalTrustContext)) throw new POIError('Historical verification requires current local authorization');
     const requiredWitnesses = policy.requiredWitnesses ?? 0;
@@ -190,14 +192,17 @@ export function verifyHistoricalMeterEvidence(current: TrustContext | Historical
                         if (holder !== undefined) holders.add(holder);
                     }
                 }
-                if (holders.size < context.requiredConsensus || revoked(binding.key.id, time) || revoked(binding.key.canonicalId, time))
+                if (holders.size < context.requiredConsensus ||
+                    revoked(binding.key.id, time) ||
+                    revoked(binding.key.canonicalId, time) ||
+                    binding.key.certificateThumbprints.some(thumbprint => revoked(thumbprint, time)))
                     throw new POIError('Historical keys are affected by a caller-authorized compromise');
                 matches.push({ binding, version });
             }
             catch (error) { errors.push(error instanceof Error ? error.message : String(error)); }
         }
         if (matches.length === 0) throw new POIError(`No historical EVSE/meter/key coverage at ${new Date(time).toISOString()}: ${errors.join('; ')}`);
-        const identities = new Set(matches.map(({ binding }) => `${binding.meterId}:${binding.key.canonicalId}`));
+        const identities = new Set(matches.map(({ binding }) => `${binding.meterSource}:${binding.meterId}:${binding.key.canonicalId}`));
         if (identities.size !== 1) throw new POIError('Conflicting historical key assignments cover the same measurement time');
         // Equal material in several attested versions is not a search for a key that happens to verify.
         const selected = matches.sort((a,b) => a.binding.evidence.commitId.localeCompare(b.binding.evidence.commitId))[0];

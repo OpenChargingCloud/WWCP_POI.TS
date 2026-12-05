@@ -418,21 +418,26 @@ example A10. See [Migration](CHANGELOG.md#migration) before upgrading a consumer
 
 ### Meter-key association
 
-`verifyMeterKey(context, proof, { evseId, meterSerialNumber, keyFormat: 'spki-der' })` re-verifies the original proof
-with a locally authorized `TrustContext`, selects only that EVSE's directly associated meter and requires an exact
-serial match. Multiple keys require an explicit `keyId`; it never searches unrelated meters or tries keys until one
-verifies. No fallback to CPO/RNO signing keys is performed.
+`verifyMeterKey(context, proof, { evseId, meterSerialNumber, keyFormat: 'spki-der', meterSource?, signatureMethod?, trustedCertificates?, requireCertificateChain? })`
+re-verifies the original proof with a locally authorized `TrustContext`, deterministically selects the requested
+measurement signer (`'evse-meter'` by default, `'station-meter'` for `chargingStation.energyMeters`, or
+`'charging-station'` when the station signs measurements itself) and requires an exact serial match (plus optional
+`signatureMethod` match, e.g. `'OCMF'` or `'EDL40'`). Multiple keys require an explicit `keyId`; it never searches
+unrelated meters, falls back across sources or CPO/RNO party keys, or tries keys until one verifies.
 
-The first pilot supports public uncompressed ECDSA P-256 measurement keys. `parseMeasurementPublicKey(value, 'spki-der'
-| 'cose-key')` requires an explicit format: it checks SHA-256(SPKI) or the deterministic COSE key thumbprint as
-appropriate, validates the point and produces a canonical COSE key/material ID. It retains the original ID and its
-derivation scheme. Unsupported algorithms and ambiguous associations fail explicitly rather than becoming trusted keys.
+`parseMeasurementPublicKey(value, 'spki-der' | 'cose-key', options?)` requires an explicit format: it supports COSE
+`EC2` curves (`P-256`, `P-384`, `P-521`, `secp256k1`, `brainpoolP256r1`/`P320r1`/`P384r1`/`P512r1`), non-COSE metrology
+prime curves in `'spki-der'` (`secp192r1`/`k1`, `secp224r1`/`k1`, Brainpool `t1`), `Ed25519`/`Ed448`, and
+`ML-DSA-44`/`65`/`87`, checks SHA-256(SPKI) or the deterministic RFC 9679 COSE key thumbprint, validates DER X.509
+`certificateChain`s (and optional caller-pinned CA roots), and produces canonical `COSE_Key` CBOR (or canonical
+uncompressed `SubjectPublicKeyInfo` DER for non-COSE curves). It retains the original ID and its derivation scheme.
+Unsupported algorithms, unverified chains and ambiguous associations fail explicitly rather than becoming trusted keys.
 
-The result carries RN/RNO, EVSE, station, meter, original/canonical key identity, commit/revision/root, KeyStatement
-digest, evaluation time and a conservative expiry bounded by the counted attestations and their certified keys. It is a
-current-snapshot observation, not historical key-rotation/installation evidence or a permanent authorization token.
-Reconstruct local authorization for each operation. Future station-owned measurement signers and additional key formats
-need explicit association rules; they are not guessed by this pilot.
+The result carries RN/RNO, EVSE, station, `meterSource`, meter, declared/matched `signatureMethods`, `certificateTrust`,
+original/canonical key identity, commit/revision/root, KeyStatement digest, evaluation time and a conservative expiry
+bounded by the counted attestations, their certified keys and any X.509 `certificateChain`. It is a current-snapshot
+observation, not historical key-rotation/installation evidence or a permanent authorization token. Reconstruct local
+authorization for each operation.
 
 The portable public test vector `tests/vectors/meter-session.json` originates from ChargyWebApp commit 97da24d
 (`tests/fixtures/POISession`); its source manifest is `meter-session-meta.json`. It contains public demonstration keys

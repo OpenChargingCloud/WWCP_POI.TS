@@ -1114,17 +1114,47 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                 if (!(current instanceof TrustContext))
                     throw new Error('A meter key is bound with a current trust context');
                 const binding = verifyMeterKey(current, chargyDocument(given(check.proof, 'proof')), {
-                                    evseId: given(request.evseId, 'EVSE'), meterSerialNumber: given(request.meterSerialNumber, 'serial number'), keyFormat: given(request.keyFormat, 'key format'),
-                                    ...(request.meterId === undefined ? {} : { meterId: request.meterId }), ...(request.keyId === undefined ? {} : { keyId: request.keyId }) });
-                return { evseId: binding.evseId, chargingStationId: binding.chargingStationId, meterId: binding.meterId, meterSerialNumber: binding.meterSerialNumber,
-                         keyId: binding.key.id, keyIdScheme: binding.key.idScheme, canonicalKeyId: binding.key.canonicalId, association: binding.evidence.association };
+                    evseId: given(request.evseId, 'EVSE'),
+                    meterSerialNumber: given(request.meterSerialNumber, 'serial number'),
+                    keyFormat: given(request.keyFormat, 'key format'),
+                    ...(request.meterId                 === undefined ? {} : { meterId: request.meterId }),
+                    ...(request.keyId                   === undefined ? {} : { keyId: request.keyId }),
+                    ...(request.meterSource             === undefined ? {} : { meterSource: request.meterSource }),
+                    ...(request.signatureMethod         === undefined ? {} : { signatureMethod: request.signatureMethod }),
+                    ...(request.trustedCertificates     === undefined ? {} : { trustedCertificates: request.trustedCertificates }),
+                    ...(request.requireCertificateChain === undefined ? {} : { requireCertificateChain: request.requireCertificateChain }),
+                });
+                return {
+                    evseId:            binding.evseId,
+                    chargingStationId: binding.chargingStationId,
+                    meterSource:       binding.meterSource,
+                    meterId:           binding.meterId,
+                    meterSerialNumber: binding.meterSerialNumber,
+                    signatureMethods:  [ ...binding.signatureMethods ],
+                    signatureMethod:   binding.signatureMethod ?? null,
+                    certificateTrust:  binding.certificateTrust,
+                    keyId:             binding.key.id,
+                    keyIdScheme:       binding.key.idScheme,
+                    canonicalKeyId:    binding.key.canonicalId,
+                    algorithm:         binding.key.algorithm,
+                    encodings:         [ ...binding.key.encodings ],
+                    association:       binding.evidence.association,
+                };
             }
 
             case 'historicalMeterEvidence': {
                 const result = verifyHistoricalMeterEvidence(trustOf(check.trust), chargyDocument(given(check.evidence, 'evidence')), {
-                                   evseId: given(request.evseId, 'EVSE'), meterSerialNumber: given(request.meterSerialNumber, 'serial number'),
-                                   measurementTimes: given(request.measurementTimes, 'measurement times').map(item => time(item)), keyFormat: given(request.keyFormat, 'key format') },
-                                   policyOf(check.policy));
+                    evseId: given(request.evseId, 'EVSE'),
+                    meterSerialNumber: given(request.meterSerialNumber, 'serial number'),
+                    measurementTimes: given(request.measurementTimes, 'measurement times').map(item => time(item)),
+                    keyFormat: given(request.keyFormat, 'key format'),
+                    ...(request.meterId                 === undefined ? {} : { meterId: request.meterId }),
+                    ...(request.keyId                   === undefined ? {} : { keyId: request.keyId }),
+                    ...(request.meterSource             === undefined ? {} : { meterSource: request.meterSource }),
+                    ...(request.signatureMethod         === undefined ? {} : { signatureMethod: request.signatureMethod }),
+                    ...(request.trustedCertificates     === undefined ? {} : { trustedCertificates: request.trustedCertificates }),
+                    ...(request.requireCertificateChain === undefined ? {} : { requireCertificateChain: request.requireCertificateChain }),
+                }, policyOf(check.policy));
                 return { bindings:        result.bindings.map(binding => ({ meterId: binding.meterId, keyId: binding.key.id, association: binding.evidence.association })),
                          publications:    result.versions.map(version => version.publication),
                          independentTime: result.independentTime };

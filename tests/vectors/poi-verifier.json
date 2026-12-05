@@ -33,11 +33,23 @@
       "result": {
         "evseId": "DE*POI*E1*1",
         "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
         "meterId": "DE*POI*M1",
         "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
         "keyId": "0cfefc81f7537db1d2b85ae423bfa45835e664d6f4e77021f6adbc5b83c7e89c",
         "keyIdScheme": "sha256-spki",
         "canonicalKeyId": "6a6bd5873a23a0eeb02d986504b6705df8584533e0135da9df52f790276efee7",
+        "algorithm": "ECDSA-secp256r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
         "association": "current-snapshot"
       }
     },
@@ -71,11 +83,23 @@
       "result": {
         "evseId": "DE*POI*E1*1",
         "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
         "meterId": "DE*POI*M1",
         "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
         "keyId": "0cfefc81f7537db1d2b85ae423bfa45835e664d6f4e77021f6adbc5b83c7e89c",
         "keyIdScheme": "sha256-spki",
         "canonicalKeyId": "6a6bd5873a23a0eeb02d986504b6705df8584533e0135da9df52f790276efee7",
+        "algorithm": "ECDSA-secp256r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
         "association": "current-snapshot"
       }
     },
@@ -109,11 +133,23 @@
       "result": {
         "evseId": "DE*POI*E1*1",
         "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
         "meterId": "DE*POI*M1",
         "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
         "keyId": "2d5bee2b13118410c5ff9d6ddc0eee2e03ab978fa1bc838aee3655eb7095b9f1",
         "keyIdScheme": "sha256-spki",
         "canonicalKeyId": "411dc51358650fd7033168227d50fc7fbff528ddf915e12e061d10e7b98f5fcf",
+        "algorithm": "ECDSA-secp256r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
         "association": "current-snapshot"
       }
     },
@@ -147,11 +183,23 @@
       "result": {
         "evseId": "DE*POI*E1*1",
         "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
         "meterId": "DE*POI*M1",
         "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
         "keyId": "0cfefc81f7537db1d2b85ae423bfa45835e664d6f4e77021f6adbc5b83c7e89c",
         "keyIdScheme": "sha256-spki",
         "canonicalKeyId": "6a6bd5873a23a0eeb02d986504b6705df8584533e0135da9df52f790276efee7",
+        "algorithm": "ECDSA-secp256r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
         "association": "current-snapshot"
       }
     },
@@ -186,11 +234,553 @@
       "result": {
         "evseId": "DE*POI*E1*1",
         "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
         "meterId": "DE*POI*M1",
         "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
         "keyId": "0cfefc81f7537db1d2b85ae423bfa45835e664d6f4e77021f6adbc5b83c7e89c",
         "keyIdScheme": "sha256-spki",
         "canonicalKeyId": "6a6bd5873a23a0eeb02d986504b6705df8584533e0135da9df52f790276efee7",
+        "algorithm": "ECDSA-secp256r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-p256-cose-key",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "The same P-256 meter key supplied in explicit cose-key format, yielding the same RFC 9679 canonicalKeyId as spki-der.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/p256CoseProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "cose-key",
+        "signatureMethod": "ocmf"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": "OCMF",
+        "certificateTrust": "none",
+        "keyId": "6a6bd5873a23a0eeb02d986504b6705df8584533e0135da9df52f790276efee7",
+        "keyIdScheme": "sha256-cose-key-thumbprint",
+        "canonicalKeyId": "6a6bd5873a23a0eeb02d986504b6705df8584533e0135da9df52f790276efee7",
+        "algorithm": "ECDSA-secp256r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-p384-spki",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "EVSE meter ECDSA secp384r1 (P-384) SubjectPublicKeyInfo normalized to a canonical COSE_Key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/p384Proof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "56b739a978d954c9b98d2645902fc41492a3c637c367d07b897be2b91131240a",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "1e457fce112f95c1a8cf45b50834f133fbcca398b45b1b4057187d8f2e4a418b",
+        "algorithm": "ECDSA-secp384r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-station-meter-brainpool-edl40",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Explicit station-meter selection from chargingStation.energyMeters binding a brainpoolP256r1 EDL40 meter with CA-anchored leaf certificate.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/multiSourceProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "STATION-EDL40-METER-01",
+        "keyFormat": "spki-der",
+        "meterSource": "station-meter",
+        "signatureMethod": "edl40",
+        "trustedCertificates": [
+          "MIIBETCBxKADAgECAgEBMAUGAytlcDAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwHhcNMjYwMTAxMDAwMDAwWhcNMzAwMTAxMDAwMDAwWjAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwKjAFBgMrZXADIQCAVEDuSAUfyC6mTZBayr/w0heA9/yrppAODkE4ex1KV6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EAbjIQdb1RlgMsjXYiFM/HC7NqbMilqPadv1ilbrGqMVVQ9bWJMnaWsi/80VXc1vrbWGSmzSEXtozi8Ni0eCiIBw=="
+        ]
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "station-meter",
+        "meterId": "DE*POI*SM1",
+        "meterSerialNumber": "STATION-EDL40-METER-01",
+        "signatureMethods": [
+          "EDL40"
+        ],
+        "signatureMethod": "EDL40",
+        "certificateTrust": "ca-anchored",
+        "keyId": "6580df3732c77d14dd88c445dbc605756fc886c5fa2f8f83fcca02d9fbe6ef48",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "da352563d45412de72d8cd44afc1787bc54b0ee57db5a89f673412ec93604e20",
+        "algorithm": "ECDSA-brainpoolP256r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-secp192r1-uncompressed",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Non-COSE metrology curve secp192r1 uncompressed SubjectPublicKeyInfo normalized to canonical uncompressed SPKI DER with EDL40 signatureMethod.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/p192UncompressedProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "signatureMethod": "EDL40"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "EDL40",
+          "OCMF"
+        ],
+        "signatureMethod": "EDL40",
+        "certificateTrust": "none",
+        "keyId": "f6f01b02fb8d3db37392988a7f9be5f693de57b9aeb441675821ebaad4f7670e",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "f6f01b02fb8d3db37392988a7f9be5f693de57b9aeb441675821ebaad4f7670e",
+        "algorithm": "ECDSA-secp192r1",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-secp192r1-compressed",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Compressed secp192r1 SubjectPublicKeyInfo normalizes to the exact same uncompressed SPKI DER canonicalKeyId while retaining its own @id.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/p192CompressedProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "signatureMethod": "EDL40"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "EDL40",
+          "OCMF"
+        ],
+        "signatureMethod": "EDL40",
+        "certificateTrust": "none",
+        "keyId": "53d42e4f6929225ad7a360a914581cf8277ef04d63c858e75c38af67561f7b01",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "f6f01b02fb8d3db37392988a7f9be5f693de57b9aeb441675821ebaad4f7670e",
+        "algorithm": "ECDSA-secp192r1",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-charging-station-ed25519",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Explicit charging-station measurement signer binding the charging station's own Ed25519 measurement public key and OCMF signatureMethod.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/multiSourceProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "STATION-WB-2026-01",
+        "meterId": "DE*POI*S1",
+        "keyFormat": "spki-der",
+        "meterSource": "charging-station",
+        "signatureMethod": "OCMF"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "charging-station",
+        "meterId": "DE*POI*S1",
+        "meterSerialNumber": "STATION-WB-2026-01",
+        "signatureMethods": [
+          "EDL40",
+          "OCMF"
+        ],
+        "signatureMethod": "OCMF",
+        "certificateTrust": "none",
+        "keyId": "10e6e89aeb9c36ede688ceb9f7019aa3acef19f23082a3983fa463ff380d62f3",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "594102c1312294c04b27c5f9603572a1270289fd78cb8cc2307bf61503b666e0",
+        "algorithm": "EdDSA-Ed25519",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-mldsa65-spki",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Post-quantum ML-DSA-65 measurement SubjectPublicKeyInfo normalized to a canonical AKP COSE_Key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/mldsaSPKIProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "54d7fefc631688553d40f4bf6b3a1bfca5baa7c31920589c4db47fecc3579a3c",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "2749b749be99c5be35411428e90ee9a5771db19626c4f014eba23ae2666996d2",
+        "algorithm": "ML-DSA-65",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-mldsa65-cose",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Post-quantum ML-DSA-65 AKP COSE_Key sharing the exact RFC 9679 / RFC 9964 canonicalKeyId with its SubjectPublicKeyInfo form.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/mldsaCOSEProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "cose-key"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "2749b749be99c5be35411428e90ee9a5771db19626c4f014eba23ae2666996d2",
+        "keyIdScheme": "sha256-cose-key-thumbprint",
+        "canonicalKeyId": "2749b749be99c5be35411428e90ee9a5771db19626c4f014eba23ae2666996d2",
+        "algorithm": "ML-DSA-65",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-cert-chain-verified",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "secp192r1 meter key carrying a 2-certificate X.509 chain (leaf + PTB Metrology Root CA) verified under RNO attestation without external CA pins.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/certChainProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "requireCertificateChain": true
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "EDL40",
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "chain-verified",
+        "keyId": "f6f01b02fb8d3db37392988a7f9be5f693de57b9aeb441675821ebaad4f7670e",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "f6f01b02fb8d3db37392988a7f9be5f693de57b9aeb441675821ebaad4f7670e",
+        "algorithm": "ECDSA-secp192r1",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-cert-ca-anchored",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "secp192r1 meter key carrying its end-entity X.509 certificate anchored to a caller-pinned manufacturer/metrology CA root certificate (section 8.8 point 1, 14.1).",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/certLeafOnlyProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "trustedCertificates": [
+          "MIIBETCBxKADAgECAgEBMAUGAytlcDAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwHhcNMjYwMTAxMDAwMDAwWhcNMzAwMTAxMDAwMDAwWjAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwKjAFBgMrZXADIQCAVEDuSAUfyC6mTZBayr/w0heA9/yrppAODkE4ex1KV6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EAbjIQdb1RlgMsjXYiFM/HC7NqbMilqPadv1ilbrGqMVVQ9bWJMnaWsi/80VXc1vrbWGSmzSEXtozi8Ni0eCiIBw=="
+        ]
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "EDL40",
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "ca-anchored",
+        "keyId": "f6f01b02fb8d3db37392988a7f9be5f693de57b9aeb441675821ebaad4f7670e",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "f6f01b02fb8d3db37392988a7f9be5f693de57b9aeb441675821ebaad4f7670e",
+        "algorithm": "ECDSA-secp192r1",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
         "association": "current-snapshot"
       }
     },
@@ -498,6 +1088,69 @@
         "publications": [
           "missing",
           "missing"
+        ],
+        "independentTime": "not-proven"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "historical-station-meter-edl40",
+      "kind": "historicalMeterEvidence",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "description": "Historical meter evidence binding a station-level brainpoolP256r1 EDL40 meter with CA-anchored X.509 certificateChain and witnessed checkpoint inclusion.",
+      "trust": {
+        "anchor": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/histStationMeterEvidence"
+      },
+      "policy": {
+        "witnesses": {
+          "file": "POIHistory/trusted-witnesses.json",
+          "pointer": ""
+        },
+        "requiredWitnesses": 1
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "STATION-EDL40-METER-01",
+        "measurementTimes": [
+          "2026-06-01T10:00:00.000Z",
+          "2026-06-01T10:30:00.000Z"
+        ],
+        "keyFormat": "spki-der",
+        "meterSource": "station-meter",
+        "signatureMethod": "EDL40",
+        "trustedCertificates": [
+          "MIIBETCBxKADAgECAgEBMAUGAytlcDAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwHhcNMjYwMTAxMDAwMDAwWhcNMzAwMTAxMDAwMDAwWjAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwKjAFBgMrZXADIQCAVEDuSAUfyC6mTZBayr/w0heA9/yrppAODkE4ex1KV6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EAbjIQdb1RlgMsjXYiFM/HC7NqbMilqPadv1ilbrGqMVVQ9bWJMnaWsi/80VXc1vrbWGSmzSEXtozi8Ni0eCiIBw=="
+        ]
+      },
+      "result": {
+        "bindings": [
+          {
+            "meterId": "DE*POI*SM1",
+            "keyId": "6580df3732c77d14dd88c445dbc605756fc886c5fa2f8f83fcca02d9fbe6ef48",
+            "association": "historical-attestation"
+          },
+          {
+            "meterId": "DE*POI*SM1",
+            "keyId": "6580df3732c77d14dd88c445dbc605756fc886c5fa2f8f83fcca02d9fbe6ef48",
+            "association": "historical-attestation"
+          }
+        ],
+        "publications": [
+          "witnessed-checkpoint"
         ],
         "independentTime": "not-proven"
       }
@@ -4195,6 +4848,660 @@
       },
       "changes": [
         "/request/keyFormat"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-no-cross-source-fallback",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Station energyMeter serial number requested under default evse-meter source: refused without falling back to chargingStation.energyMeters.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/multiSourceProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "STATION-EDL40-METER-01",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/multiSourceProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "STATION-EDL40-METER-01",
+          "keyFormat": "spki-der",
+          "meterSource": "station-meter"
+        }
+      },
+      "reason": "The signed meter identity does not match the selected EVSE meter",
+      "changes": [
+        "/request/meterSource"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-no-station-signer-fallback",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "ChargingStation serial number requested under default evse-meter source: refused without falling back to chargingStation.publicKeys.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/multiSourceProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "STATION-WB-2026-01",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/multiSourceProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "STATION-WB-2026-01",
+          "keyFormat": "spki-der",
+          "meterSource": "charging-station"
+        }
+      },
+      "reason": "The signed meter identity does not match the selected EVSE meter",
+      "changes": [
+        "/request/meterSource"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-missing-station-meters",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Explicit station-meter source requested against a station proof whose chargingStation has no energyMeters array.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "file": "POISession/completed-session-with-evse-proof.chargy",
+        "pointer": "/poiEvidence/chargingStationProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "meterSource": "station-meter"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/chargingStationProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The charging station of the selected EVSE supplies no station energy meters",
+      "changes": [
+        "/request/meterSource"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-missing-station-keys",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Explicit charging-station source requested against a station proof whose chargingStation declares no measurement publicKeys or signatureMethods.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "file": "POISession/completed-session-with-evse-proof.chargy",
+        "pointer": "/poiEvidence/chargingStationProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "meterSource": "charging-station"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/chargingStationProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The charging station of the selected EVSE supplies no station measurement keys",
+      "changes": [
+        "/request/meterSource"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-unsupported-signature-method",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "EDL40 signatureMethod requested against an OCMF-only EVSE meter: refused as unsupported-signature-method.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "file": "POISession/completed-session-with-evse-proof.chargy",
+        "pointer": "/poiEvidence/chargingStationProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "signatureMethod": "EDL40"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/chargingStationProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der",
+          "signatureMethod": "OCMF"
+        }
+      },
+      "reason": "The selected measurement signer does not declare the requested signature method 'EDL40'",
+      "changes": [
+        "/request/signatureMethod"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-unsupported-rsa-key",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "EVSE meter declaring an RSA-2048 SubjectPublicKeyInfo: refused as unsupported-key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/rsaProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/p384Proof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "Unsupported measurement public key algorithm '1.2.840.113549.1.1.1'",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-cert-missing-when-required",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Meter key without an X.509 certificateChain refused when requireCertificateChain is true.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/p192UncompressedProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "requireCertificateChain": true
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/p192UncompressedProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The measurement public key supplies no X.509 certificateChain",
+      "changes": [
+        "/request/requireCertificateChain"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-cert-untrusted-ca",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Valid meter X.509 certificate chain checked against an unrelated caller-pinned root CA: refused as untrusted-certificate.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/certLeafOnlyProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "trustedCertificates": [
+          "MIIBFzCByqADAgECAgECMAUGAytlcDAjMSEwHwYDVQQDDBhVbnJlbGF0ZWQgVmVuZG9yIFJvb3QgQ0EwHhcNMjYwMTAxMDAwMDAwWhcNMzAwMTAxMDAwMDAwWjAjMSEwHwYDVQQDDBhVbnJlbGF0ZWQgVmVuZG9yIFJvb3QgQ0EwKjAFBgMrZXADIQB7JC+XeLv50bqjioAmJovlVm3/NB5ZuzeY20ccTLKC+qMjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EA5Djyg/+bYV+nv66vtkOZuehG1vfCumCFcaolALUwFInLczhPV7iF9lP0d0srTtOL696S81pnjz6pTaLtwAV/AA=="
+        ]
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/certLeafOnlyProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der",
+          "trustedCertificates": [
+            "MIIBETCBxKADAgECAgEBMAUGAytlcDAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwHhcNMjYwMTAxMDAwMDAwWhcNMzAwMTAxMDAwMDAwWjAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwKjAFBgMrZXADIQCAVEDuSAUfyC6mTZBayr/w0heA9/yrppAODkE4ex1KV6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EAbjIQdb1RlgMsjXYiFM/HC7NqbMilqPadv1ilbrGqMVVQ9bWJMnaWsi/80VXc1vrbWGSmzSEXtozi8Ni0eCiIBw=="
+          ]
+        }
+      },
+      "reason": "The measurement certificate chain does not terminate at a caller-trusted CA certificate",
+      "changes": [
+        "/request/trustedCertificates/0"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-cert-expired",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Meter X.509 certificate expired before context.evaluatedAt: refused as invalid-key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/certExpiredProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/certChainProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The certificate 1 of the measurement public key is not valid at",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/certificateChain/0",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-cert-no-digital-signature",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "End-entity meter X.509 certificate whose keyUsage omits digitalSignature: refused as invalid-key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/certNoDigitalSigProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/certChainProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The end-entity measurement certificate does not allow digital signatures",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/certificateChain/0",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-cert-non-ca-issuer",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "Meter X.509 certificateChain whose issuing certificate lacks basicConstraints cA=true: refused as invalid-key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/certNonCAIssuerProof"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/certChainProof"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The certificate 1 of a measurement public key is not validly issued by the CA certificate 2",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/certificateChain",
+        "/commitId",
+        "/attestations"
       ]
     },
     {

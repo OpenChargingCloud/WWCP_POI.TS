@@ -504,18 +504,22 @@ export interface TrustCase {
 }
 
 export interface VerifierRequest {
-    readonly evseId?:               string;
-    readonly meterSerialNumber?:    string;
-    readonly meterId?:              string;
-    readonly keyId?:                string;
-    readonly keyFormat?:            'spki-der' | 'cose-key';
-    readonly measurementTimes?:     readonly string[];
-    readonly chargingStarted?:      string;
-    readonly startDocumentSHA256?:  string;
-    readonly chargingMode?:         string;
-    readonly providerId?:           string;
-    readonly operatorId?:           string;
-    readonly at?:                   string;
+    readonly evseId?:                   string;
+    readonly meterSerialNumber?:        string;
+    readonly meterId?:                  string;
+    readonly keyId?:                    string;
+    readonly keyFormat?:                'spki-der' | 'cose-key';
+    readonly meterSource?:              'evse-meter' | 'station-meter' | 'charging-station';
+    readonly signatureMethod?:          string;
+    readonly trustedCertificates?:      readonly string[];
+    readonly requireCertificateChain?:  boolean;
+    readonly measurementTimes?:         readonly string[];
+    readonly chargingStarted?:          string;
+    readonly startDocumentSHA256?:      string;
+    readonly chargingMode?:             string;
+    readonly providerId?:               string;
+    readonly operatorId?:               string;
+    readonly at?:                       string;
 }
 
 export interface VerifierPolicy {

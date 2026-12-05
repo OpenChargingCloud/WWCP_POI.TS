@@ -38,6 +38,7 @@ The fixed evaluation clock is **2026-11-01T00:16:21Z**; charging starts at 2026-
 | `flat-fee.chargy` | A flat fee of 1.00 besides the energy price of 0.35 per kWh, the flat fee without a step size, as a FLAT price component has none: of the simple profile of gross rates, bound |
 | `foreign-tariff.chargy` | Genuine price naming a tariff outside this EVSE's references: DE*POI*T2, of the pattern {operatorId}*T{suffix} |
 | `invalid-signature.chargy` | Invalid CPO price signature |
+| `meter-key-vectors.json` | Generalized meter-key binding and historical meter evidence fixtures across P-384, Brainpool P-256r1, secp192r1, Ed25519, ML-DSA-65, X.509 certificate chains, station-level meters and EDL40/OCMF signature methods (sections 8.8, 14.1 and 14.2) |
 | `missing-agreement.chargy` | Valid offer/inclusion, actual session assignment unproven |
 | `missing-publication.chargy` | Valid assignment, missing price inclusion |
 | `session-with-price.chargy` | Valid Ed25519 CPO assignment, original start, rate match and inclusion |

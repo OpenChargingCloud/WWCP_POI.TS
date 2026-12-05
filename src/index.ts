@@ -104,7 +104,19 @@ export { parseEvidence, verifyEvidence, type Evidence, type VerifiedEvidence } f
 export { POIClient, type CheckedChargingStation, type CheckedChargingTariffOffers, type Fetch } from './client.ts';
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
-export { parseMeasurementPublicKey, verifyMeterKey, MeasurementKeyError, type MeasurementPublicKey, type MeasurementKeyFormat, type MeasurementKeyProblem, type VerifiedMeterKeyBinding } from './verifier/measurementKeys.ts';
+export {
+    parseMeasurementPublicKey,
+    verifyMeterKey,
+    MeasurementKeyError,
+    type MeasurementCertificateTrust,
+    type MeasurementKeyFormat,
+    type MeasurementKeyProblem,
+    type MeasurementKeySource,
+    type MeasurementPublicKey,
+    type ParseMeasurementPublicKeyOptions,
+    type VerifiedMeterKeyBinding,
+    type VerifyMeterKeyRequest,
+} from './verifier/measurementKeys.ts';
 
 export * from './verifier/historicalMeasurements.ts';
 
