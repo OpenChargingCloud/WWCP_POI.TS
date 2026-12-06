@@ -6736,6 +6736,69 @@
     },
     {
       "expected": "refused",
+      "id": "meterKey-cert-anchor-repeated-extension",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "The meter certificate alone, issued by a caller-trusted root naming its keyUsage twice: refused before the root is read (WWCP_POI d6252bb).",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-certificate-chains.json",
+        "pointer": "/proofs/leafOnly"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "trustedCertificates": [
+          "MIIBGDCBy6ADAgECAgIAiDAFBgMrZXAwGzEZMBcGA1UEAwwQUE9JIFRlc3QgUm9vdCBDQTAeFw0yNjAxMDEwMDAwMDBaFw0zMDAxMDEwMDAwMDBaMBsxGTAXBgNVBAMMEFBPSSBUZXN0IFJvb3QgQ0EwKjAFBgMrZXADIQAlkUWtJlUhm3aDdna6Mbl3kDX/qojEV6WV0i5KN0UnwqMzMDEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwDgYDVR0PAQH/BAQDAgEGMAUGAytlcANBACQASmwgsoMOhX+ItHHChSFb6kdCnWzgSh4wY8vkQNpSYStFx0aeGvUv3dP077JJQPqQjDePa++FTxKw30FqxAg="
+        ]
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-certificate-chains.json",
+          "pointer": "/proofs/leafOnly"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der",
+          "trustedCertificates": [
+            "MIIBBzCBuqADAgECAgFkMAUGAytlcDAbMRkwFwYDVQQDDBBQT0kgVGVzdCBSb290IENBMB4XDTI2MDEwMTAwMDAwMFoXDTMwMDEwMTAwMDAwMFowGzEZMBcGA1UEAwwQUE9JIFRlc3QgUm9vdCBDQTAqMAUGAytlcAMhACWRRa0mVSGbdoN2droxuXeQNf+qiMRXpZXSLko3RSfCoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAFBgMrZXADQQAfSpB1aHtzFd70FVEgJhKWlzh1PkWE444wUuqY9ERifWN03//5DAIOZQ2zl8TEvjY48lg4drnEW4TYD0MwuEkE"
+          ]
+        }
+      },
+      "reason": "A caller-trusted CA certificate repeats the extension '2.5.29.15'",
+      "changes": [
+        "/request/trustedCertificates/0"
+      ]
+    },
+    {
+      "expected": "refused",
       "id": "meterKey-cert-anchor-path-length",
       "kind": "meterKey",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",

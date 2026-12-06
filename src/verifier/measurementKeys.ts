@@ -771,6 +771,10 @@ function verifyCertificateChain(chainValue: JSONValue | undefined,
             throw new MeasurementKeyError('untrusted-certificate', 'Caller-trusted CA certificates must not be empty when supplied!');
         anchors = options.trustedCertificates.map((anchorText, index) => {
             const raw = decodeCanonicalBase64(anchorText, 'untrusted-certificate', 'A caller-trusted CA certificate');
+            // Read before the parser, which would refuse a repeated extension in words of its own.
+            const repeated = readExtensions(raw, 'A caller-trusted CA certificate');
+            if (typeof repeated === 'string')
+                throw new MeasurementKeyError('untrusted-certificate', repeated);
             return inspectX509Certificate(raw, anchorText, 'untrusted-certificate', `Caller-trusted CA certificate ${String(index + 1)}`, {
                 invalid: message => `Invalid caller-trusted CA certificate: ${message}`,
                 notDER:  'A caller-trusted CA certificate must be a single DER-encoded X.509 certificate!',

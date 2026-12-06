@@ -1964,8 +1964,7 @@
         "signedByWitnesses": [
           "WITNESS-1",
           "WITNESS-2"
-        ],
-        "contentPreserved": true
+        ]
       }
     },
     {
@@ -2017,8 +2016,7 @@
         "signedByWitnesses": [
           "WITNESS-1",
           "WITNESS-2"
-        ],
-        "contentPreserved": true
+        ]
       }
     },
     {
@@ -2754,8 +2752,7 @@
         "signedByWitnesses": [
           "WITNESS-1",
           "WITNESS-3"
-        ],
-        "contentPreserved": true
+        ]
       }
     },
     {
@@ -2946,8 +2943,7 @@
         "signedByWitnesses": [
           "WITNESS-1",
           "WITNESS-2"
-        ],
-        "contentPreserved": true
+        ]
       }
     },
     {
@@ -3000,8 +2996,7 @@
         "signedByWitnesses": [
           "WITNESS-1",
           "WITNESS-3"
-        ],
-        "contentPreserved": true
+        ]
       }
     },
     {
@@ -3054,8 +3049,7 @@
         "signedByWitnesses": [
           "WITNESS-1",
           "WITNESS-3"
-        ],
-        "contentPreserved": true
+        ]
       }
     },
     {

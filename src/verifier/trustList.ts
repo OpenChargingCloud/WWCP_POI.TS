@@ -661,7 +661,9 @@ export interface VerifiedTrustList {
 }
 
 export interface VerifyTrustListOptions {
-    readonly at?:        number | Date | string;
+    /** The time the list is verified at, which its `signedAt` ... `validUntil` must enclose (13.4): now, or the time of the evidence checked. */
+    readonly at:         number | Date | string;
+    /** The state of the list of the same curator accepted before, which an application holding one must give (13.4). */
     readonly previous?:  TrustListChainState;
 }
 
@@ -672,7 +674,7 @@ export interface VerifyTrustListOptions {
  */
 export function verifyTrustList(listInput:  JSONValue | string | TrustList,
                                 curator:    TrustListCuratorAnchor,
-                                options:    VerifyTrustListOptions = {}): VerifiedTrustList {
+                                options:    VerifyTrustListOptions): VerifiedTrustList {
 
     const list = listInput instanceof TrustList ? listInput : TrustList.parse(listInput);
 
@@ -732,11 +734,9 @@ export function verifyTrustList(listInput:  JSONValue | string | TrustList,
     if (signedHolderIndices.size < requiredConsensus)
         throw new POIError(`Trust list is signed by ${signedHolderIndices.size} trusted curator holder(s), requiring ${requiredConsensus}!`);
 
-    if (options.at !== undefined) {
-        const atMs = timeOf(options.at);
-        if (!(list.signedAt <= atMs && atMs <= list.validUntil))
-            throw new POIError('Trust list is not valid at the evaluation timestamp!');
-    }
+    const atMs = timeOf(options.at);
+    if (!(list.signedAt <= atMs && atMs <= list.validUntil))
+        throw new POIError('Trust list is not valid at the evaluation timestamp!');
 
     if (options.previous !== undefined) {
         if (options.previous.issuerId !== list.issuer.id)

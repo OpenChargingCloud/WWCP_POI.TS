@@ -402,6 +402,11 @@ describe('X.509 rules of a meter certificate chain (SPECIFICATION.md 14.1, WWCP_
                 `${ANCHOR_LABEL} marks the extension '2.5.29.32' critical, which a verifier does not evaluate!`,
                 { trusted: [ root({ extensions: [ certificatePolicies(true) ] }) ] });
 
+        // Read for a repeated extension before it is parsed, as WWCP_POI d6252bb does.
+        refused(keyJSON(leaf()), 'untrusted-certificate',
+                "A caller-trusted CA certificate repeats the extension '2.5.29.19'!",
+                { trusted: [ root({ extensions: [ basicConstraints() ] }) ] });
+
         const weak = keyOf('rsa1024');
         refused(keyJSON(leaf({ issuerKey: weak })), 'untrusted-certificate',
                 'The certificate 1 of the measurement public key is signed by an RSA key of 1024 bits, fewer than 2048!',

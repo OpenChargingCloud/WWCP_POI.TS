@@ -1023,7 +1023,6 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             recoveryVersion: recNet,
         });
 
-        expect(verifiedRec.contentPreserved).toBe(true);
         expect(verifiedRec.signedByWitnesses).toEqual([ 'WITNESS-1', 'WITNESS-2' ]);
 
         // Anti-Sybil: two witnesses of the SAME organization count as only 1 witness organization!

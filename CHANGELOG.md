@@ -282,6 +282,19 @@ different identities.
     - "Invalid ML-DSA-65 measurement public key length (1951 != 1952)!";
     - "The certificate 2 of the measurement public key must be DER encoded!";
     - "A caller-trusted CA certificate must be canonical Base64!".
+- **Breaking:** `verifyTrustList` (13.4) and `verifyEpochRecovery` (14.14, invariant 1) take the time they verify at,
+  as WWCP_POI `94d6e68` has them. Without one, an expired list or recovery verified forever.
+  - `VerifyTrustListOptions.at` and `EpochRecoveryPolicy.at` are required. `signedAt` ≤ `at` ≤ `validUntil` is always
+    checked.
+  - An application that accepted a list of the same curator before must give the state of the last one it accepted
+    as `previous` (13.4).
+  - `POIClient.trustList` gives the current time, as before, when it is given none.
+- **Breaking:** `VerifiedEpochRecovery` no longer has `contentPreserved`, as WWCP_POI `d025137` has it. It was always
+  `true`: a recovery that verifies changes nothing but the operator (14.14, point 3).
+- A caller-trusted CA certificate is read for a repeated extension before it is parsed, as WWCP_POI `d6252bb` does:
+  "A caller-trusted CA certificate repeats the extension '2.5.29.15'!" (`untrusted-certificate`).
+- The vectors of WWCPPOIConformanceTests `a556e50`: `meterKey-cert-anchor-repeated-extension`, and the recoveries of
+  `poi-lifecycle.json` without `contentPreserved`.
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,

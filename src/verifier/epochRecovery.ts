@@ -67,12 +67,13 @@ export interface RecoveryTrustedWitness {
 
 export interface EpochRecoveryPolicy {
     readonly witnesses:                 readonly RecoveryTrustedWitness[];
+    /** The time the recovery is verified at, which its `signedAt` ... `validUntil` must enclose (14.14, invariant 1). */
+    readonly at:                        number | Date | string;
     readonly oldIdentityKeys?:          readonly POIPublicKey[];
     readonly requiredAnchorWitnesses?:  number;
     readonly requiredRecoveryWitnesses?: number;
     readonly requiredSurvivingHolders?: number;
     readonly allowZeroSurvivingHolders?: boolean;
-    readonly at?:                       number | Date | string;
 }
 
 export interface VerifiedEpochRecovery {
@@ -87,7 +88,6 @@ export interface VerifiedEpochRecovery {
     readonly signedBySurvivingHolderIds: readonly number[];
     readonly signedByWitnesses:          readonly string[];
     readonly signedByWitnessOrgs:        readonly string[];
-    readonly contentPreserved:           boolean;
 }
 
 
@@ -503,11 +503,9 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
     if (reqAnchorWit < 1 || reqRecoveryWit < 1)
         throw new POIError('Epoch recovery requires at least 1 anchor witness and 1 recovery witness!');
 
-    if (policy.at !== undefined) {
-        const evalAt = timeOf(policy.at);
-        if (evalAt < recovery.signedAt || evalAt > recovery.validUntil)
-            throw new POIError('Epoch recovery ceremony is not valid at the evaluation timestamp!');
-    }
+    const evalAt = timeOf(policy.at);
+    if (!(recovery.signedAt <= evalAt && evalAt <= recovery.validUntil))
+        throw new POIError('Epoch recovery ceremony is not valid at the evaluation timestamp!');
 
     if (anchorCp.roamingNetworkId !== recovery.roamingNetworkId              ||
         anchorCp.epoch            !== recovery.abandonedEpoch                ||
@@ -564,8 +562,6 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
     const strippedRecovery = stripOperatorAndMeta(recoveryVersion.content);
     if (canonicalJSON(strippedAnchor) !== canonicalJSON(strippedRecovery))
         throw new POIError('RecoveryVersion alters non-operator network infrastructure relative to AnchorVersion!');
-
-    const contentPreserved = true;
 
     // The anchor checkpoint carries the quorum of the operator of the pre-loss trust anchor: the operator carried it
     // before the loss, independent witnesses confirmed it (14.14, invariant 2). Witnesses alone make no anchor.
@@ -665,7 +661,6 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
         signedBySurvivingHolderIds: [ ...signedSurvivingIdxSet ].sort((a, b) => a - b),
         signedByWitnesses:          [ ...recWitIds ].sort(ordinal),
         signedByWitnessOrgs:        [ ...recWitOrgs ].sort(ordinal),
-        contentPreserved,
     };
 
 }

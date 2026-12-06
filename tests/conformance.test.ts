@@ -22,6 +22,7 @@ import { fromBase45, fromBase64, fromHex, toBase45, toHex } from '../src/encodin
 import { hash, type HashAlgorithm }         from '../src/crypto/hash.ts';
 import { verifySignature }                  from '../src/crypto/signature.ts';
 import { POIPublicKey }                     from '../src/keys.ts';
+import { required }                         from '../src/errors.ts';
 import { etagToText, type ETag, type ETagFormat } from '../src/etags.ts';
 import { RoamingNetwork, RoamingNetworkOperator } from '../src/network/roamingNetwork.ts';
 import { effectiveChargingStationOperator } from '../src/network/effective.ts';
@@ -1590,7 +1591,7 @@ describe('Golden vectors: curator-signed trust and witness discovery lists and r
         const curator = TrustListCuratorAnchor.parse(c.curator);
         const list    = TrustList.parse(c.trustList);
         return verifyTrustList(list, curator, {
-            ...(c.at       === undefined ? {} : { at: c.at }),
+            at: required(c.at, 'The time a trust list is verified at'),
             ...(c.previous === undefined ? {} : { previous: c.previous }),
         });
     };
@@ -1817,7 +1818,7 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
             requiredRecoveryWitnesses: c.requiredRecoveryWitnesses,
             requiredSurvivingHolders:  c.requiredSurvivingHolders,
             ...(c.allowZeroSurvivingHolders === undefined ? {} : { allowZeroSurvivingHolders: c.allowZeroSurvivingHolders }),
-            ...(c.at === undefined ? {} : { at: c.at }),
+            at: required(c.at, 'The time an epoch recovery is verified at'),
         }, {
             ...(c.anchorVersion   === undefined ? {} : { anchorVersion:   parseJSON(c.anchorVersion) }),
             ...(c.recoveryVersion === undefined ? {} : { recoveryVersion: parseJSON(c.recoveryVersion) }),
@@ -1831,7 +1832,6 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
             anchorWitnesses:            [ ...verified.anchorWitnesses ],
             signedBySurvivingHolderIds: [ ...verified.signedBySurvivingHolderIds ],
             signedByWitnesses:          [ ...verified.signedByWitnesses ],
-            contentPreserved:           verified.contentPreserved,
         };
     }
 
