@@ -15,11 +15,12 @@
  * limitations under the License.
  */
 
-import { CONTEXT_PREFIX, onlyProperties, requireInteger, requireObject, requireString } from '../common.ts';
-import { get, isArray, type JSONObject, type JSONValue } from '../json/value.ts';
+import { CONTEXT_PREFIX, onlyProperties, requireInteger, requireObject } from '../common.ts';
+import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import { signatureAlgorithm, SIGNATURE_ALGORITHMS } from '../crypto/signature.ts';
-import { parseETags, type ETag }      from '../etags.ts';
+import { etagToJSON, parseETags, type ETag } from '../etags.ts';
+import { isLowerHex }                 from '../encoding/text.ts';
 import { canonicalJSON }              from '../json/canonical.ts';
 import { POIError }                   from '../errors.ts';
 
@@ -176,19 +177,43 @@ export interface EpochLink {
     readonly eTags:         readonly ETag[];
 }
 
+/**
+ * Reads the final checkpoint of the epoch before as WWCP_POI3 reads it (`RoamingNetworkEpochLink.TryParse`): its epoch, from
+ * 1 on, the identification of its final checkpoint and its ETags, at least one, in hex; refused in one message where one
+ * of them is not so. Whatever else it names is passed over, and left out where it is written again (`epochLinkAsWritten`).
+ */
 export function parseEpochLink(value: JSONValue | undefined): EpochLink {
 
-    const json = requireObject(value, 'The epoch before');
+    const json         = isObject(value) ? value : undefined;
+    const epoch        = json === undefined ? undefined : get(json, 'epoch');
+    const checkpointId = json === undefined ? undefined : get(json, 'checkpointId');
+    const eTags        = json === undefined ? undefined : get(json, 'eTags');
 
-    onlyProperties(json, [ '@context', 'epoch', 'checkpointId', 'eTags' ], 'The epoch before');
+    if (json === undefined ||
+        typeof epoch !== 'number' || !Number.isInteger(epoch) || epoch < 1 || epoch > 0xFFFFFFFF ||
+        typeof checkpointId !== 'string' || ![ 64, 96, 128 ].includes(checkpointId.length) || !isLowerHex(checkpointId) ||
+        !isArray(eTags) || eTags.length === 0)
+        throw new POIError('The epoch before must be { epoch, checkpointId, eTags }!');
 
     if (get(json, '@context') !== undefined && get(json, '@context') !== EPOCH_LINK_CONTEXT)
         throw new POIError(`The JSON-LD context of the epoch before must be '${EPOCH_LINK_CONTEXT}'!`);
 
-    return {
-        epoch:         requireInteger(json, 'epoch', 1, 0xFFFFFFFF, 'The number of the epoch before'),
-        checkpointId:  requireString (json, 'checkpointId', 'The final checkpoint of the epoch before'),
-        eTags:         parseETags(get(json, 'eTags'), true, 'The ETags of the epoch before'),
-    };
+    let parsed: ETag[];
+
+    try {
+        parsed = parseETags(eTags, true, 'The ETags of the epoch before');
+    }
+    catch (e) {
+        throw new POIError(`Invalid epoch before: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    return { epoch, checkpointId, eTags: parsed };
 
 }
+
+/** The final checkpoint of the epoch before as WWCP_POI3 writes it again within a checkpoint (`ToJSON(Embedded: true)`). */
+export const epochLinkAsWritten = (link: EpochLink): JSONObject => ({
+    epoch:         link.epoch,
+    checkpointId:  link.checkpointId,
+    eTags:         link.eTags.map(eTag => etagToJSON(eTag, 'hex')),
+});

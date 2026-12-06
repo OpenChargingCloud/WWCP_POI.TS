@@ -24,7 +24,7 @@ import { verifySignature }           from '../crypto/signature.ts';
 import { parseETags, sameETags, type ETag } from '../etags.ts';
 import { leafHash, merkleRootOfLeafHashes, parseAuditPath, parseMerkleTreeHead, rootFromAuditPath, type MerkleTreeHead } from '../merkle.ts';
 import { parseRoleSignature, roleSignatureBytes, sameRoleSignature, type Commit, type RoleSignature } from './commit.ts';
-import { epochAsWritten, parseEpoch, parseEpochLink, type Epoch, type EpochLink } from './epoch.ts';
+import { epochAsWritten, epochLinkAsWritten, parseEpoch, parseEpochLink, type Epoch, type EpochLink } from './epoch.ts';
 import type { POIPublicKey }         from '../keys.ts';
 import { POIError }                  from '../errors.ts';
 
@@ -181,17 +181,23 @@ export class Checkpoint {
         const content = without(this.json, '@id', 'signatures');
         content['@context'] = CHECKPOINT_CONTEXT;
         // The next epoch as WWCP_POI3 writes it again: its number and profiles, an absent list of signature algorithms as [].
-        if (this.next !== undefined)
-            content['next'] = epochAsWritten(this.next);
-        return content;
+        // The final checkpoint of the epoch before as well: its epoch, identification and ETags, nothing else.
+        return this.asWritten(content);
     }
 
     /** The checkpoint as a signature of it signs it: with its `@context` and `@id`, without its signatures (10.2). */
     public signedContent(): JSONObject {
         const content = without(this.json, 'signatures');
         content['@context'] = CHECKPOINT_CONTEXT;
+        return this.asWritten(content);
+    }
+
+    /** The given content of this checkpoint with its next epoch and the epoch before as WWCP_POI3 writes them again. */
+    private asWritten(content: JSONObject): JSONObject {
         if (this.next !== undefined)
             content['next'] = epochAsWritten(this.next);
+        if (this.previous !== undefined)
+            content['previous'] = epochLinkAsWritten(this.previous);
         return content;
     }
 

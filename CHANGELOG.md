@@ -119,6 +119,16 @@ different identities.
   content, '…'!"), and so was such a final checkpoint. `EpochProfiles` keeps the algorithms as given, no longer
   sorted, and `sameEpoch` compares profiles as written, as WWCP_POI3 does (`tests/epochProfilesAsWritten.test.ts`).
   Observed by WWCPPOIConformanceTests with the vectors of `fa7815e`.
+- The final checkpoint of the epoch before, `previous` of the first checkpoint of an epoch (11.3), is read and written
+  again as WWCP_POI3 does (`RoamingNetworkEpochLink`):
+  - It identifies the checkpoint, and is signed with it, as `{ epoch, checkpointId, eTags }`: without its `@context`,
+    nothing else besides, the ETags in hex. Before, it was taken as given, so a checkpoint identified over a `previous`
+    naming its context was taken where WWCP_POI3 refuses it.
+  - What else it names is passed over, as WWCP_POI3 passes it over; before, it was refused.
+  - An epoch before that is not an object, has no epoch from 1 on, no identification of 64, 96 or 128 lower hex digits,
+    or no ETags is refused in one message: "The epoch before must be { epoch, checkpointId, eTags }!". ETags it can not
+    read: "Invalid epoch before: …".
+  - `epochLinkAsWritten` is new (`tests/epochProfilesAsWritten.test.ts`).
 - Commit signatures naming the signatures of the change set they cover (`commitSignature/v2`, 5.4), as WWCP_POI
   `bbe1c59` has them:
   - A signature of a commit may name the keys of the change set signatures it covers, in their order:

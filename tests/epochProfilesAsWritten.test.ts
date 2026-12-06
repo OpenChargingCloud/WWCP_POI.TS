@@ -9,7 +9,7 @@ import { EpochProfiles, sameEpoch } from '../src/history/epoch.ts';
 import { canonicalJSONBytes } from '../src/json/canonical.ts';
 import { hash }               from '../src/crypto/hash.ts';
 import { toHex }              from '../src/encoding/text.ts';
-import { without, type JSONObject } from '../src/json/value.ts';
+import { without, type JSONObject, type JSONValue } from '../src/json/value.ts';
 
 
 // The profiles of an epoch identify the genesis of the epoch and the final checkpoint naming it as WWCP_POI3 writes them
@@ -114,6 +114,60 @@ describe('The profiles of an epoch, as WWCP_POI3 writes them', () => {
 
         expect(refusal(() => Checkpoint.parse({ '@id': givenId, ...asGiven })))
             .toBe(`The checkpoint identification '${givenId}' is not the one of its content, '${id}'!`);
+
+    });
+
+});
+
+
+describe('The epoch before, as WWCP_POI3 reads and writes it', () => {
+
+    // The first checkpoint of an epoch 3, naming the final checkpoint of the epoch 2 before it (11.3).
+    const content: JSONObject = {
+        '@context':        'https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1',
+        roamingNetworkId:  commit2.roamingNetworkId,
+        epoch:             3,
+        sequence:          0,
+        commitId:          commit2.id,
+        revision:          0,
+        eTags:             defined(commit2.json['eTags']),
+        commits:           merkleTreeHeadToJSON({ size: 1, root: commitsRoot([ commit2 ], 'sha512') }),
+        createdAt:         '2026-10-26T03:00:00.000Z',
+    };
+
+    const link: JSONObject = { epoch: 2, checkpointId: 'cd'.repeat(64), eTags: defined(commit2.json['eTags']) };
+
+    const identified = (previous: JSONObject): string => toHex(hash('sha512', canonicalJSONBytes({ ...content, previous })));
+    const parsed     = (previous: JSONValue, over: JSONObject = link): string =>
+        refusal(() => Checkpoint.parse({ '@id': identified(over), ...content, previous }));
+
+    it('identifies a checkpoint over the epoch before as written: without its context, nothing else besides', () => {
+
+        const withMore = { '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/epochLink/v1', ...link, comment: 'passed over' };
+
+        expect(parsed(link)).toBe('taken');
+        expect(parsed(withMore)).toBe('taken');
+
+        // Identified over the epoch before as given, naming its context or more: refused.
+        expect(parsed(withMore, withMore))
+            .toBe(`The checkpoint identification '${identified(withMore)}' is not the one of its content, '${identified(link)}'!`);
+
+    });
+
+    it('refuses an epoch before that is not { epoch, checkpointId, eTags }, in the words of WWCP_POI3', () => {
+
+        const malformed = 'The epoch before must be { epoch, checkpointId, eTags }!';
+
+        expect(parsed('2')).toBe(malformed);
+        expect(parsed({ ...link, epoch: 0 })).toBe(malformed);
+        expect(parsed({ ...link, epoch: '2' })).toBe(malformed);
+        expect(parsed({ ...link, checkpointId: 'CD'.repeat(64) })).toBe(malformed);
+        expect(parsed({ ...link, checkpointId: 'cd'.repeat(20) })).toBe(malformed);
+        expect(parsed({ ...link, eTags: [] })).toBe(malformed);
+        expect(parsed({ ...link, '@context': 'https://example.org/epochLink' }))
+            .toBe("The JSON-LD context of the epoch before must be 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/epochLink/v1'!");
+        expect(parsed({ ...link, eTags: [ [ 'json', 'sha512', 'base64', 'AA==' ] ] }))
+            .toBe("Invalid epoch before: An ETag of a change set, commit or checkpoint must be written in hex, not in 'base64'!");
 
     });
 
