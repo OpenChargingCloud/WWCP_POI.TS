@@ -2,6 +2,59 @@
 
 ## Unreleased
 
+What sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add, as WWCP_POI3 implements them:
+offer proofs, the cost of a charging session, customer consent, QI-Digital bundles, status statements, trust lists,
+proofs of absence, archive redaction, evidence records and epoch recovery, each with the vectors of
+WWCPPOIConformanceTests. `README.md` describes them.
+
+- Head selection (5.3): `selectCanonicalHead` and `isCanonicalCommitOrder` rank the tips of a history by the quorum of
+  RNO commit signatures, checkpoint signatures and root attestations (`tests/headSelection.test.ts`, the
+  `headSelections` of `poi-histories.json`).
+- Offer proofs (8.4, 14.7): `verifyChargingTariffOffers` and `POIClient.offers` give all charging tariff offers of the
+  operator, and of a requested e-mobility provider, that cover and apply to an EVSE, overlapping ones in the order of
+  `precedes`, and prove where a provider has none (`tests/offerProofs.test.ts`).
+- The cost of a charging session (14.8): `calculateChargingSessionCost` and `calculateChargingSessionCostFromJSON`
+  (`wwcp-poi-tariff-calculation/v1`) calculate it from the periods of a session and its tariff or offer, in the time
+  zone of the pool across daylight saving changes, refusing energy interpolated across a change of rate
+  (`tests/sessionCost.test.ts`, `poi-tariffs.json`).
+- Customer consent (14.9): `CustomerConsent`, `CustomerConsentReceipt`, `parseCustomerConsentPolicy`,
+  `customerConsentHashes` and `verifyCustomerConsentReceipt`. `verifySessionPriceEvidence` reads an optional
+  `consentReceipt` of the evidence and takes an optional `consentPolicy`; its `customerConsent` is no longer always
+  `'not-proven'` (`tests/customerConsent.test.ts`).
+- Measurement keys (14.1): `verifyMeterKey` takes `meterSource` (`'evse-meter'`, `'station-meter'`,
+  `'charging-station'`), `signatureMethod`, `trustedCertificates` and `requireCertificateChain`.
+  `parseMeasurementPublicKey` reads P-384, P-521, secp256k1, Brainpool, Ed25519, Ed448 and ML-DSA keys besides P-256,
+  and X.509 certificate chains. `verifyHistoricalMeterEvidence` passes the same options through and also refuses a key
+  whose certificate thumbprint is revoked (`tests/measurementKeys.test.ts`).
+- QI-Digital (14.10): `qiDigitalBodyIds`, `parseQIDigitalDocument`, `verifyQIDigitalBundle` and `POIClient.qiDigital`
+  verify certificates and declarations of conformity and calibration certificates as bundles, against a roaming
+  network or a charging station proof (`tests/qidigital.test.ts`).
+- Status statements (12.6, 14.11): `StatusStatement`, `StatusStatementProof`, `verifyCheckpointStatusStatements`,
+  `verifyStatusStatements`, `verifyStatusAvailability` and `POIClient.statusStatements` verify the signed operational
+  and administrative status of a CPO, reservation commitments and the availability of an EVSE over a window
+  (`tests/statusStatements.test.ts`, `poi-status.json`).
+- Trust lists (8.6, 13.4): `TrustListCuratorAnchor`, `TrustList`, `verifyTrustList`, `reviewTrustList`,
+  `applyTrustListSelection` and `POIClient.trustList` read curator-signed lists of roaming networks and witnesses, to be
+  reviewed before anything of them is trusted (`tests/trustList.test.ts`, `poi-discovery.json`).
+- Proofs of absence, archives, evidence records and epoch recovery (8.4, 8.6, 10.6, 14.12 to 14.14):
+  - `History.keyStatements` keeps the key statements of the operator across compactions and epochs.
+  - `verifyAbsenceProof` and `POIClient.absenceProof` prove an entity absent by its bounding leaves.
+  - `redactArchiveSegment` and `verifyArchiveSegment` redact and verify archive segments with their price and status
+    statements.
+  - `CheckpointEvidenceRecord` and `verifyCheckpointEvidenceRecord` re-anchor checkpoints under sha384 or sha512 and
+    ML-DSA.
+  - `EpochRecovery` and `verifyEpochRecovery` verify a witness-anchored recovery of an epoch.
+
+  `tests/lifecycle.test.ts`, `poi-lifecycle.json`.
+- Also exported: `ordinal`, `isHashAlgorithm`, `merkleTreeHeadToJSON`, the contexts of price statements, checkpoints
+  and archive segments, and the context, statuses and helpers of status statements.
+- The vectors of EV Taler in `poi-evtaler.json` (57 more, 114 in all): pay URIs, steps, signed meter values, contract
+  terms and settlements.
+
+Migration: `SessionPriceVerification.customerConsent` is a `CustomerConsentStatus` now, not the literal `'not-proven'`.
+`VerifiedMeterKeyBinding` carries its `meterSource`; bindings of the same meter and key from different sources are
+different identities.
+
 - `KeyStatement.verifyChain` no longer carries the refusal "… was signed before the one it follows!", which nothing
   reached: the statement before is verified as valid at the `signedAt` of the one that follows it, so key statements
   out of order are refused, as before, as "… is not valid at …". No verdict and no words change. WWCP_POI `b1d4113`,
