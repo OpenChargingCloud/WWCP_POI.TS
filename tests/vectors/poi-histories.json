@@ -186,6 +186,29 @@
       }
     },
     {
+      "id": "history-cosigning",
+      "description": "The roaming network rn1 of DE*RNO, the quorum of Alpha, Beta and Gamma, two of whom decide, each with a signing key for the party: its URLs named by a change set the signing keys of two or three of them sign, its commit signed over the signatures of the change set it names (commitSignature/v2).",
+      "documents": {
+        "genesis": "{\"commit\":{\"@id\":\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4fcf0cb0988ae86dd8a988ca3f46ca02b008e10f5dd84c416156fe0cc3c1ba0b\"]],\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"TzBYQ4hpeV6EX7cm4rUL0da7Icir04ULYYdJL2E4UJ6kjJu9rrtpP6KzpOybNRdRE/n+2NdXHLDdOsLGDp/+Cw==\"}]},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"created\":\"2026-10-18T08:00:00.000Z\",\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Example\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"2b4e778069ee315c032188733cd66be6aca36b41a5ea2fcc97c0735a9a61e40a\",\"holder\":\"Gamma\",\"key\":\"owEBIAYhWCDIQqjVhJ5DPStaMZ/4CZGpbW5Qwbq68kOUM66aA0vYqg==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"2b4e778069ee315c032188733cd66be6aca36b41a5ea2fcc97c0735a9a61e40a\",\"holder\":\"Gamma\",\"key\":\"owEBIAYhWCDIQqjVhJ5DPStaMZ/4CZGpbW5Qwbq68kOUM66aA0vYqg==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"fL2DfPR6LSrELKCd6spT/Q8ElIzSkKyl4HFM+PMHS9JBZVS+9Rzj5cjFH9QAikY5cqwczekILW9BRyjJreyIBw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"o3flerxp9Nfuq1BQL62RJXj7h182KerepVUSgbsZZG5jRekEteOHIAlJOSEsb7SSnc7uHOCPqpDoYkkG+5DWAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"2b4e778069ee315c032188733cd66be6aca36b41a5ea2fcc97c0735a9a61e40a\",\"value\":\"xGPj+MSex1uP8Bc3H5KqH/JObWHKdgQWUNmAsrp8cNeSn06ho/1x5VNj09aGQ25kRKBffZa5UaXmVzTjTqjABA==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"2b4e778069ee315c032188733cd66be6aca36b41a5ea2fcc97c0735a9a61e40a\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"holder\":\"Gamma\",\"key\":\"owEBIAYhWCCyLY57BhQsqW708M9ivuHzFlJ6JXi0wPfigkkjWrTElg==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"RPqJRFOCYv2wiVCtr9XWf9X30FtM+gvKHgIIIsEVsaRUotuQMmRhGxa987FpsJlf9ZFvLptKrZ3ZjTpvzMTeAw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]}}}",
+        "cosigning-two-of-three": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"S1IRc+1m9IzpnGoH5lvCKQ7QVa2/q/hJXarRUmNuuZXX7Qd0Qup+qgadBjxGYERLmg0qPrNVszbNr4mqP0hKAw==\"}]}",
+        "cosigning-three-reordered": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"IqkLLinLl6X7EKmj55fe0fn/ce5Qyau7kzs7N75XVGvvVPPBth2lH9DyRbeZDlhnrIaQ0wH6pMZ7/Xr4oTrNCg==\"}]}",
+        "cosigning-named-and-unnamed": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Lc+ge6ReJ30XsKFGMFJbjE9nnPb49mi/agdFZ0Y1AXzGuqVBvHx9XBd99lrPQ7MXGqZyzsv7ONRF2nT2zRt6Cw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"IX4SSW0DQ+LpPVHK46oCYEfZ/jPdXhujTrDH+3Oa6lZIslqclIHFi7qKVYF6Qsy+9g2fkPsvSIHGYXU6FX45Dw==\"}]}",
+        "cosigning-one-of-three": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"h1PGXNDHTf+n3r9A/9cEr9VElCgaicerwpQn9xYAYIUKCJV2Ogzw8cgzGQLzL7pd+3p+qDYY7K2Xzj7pp1aXCg==\"}]}",
+        "cosigning-none": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"VuMeQsVnS442PDCNfxa3lF9/Ji1f3cbT0uhrgie3aV4Mi0xNjbOZO0lb8/dSCPu7vjsSt/8ghm4FdjvRRqd7DA==\"}]}",
+        "cosigning-not-held": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"S1IRc+1m9IzpnGoH5lvCKQ7QVa2/q/hJXarRUmNuuZXX7Qd0Qup+qgadBjxGYERLmg0qPrNVszbNr4mqP0hKAw==\"}]}",
+        "cosigning-two-held": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Lc+ge6ReJ30XsKFGMFJbjE9nnPb49mi/agdFZ0Y1AXzGuqVBvHx9XBd99lrPQ7MXGqZyzsv7ONRF2nT2zRt6Cw==\"}]}",
+        "cosigning-named-as-a-text": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"S1IRc+1m9IzpnGoH5lvCKQ7QVa2/q/hJXarRUmNuuZXX7Qd0Qup+qgadBjxGYERLmg0qPrNVszbNr4mqP0hKAw==\"}]}",
+        "cosigning-named-as-a-number": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",7],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"S1IRc+1m9IzpnGoH5lvCKQ7QVa2/q/hJXarRUmNuuZXX7Qd0Qup+qgadBjxGYERLmg0qPrNVszbNr4mqP0hKAw==\"}]}",
+        "cosigning-named-empty-key": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"S1IRc+1m9IzpnGoH5lvCKQ7QVa2/q/hJXarRUmNuuZXX7Qd0Qup+qgadBjxGYERLmg0qPrNVszbNr4mqP0hKAw==\"}]}",
+        "cosigning-named-twice": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"S1IRc+1m9IzpnGoH5lvCKQ7QVa2/q/hJXarRUmNuuZXX7Qd0Qup+qgadBjxGYERLmg0qPrNVszbNr4mqP0hKAw==\"}]}",
+        "cosigning-checkpoint": "{\"@id\":\"65cd90fc08852ad4e5f0900b0394facd766edbc6ee97a632c675a5da560aa259\",\"commitId\":\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\",\"commits\":{\"@merkleRoot\":\"aa79aeb9d94e9ada2fbb2c7209b91616a10d4ffd7ef58b6749e79685916b4c90\",\"@size\":1},\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4fcf0cb0988ae86dd8a988ca3f46ca02b008e10f5dd84c416156fe0cc3c1ba0b\"]],\"epoch\":1,\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"0n7jKBOl9/C+iL+pccu/lioym7geD68F+FFfV4dw2PEsi4nvp+0bycPkywQQl9oRDq5eZP6Q/OuejICPOTIKBA==\"}]}",
+        "cosigning-checkpoint-naming": "{\"@id\":\"65cd90fc08852ad4e5f0900b0394facd766edbc6ee97a632c675a5da560aa259\",\"commitId\":\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\",\"commits\":{\"@merkleRoot\":\"aa79aeb9d94e9ada2fbb2c7209b91616a10d4ffd7ef58b6749e79685916b4c90\",\"@size\":1},\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4fcf0cb0988ae86dd8a988ca3f46ca02b008e10f5dd84c416156fe0cc3c1ba0b\"]],\"epoch\":1,\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\"],\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"0n7jKBOl9/C+iL+pccu/lioym7geD68F+FFfV4dw2PEsi4nvp+0bycPkywQQl9oRDq5eZP6Q/OuejICPOTIKBA==\"}]}",
+        "cosigning-at-one-server-v1": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ur1Y5bSwOBercdu1mITXCUW1KgeHGfVXIQv+nBYnl4trH2c1Vdgw1zkHtAHEBGWCuzEnC49COiDk6XcEt7WoCw==\"}]}",
+        "cosigning-at-another-server": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\",\"value\":\"bTD8s8v/jH78X62d2mIakZjlHUdNskrSWaym4TWZDRUsKztbtRz4CL3boVoe33HCg7DjJW21UIWLtYX7EorADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6\"],\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"8MgzJ2PDUd9six5wcC4gtTMwB8mXp0uOXEWv1hmSzwBpIwyG5Ni1eTWjIaZYZuhkxnNdvX6ViDApLZsBfXcDAA==\"}]}",
+        "cosigning-at-one-server-again": "{\"@id\":\"cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada\",\"changeSet\":{\"@id\":\"ad7383e051cfad8589174f3dfe6bf828a5e10b0239e639a8aafbe456b2ed259d\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"053fb17eba9785ebc499abc216bc71d502091ac232da370c550879df8399986b\"],[\"cbor\",\"sha256\",\"hex\",\"855d506cb6f306f8c2356ce3329b19de89766ab8385a7dcbb45ceda614994311\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":[\"https://alpha.example/RNs/rn1\",\"https://beta.example/RNs/rn1\"],\"propertyName\":\"urls\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1 names the URLs of its copies\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"E7cs1Zu+13BApHoI+MgpgNPQ4fGtBueY92h3AGGgTRmrcrXYrbBKc1U0nA4v0W3xEF9UsmTW4De/sNHu0bR9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"QqTBzhCNqKVDsnhfmsBvmh1bstSXUKnKIRmObn+V02wtDGwxywJapqIjSyo5bUzc/cs00Bxybnu55y2IE/FrDA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070\"],[\"cbor\",\"sha256\",\"hex\",\"adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab\"]],\"parentIds\":[\"dd02e42c5171080571c4cdf3097ca19e675cb580d485cb2be905fabb84e71662\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"changeSetSignatures\":[\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\"],\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"22+ototxJ2MFtkpP2wHzXm7z+Qhse4FGu0Asq8ZFGlmVsTLry0Qa9QoyCv0PcBunC4UTPoJZIpgCIue8ansmCA==\"}]}"
+      }
+    },
+    {
       "id": "history-epochs",
       "description": "The roaming network rn1 of DE*RNO through three epochs: the first of every algorithm, the second of ES256 and Ed25519 identified with SHA-512, the third of Ed25519 alone identified with SHA-384. Alpha signs checkpoints with an Ed25519 and an ES256 key, Beta with an Ed448 key.",
       "documents": {
@@ -8519,6 +8542,280 @@
       ],
       "control": "beta-joins",
       "reason": "The minConsensus 2 of the roaming network operator 'DE*RNO' needs signing keys of as many holders, not of 1!"
+    },
+    {
+      "id": "cosigning-names-two-of-three",
+      "description": "A change set signed by the signing keys of the three holders of the operator, two of whom decide; its commit signed over the signatures of Alpha and Gamma alone, which suffice.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-two-of-three"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 1,
+          "commitId": "cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada",
+          "eTags": [
+            "json:sha256:hex:1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070",
+            "cbor:sha256:hex:adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7",
+            "effectiveTree:sha256:hex:f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosigning-names-three-in-another-order",
+      "description": "A change set signed by the signing keys of the three holders of the operator; its commit signed over all three, named in another order than the change set holds them: the signature covers them in the order it names.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-three-reordered"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 1,
+          "commitId": "cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada",
+          "eTags": [
+            "json:sha256:hex:1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070",
+            "cbor:sha256:hex:adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7",
+            "effectiveTree:sha256:hex:f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosigning-names-and-unnamed",
+      "description": "A change set signed by the signing keys of the three holders of the operator; its commit signed by Alpha over the signatures of Alpha and Beta, and by Beta under commitSignature/v1, over every one.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-named-and-unnamed"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 1,
+          "commitId": "cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada",
+          "eTags": [
+            "json:sha256:hex:1e44243ea4c9cf7003759f1d25755619f7d7dc443b86c3e7a119780ff3a68070",
+            "cbor:sha256:hex:adab7e4e55a19cf8c4fa10dee243250c42f7f7469c554de95082f6de49738df7",
+            "effectiveTree:sha256:hex:f4ee56e3278c12fe19090393e4e84bd78e864d00cc6e93be5cae7f408c4bccab"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosigning-names-one-of-three",
+      "description": "A change set signed by the signing keys of the three holders of the operator, two of whom decide; its commit signed over the signature of Alpha alone, which does not suffice: the signature does not count, and the commit is refused.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-one-of-three"
+        }
+      ],
+      "control": "cosigning-two-of-three",
+      "reason": "The signature of the commit 'cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada' by roamingNetworkOperator DE*RNO with 'ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554' at 2026-10-18T08:01:00.000Z covers signatures of its change set that do not suffice: Change 0: UpdateProperty of the RoamingNetwork 'rn1' ('urls') needs signatures by signing keys of 2 holders of the roaming network operator 'DE*RNO'!"
+    },
+    {
+      "id": "cosigning-names-none",
+      "description": "A change set signed by the signing keys of the three holders of the operator; its commit signed naming none of them, an empty array: no signature of the change set suffices.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-none"
+        }
+      ],
+      "control": "cosigning-two-of-three",
+      "reason": "The signature of the commit 'cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada' by roamingNetworkOperator DE*RNO with 'ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554' at 2026-10-18T08:01:00.000Z covers signatures of its change set that do not suffice: "
+    },
+    {
+      "id": "cosigning-names-one-not-held",
+      "description": "A change set signed by the signing keys of Alpha and Beta; its commit signed over the signatures of Alpha and Gamma, as another server holds it, of which this commit holds the one of Alpha alone.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-not-held"
+        }
+      ],
+      "control": "cosigning-two-held",
+      "reason": "The signature of the commit 'cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada' by 'ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554' covers a signature of its change set by '99a577a3dd075284bb558d017253fdf9a481f2615bccfd6ec88d137b1fdda9e6', which the commit does not hold here!"
+    },
+    {
+      "id": "cosigning-named-as-a-text",
+      "description": "The commit of a change set signed by the three holders of the operator, its changeSetSignatures one text, not an array.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-named-as-a-text"
+        }
+      ],
+      "control": "cosigning-two-of-three",
+      "reason": "The changeSetSignatures of a signature of a commit must be a JSON array of texts!"
+    },
+    {
+      "id": "cosigning-named-as-a-number",
+      "description": "The commit of a change set signed by the three holders of the operator, its changeSetSignatures naming a number among the keys.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-named-as-a-number"
+        }
+      ],
+      "control": "cosigning-two-of-three",
+      "reason": "The changeSetSignatures of a signature of a commit must be a JSON array of texts!"
+    },
+    {
+      "id": "cosigning-named-empty-key",
+      "description": "The commit of a change set signed by the three holders of the operator, its changeSetSignatures naming an empty key.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-named-empty-key"
+        }
+      ],
+      "control": "cosigning-two-of-three",
+      "reason": "The changeSetSignatures of a signature of a commit must not name an empty key!"
+    },
+    {
+      "id": "cosigning-named-twice",
+      "description": "The commit of a change set signed by the three holders of the operator, its changeSetSignatures naming the key of Alpha twice.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-named-twice"
+        }
+      ],
+      "control": "cosigning-two-of-three",
+      "reason": "The changeSetSignatures of a signature of a commit must not name the key 'ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554' twice!"
+    },
+    {
+      "id": "cosigning-checkpoint-names-them",
+      "description": "A checkpoint of the genesis, its signature naming changeSetSignatures, which no signature of a checkpoint names.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "cosigning-checkpoint-naming"
+        }
+      ],
+      "control": "cosigning-checkpoint",
+      "reason": "A signature of a checkpoint must not name the property 'changeSetSignatures'!"
+    },
+    {
+      "id": "cosigning-v1-takes-no-more",
+      "description": "The commit of a change set signed by Alpha and Beta, its signature naming none of them (commitSignature/v1), then the same commit as another server holds it, signed by Alpha and Gamma: a commit holding a signature over every signature of its change set unnamed takes no further one.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4; WWCP_POI bbe1c59",
+      "history": "history-cosigning",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-at-one-server-v1"
+        },
+        {
+          "op": "append",
+          "document": "cosigning-at-another-server"
+        }
+      ],
+      "control": "cosigning-at-one-server-again",
+      "reason": "The commit 'cd8f2a1333456c49cc7b121fc42622b89021f5e20c8460dbe89dbcd1fdda8ada' holds a signature covering every signature of its change set unnamed (commitSignature/v1), so it takes no further ones!",
+      "notApplicable": [
+        "wwcp-poi.ts"
+      ]
     },
     {
       "id": "epoch-snapshot-commit-algorithm-of-another-epoch",

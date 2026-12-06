@@ -138,6 +138,12 @@ different identities.
     `Commit.coversEveryChangeSetSignature` are new.
   - `tests/commitSignatureV2.test.ts` checks the vector of section 6 byte for byte: the leader's signature naming
     alpha and gamma verifies, whether the commit holds the signature of beta or not.
+- The vectors of WWCPPOIConformanceTests `a59c598` for `commitSignature/v2`:
+  - `poi-specification.json` has the leader signature of section 6 (`spec-6-signature-8`).
+  - `poi-histories.json` has 11 replays of co-signing (`cosigning-*`).
+
+  `cosigning-v1-takes-no-more` does not apply to this library, as it takes the same commit a second time. The others
+  pass as `a860f37` has them, every refusal in the words of both.
 - `poi-lifecycle.json` of WWCPPOIConformanceTests `fa7815e`: five epoch recoveries bound by the signature algorithms of
   their new epoch (14.14, invariant 4; WWCP_POI `de772bf`). `verifyEpochRecovery` already refused and counted them so,
   in the same words.
