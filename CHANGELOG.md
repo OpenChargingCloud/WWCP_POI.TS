@@ -161,6 +161,10 @@ different identities.
   `signatureAlgorithms` out. The genesis identified over them as WWCP_POI3 writes them, with `[]`, is taken. The one
   identified over them as given is refused ("The commit identification '…' is not the one of its content, '…'!"). Both
   pass as `92eb108` has them.
+- `poi-histories.json` of WWCPPOIConformanceTests `7e88325`: the first checkpoint of an epoch naming the epoch before
+  with its `@context` (11.3). Identified over it as given, it is refused ("The checkpoint identification '…' is not the
+  one of its content, '…'!"); identified and signed over `{ epoch, checkpointId, eTags }`, it is taken. Both pass as
+  `1c6aaf9` has them.
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,
