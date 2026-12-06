@@ -1,5 +1,6 @@
 import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto';
 
+import { CoseAlgorithms, CoseKey, mldsaSign } from '@vanaheimr/cose';
 import { describe, expect, it } from 'vitest';
 
 import { without } from '../src/json/value.ts';
@@ -13,12 +14,15 @@ import {
     ARCHIVE_SEGMENT_CONTEXT,
     ARCHIVE_SEGMENT_INFO_CONTEXT,
     CHECKPOINT_CONTEXT,
+    CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS,
     CHECKPOINT_EVIDENCE_RECORD_CONTEXT,
     CHECKPOINT_SIGNATURE_CONTEXT,
     COMMIT_CONTEXT,
+    Commit,
     EPOCH_RECOVERY_CONTEXT,
     Decimal,
     EpochProfiles,
+    EpochRecovery,
     History,
     KEY_STATEMENT_CONTEXT,
     KeyStatement,
@@ -77,6 +81,24 @@ function signEd25519(seedHex: string, message: Uint8Array): string {
     const priv = createPrivateKey({ key: pkcs8, format: 'der', type: 'pkcs8' });
     return sign(null, message, priv).toString('base64');
 }
+
+interface MLDSAKey {
+    readonly key:  POIPublicKey;
+    readonly sign: (message: Uint8Array) => string;
+}
+
+/** An ML-DSA-65 key of the given seed byte, valid for signing as a party, and how it signs. */
+function mldsaKey(seedByte: number): MLDSAKey {
+    const seed  = new Uint8Array(32).fill(seedByte);
+    const bytes = CoseKey.fromAkpSeed(CoseAlgorithms.MLDSA65, seed).publicKey().toBytes();
+    return {
+        key:  POIPublicKey.parse({ '@id': createHash('sha256').update(bytes).digest('hex'), key: Buffer.from(bytes).toString('base64'), notAfter: KEY_EXP }),
+        sign: message => Buffer.from(mldsaSign('ML-DSA-65', message, seed)).toString('base64'),
+    };
+}
+
+/** Evidence records naming a post-quantum algorithm, verified by a verifier that accepts Ed25519 explicitly (14.13). */
+const CLASSICAL = { acceptedAlgorithms: [ 'Ed25519' ] } as const;
 
 function shaHex(alg: 'sha256' | 'sha384' | 'sha512', bytes: Uint8Array): string {
     return createHash(alg).update(bytes).digest('hex');
@@ -646,7 +668,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             targetEpoch:         2,
             sequence:            0,
             hashAlgorithm:       'sha512',
-            signatureAlgorithms: [ 'Ed25519' ],
+            signatureAlgorithms: [ 'Ed25519', 'ML-DSA-65' ],
             checkpoints:         [ cp0Json ],
             createdAt:           '2026-08-01T12:10:00.000Z',
         });
@@ -657,6 +679,14 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             algorithm: 'Ed25519',
             keyId,
             value:     signEd25519(seed, checkpointEvidenceSigningBytes(unsigned, role, signer, 'Ed25519', keyId, atIso)),
+        });
+        const signErML = (unsigned: JSONObject, role: string, signer: string, key: MLDSAKey, atIso: string): JSONObject => ({
+            role,
+            signer,
+            signedAt:  atIso,
+            algorithm: 'ML-DSA-65',
+            keyId:     key.key.id,
+            value:     key.sign(checkpointEvidenceSigningBytes(unsigned, role, signer, 'ML-DSA-65', key.key.id, atIso)),
         });
         const er0Json: JSONObject = {
             ...er0Unsigned,
@@ -670,6 +700,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         const verEr0 = verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
             operator: operatorJson,
             policy: {
+                ...CLASSICAL,
                 requireOperatorQuorum: true,
                 witnesses:             [ { witness: 'WITNESS-1', key: wit1Key } ],
                 requiredWitnesses:     1,
@@ -686,7 +717,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             sequence:             1,
             previousRecordDigest: verEr0.recordDigest,
             hashAlgorithm:        'sha512',
-            signatureAlgorithms:  [ 'Ed25519' ],
+            signatureAlgorithms:  [ 'Ed25519', 'ML-DSA-65' ],
             checkpoints:          [ cp0Json ],
             createdAt:            '2026-08-01T12:12:00.000Z',
         });
@@ -702,6 +733,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             operator:       operatorJson,
             previousRecord: er0Json,
             policy: {
+                ...CLASSICAL,
                 requireOperatorQuorum: true,
                 witnesses:             [ { witness: 'WITNESS-1', key: wit1Key } ],
                 requiredWitnesses:     1,
@@ -728,44 +760,45 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         const wit2Forged = forged(signEr(er0Unsigned, SignatureRoles.Witness, 'WITNESS-2', wit2Key.id, WIT_2.seed, '2026-08-01T12:10:00.000Z'));
         expect(verifyCheckpointEvidenceRecord(trustCtx, erWith([ alphaEr, betaEr, wit1Er, wit2Forged ]), [ cp0Json ], {
             operator: operatorJson,
-            policy:   { ...bothWitnesses, requiredWitnesses: 1 },
+            policy:   { ...CLASSICAL, ...bothWitnesses, requiredWitnesses: 1 },
         }).witnessedBy).toEqual([ 'WITNESS-1' ]);
 
         // An invalid signature of a known operator key counts for no holder: the quorum is missed, nothing thrown before.
         expect(() => verifyCheckpointEvidenceRecord(trustCtx, erWith([ alphaEr, forged(betaEr), wit1Er ]), [ cp0Json ], {
             operator: operatorJson,
+            policy:   CLASSICAL,
         })).toThrow('Checkpoint evidence record carries 1 RNO holder signature(s), requiring 2!');
 
         // A signature made before the record was created counts for nothing.
         const wit1Early = signEr(er0Unsigned, SignatureRoles.Witness, 'WITNESS-1', wit1Key.id, WIT_1.seed, '2026-08-01T12:09:59.999Z');
         expect(() => verifyCheckpointEvidenceRecord(trustCtx, erWith([ alphaEr, betaEr, wit1Early ]), [ cp0Json ], {
             operator: operatorJson,
-            policy:   { ...bothWitnesses, requiredWitnesses: 1 },
+            policy:   { ...CLASSICAL, ...bothWitnesses, requiredWitnesses: 1 },
         })).toThrow('Checkpoint evidence record is witnessed by 0 trusted witness(es), requiring 1!');
 
         // Revoked keys: a witness key, and the identity key that certified the signing key of Alpha.
         expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
             operator: operatorJson,
-            policy:   { ...bothWitnesses, requiredWitnesses: 1, revocations: [ { keyId: wit1Key.id, invalidFrom: '2026-08-01T12:10:00.000Z' } ] },
+            policy:   { ...CLASSICAL, ...bothWitnesses, requiredWitnesses: 1, revocations: [ { keyId: wit1Key.id, invalidFrom: '2026-08-01T12:10:00.000Z' } ] },
         })).toThrow('Checkpoint evidence record is witnessed by 0 trusted witness(es), requiring 1!');
         expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
             operator: operatorJson,
-            policy:   { revocations: [ { keyId: alphaId.id, invalidFrom: '2026-08-01T12:00:00.000Z' } ] },
+            policy:   { ...CLASSICAL, revocations: [ { keyId: alphaId.id, invalidFrom: '2026-08-01T12:00:00.000Z' } ] },
         })).toThrow('Checkpoint evidence record carries 1 RNO holder signature(s), requiring 2!');
         // Revoked only after it signed: it still counts.
         expect(verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
             operator: operatorJson,
-            policy:   { revocations: [ { keyId: alphaId.id, invalidFrom: '2026-08-01T12:10:00.001Z' } ] },
+            policy:   { ...CLASSICAL, revocations: [ { keyId: alphaId.id, invalidFrom: '2026-08-01T12:10:00.001Z' } ] },
         }).signedByHolders).toHaveLength(2);
 
         // Without the quorum of the operator required, its holders still count: Alpha alone suffices for a record.
         expect(verifyCheckpointEvidenceRecord(trustCtx, erWith([ alphaEr ]), [ cp0Json ], {
             operator: operatorJson,
-            policy:   { requireOperatorQuorum: false },
+            policy:   { ...CLASSICAL, requireOperatorQuorum: false },
         }).signedByHolders).toEqual([ 'Alpha' ]);
 
         // Without the operator, no holder is found: the quorum is missed.
-        expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ]))
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], { policy: CLASSICAL }))
             .toThrow('Checkpoint evidence record carries 0 RNO holder signature(s), requiring 2!');
 
         // A renewal moving from sha384 to sha512 names the record before by its sha512 digest.
@@ -775,7 +808,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             targetEpoch:         2,
             sequence:            0,
             hashAlgorithm:       'sha384',
-            signatureAlgorithms: [ 'Ed25519' ],
+            signatureAlgorithms: [ 'Ed25519', 'ML-DSA-65' ],
             checkpoints:         [ cp0Json ],
             createdAt:           '2026-08-01T12:10:00.000Z',
         });
@@ -793,7 +826,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             sequence:             1,
             previousRecordDigest: shaHex('sha512', canonicalJSONBytes(er384Unsigned)),
             hashAlgorithm:        'sha512',
-            signatureAlgorithms:  [ 'Ed25519' ],
+            signatureAlgorithms:  [ 'Ed25519', 'ML-DSA-65' ],
             checkpoints:          [ cp0Json ],
             createdAt:            '2026-08-01T12:12:00.000Z',
         });
@@ -807,7 +840,45 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         expect(verifyCheckpointEvidenceRecord(trustCtx, er512Json, [ cp0Json ], {
             operator:       operatorJson,
             previousRecord: er384Json,
+            policy:         CLASSICAL,
         }).record.sequence).toBe(1);
+
+        // As WWCP_POI3 183f5f3 verifies an evidence record (14.13): its signatureAlgorithms name a post-quantum algorithm ...
+        const edOnly = buildCheckpointEvidenceContent({
+            roamingNetworkId:    'rn1',
+            sourceEpoch:         1,
+            targetEpoch:         2,
+            sequence:            0,
+            hashAlgorithm:       'sha512',
+            signatureAlgorithms: [ 'Ed25519' ],
+            checkpoints:         [ cp0Json ],
+            createdAt:           '2026-08-01T12:10:00.000Z',
+        });
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, { ...edOnly, signatures: [ signEr(edOnly, SignatureRoles.Witness, 'WITNESS-1', wit1Key.id, WIT_1.seed, '2026-08-01T12:10:00.000Z') ] }, [ cp0Json ], { policy: CLASSICAL }))
+            .toThrow('Checkpoint evidence record signatureAlgorithms must name a post-quantum algorithm (ML-DSA-44, ML-DSA-44-Ed25519, ML-DSA-65, ML-DSA-87)!');
+
+        // ... the verifier refuses a record naming none of the algorithms it accepts, listed in their ordinal order ...
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], { operator: operatorJson, policy: { acceptedAlgorithms: [ 'ML-DSA-87', 'ES256' ] } }))
+            .toThrow('Checkpoint evidence record accepts none of the signature algorithms of the verifier (ES256, ML-DSA-87)!');
+
+        // ... and counts only signatures of the algorithms it accepts, by default ML-DSA-65 and ML-DSA-87: the Ed25519 quorum
+        // of the operator and its Ed25519 witness are passed over.
+        expect(CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS).toEqual([ 'ML-DSA-65', 'ML-DSA-87' ]);
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], { operator: operatorJson }))
+            .toThrow('Checkpoint evidence record carries 0 RNO holder signature(s), requiring 2!');
+        expect(() => verifyCheckpointEvidenceRecord(trustCtx, er0Json, [ cp0Json ], {
+            operator: operatorJson,
+            policy:   { requireOperatorQuorum: false, witnesses: [ { witness: 'WITNESS-1', key: wit1Key } ], requiredWitnesses: 1 },
+        })).toThrow('Checkpoint evidence record is witnessed by 0 trusted witness(es), requiring 1!');
+
+        // A witness signing with ML-DSA-65 counts by default, besides the Ed25519 signatures it passes over (hybrid).
+        const pqWitness = mldsaKey(0x2b);
+        const hybrid    = { ...er0Unsigned, signatures: [ ...(er0Json['signatures'] as JSONObject[]),
+                                                          signErML(er0Unsigned, SignatureRoles.Witness, 'WITNESS-PQ', pqWitness, '2026-08-01T12:10:00.000Z') ] };
+        expect(verifyCheckpointEvidenceRecord(trustCtx, hybrid, [ cp0Json ], {
+            operator: operatorJson,
+            policy:   { requireOperatorQuorum: false, witnesses: [ { witness: 'WITNESS-1', key: wit1Key }, { witness: 'WITNESS-PQ', key: pqWitness.key } ], requiredWitnesses: 1 },
+        })).toMatchObject({ signedByHolders: [], witnessedBy: [ 'WITNESS-PQ' ] });
 
         // 3. Emergency EpochRecovery when Beta loses its HSM identity key!
         const gammaId  = POIPublicKey.parse({ '@id': GAMMA_ID1.id, key: GAMMA_ID1.cose, holder: 'Gamma', notAfter: KEY_EXP });
@@ -869,53 +940,73 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         const recGenJson = { '@id': recGenId, ...recGenUnsigned };
         if (recNet.operator === undefined)
             throw new Error('Missing operator');
+        const newOperatorAsHeld = recNet.operator.json;
 
-        const recContent: JSONObject = {
-            '@context':       EPOCH_RECOVERY_CONTEXT,
-            roamingNetworkId: 'rn1',
-            abandonedEpoch:   1,
-            newEpoch:         { epoch: 2, profiles: ep2Profiles.toJSON() },
-            anchorCheckpoint: {
-                checkpointId: cp0Id,
-                sequence:     0,
-                commitId:     c1Id,
-                revision:     1,
-                eTags:        etags1,
-            },
-            newAnchor:        without(newAnchor.toJSON(), '@context'),
-            recoveryGenesis:  recGenJson,
-            newOperator:      recNet.operator.json,
-            reason:           'Emergency recovery after loss of Beta HSM key',
-            signedAt:         '2026-08-01T12:14:00.000Z',
-            validUntil:       '2026-08-08T12:14:00.000Z',
+        // The genesis of the new epoch signed by holders of newAnchor with the signing keys newOperator certifies (14.14, invariant 3).
+        const genesisSignedBy = (signers: readonly { readonly key: POIPublicKey; readonly seed: string }[], value?: string): JSONObject => {
+            const unsigned = signers.map(s => ({ role: SignatureRoles.RoamingNetworkOperator, signer: 'rn1-RNO', signedAt: '2026-08-01T12:14:00.000Z', algorithm: 'Ed25519', keyId: s.key.id }));
+            const genesis  = Commit.parse({ ...recGenJson, signatures: unsigned.map(signature => ({ ...signature, value: 'AA==' })) });
+            return {
+                ...recGenJson,
+                signatures: genesis.signatures.map((signature, index) => ({
+                    ...unsigned[index],
+                    value: value ?? signEd25519(signers[index]?.seed ?? '', genesis.signingBytes(signature)),
+                })),
+            };
         };
+        const ALPHA_AND_GAMMA = [ { key: alphaSg, seed: ALPHA_SIG.seed }, { key: gammaSg, seed: GAMMA_SIG.seed } ];
 
-        const recFull: JSONObject = {
-            ...recContent,
-            survivingHolderSignatures: [
-                {
-                    algorithm: 'Ed25519',
-                    keyId:     alphaId.id,
-                    value:     signEd25519(ALPHA_ID1.seed, epochRecoverySurvivingHolderSigningBytes(recContent, 'Ed25519', alphaId.id)),
+        // An epoch recovery of the given genesis, signed by the surviving holder Alpha and both witnesses.
+        const recoveryOf = (recoveryGenesis: JSONObject): { readonly content: JSONObject; readonly full: JSONObject } => {
+            const recContent: JSONObject = {
+                '@context':       EPOCH_RECOVERY_CONTEXT,
+                roamingNetworkId: 'rn1',
+                abandonedEpoch:   1,
+                newEpoch:         { epoch: 2, profiles: ep2Profiles.toJSON() },
+                anchorCheckpoint: {
+                    checkpointId: cp0Id,
+                    sequence:     0,
+                    commitId:     c1Id,
+                    revision:     1,
+                    eTags:        etags1,
                 },
-            ],
-            witnessSignatures: [
-                {
-                    witness:   'WITNESS-1',
-                    algorithm: 'Ed25519',
-                    keyId:     wit1Key.id,
-                    signedAt:  '2026-08-01T12:14:00.000Z',
-                    value:     signEd25519(WIT_1.seed, epochRecoveryWitnessSigningBytes(recContent, 'WITNESS-1', 'Ed25519', wit1Key.id, '2026-08-01T12:14:00.000Z')),
-                },
-                {
-                    witness:   'WITNESS-2',
-                    algorithm: 'Ed25519',
-                    keyId:     wit2Key.id,
-                    signedAt:  '2026-08-01T12:14:00.000Z',
-                    value:     signEd25519(WIT_2.seed, epochRecoveryWitnessSigningBytes(recContent, 'WITNESS-2', 'Ed25519', wit2Key.id, '2026-08-01T12:14:00.000Z')),
-                },
-            ],
+                newAnchor:        without(newAnchor.toJSON(), '@context'),
+                recoveryGenesis,
+                newOperator:      newOperatorAsHeld,
+                reason:           'Emergency recovery after loss of Beta HSM key',
+                signedAt:         '2026-08-01T12:14:00.000Z',
+                validUntil:       '2026-08-08T12:14:00.000Z',
+            };
+
+            const recFull: JSONObject = {
+                ...recContent,
+                survivingHolderSignatures: [
+                    {
+                        algorithm: 'Ed25519',
+                        keyId:     alphaId.id,
+                        value:     signEd25519(ALPHA_ID1.seed, epochRecoverySurvivingHolderSigningBytes(recContent, 'Ed25519', alphaId.id)),
+                    },
+                ],
+                witnessSignatures: [
+                    {
+                        witness:   'WITNESS-1',
+                        algorithm: 'Ed25519',
+                        keyId:     wit1Key.id,
+                        signedAt:  '2026-08-01T12:14:00.000Z',
+                        value:     signEd25519(WIT_1.seed, epochRecoveryWitnessSigningBytes(recContent, 'WITNESS-1', 'Ed25519', wit1Key.id, '2026-08-01T12:14:00.000Z')),
+                    },
+                    {
+                        witness:   'WITNESS-2',
+                        algorithm: 'Ed25519',
+                        keyId:     wit2Key.id,
+                        signedAt:  '2026-08-01T12:14:00.000Z',
+                        value:     signEd25519(WIT_2.seed, epochRecoveryWitnessSigningBytes(recContent, 'WITNESS-2', 'Ed25519', wit2Key.id, '2026-08-01T12:14:00.000Z')),
+                    },
+                ],
+            };
+            return { content: recContent, full: recFull };
         };
+        const { content: recContent, full: recFull } = recoveryOf(genesisSignedBy(ALPHA_AND_GAMMA));
 
         const verifiedRec = verifyEpochRecovery(oldAnchor, recFull, cp0Json, {
             witnesses: [
@@ -976,6 +1067,53 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             anchorVersion:   net1,
             recoveryVersion: recNet,
         })).toThrow('Epoch recovery carries 1 trusted witness organization(s), requiring 2!');
+
+        // As WWCP_POI3 bee7578 verifies an epoch recovery (14.14, invariants 2 and 3), in its words.
+        const policy = {
+            witnesses: [
+                { witness: 'WITNESS-1', key: wit1Key, organization: 'PTB Metrology' },
+                { witness: 'WITNESS-2', key: wit2Key, organization: 'ADAC Consumer' },
+            ],
+            oldIdentityKeys:           orderedIds,
+            requiredAnchorWitnesses:   2,
+            requiredRecoveryWitnesses: 2,
+            requiredSurvivingHolders:  1,
+            at:                        '2026-08-01T12:15:00.000Z',
+        };
+        const versions = { anchorVersion: net1, recoveryVersion: recNet };
+        const verifying = (recovery: JSONObject, anchorCheckpoint: JSONObject = cp0Json) => (): unknown =>
+            verifyEpochRecovery(oldAnchor, recovery, anchorCheckpoint, policy, versions);
+
+        // Both versions are required, so that the recovery is checked to change the operator only.
+        expect(() => verifyEpochRecovery(oldAnchor, recFull, cp0Json, policy)).toThrow('Epoch recovery requires both anchorVersion and recoveryVersion!');
+        expect(() => verifyEpochRecovery(oldAnchor, recFull, cp0Json, policy, { anchorVersion: net1 })).toThrow('Epoch recovery requires both anchorVersion and recoveryVersion!');
+
+        // Witnesses alone make no anchor: the anchor checkpoint carries the quorum of the operator before the loss.
+        const cp0Without = (keyIds: readonly string[]): JSONObject =>
+            ({ ...cp0Json, signatures: (cp0Json['signatures'] as JSONObject[]).filter(signature => !keyIds.includes(signature['keyId'] as string)) });
+        expect(verifying(recFull, cp0Without([ alphaSg.id, betaSg.id ])))
+            .toThrow('Anchor checkpoint carries roamingNetworkOperator signatures of 0 holder(s) of the pre-loss trust anchor, requiring 2!');
+        expect(verifying(recFull, cp0Without([ betaSg.id ])))
+            .toThrow('Anchor checkpoint carries roamingNetworkOperator signatures of 1 holder(s) of the pre-loss trust anchor, requiring 2!');
+
+        // The genesis carries the quorum of newAnchor: its holders confirm the content the new epoch starts with.
+        expect(verifying(recoveryOf(recGenJson).full))
+            .toThrow('Recovery genesis carries roamingNetworkOperator signatures of 0 holder(s) of newAnchor, requiring 2!');
+        expect(verifying(recoveryOf(genesisSignedBy([ { key: alphaSg, seed: ALPHA_SIG.seed } ])).full))
+            .toThrow('Recovery genesis carries roamingNetworkOperator signatures of 1 holder(s) of newAnchor, requiring 2!');
+
+        // Every roamingNetworkOperator signature of the genesis must count: one by a key newOperator does not certify, or
+        // one that does not verify, refuses the recovery.
+        expect(verifying(recoveryOf(genesisSignedBy([ ...ALPHA_AND_GAMMA, { key: betaSg, seed: BETA_SIG.seed } ])).full))
+            .toThrow(`Invalid roamingNetworkOperator signature of the recovery genesis by '${betaSg.id}': its key '${betaSg.id}' is not certified by the operator!`);
+        expect(verifying(recoveryOf(genesisSignedBy(ALPHA_AND_GAMMA, signEd25519(ALPHA_SIG.seed, new TextEncoder().encode('another input')))).full))
+            .toThrow(`Invalid roamingNetworkOperator signature of the recovery genesis by '${alphaSg.id}': it does not verify!`);
+
+        // As WWCP_POI3 943a2ba reads it (14.14, invariant 1): newOperator signs in the algorithms of the new epoch.
+        const pqProfiles = EpochProfiles.parse({ ...ep2Profiles.toJSON(), signatureAlgorithms: [ 'ML-DSA-65' ] });
+        const pqGenesis  = Commit.genesisOf('rn1', recGenEtags, { number: 2, profiles: pqProfiles });
+        expect(() => EpochRecovery.parse({ ...recFull, newEpoch: { epoch: 2, profiles: pqProfiles.toJSON() }, recoveryGenesis: pqGenesis.json }))
+            .toThrow("Epoch recovery newOperator keyStatement signature algorithm 'Ed25519' is not permitted by newEpoch!");
 
     });
 

@@ -150,7 +150,8 @@ export { MAX_TRUST_LIST_SEQUENCE, MAX_TRUST_LIST_SIZE, TRUST_LIST_CONTEXT, TRUST
 export { verifyAbsenceProof, verifyAbsenceProofAgainstETag,
          type AbsencePathStep, type AbsenceProofForm, type AbsenceProofQuery, type ProvenAncestorAbsence, type TargetAbsenceResolution, type VerifiedAbsenceProof } from './verifier/absenceProof.ts';
 export { redactArchiveSegment, verifyArchiveSegment, type ArchiveRedactionTarget, type VerifiedArchiveSegment } from './verifier/archiveRedaction.ts';
-export { CHECKPOINT_EVIDENCE_RECORD_CONTEXT, CHECKPOINT_EVIDENCE_RECORD_SIGNATURE_CONTEXT, CheckpointEvidenceRecord, verifyCheckpointEvidenceRecord,
+export { CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS, CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS, CHECKPOINT_EVIDENCE_RECORD_CONTEXT,
+         CHECKPOINT_EVIDENCE_RECORD_SIGNATURE_CONTEXT, CheckpointEvidenceRecord, verifyCheckpointEvidenceRecord,
          type CheckpointEvidenceEntry, type CheckpointEvidencePolicy, type CheckpointEvidenceSignature, type EvidenceHashAlgorithm, type VerifiedCheckpointEvidenceRecord } from './verifier/checkpointEvidenceRecord.ts';
 export { EPOCH_RECOVERY_CONTEXT, EpochRecovery, verifyEpochRecovery,
          type EpochRecoveryAnchorRef, type EpochRecoveryPolicy, type RecoveryTrustedWitness, type RecoveryWitnessSignature, type SurvivingHolderSignature,

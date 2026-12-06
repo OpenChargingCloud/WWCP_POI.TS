@@ -66,7 +66,22 @@ export interface CheckpointEvidencePolicy {
     readonly at?:                    number | Date | string;
     /** Keys compromised from `invalidFrom` on: a signature by one, or certified by one, signed then or later counts for nothing. */
     readonly revocations?:           readonly { readonly keyId: string; readonly invalidFrom: number | Date | string }[];
+    /**
+     * The signature algorithms the verifier counts signatures of, besides the record naming them:
+     * `CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS` unless given. A verifier may accept classical algorithms explicitly,
+     * as long as they are not weak; the record then proves no more than they do (14.13).
+     */
+    readonly acceptedAlgorithms?:    readonly string[];
 }
+
+/**
+ * The signature algorithms a verifier counts signatures of on a checkpoint evidence record unless told otherwise:
+ * post-quantum ones only, as a record outlives the classical algorithms it was made against (14.13).
+ */
+export const CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS: readonly string[] = [ 'ML-DSA-65', 'ML-DSA-87' ];
+
+/** The post-quantum signature algorithms, one of which the `signatureAlgorithms` of every evidence record name (14.13). */
+export const CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS: readonly string[] = [ 'ML-DSA-44', 'ML-DSA-44-Ed25519', 'ML-DSA-65', 'ML-DSA-87' ];
 
 export interface VerifiedCheckpointEvidenceRecord {
     readonly record:                CheckpointEvidenceRecord;
@@ -255,6 +270,9 @@ export class CheckpointEvidenceRecord {
             sigAlgs.push(item);
         }
 
+        if (!sigAlgs.some(algorithm => CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS.includes(algorithm)))
+            throw new POIError(`Checkpoint evidence record signatureAlgorithms must name a post-quantum algorithm (${CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS.join(', ')})!`);
+
         const cpArr = requireArray(get(json, 'checkpoints'), 'checkpoints');
         if (cpArr.length < 1 || cpArr.length > 1024)
             throw new POIError('Checkpoint evidence record checkpoints must hold 1 to 1024 entries!');
@@ -384,6 +402,12 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
     if (evaluatedAt !== undefined && record.createdAt > evaluatedAt)
         throw new POIError('Checkpoint evidence record createdAt is in the future!');
 
+    // Which algorithms count is the verifier's choice, not the record's (14.13).
+    const accepted = policy.acceptedAlgorithms ?? CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS;
+
+    if (!record.signatureAlgorithms.some(algorithm => accepted.includes(algorithm)))
+        throw new POIError(`Checkpoint evidence record accepts none of the signature algorithms of the verifier (${[ ...accepted ].sort(ordinal).join(', ')})!`);
+
     if (record.sequence > 0) {
         if (options.previousRecord === undefined)
             throw new POIError('Renewal evidence record (sequence >= 1) requires the previous evidence record!');
@@ -451,11 +475,13 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
         }
     };
 
-    // Every signature that does not count is passed over without spoiling a valid quorum (14.13, 10.2): one signed before
-    // the record was created or after it is evaluated, by a revoked key, by an unknown one, or one that does not verify.
+    // Every signature that does not count is passed over without spoiling a valid quorum (14.13, 10.2): one in an algorithm
+    // the verifier does not accept, one signed before the record was created or after it is evaluated, by a revoked key,
+    // by an unknown one, or one that does not verify.
     for (const sig of record.signatures) {
 
-        if (sig.signedAt < record.createdAt                            ||
+        if (!accepted.includes(sig.algorithm)                          ||
+            sig.signedAt < record.createdAt                            ||
             (evaluatedAt !== undefined && sig.signedAt > evaluatedAt) ||
             isRevoked(sig.keyId, sig.signedAt))
             continue;

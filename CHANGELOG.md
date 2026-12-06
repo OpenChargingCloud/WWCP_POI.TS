@@ -165,6 +165,46 @@ different identities.
   with its `@context` (11.3). Identified over it as given, it is refused ("The checkpoint identification '…' is not the
   one of its content, '…'!"); identified and signed over `{ epoch, checkpointId, eTags }`, it is taken. Both pass as
   `1c6aaf9` has them.
+- **Breaking:** an epoch recovery needs the quorum of the operator at its anchor and at its genesis (14.14, invariants
+  2 and 3), as WWCP_POI `bee7578` has it. Before, two witnesses alone could choose the anchor, the content the new
+  epoch starts with and its holders, where no holder survived. `verifyEpochRecovery` now asks:
+  - `anchorVersion` and `recoveryVersion`, both: "Epoch recovery requires both anchorVersion and recoveryVersion!". So
+    the check that only the operator changed always runs, and `contentPreserved` is always `true`.
+  - `roamingNetworkOperator` signatures of at least `minConsensus` holders of the pre-loss trust anchor on the anchor
+    checkpoint, by signing keys `anchorVersion` certifies for their identity keys, valid at their `signedAt`, for
+    signing as a party, besides the witness signatures. A signature that does not count is passed over: "Anchor
+    checkpoint carries roamingNetworkOperator signatures of N holder(s) of the pre-loss trust anchor, requiring M!".
+  - such signatures of at least `newAnchor.minConsensus` holders of `newAnchor` on the recovery genesis, by signing keys
+    `newOperator` certifies, in algorithms `newEpoch` accepts: "Recovery genesis carries roamingNetworkOperator
+    signatures of N holder(s) of newAnchor, requiring M!". Here every such signature must count, or the recovery is
+    refused: "Invalid roamingNetworkOperator signature of the recovery genesis by '…': …!".
+
+  The messages "anchorVersion does not match anchorCheckpoint ETags!" and "recoveryVersion does not match
+  recoveryGenesis ETags!" are now those of WWCP_POI3.
+- **Breaking:** `EpochRecovery.parse` refuses a `newOperator` whose `keyStatement` or `signingKeyCertificates` are signed
+  in an algorithm `newEpoch` does not accept (14.14, invariant 1), as WWCP_POI `943a2ba` has it: "Epoch recovery
+  newOperator keyStatement signature algorithm '…' is not permitted by newEpoch!" and "Epoch recovery newOperator
+  certificate of the signing key '…' algorithm '…' is not permitted by newEpoch!".
+- **Breaking:** a checkpoint evidence record counts only signatures in algorithms the verifier accepts (14.13), as
+  WWCP_POI `183f5f3` has it. A record outlives the classical algorithms it was made against, and once they are broken
+  anybody could make a classical signature.
+  - Its `signatureAlgorithms` name a post-quantum algorithm, or it is refused: "Checkpoint evidence record
+    signatureAlgorithms must name a post-quantum algorithm (ML-DSA-44, ML-DSA-44-Ed25519, ML-DSA-65, ML-DSA-87)!".
+  - `CheckpointEvidencePolicy.acceptedAlgorithms` names the algorithms the verifier counts, by default
+    `CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS`, ML-DSA-65 and ML-DSA-87. For the quorum of the operator and for
+    witnesses alike, a signature in another algorithm is passed over. A record naming none of them is refused:
+    "Checkpoint evidence record accepts none of the signature algorithms of the verifier (…)!".
+  - A verifier may accept classical algorithms explicitly; the record then proves no more than they do.
+  - `CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS` is new.
+
+  `tests/lifecycle.test.ts` checks all three rules. Its evidence records name ML-DSA-65 and are verified accepting
+  Ed25519 explicitly, besides a witness signing with ML-DSA-65. Its recovery genesis is signed by Alpha and Gamma.
+- `poi-lifecycle.json` of WWCPPOIConformanceTests `04acfc2`, made under these three rules: evidence records signed in
+  ML-DSA-65 and ML-DSA-87, recoveries whose genesis Alpha and Gamma sign. Six new evidence vectors check the accepted
+  algorithms, explicitly classical ones included. Ten new recovery vectors check the missing versions, the
+  algorithms of `newOperator` and the quorums at the anchor and the genesis. `lifecycle-recovery-lightweight-without-versions`
+  is retired. Every refusal passes in the words of WWCP_POI3; the harness gives the `acceptedAlgorithms` of a case to
+  the policy.
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,

@@ -23,7 +23,7 @@ import { hash }                                           from '../crypto/hash.t
 import { verifySignature }                                from '../crypto/signature.ts';
 import { parseETags, sameETags, type ETag }               from '../etags.ts';
 import { KeyUsages, type POIPublicKey }                   from '../keys.ts';
-import { Commit, SignatureRoles }                         from '../history/commit.ts';
+import { Commit, SignatureRoles, type RoleSignature }     from '../history/commit.ts';
 import { Checkpoint }                                     from '../history/checkpoint.ts';
 import { parseEpoch, sameEpoch, type Epoch }              from '../history/epoch.ts';
 import { RoamingNetwork, RoamingNetworkOperator }         from '../network/roamingNetwork.ts';
@@ -256,6 +256,16 @@ export class EpochRecovery {
             at:                    signedAt,
         });
 
+        // newOperator is the operator of the recovery genesis, so as with every version a commit of newEpoch carries, its
+        // keyStatement and the certificates of its signing keys are signed in algorithms newEpoch accepts (14.14, invariant 1).
+        for (const signature of parsedOp.keyStatement.signatures)
+            if (!newEpoch.profiles.allowsSignatureAlgorithm(signature.algorithm))
+                throw new POIError(`Epoch recovery newOperator keyStatement signature algorithm '${signature.algorithm}' is not permitted by newEpoch!`);
+
+        for (const certificate of parsedOp.signingKeyCertificates)
+            if (!newEpoch.profiles.allowsSignatureAlgorithm(certificate.algorithm))
+                throw new POIError(`Epoch recovery newOperator certificate of the signing key '${certificate.signingKey.id}' algorithm '${certificate.algorithm}' is not permitted by newEpoch!`);
+
         const reason = requireString(json, 'reason');
         if (!isValidPublicationId(reason, 1024))
             throw new POIError('Epoch recovery reason must be a non-empty trimmed string!');
@@ -317,6 +327,92 @@ export class EpochRecovery {
         );
 
     }
+
+}
+
+
+/** Whether the given check passes, rather than throws. */
+function verifies(check: () => void): boolean {
+    try {
+        check();
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+
+/**
+ * The holders of the given trust anchor whose `roamingNetworkOperator` signatures among the given ones count, as
+ * `OperatorHoldersSigning` of WWCP_POI3 finds them: by a signing key the given operator certifies for an identity key the
+ * anchor names, valid at its `signedAt`, for signing as a party, verifying, each holder once. Strict where the algorithms
+ * allowed are given: then every `roamingNetworkOperator` signature must count, and the first one that does not refuses
+ * the recovery, in the words of WWCP_POI3.
+ */
+function operatorHoldersSigning(operator:   RoamingNetworkOperator | undefined,
+                                anchor:     TrustAnchor,
+                                signatures: readonly RoleSignature[],
+                                verified:   (signature: RoleSignature, key: POIPublicKey) => boolean,
+                                allowed?:   (algorithm: string) => boolean): Set<number> {
+
+    const holderOfKey = new Map<string, number>();
+    anchor.holders.forEach((keyIds, index) => { for (const keyId of keyIds) holderOfKey.set(keyId, index); });
+
+    const trustedKeyIds = new Set(anchor.keys);
+    const holders       = new Set<number>();
+
+    for (const signature of signatures) {
+
+        if (signature.role !== SignatureRoles.RoamingNetworkOperator)
+            continue;
+
+        let why: string | undefined;
+
+        const certificate = operator?.signingKeyCertificates.find(candidate => candidate.signingKey.id === signature.keyId);
+
+        if (operator === undefined || certificate === undefined)
+            why = `its key '${signature.keyId}' is not certified by the operator`;
+
+        else {
+
+            let identityKey:      POIPublicKey | undefined;
+            let certificateError: string = '';
+
+            try {
+                identityKey = certificate.verify(operator.identityKeys, trustedKeyIds);
+            }
+            catch (e) {
+                certificateError = e instanceof Error ? e.message : String(e);
+            }
+
+            const holder = identityKey === undefined ? undefined : holderOfKey.get(identityKey.id);
+
+            if (identityKey === undefined)
+                why = certificateError;
+
+            else if (holder === undefined)
+                why = `the identity key '${identityKey.id}' is not one of the trust anchor`;
+
+            else if (!certificate.signingKey.maySign(KeyUsages.Party) || !certificate.signingKey.isValidAt(signature.signedAt))
+                why = `its key '${signature.keyId}' is not valid at its signedAt or not for signing as a party`;
+
+            else if (allowed !== undefined && !allowed(signature.algorithm))
+                why = `its algorithm '${signature.algorithm}' is not permitted by newEpoch`;
+
+            else if (!verified(signature, certificate.signingKey))
+                why = 'it does not verify';
+
+            else
+                holders.add(holder);
+
+        }
+
+        if (why !== undefined && allowed !== undefined)
+            throw new POIError(`Invalid roamingNetworkOperator signature of the recovery genesis by '${signature.keyId}': ${why}!`);
+
+    }
+
+    return holders;
 
 }
 
@@ -389,31 +485,47 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
     if (anchorWitOrgs.size < reqAnchorWit)
         throw new POIError(`Anchor checkpoint carries ${String(anchorWitOrgs.size)} trusted witness organization(s), requiring ${String(reqAnchorWit)}!`);
 
-    let contentPreserved = false;
-    if ((options.anchorVersion !== undefined) !== (options.recoveryVersion !== undefined))
-        throw new POIError('AnchorVersion and RecoveryVersion must either both be supplied or both omitted!');
+    // The pre-loss version of the anchor checkpoint and the version of the recovery genesis, both required: the recovery
+    // changes the operator only (14.14, point 3).
+    if (options.anchorVersion === undefined || options.recoveryVersion === undefined)
+        throw new POIError('Epoch recovery requires both anchorVersion and recoveryVersion!');
 
-    if (options.anchorVersion !== undefined && options.recoveryVersion !== undefined) {
-        const parsedAnchorRn   = options.anchorVersion   instanceof RoamingNetwork ? options.anchorVersion   : RoamingNetwork.parse(options.anchorVersion);
-        const parsedRecoveryRn = options.recoveryVersion instanceof RoamingNetwork ? options.recoveryVersion : RoamingNetwork.parse(options.recoveryVersion);
+    const anchorVersion   = options.anchorVersion   instanceof RoamingNetwork ? options.anchorVersion   : RoamingNetwork.parse(options.anchorVersion);
+    const recoveryVersion = options.recoveryVersion instanceof RoamingNetwork ? options.recoveryVersion : RoamingNetwork.parse(options.recoveryVersion);
 
-        if (!parsedAnchorRn.matchesCommitETags(anchorCp.eTags))
-            throw new POIError('AnchorVersion does not match anchorCheckpoint ETags!');
+    if (!anchorVersion.matchesCommitETags(anchorCp.eTags))
+        throw new POIError('anchorVersion does not match anchorCheckpoint ETags!');
 
-        if (!parsedRecoveryRn.matchesCommitETags(recovery.recoveryGenesis.eTags))
-            throw new POIError('RecoveryVersion does not match recoveryGenesis ETags!');
+    if (!recoveryVersion.matchesCommitETags(recovery.recoveryGenesis.eTags))
+        throw new POIError('recoveryVersion does not match recoveryGenesis ETags!');
 
-        if (parsedRecoveryRn.operator === undefined ||
-            canonicalJSON(parsedRecoveryRn.operator.json) !== canonicalJSON(recovery.newOperator))
-            throw new POIError('RecoveryVersion operator does not match epoch recovery newOperator!');
+    if (recoveryVersion.operator === undefined ||
+        canonicalJSON(recoveryVersion.operator.json) !== canonicalJSON(recovery.newOperator))
+        throw new POIError('RecoveryVersion operator does not match epoch recovery newOperator!');
 
-        const strippedAnchor   = stripOperatorAndMeta(parsedAnchorRn.content);
-        const strippedRecovery = stripOperatorAndMeta(parsedRecoveryRn.content);
-        if (canonicalJSON(strippedAnchor) !== canonicalJSON(strippedRecovery))
-            throw new POIError('RecoveryVersion alters non-operator network infrastructure relative to AnchorVersion!');
+    const strippedAnchor   = stripOperatorAndMeta(anchorVersion.content);
+    const strippedRecovery = stripOperatorAndMeta(recoveryVersion.content);
+    if (canonicalJSON(strippedAnchor) !== canonicalJSON(strippedRecovery))
+        throw new POIError('RecoveryVersion alters non-operator network infrastructure relative to AnchorVersion!');
 
-        contentPreserved = true;
-    }
+    const contentPreserved = true;
+
+    // The anchor checkpoint carries the quorum of the operator of the pre-loss trust anchor: the operator carried it
+    // before the loss, independent witnesses confirmed it (14.14, invariant 2). Witnesses alone make no anchor.
+    const anchorHolders = operatorHoldersSigning(anchorVersion.operator, oldAnchor, anchorCp.signatures,
+                                                 (signature, key) => verifies(() => { anchorCp.verifySignature(signature, key); }));
+
+    if (anchorHolders.size < oldAnchor.minConsensus)
+        throw new POIError(`Anchor checkpoint carries roamingNetworkOperator signatures of ${String(anchorHolders.size)} holder(s) of the pre-loss trust anchor, requiring ${String(oldAnchor.minConsensus)}!`);
+
+    // The recovery genesis carries the quorum of newAnchor: its holders confirm the content the new epoch starts with, not
+    // only their keys; every roamingNetworkOperator signature of it counts, in an algorithm newEpoch accepts (invariant 3).
+    const genesisHolders = operatorHoldersSigning(recoveryVersion.operator, recovery.newAnchor, recovery.recoveryGenesis.signatures,
+                                                  (signature, key) => verifies(() => { recovery.recoveryGenesis.verifySignature(signature, key); }),
+                                                  algorithm => recovery.newEpoch.profiles.allowsSignatureAlgorithm(algorithm));
+
+    if (genesisHolders.size < recovery.newAnchor.minConsensus)
+        throw new POIError(`Recovery genesis carries roamingNetworkOperator signatures of ${String(genesisHolders.size)} holder(s) of newAnchor, requiring ${String(recovery.newAnchor.minConsensus)}!`);
 
     const oldHolderOfKey = new Map<string, number>();
     for (let hIdx = 0; hIdx < oldAnchor.holders.length; hIdx++) {

@@ -1789,6 +1789,7 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
                 requiredWitnesses:     c.requiredWitnesses ?? 0,
                 ...(c.at === undefined ? {} : { at: c.at }),
                 ...(c.revocations === undefined ? {} : { revocations: c.revocations }),
+                ...(c.acceptedAlgorithms === undefined ? {} : { acceptedAlgorithms: c.acceptedAlgorithms }),
             },
         });
 
