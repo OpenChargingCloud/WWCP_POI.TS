@@ -107,6 +107,18 @@ different identities.
   - `poi-histories.json` has a new head selection, `head-selection-reordered-changeSet-signatures-not-quorum`: a commit
     signature signs the signatures of the change set in their order (5.4). Reordering them breaks it, so the commit is
     no quorum. `selectCanonicalHead` already chose so.
+- The profiles of an epoch identify the genesis of the epoch and the final checkpoint naming it as WWCP_POI3 writes
+  them again:
+  - without their `@context`;
+  - every property named;
+  - an absent list of signature algorithms as `[]`, every one;
+  - the signature algorithms as given, in their order.
+
+  The same holds for what their signatures sign. Before, they were identified as given, so a genesis leaving
+  `signatureAlgorithms` out was taken where WWCP_POI3 refuses it ("The commit identification '…' is not the one of its
+  content, '…'!"), and so was such a final checkpoint. `EpochProfiles` keeps the algorithms as given, no longer
+  sorted, and `sameEpoch` compares profiles as written, as WWCP_POI3 does (`tests/epochProfilesAsWritten.test.ts`).
+  Observed by WWCPPOIConformanceTests with the vectors of `fa7815e`.
 - Commit signatures naming the signatures of the change set they cover (`commitSignature/v2`, 5.4), as WWCP_POI
   `bbe1c59` has them:
   - A signature of a commit may name the keys of the change set signatures it covers, in their order:

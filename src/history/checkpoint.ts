@@ -24,7 +24,7 @@ import { verifySignature }           from '../crypto/signature.ts';
 import { parseETags, sameETags, type ETag } from '../etags.ts';
 import { leafHash, merkleRootOfLeafHashes, parseAuditPath, parseMerkleTreeHead, rootFromAuditPath, type MerkleTreeHead } from '../merkle.ts';
 import { parseRoleSignature, roleSignatureBytes, sameRoleSignature, type Commit, type RoleSignature } from './commit.ts';
-import { parseEpoch, parseEpochLink, type Epoch, type EpochLink } from './epoch.ts';
+import { epochAsWritten, parseEpoch, parseEpochLink, type Epoch, type EpochLink } from './epoch.ts';
 import type { POIPublicKey }         from '../keys.ts';
 import { POIError }                  from '../errors.ts';
 
@@ -180,6 +180,9 @@ export class Checkpoint {
     public identificationContent(): JSONObject {
         const content = without(this.json, '@id', 'signatures');
         content['@context'] = CHECKPOINT_CONTEXT;
+        // The next epoch as WWCP_POI3 writes it again: its number and profiles, an absent list of signature algorithms as [].
+        if (this.next !== undefined)
+            content['next'] = epochAsWritten(this.next);
         return content;
     }
 
@@ -187,6 +190,8 @@ export class Checkpoint {
     public signedContent(): JSONObject {
         const content = without(this.json, 'signatures');
         content['@context'] = CHECKPOINT_CONTEXT;
+        if (this.next !== undefined)
+            content['next'] = epochAsWritten(this.next);
         return content;
     }
 

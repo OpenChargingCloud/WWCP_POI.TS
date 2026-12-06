@@ -20,6 +20,7 @@ import { get, isArray, type JSONObject, type JSONValue } from '../json/value.ts'
 import { isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import { signatureAlgorithm, SIGNATURE_ALGORITHMS } from '../crypto/signature.ts';
 import { parseETags, type ETag }      from '../etags.ts';
+import { canonicalJSON }              from '../json/canonical.ts';
 import { POIError }                   from '../errors.ts';
 
 
@@ -86,15 +87,16 @@ export class EpochProfiles {
             if (!isArray(algorithmsJSON) || !algorithmsJSON.every(name => typeof name === 'string'))
                 throw new POIError('The signature algorithms of an epoch must be a JSON array of COSE names!');
 
+            // As given, in their order, as WWCP_POI3 keeps and writes them again, also where one is named twice.
             for (const name of algorithmsJSON) {
                 signatureAlgorithm(name);
-                if (!algorithms.includes(name))
-                    algorithms.push(name);
+                algorithms.push(name);
             }
 
         }
 
-        return new EpochProfiles(identificationHash, algorithms.sort());
+        // An absent list is the empty one, every signature algorithm, and written as such (toJSON).
+        return new EpochProfiles(identificationHash, algorithms);
 
     }
 
@@ -106,6 +108,10 @@ export class EpochProfiles {
                    : this.signatureAlgorithms.includes(algorithm);
     }
 
+    /**
+     * The profiles as WWCP_POI3 writes them again (`ToJSON(Embedded: true)`): without their context, every property named,
+     * the signature algorithms as given, none for every one. What identifies a commit or checkpoint naming them.
+     */
     public toJSON(): JSONObject {
         return {
             canonicalization:     STYX_CANONICAL_JSON,
@@ -151,11 +157,16 @@ export function parseEpoch(value: JSONValue | undefined, what = 'An epoch'): Epo
 
 }
 
-/** Whether two epochs are the same, with the same profiles. */
+/** Whether two epochs are the same, with the same profiles, as WWCP_POI3 compares them: as it writes them. */
 export const sameEpoch = (left: Epoch, right: Epoch): boolean =>
     left.number === right.number &&
-    left.profiles.identificationHash === right.profiles.identificationHash &&
-    left.profiles.signatureAlgorithms.join() === right.profiles.signatureAlgorithms.join();
+    canonicalJSON(left.profiles.toJSON()) === canonicalJSON(right.profiles.toJSON());
+
+/** An epoch as WWCP_POI3 writes it again within a checkpoint (`ToJSON(Embedded: true)`): its number and profiles. */
+export const epochAsWritten = (epoch: Epoch): JSONObject => ({
+    epoch:     epoch.number,
+    profiles:  epoch.profiles.toJSON(),
+});
 
 
 /** The final checkpoint of the epoch before, as the first checkpoint of an epoch names it (11.3). */

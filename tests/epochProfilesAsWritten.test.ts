@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+
+import { defined, readJSON } from './helpers.ts';
+
+import { Commit }             from '../src/history/commit.ts';
+import { Checkpoint, commitsRoot } from '../src/history/checkpoint.ts';
+import { merkleTreeHeadToJSON } from '../src/merkle.ts';
+import { EpochProfiles, sameEpoch } from '../src/history/epoch.ts';
+import { canonicalJSONBytes } from '../src/json/canonical.ts';
+import { hash }               from '../src/crypto/hash.ts';
+import { toHex }              from '../src/encoding/text.ts';
+import { without, type JSONObject } from '../src/json/value.ts';
+
+
+// The profiles of an epoch identify the genesis of the epoch and the final checkpoint naming it as WWCP_POI3 writes them
+// again (RoamingNetworkEpochProfiles.ToJSON(Embedded: true)): without their context, every property named, the signature
+// algorithms as given, an absent list as the empty one, [] (every signature algorithm). So a genesis or checkpoint
+// identified over profiles leaving the list out is refused, as WWCP_POI3 refuses it.
+
+const genesis2  = readJSON('published/QA-epoch-2-genesis.json') as JSONObject;
+const commit2   = Commit.parse(genesis2['commit']);
+const profiles2 = (genesis2['epoch'] as JSONObject)['profiles'] as JSONObject;
+
+/** Profiles as given: those of the epoch 2 of QA, without their list of signature algorithms, and with the given ones besides. */
+const givenProfiles = (more: JSONObject = {}): JSONObject => ({ ...without(profiles2, 'signatureAlgorithms'), ...more });
+
+/** The genesis of an epoch 3 of the given profiles, identified over its content as given. */
+function genesisIdentifiedAsGiven(profiles: JSONObject): JSONObject {
+    const content: JSONObject = {
+        '@context':        'https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3',
+        roamingNetworkId:  commit2.roamingNetworkId,
+        revision:          0,
+        eTags:             defined(commit2.json['eTags']),
+        epoch:             3,
+        profiles,
+    };
+    return { '@id': toHex(hash('sha512', canonicalJSONBytes(content))), ...content };
+}
+
+const refusal = (check: () => unknown): string => {
+    try {
+        check();
+    }
+    catch (e) {
+        return e instanceof Error ? e.message : String(e);
+    }
+    return 'taken';
+};
+
+
+describe('The profiles of an epoch, as WWCP_POI3 writes them', () => {
+
+    it('reads an absent list of signature algorithms as the empty one, and writes it as []', () => {
+
+        const profiles = EpochProfiles.parse(givenProfiles());
+
+        expect(profiles.signatureAlgorithms).toEqual([]);
+        expect(profiles.toJSON()['signatureAlgorithms']).toEqual([]);
+        expect(sameEpoch({ number: 3, profiles }, { number: 3, profiles: EpochProfiles.parse(givenProfiles({ signatureAlgorithms: [] })) })).toBe(true);
+
+    });
+
+    it('keeps the signature algorithms as given, in their order', () => {
+
+        const given = EpochProfiles.parse(givenProfiles({ signatureAlgorithms: [ 'ML-DSA-87', 'ML-DSA-65' ] }));
+
+        expect(given.signatureAlgorithms).toEqual([ 'ML-DSA-87', 'ML-DSA-65' ]);
+        expect(sameEpoch({ number: 3, profiles: given }, { number: 3, profiles: EpochProfiles.parse(givenProfiles({ signatureAlgorithms: [ 'ML-DSA-65', 'ML-DSA-87' ] })) })).toBe(false);
+
+    });
+
+    it('identifies the genesis of an epoch over its profiles as written: an absent list as [], no context', () => {
+
+        // Identified over the profiles as written, it is the genesis of the epoch, whether the list is given or left out.
+        const genesis = Commit.genesisOf(commit2.roamingNetworkId, defined(commit2.json['eTags']), { number: 3, profiles: EpochProfiles.parse(givenProfiles()) });
+        const leftOut = { ...genesis.json, profiles: givenProfiles() };
+
+        expect(Commit.parse(leftOut).id).toBe(genesis.id);
+
+        // Identified over the profiles as given, leaving the list out or naming their context: refused.
+        for (const profiles of [ givenProfiles(), givenProfiles({ '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/epochProfiles/v1', signatureAlgorithms: [] }) ]) {
+            const asGiven = genesisIdentifiedAsGiven(profiles);
+            expect(refusal(() => Commit.parse(asGiven)))
+                .toBe(`The commit identification '${toHex(hash('sha512', canonicalJSONBytes(without(asGiven, '@id'))))}' is not the one of its content, '${genesis.id}'!`);
+        }
+
+    });
+
+    it('identifies a final checkpoint over the next epoch as written', () => {
+
+        const content: JSONObject = {
+            '@context':        'https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1',
+            roamingNetworkId:  commit2.roamingNetworkId,
+            epoch:             2,
+            sequence:          1,
+            previousId:        'ab'.repeat(64),
+            commitId:          commit2.id,
+            revision:          0,
+            eTags:             defined(commit2.json['eTags']),
+            commits:           merkleTreeHeadToJSON({ size: 1, root: commitsRoot([ commit2 ], 'sha512') }),
+            createdAt:         '2026-10-26T03:00:00.000Z',
+            final:             true,
+        };
+
+        const asWritten = { ...content, next: { epoch: 3, profiles: { ...givenProfiles(), signatureAlgorithms: [] } } };
+        const id        = toHex(hash('sha512', canonicalJSONBytes(asWritten)));
+
+        // Its next epoch leaving the list out: the same checkpoint.
+        expect(Checkpoint.parse({ '@id': id, ...content, next: { epoch: 3, profiles: givenProfiles() } }).id).toBe(id);
+
+        // Identified over the next epoch as given, leaving the list out: refused.
+        const asGiven   = { ...content, next: { epoch: 3, profiles: givenProfiles() } };
+        const givenId   = toHex(hash('sha512', canonicalJSONBytes(asGiven)));
+
+        expect(refusal(() => Checkpoint.parse({ '@id': givenId, ...asGiven })))
+            .toBe(`The checkpoint identification '${givenId}' is not the one of its content, '${id}'!`);
+
+    });
+
+});

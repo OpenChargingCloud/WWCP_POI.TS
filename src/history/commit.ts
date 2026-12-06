@@ -319,6 +319,10 @@ export class Commit {
         const content = without(this.json, '@id', 'signatures', 'changeSet');
         content['@context'] = COMMIT_CONTEXT;
 
+        // The profiles of the epoch it starts as WWCP_POI3 writes them again: an absent list of signature algorithms as [].
+        if (this.profiles !== undefined)
+            content['profiles'] = this.profiles.toJSON();
+
         if (this.changeSet !== undefined)
             content['changeSet'] = without(changeSetAsWritten(this.changeSet), 'signatures', '@context');
 
@@ -334,6 +338,9 @@ export class Commit {
 
         const content = without(this.json, 'signatures', 'changeSet');
         content['@context'] = COMMIT_CONTEXT;
+
+        if (this.profiles !== undefined)
+            content['profiles'] = this.profiles.toJSON();
 
         if (this.changeSet !== undefined) {
 
