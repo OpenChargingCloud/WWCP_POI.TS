@@ -107,6 +107,25 @@ different identities.
   - `poi-histories.json` has a new head selection, `head-selection-reordered-changeSet-signatures-not-quorum`: a commit
     signature signs the signatures of the change set in their order (5.4). Reordering them breaks it, so the commit is
     no quorum. `selectCanonicalHead` already chose so.
+- Commit signatures naming the signatures of the change set they cover (`commitSignature/v2`, 5.4), as WWCP_POI
+  `bbe1c59` has them:
+  - A signature of a commit may name the keys of the change set signatures it covers, in their order:
+    `changeSetSignatures`.
+  - Its input is the commit with exactly those, under `commitSignature/v2`, the names included (`Commit.signingBytes`).
+    One naming none stays `commitSignature/v1` and covers every one, in the order the commit holds them.
+  - Read as WWCP_POI3 reads it:
+    - "The changeSetSignatures of … must be a JSON array of texts!";
+    - "… must not name an empty key!";
+    - "… must not name the key '…' twice!";
+    - and a signature of a checkpoint naming them is refused as any other property.
+  - `History.append` refuses a commit with a signature naming one its change set does not hold ("… covers a signature
+    of its change set by '…', which the commit does not hold here!"). It also refuses one naming signatures that do not
+    suffice for the change set in the version before ("… covers signatures of its change set that do not suffice:
+    …").
+  - `RoleSignature.changeSetSignatures`, `Commit.namesChangeSetSignatures`, `Commit.namedChangeSetSignatures` and
+    `Commit.coversEveryChangeSetSignature` are new.
+  - `tests/commitSignatureV2.test.ts` checks the vector of section 6 byte for byte: the leader's signature naming
+    alpha and gamma verifies, whether the commit holds the signature of beta or not.
 - `poi-lifecycle.json` of WWCPPOIConformanceTests `fa7815e`: five epoch recoveries bound by the signature algorithms of
   their new epoch (14.14, invariant 4; WWCP_POI `de772bf`). `verifyEpochRecovery` already refused and counted them so,
   in the same words.

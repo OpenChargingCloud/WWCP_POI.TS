@@ -29,7 +29,7 @@ import type { TrustAnchor }               from '../proofs/trustAnchor.ts';
 import { Commit, SignatureRoles, describeRoleSignature, ofTheSameKeyAndRole, sameRoleSignature, type RoleSignature } from './commit.ts';
 import { Checkpoint }                     from './checkpoint.ts';
 import { ChangeSet }                      from './changeSet.ts';
-import { applyChangeSet }                 from './apply.ts';
+import { applyChangeSet, checkOwnership } from './apply.ts';
 import { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, sameEpoch, type Epoch, type EpochLink } from './epoch.ts';
 import { POIError, required }             from '../errors.ts';
 
@@ -497,6 +497,32 @@ export class History {
     }
 
     /**
+     * Refuses a commit with a signature that does not count (`CoveredError` of WWCP_POI bbe1c59, 5.4): one naming a signature
+     * of the change set the commit does not hold, or one naming signatures of it that do not suffice for the change set,
+     * checked by the keys of the version before. One covering every signature the commit holds was checked as the change
+     * set was applied.
+     */
+    private checkCovered(commit: Commit, before: RoamingNetwork): void {
+
+        for (const signature of commit.signatures) {
+
+            const covered = commit.namedChangeSetSignatures(signature);
+
+            if (commit.coversEveryChangeSetSignature(signature) || !commit.namesChangeSetSignatures)
+                continue;
+
+            try {
+                checkOwnership(before, ChangeSet.parse({ ...commit.changeSet, signatures: covered }));
+            }
+            catch (e) {
+                throw new POIError(`The signature of the commit '${commit.id}' by ${describeRoleSignature(signature)} covers signatures of its change set that do not suffice: ${e instanceof Error ? e.message : String(e)}`);
+            }
+
+        }
+
+    }
+
+    /**
      * Refuses a commit not signed in a required role by a key the given version, the one it leads to, lets sign in it
      * (`RequiredRolesError`): a role is no more than what a signature says, unless its key may sign in it.
      */
@@ -639,6 +665,7 @@ export class History {
 
         // Its signatures by the keys of the version it leads to, a required role by a key that may sign in it.
         this.verifyCommitSignatures(commit, head.network, network);
+        this.checkCovered(commit, head.network);
         this.checkRequiredRoles(commit, network);
 
         const version = { network, commit };

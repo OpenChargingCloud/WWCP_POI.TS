@@ -159,7 +159,7 @@ export class Checkpoint {
             get(json, 'priceStatements')  === undefined ? undefined : parseMerkleTreeHead(get(json, 'priceStatements'),  identificationHash, `The price statements of the checkpoint '${id}'`),
             get(json, 'statusStatements') === undefined ? undefined : parseMerkleTreeHead(get(json, 'statusStatements'), identificationHash, `The status statements of the checkpoint '${id}'`),
             requireTimestamp(json, 'createdAt', `The createdAt of the checkpoint '${id}'`),
-            signaturesJSON === undefined ? [] : requireArray(signaturesJSON, 'The signatures of a checkpoint').map(signature => parseRoleSignature(signature, 'A signature of a checkpoint')),
+            signaturesJSON === undefined ? [] : requireArray(signaturesJSON, 'The signatures of a checkpoint').map(signature => parseRoleSignature(signature, 'A signature of a checkpoint', true)),
             identificationHash,
             next,
             previous,

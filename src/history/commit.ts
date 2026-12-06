@@ -32,6 +32,9 @@ import { POIError }                  from '../errors.ts';
 export const COMMIT_CONTEXT            = CONTEXT_PREFIX + 'roamingNetwork/commit/v3';
 export const COMMIT_SIGNATURE_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/commitSignature/v1';
 
+/** The context of the signature input of a commit signature naming the signatures of the change set it covers (5.4). */
+export const COMMIT_SIGNATURE_V2_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/commitSignature/v2';
+
 
 /** The roles of commit and checkpoint signatures (5.4, 10.2). */
 export const SignatureRoles = {
@@ -50,14 +53,49 @@ export interface RoleSignature {
     readonly algorithm:  string;
     readonly keyId:      string;
     readonly value:      string;
+    /**
+     * The keys of the signatures of the change set a commit signature covers, in the order it covers them
+     * (`commitSignature/v2`, 5.4); none for one covering every one in the order the commit holds them (`commitSignature/v1`),
+     * and for every signature of a checkpoint.
+     */
+    readonly changeSetSignatures?:  readonly string[];
     readonly json:       JSONObject;
 }
 
-export function parseRoleSignature(value: JSONValue | undefined, what: string): RoleSignature {
+/**
+ * Reads a signature of a commit or a checkpoint (5.4, 10.2), as WWCP_POI3 does (`RoamingNetworkCommitSignature.TryParse`).
+ * One of a commit may name the signatures of the change set it covers (`changeSetSignatures`), one of a checkpoint not.
+ */
+export function parseRoleSignature(value: JSONValue | undefined, what: string, ofACheckpoint = false): RoleSignature {
 
     const json = requireObject(value, what);
 
-    onlyProperties(json, [ 'role', 'signer', 'signedAt', 'algorithm', 'keyId', 'value' ], what);
+    onlyProperties(json, [ 'role', 'signer', 'signedAt', 'algorithm', 'keyId', 'value', ...(ofACheckpoint ? [] : [ 'changeSetSignatures' ]) ], what);
+
+    // The signatures of the change set it covers, by their keys, in their order: no key empty, none twice.
+    const of                  = what.charAt(0).toLowerCase() + what.slice(1);
+    const changeSetSignatures = get(json, 'changeSetSignatures');
+
+    if (changeSetSignatures !== undefined) {
+
+        if (!isArray(changeSetSignatures) || changeSetSignatures.some(keyId => typeof keyId !== 'string'))
+            throw new POIError(`The changeSetSignatures of ${of} must be a JSON array of texts!`);
+
+        const seen = new Set<string>();
+
+        for (const keyId of changeSetSignatures as string[]) {
+
+            if (trimmed(keyId) === '')
+                throw new POIError(`The changeSetSignatures of ${of} must not name an empty key!`);
+
+            if (seen.has(keyId))
+                throw new POIError(`The changeSetSignatures of ${of} must not name the key '${keyId}' twice!`);
+
+            seen.add(keyId);
+
+        }
+
+    }
 
     // Its texts as WWCP_POI3 reads them (RoamingNetworkCommitSignature.TryParse): the role, the time, the algorithm, the
     // key and the value trimmed (ParseMandatoryText), the signer as given; none of them empty, nor whitespace alone, so
@@ -75,7 +113,11 @@ export function parseRoleSignature(value: JSONValue | undefined, what: string): 
         if (given !== undefined && trimmed(given) === '')
             throw new POIError(`The ${property} of ${what.toLowerCase()} must not be empty!`);
 
-    return { role, signer, signedAt, algorithm, keyId, value: signature, json };
+    return {
+        role, signer, signedAt, algorithm, keyId, value: signature,
+        ...(changeSetSignatures === undefined ? {} : { changeSetSignatures: [ ...changeSetSignatures as string[] ] }),
+        json,
+    };
 
 }
 
@@ -110,6 +152,9 @@ export function roleSignatureBytes(context: string, signature: RoleSignature, pr
 
     if (signature.signer !== undefined)
         json['signer'] = signature.signer;
+
+    if (signature.changeSetSignatures !== undefined)
+        json['changeSetSignatures'] = [ ...signature.changeSetSignatures ];
 
     json[property] = signed;
 
@@ -285,21 +330,78 @@ export class Commit {
      * The commit as a signature of it signs it: with its `@context`, its `@id` and the signatures of its change set (5.4);
      * its change set as WWCP_POI3 writes it again.
      */
-    public signedContent(): JSONObject {
+    public signedContent(signature?: RoleSignature): JSONObject {
 
         const content = without(this.json, 'signatures', 'changeSet');
         content['@context'] = COMMIT_CONTEXT;
 
-        if (this.changeSet !== undefined)
-            content['changeSet'] = without(changeSetAsWritten(this.changeSet), '@context');
+        if (this.changeSet !== undefined) {
+
+            const changeSet = without(changeSetAsWritten(this.changeSet), '@context');
+
+            // A signature naming the signatures of the change set it covers signs exactly those, in its order (5.4).
+            if (signature?.changeSetSignatures !== undefined)
+                changeSet['signatures'] = this.namedChangeSetSignatures(signature);
+
+            content['changeSet'] = changeSet;
+
+        }
 
         return content;
 
     }
 
-    /** The signature input of one of its signatures (5.4). */
+    /** The signature input of one of its signatures (5.4): under `commitSignature/v2` where it names the signatures of the change set it covers. */
     public signingBytes(signature: RoleSignature): Uint8Array {
-        return roleSignatureBytes(COMMIT_SIGNATURE_CONTEXT, signature, 'commit', this.signedContent());
+        return roleSignatureBytes(signature.changeSetSignatures === undefined ? COMMIT_SIGNATURE_CONTEXT : COMMIT_SIGNATURE_V2_CONTEXT,
+                                  signature, 'commit', this.signedContent(signature));
+    }
+
+    /**
+     * Whether a signature of this commit names the signatures of the change set it covers (`NamesChangeSetSignatures`):
+     * the commit of a change set, which is signed; neither a genesis, which has none, nor a merge, whose change set is not.
+     */
+    public get namesChangeSetSignatures(): boolean {
+        return this.changeSet !== undefined && this.parentIds.length === 1;
+    }
+
+    /**
+     * The signatures of the change set the given signature of this commit covers, as the change set writes them, in the order
+     * it covers them (`NamedChangeSetSignatures`): those it names, every one in the order this commit holds them otherwise.
+     * Refused where it names one this commit does not hold, which can not be checked here.
+     */
+    public namedChangeSetSignatures(signature: RoleSignature): JSONObject[] {
+
+        const signatures = this.changeSet === undefined ? undefined : get(changeSetAsWritten(this.changeSet), 'signatures');
+        const held       = isArray(signatures) ? signatures.filter(isObject) : [];
+
+        if (signature.changeSetSignatures === undefined)
+            return held;
+
+        return signature.changeSetSignatures.map(keyId => {
+
+            const named = held.find(given => get(given, 'keyId') === keyId);
+
+            if (named === undefined)
+                throw new POIError(`The signature of the commit '${this.id}' by '${signature.keyId}' covers a signature of its change set by '${keyId}', which the commit does not hold here!`);
+
+            return named;
+
+        });
+
+    }
+
+    /** Whether the given signature of this commit covers every signature of its change set it holds, in any order (`CoversEveryChangeSetSignature`). */
+    public coversEveryChangeSetSignature(signature: RoleSignature): boolean {
+
+        if (signature.changeSetSignatures === undefined)
+            return true;
+
+        const held = this.changeSet === undefined ? [] : ChangeSet.parse(this.changeSet).signatures;
+
+        return signature.changeSetSignatures.length === held.length &&
+               held.every(given => signature.changeSetSignatures?.includes(given.keyId) === true);
+
     }
 
     /** Verifies one signature with a trusted key, refusing one by another key. */
