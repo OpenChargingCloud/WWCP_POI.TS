@@ -157,6 +157,10 @@ different identities.
 - `poi-lifecycle.json` of WWCPPOIConformanceTests `fa7815e`: five epoch recoveries bound by the signature algorithms of
   their new epoch (14.14, invariant 4; WWCP_POI `de772bf`). `verifyEpochRecovery` already refused and counted them so,
   in the same words.
+- `poi-lifecycle.json` of WWCPPOIConformanceTests `4347256`: two epoch recoveries to a new epoch whose profiles leave
+  `signatureAlgorithms` out. The genesis identified over them as WWCP_POI3 writes them, with `[]`, is taken. The one
+  identified over them as given is refused ("The commit identification '…' is not the one of its content, '…'!"). Both
+  pass as `92eb108` has them.
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,
