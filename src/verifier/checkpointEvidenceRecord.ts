@@ -393,10 +393,10 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
                          : CheckpointEvidenceRecord.parse(options.previousRecord);
 
         // The digest of the record before in the hash algorithm of this one, as a renewal may move to a stronger one.
+        // A renewal is bound to the record before by this digest, not to its sourceEpoch (14.13).
         const expectedPrevDigest = toHex(hash(record.hashAlgorithm, canonicalJSONBytes(prev.unsignedContent)));
 
         if (prev.roamingNetworkId       !== record.roamingNetworkId ||
-            prev.sourceEpoch            !== record.sourceEpoch      ||
             record.targetEpoch           < prev.targetEpoch         ||
             prev.sequence + 1           !== record.sequence         ||
             record.previousRecordDigest !== expectedPrevDigest      ||
@@ -478,9 +478,7 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
 
             requiredHolders = Math.max(requiredHolders, trust.requiredConsensus);
 
-            if (sig.signer !== undefined && sig.signer !== trust.operator.id)
-                continue;
-
+            // The signer an RNO signature names is signed with it, but bound to nothing: its key and holder count (14.13).
             const cert   = trust.certificateOf(sig);
             const holder = cert === undefined ? undefined : trust.identityKeyHolders.get(cert.keyId);
             if (cert !== undefined && holder !== undefined && !isRevoked(cert.keyId, sig.signedAt) && verifies(sig, cert.signingKey.key))

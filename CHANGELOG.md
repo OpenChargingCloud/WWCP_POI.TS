@@ -96,6 +96,17 @@ different identities.
     for the same one.
 
   The tests read the new `revocations` and `targetOperator` of the vectors.
+- `verifyCheckpointEvidenceRecord` no longer deviates in D23 and D24, as WWCP_POI3 and 14.13 have it:
+  - An RNO signature counts by its key and the holder of it, whatever `signer` it names. Before, it was passed over
+    where that was not the operator.
+  - A renewal chains from the record before by `roamingNetworkId`, `sequence`, `previousRecordDigest`, `createdAt` and
+    `targetEpoch`, no longer also by `sourceEpoch`. Before, a renewal of another `sourceEpoch` was refused ("Renewal
+    evidence record does not validly chain from previous evidence record!").
+- The vectors of WWCPPOIConformanceTests `f81e579`:
+  - `poi-lifecycle.json` no longer marks D23 and D24 as deviations of this library; it has no other deviation left.
+  - `poi-histories.json` has a new head selection, `head-selection-reordered-changeSet-signatures-not-quorum`: a commit
+    signature signs the signatures of the change set in their order (5.4). Reordering them breaks it, so the commit is
+    no quorum. `selectCanonicalHead` already chose so.
 - For development, ESLint 10.16.0, globals 17.15.0, Playwright 1.65.2 and Vite 8.4.1, and beneath ESLint cross-spawn
   7.1.2 and minimatch 11.0.10, which close the advisories `npm audit` named for them. TypeScript stays at 6.0:
   typescript-eslint 8.74.0 still requires a version below 6.1. What the package depends on is unchanged.
