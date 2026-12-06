@@ -107,6 +107,9 @@ export { DEFAULT_MAX_RESPONSE_SIZE, DEFAULT_TIMEOUT, POIClient, type POIClientOp
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
 export {
+    DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS,
+    MAX_CERTIFICATE_CHAIN_LENGTH,
+    MIN_RSA_MODULUS_BITS,
     parseMeasurementPublicKey,
     verifyMeterKey,
     MeasurementKeyError,

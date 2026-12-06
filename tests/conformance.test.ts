@@ -1207,6 +1207,7 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                     ...(request.signatureMethod         === undefined ? {} : { signatureMethod: request.signatureMethod }),
                     ...(request.trustedCertificates     === undefined ? {} : { trustedCertificates: request.trustedCertificates }),
                     ...(request.requireCertificateChain === undefined ? {} : { requireCertificateChain: request.requireCertificateChain }),
+                    ...(request.acceptedCertificateAlgorithms === undefined ? {} : { acceptedCertificateAlgorithms: request.acceptedCertificateAlgorithms }),
                 });
                 return {
                     evseId:            binding.evseId,
@@ -1238,6 +1239,7 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                     ...(request.signatureMethod         === undefined ? {} : { signatureMethod: request.signatureMethod }),
                     ...(request.trustedCertificates     === undefined ? {} : { trustedCertificates: request.trustedCertificates }),
                     ...(request.requireCertificateChain === undefined ? {} : { requireCertificateChain: request.requireCertificateChain }),
+                    ...(request.acceptedCertificateAlgorithms === undefined ? {} : { acceptedCertificateAlgorithms: request.acceptedCertificateAlgorithms }),
                 }, policyOf(check.policy));
                 return { bindings:        result.bindings.map(binding => ({ meterId: binding.meterId, keyId: binding.key.id, association: binding.evidence.association })),
                          publications:    result.versions.map(version => version.publication),

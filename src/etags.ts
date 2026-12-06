@@ -51,16 +51,20 @@ export function parseETag(value: JSONValue | undefined, hexOnly = false): ETag {
 
     const [ format, algorithm, encoding, text ] = value as [string, string, string, string];
 
+    // In the words of WWCP_POI3 (ETag.FromTextParts).
     if (!(FORMATS as readonly string[]).includes(format))
-        throw new POIError(`Unknown ETag format '${format}'!`);
+        throw new POIError('Unsupported ETag format.');
 
     if (!isHashAlgorithm(algorithm))
-        throw new POIError(`Unknown ETag hash algorithm '${algorithm}'!`);
+        throw new POIError('Unsupported ETag hash algorithm.');
 
     let digest: Uint8Array;
 
-    if (encoding === 'hex')
+    if (encoding === 'hex') {
+        if (text.length !== 2 * DIGEST_LENGTH[algorithm] || !/^[0-9a-f]*$/u.test(text))
+            throw new POIError(`A ${algorithm} digest requires ${String(2 * DIGEST_LENGTH[algorithm])} lowercase hexadecimal digits.`);
         digest = fromHex(text, true);
+    }
 
     else if (encoding === 'base64' && !hexOnly)
         digest = fromBase64(text);

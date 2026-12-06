@@ -157,6 +157,7 @@ export function verifyHistoricalMeterEvidence(current: TrustContext | Historical
     readonly keyFormat: MeasurementKeyFormat; readonly meterId?: string; readonly keyId?: string;
     readonly meterSource?: MeasurementKeySource; readonly signatureMethod?: string;
     readonly trustedCertificates?: readonly string[]; readonly requireCertificateChain?: boolean;
+    readonly acceptedCertificateAlgorithms?: readonly string[];
 }, policy: HistoricalMeterPolicy = {}): HistoricalMeterVerification {
     if (!(current instanceof TrustContext) && !(current instanceof HistoricalTrustContext)) throw new POIError('Historical verification requires current local authorization');
     const requiredWitnesses = policy.requiredWitnesses ?? 0;

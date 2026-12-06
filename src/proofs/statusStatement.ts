@@ -220,10 +220,10 @@ export class StatusStatement {
             throw new POIError(`Missing or invalid identification of the ${entityType} of the status statement!`);
 
         const expectedSigner = operatorOf(parsedMember);
-        const status         = requireString(json, 'status', 'The status of a status statement');
+        const status         = get(json, 'status');
 
-        if (!isValidOperationalStatus(entityType, status))
-            throw new POIError(`Invalid operational status '${status}' of the ${entityType} status statement!`);
+        if (typeof status !== 'string' || !isValidOperationalStatus(entityType, status))
+            throw new POIError(`Missing or invalid operational status of the ${entityType} status statement!`);
 
         const adminStatus = optionalString(json, 'adminStatus', 'The adminStatus of a status statement');
 
@@ -247,7 +247,7 @@ export class StatusStatement {
         const after      = optionalString   (json, 'after',      'The after of a status statement');
 
         if (validFrom < signedAt)
-            throw new POIError('A status statement is not valid from before it was signed!');
+            throw new POIError('A status statement is not valid before it was signed!');
 
         if (validUntil !== undefined && validUntil <= validFrom)
             throw new POIError('A status statement must be valid until after it is valid from!');
@@ -259,13 +259,11 @@ export class StatusStatement {
                 throw new POIError('The reservation expiresAt must not be after validUntil!');
         }
 
-        if ((sequence === 0) !== (previous === undefined))
-            throw new POIError(sequence === 0
-                                   ? 'The first status statement of an entity names no previous one!'
-                                   : `The status statement ${sequence} must name the digest of the one before as its previous!`);
-
         if (previous !== undefined && !isLowerHex(previous, 32))
-            throw new POIError('The previous of a status statement is a digest of 64 lowercase hexadecimal digits!');
+            throw new POIError('The digest of the statement before must be 64 lowercase hexadecimal digits!');
+
+        if ((sequence === 0) !== (previous === undefined))
+            throw new POIError('A status statement names the digest of the one before it, unless it is the first one of its entity!');
 
         if (after !== undefined && !isLowerHex(after, 32) && !isLowerHex(after, 48) && !isLowerHex(after, 64))
             throw new POIError('The checkpoint a status statement was made after must be a checkpoint identification!');
@@ -530,7 +528,7 @@ export class StatusStatementProof {
             throw new POIError('The proof does not lead to the status statements of the checkpoint!');
 
         if (this.statusStatement.signedAt > checkpoint.createdAt)
-            throw new POIError('The status statement was signed after the checkpoint naming it!');
+            throw new POIError(`Status statement '${this.statusStatement.digestHex()}' was signed after checkpoint '${checkpoint.id}' was created!`);
 
     }
 

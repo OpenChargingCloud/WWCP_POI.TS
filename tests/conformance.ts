@@ -569,6 +569,7 @@ export interface VerifierRequest {
     readonly signatureMethod?:          string;
     readonly trustedCertificates?:      readonly string[];
     readonly requireCertificateChain?:  boolean;
+    readonly acceptedCertificateAlgorithms?: readonly string[];
     readonly measurementTimes?:         readonly string[];
     readonly chargingStarted?:          string;
     readonly startDocumentSHA256?:      string;

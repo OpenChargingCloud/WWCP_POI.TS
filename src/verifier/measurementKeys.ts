@@ -30,8 +30,8 @@ import {
     type CoseCurve,
 } from '@vanaheimr/cose';
 
-import { requireObject, requireString } from '../common.ts';
-import { CONTEXT, TAG, isNull, isOID, oidOf, readBER } from '../crypto/ber.ts';
+import { requireString } from '../common.ts';
+import { CONTEXT, TAG, integerOf, isInteger, isNull, isOID, isSequence, oidOf, readBER, type BER } from '../crypto/ber.ts';
 import { certificateOf, issuedBy, type Certificate } from '../crypto/certificates.ts';
 import { PRIME_CURVES, type PrimeCurve } from '../crypto/curves.ts';
 import { decodePoint } from '../crypto/ecc.ts';
@@ -40,7 +40,7 @@ import { publicKeyOf, subjectPublicKeyInfo } from '../crypto/publicKeys.ts';
 import { bytesEqual, fromBase64, toBase64, toHex } from '../encoding/text.ts';
 import { POIError, required } from '../errors.ts';
 import { etagToText } from '../etags.ts';
-import { isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
+import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { TrustContext } from '../proofs/trustContext.ts';
 import { verifyChargingStation } from './chargingStation.ts';
 
@@ -70,7 +70,58 @@ export interface ParseMeasurementPublicKeyOptions {
     readonly trustedCertificates?: readonly string[];
     /** Require a verified X.509 certificateChain even when no external trustedCertificates are supplied. */
     readonly requireCertificateChain?: boolean;
+    /**
+     * The algorithms of the keys that may sign a certificate of the certificateChain, named as measurement keys are, `RSA`
+     * for RSA keys: `DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS` unless given (14.1).
+     */
+    readonly acceptedCertificateAlgorithms?: readonly string[];
 }
+
+/** The most certificates a certificateChain may hold (SPECIFICATION.md 14.1). */
+export const MAX_CERTIFICATE_CHAIN_LENGTH = 4;
+
+/** The smallest modulus, in bits, of an RSA key signing a certificate of a certificateChain (SPECIFICATION.md 14.1). */
+export const MIN_RSA_MODULUS_BITS = 2048;
+
+/** The algorithm of an RSA key signing a certificate, as named in the accepted certificate algorithms. */
+const RSA = 'RSA';
+
+/**
+ * The algorithms of the keys that may sign a certificate of a certificateChain, unless the verifier names others
+ * (SPECIFICATION.md 14.1): no metrology curves, no secp256k1 and no brainpool curves other than P256r1, P384r1 and P512r1
+ * for CA keys; RSA keys of at least `MIN_RSA_MODULUS_BITS` bits.
+ */
+export const DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS: readonly string[] = Object.freeze([
+    'ECDSA-secp256r1',       'ECDSA-secp384r1',       'ECDSA-secp521r1',
+    'ECDSA-brainpoolP256r1', 'ECDSA-brainpoolP384r1', 'ECDSA-brainpoolP512r1',
+    'EdDSA-Ed25519',         'EdDSA-Ed448',
+    'ML-DSA-44',             'ML-DSA-65',             'ML-DSA-87',
+    RSA,
+]);
+
+/**
+ * The extensions a verifier evaluates or may ignore safely, and so the only ones a certificate may mark critical:
+ * basicConstraints, keyUsage, extendedKeyUsage, subjectAltName, subjectKeyIdentifier, authorityKeyIdentifier.
+ */
+const UNDERSTOOD_CRITICAL_EXTENSIONS: ReadonlySet<string> = new Set([ '2.5.29.19', '2.5.29.15', '2.5.29.37', '2.5.29.17', '2.5.29.14', '2.5.29.35' ]);
+
+const EXTENDED_KEY_USAGE     = '2.5.29.37';
+const ANY_EXTENDED_KEY_USAGE = '2.5.29.37.0';
+
+/** SHA-256, SHA-384, SHA-512. */
+const SHA2_HASHES: ReadonlySet<string> = new Set([ '2.16.840.1.101.3.4.2.1', '2.16.840.1.101.3.4.2.2', '2.16.840.1.101.3.4.2.3' ]);
+
+/** The certificate signature algorithms of SHA-256, SHA-384 or SHA-512 (or none, for EdDSA and ML-DSA), but RSASSA-PSS, whose parameters say its hash. */
+const PERMITTED_CERTIFICATE_SIGNATURES: ReadonlySet<string> = new Set([
+    '1.2.840.10045.4.3.2', '1.2.840.10045.4.3.3', '1.2.840.10045.4.3.4',             // ecdsa-with-SHA256/384/512
+    '1.2.840.113549.1.1.11', '1.2.840.113549.1.1.12', '1.2.840.113549.1.1.13',       // sha256/384/512WithRSAEncryption
+    '1.3.101.112', '1.3.101.113',                                                    // Ed25519, Ed448
+    '2.16.840.1.101.3.4.3.17', '2.16.840.1.101.3.4.3.18', '2.16.840.1.101.3.4.3.19', // ML-DSA-44/65/87
+]);
+
+const RSASSA_PSS     = '1.2.840.113549.1.1.10';
+const RSA_ENCRYPTION = '1.2.840.113549.1.1.1';
+const MGF1           = '1.2.840.113549.1.1.8';
 
 /**
  * A verified and normalized measurement public key (SPECIFICATION.md section 14.1).
@@ -100,6 +151,8 @@ export interface VerifyMeterKeyRequest {
     readonly signatureMethod?: string;
     readonly trustedCertificates?: readonly string[];
     readonly requireCertificateChain?: boolean;
+    /** The algorithms of the keys that may sign a certificate of the certificateChain (`ParseMeasurementPublicKeyOptions`). */
+    readonly acceptedCertificateAlgorithms?: readonly string[];
 }
 
 export interface VerifiedMeterKeyBinding {
@@ -284,11 +337,11 @@ function isValidEdwardsRawKey(curve: 'Ed25519' | 'Ed448', rawBytes: Uint8Array):
 
 function decodeCanonicalBase64(text: string, problem: MeasurementKeyProblem, what: string): Uint8Array {
     if (text.length === 0)
-        throw new MeasurementKeyError(problem, `${what} must be non-empty canonical Base64!`);
+        throw new MeasurementKeyError(problem, `${what} must be canonical Base64!`);
     try {
         const decoded = fromBase64(text);
         if (decoded.length === 0)
-            throw new MeasurementKeyError(problem, `${what} must be non-empty canonical Base64!`);
+            throw new MeasurementKeyError(problem, `${what} must be canonical Base64!`);
         return decoded;
     }
     catch (error) {
@@ -316,28 +369,28 @@ function parseSPKIMaterial(bytes: Uint8Array): ParsedSPKIMaterial {
     }
 
     if (!spki.record.der)
-        throw new MeasurementKeyError('invalid-key', 'A measurement SubjectPublicKeyInfo must be DER encoded, and nothing after it');
+        throw new MeasurementKeyError('invalid-key', 'A measurement SubjectPublicKeyInfo must be DER encoded, and nothing after it!');
 
     const pad = spki.key.content[0];
     if (pad !== 0)
-        throw new MeasurementKeyError('invalid-key', 'A measurement SubjectPublicKeyInfo bit string must have zero unused pad bits');
+        throw new MeasurementKeyError('invalid-key', 'A measurement SubjectPublicKeyInfo bit string must have zero unused pad bits!');
 
     const keyOctets = Uint8Array.from(spki.key.content.subarray(1));
 
     // 1. Elliptic curve public keys (COSE EC2 + non-COSE metrology prime curves)
     if (spki.algorithm === '1.2.840.10045.2.1') {
         if (spki.parameters === undefined || isNull(spki.parameters))
-            throw new MeasurementKeyError('invalid-key', 'An EC measurement SubjectPublicKeyInfo must name an elliptic curve OID');
+            throw new MeasurementKeyError('invalid-key', 'An EC measurement SubjectPublicKeyInfo must name an elliptic curve OID!');
         if (!isOID(spki.parameters))
             throw new MeasurementKeyError('unsupported-key', 'Explicit EC curve parameters are not supported for measurement keys');
         const curveOid = oidOf(spki.parameters);
         const spec = EC_BY_OID.get(curveOid);
         if (spec === undefined)
-            throw new MeasurementKeyError('unsupported-key', `Unsupported EC measurement curve '${curveOid}'`);
+            throw new MeasurementKeyError('unsupported-key', `Unsupported EC measurement curve '${curveOid}'!`);
 
         const coords = decodeECPoint(spec, keyOctets);
         if (coords === null)
-            throw new MeasurementKeyError('invalid-key', `A measurement key needs a valid uncompressed or compressed ${spec.curveName} point`);
+            throw new MeasurementKeyError('invalid-key', `A measurement key needs a valid uncompressed or compressed ${spec.curveName} point!`);
 
         if (spec.coseCurve !== null) {
             const cose = CoseKey.fromCoordinates(spec.coseCurve, coords.x, coords.y);
@@ -363,11 +416,11 @@ function parseSPKIMaterial(bytes: Uint8Array): ParsedSPKIMaterial {
     // 2. Edwards curves (Ed25519, Ed448)
     if (spki.algorithm === '1.3.101.112' || spki.algorithm === '1.3.101.113') {
         if (spki.parameters !== undefined)
-            throw new MeasurementKeyError('invalid-key', 'An EdDSA SubjectPublicKeyInfo must omit algorithm parameters [RFC 8410]');
+            throw new MeasurementKeyError('invalid-key', 'An EdDSA SubjectPublicKeyInfo must omit algorithm parameters [RFC 8410]!');
         const isEd25519 = spki.algorithm === '1.3.101.112';
         const curveName = isEd25519 ? 'Ed25519' : 'Ed448';
         if (!isValidEdwardsRawKey(curveName, keyOctets))
-            throw new MeasurementKeyError('invalid-key', `Invalid ${curveName} measurement public key`);
+            throw new MeasurementKeyError('invalid-key', `Invalid ${curveName} measurement public key!`);
         const cose = CoseKey.fromOkpPublicKey(isEd25519 ? CoseCurves.Ed25519 : CoseCurves.Ed448, keyOctets);
         return {
             canonicalId: toHex(cose.thumbprint()),
@@ -381,9 +434,9 @@ function parseSPKIMaterial(bytes: Uint8Array): ParsedSPKIMaterial {
     const mldsa = MLDSA_BY_OID.get(spki.algorithm);
     if (mldsa !== undefined) {
         if (spki.parameters !== undefined)
-            throw new MeasurementKeyError('invalid-key', 'An ML-DSA SubjectPublicKeyInfo must omit algorithm parameters [RFC 9881]');
+            throw new MeasurementKeyError('invalid-key', 'An ML-DSA SubjectPublicKeyInfo must omit algorithm parameters [RFC 9881]!');
         if (keyOctets.length !== mldsa.publicKeyBytes)
-            throw new MeasurementKeyError('invalid-key', `Invalid ${mldsa.name} measurement public key length`);
+            throw new MeasurementKeyError('invalid-key', `Invalid ${mldsa.name} measurement public key length (${String(keyOctets.length)} != ${String(mldsa.publicKeyBytes)})!`);
         const cose = CoseKey.fromAkpPublicKey(mldsa.coseAlgorithm, keyOctets);
         return {
             canonicalId: toHex(cose.thumbprint()),
@@ -393,7 +446,7 @@ function parseSPKIMaterial(bytes: Uint8Array): ParsedSPKIMaterial {
         };
     }
 
-    throw new MeasurementKeyError('unsupported-key', `Unsupported measurement public key algorithm '${spki.algorithm}'`);
+    throw new MeasurementKeyError('unsupported-key', `Unsupported measurement public key algorithm '${spki.algorithm}'!`);
 
 }
 
@@ -407,21 +460,32 @@ interface InspectedX509Certificate {
     readonly notBefore: number;
     readonly notAfter: number;
     readonly isCA: boolean;
+    /** As `GetBasicConstraints` gives it: -1 for no CA, its pathLenConstraint, or 2147483647 where a CA names none. */
+    readonly basicConstraints: number;
     readonly keyUsage: readonly boolean[] | null;
+    readonly extendedKeyUsage: readonly string[] | null;
+    /** The X.509 version, 1 to 3. */
+    readonly version: number;
 }
 
-function inspectX509Certificate(raw: Uint8Array, base64: string, problem: MeasurementKeyProblem, label: string): InspectedX509Certificate {
+/** How a certificate that is no X.509 certificate is refused, in the words of WWCP_POI3. */
+interface CertificateRefusals {
+    readonly invalid: (message: string) => string;
+    readonly notDER:  string;
+}
+
+function inspectX509Certificate(raw: Uint8Array, base64: string, problem: MeasurementKeyProblem, label: string, refusals: CertificateRefusals): InspectedX509Certificate {
 
     let parsed: ReturnType<typeof certificateOf>;
     try {
         parsed = certificateOf(raw);
     }
     catch (error) {
-        throw new MeasurementKeyError(problem, `${label} is invalid: ${error instanceof Error ? error.message : 'Failed to read certificate'}`);
+        throw new MeasurementKeyError(problem, refusals.invalid(error instanceof Error ? error.message : String(error)));
     }
 
     if (parsed?.der !== true)
-        throw new MeasurementKeyError(problem, `${label} must be a single DER-encoded X.509 certificate`);
+        throw new MeasurementKeyError(problem, refusals.notDER);
 
     const { certificate } = parsed;
     const firstField = certificate.tbs.children[0];
@@ -452,7 +516,9 @@ function inspectX509Certificate(raw: Uint8Array, base64: string, problem: Measur
     }
 
     let isCA = false;
+    let basicConstraints = -1;
     let keyUsage: readonly boolean[] | null = null;
+    let extendedKeyUsage: readonly string[] | null = null;
 
     for (const extra of extras) {
         if (extra.tagClass === CONTEXT && extra.tagNumber === 3) {
@@ -468,6 +534,18 @@ function inspectX509Certificate(raw: Uint8Array, base64: string, problem: Measur
                         const bc = readBER(valRec.content);
                         const first = bc.children[0];
                         isCA = first?.tagClass === 0 && first.tagNumber === TAG.boolean && first.content[0] === 0xff;
+                        if (isCA) {
+                            const pathLen = bc.children[1];
+                            basicConstraints = pathLen !== undefined && isInteger(pathLen) ? Number(integerOf(pathLen)) : 2147483647;
+                        }
+                    }
+                    else if (oid === EXTENDED_KEY_USAGE) {
+                        try {
+                            extendedKeyUsage = readBER(valRec.content).children.map(usage => oidOf(usage));
+                        }
+                        catch {
+                            extendedKeyUsage = [];
+                        }
                     }
                     else if (oid === '2.5.29.15') {
                         const ku = readBER(valRec.content);
@@ -496,9 +574,167 @@ function inspectX509Certificate(raw: Uint8Array, base64: string, problem: Measur
         notBefore,
         notAfter,
         isCA,
+        basicConstraints,
         keyUsage,
+        extendedKeyUsage,
+        version: hasExplicitVersion && firstField.children[0] !== undefined ? Number(integerOf(firstField.children[0])) + 1 : 1,
     };
 
+}
+
+/** An extension of a certificate, as its DER gives it. */
+interface X509Extension {
+    readonly oid:      string;
+    readonly critical: boolean;
+}
+
+/**
+ * The extensions of the given DER certificate, refusing one given twice before a parser keeps only one of them
+ * (`TryReadExtensions`): its error, or the extensions. A certificate that can not be read is left to the parser to refuse.
+ */
+function readExtensions(raw: Uint8Array, label: string): readonly X509Extension[] | string {
+
+    const read: X509Extension[] = [];
+
+    try {
+        const tbs = readBER(raw).children[0];
+        for (const element of tbs?.children ?? []) {
+            if (element.tagClass !== CONTEXT || element.tagNumber !== 3)
+                continue;
+            for (const extension of element.children[0]?.children ?? []) {
+                const [ oidRec, criticalRec ] = extension.children;
+                if (oidRec === undefined)
+                    throw new Error('No extension OID');
+                let critical = false;
+                if (extension.children.length === 3) {
+                    if (criticalRec?.tagClass !== 0 || criticalRec.tagNumber !== TAG.boolean)
+                        throw new Error('No boolean');
+                    critical = criticalRec.content[0] !== 0;
+                }
+                read.push({ oid: oidOf(oidRec), critical });
+            }
+        }
+    }
+    catch {
+        return [];
+    }
+
+    for (const [ index, extension ] of read.entries())
+        if (read.findIndex(other => other.oid === extension.oid) !== index)
+            return `${label} repeats the extension '${extension.oid}'!`;
+
+    return read;
+
+}
+
+/**
+ * Why the given certificate breaks the structural rules of SPECIFICATION.md 14.1, if it does (`StructureProblemOf`): an
+ * X.509 v3 certificate, of one signature algorithm inside and outside its TBSCertificate, marking only understood
+ * extensions critical.
+ */
+function structureProblemOf(cert: InspectedX509Certificate, extensions: readonly X509Extension[], label: string): string | undefined {
+
+    if (cert.version !== 3)
+        return `${label} must be an X.509 v3 certificate!`;
+
+    if (!bytesEqual(cert.certificate.signatureAlgorithm.encoded, cert.certificate.tbsAlgorithm.encoded))
+        return `${label} names another signature algorithm inside its TBSCertificate than outside!`;
+
+    for (const { oid, critical } of extensions)
+        if (critical && !UNDERSTOOD_CRITICAL_EXTENSIONS.has(oid))
+            return `${label} marks the extension '${oid}' critical, which a verifier does not evaluate!`;
+
+    return undefined;
+
+}
+
+/** Whether the RSASSA-PSS parameters name SHA-256, SHA-384 or SHA-512, and MGF1 of the same hash. */
+function isPSSOfSHA2(parameters: BER | undefined): boolean {
+    try {
+        if (parameters === undefined || !isSequence(parameters))
+            return false;
+        const tagged = (n: number): BER | undefined => parameters.children.find(child => child.tagClass === CONTEXT && child.tagNumber === n)?.children[0];
+        const hashRec = tagged(0);
+        const mgfRec  = tagged(1);
+        // Absent, the hash is SHA-1, and MGF1 of SHA-1.
+        if (hashRec === undefined || mgfRec === undefined)
+            return false;
+        const hashOID = oidOf(required(hashRec.children[0], 'hash'));
+        const mgfOID  = oidOf(required(mgfRec.children[0], 'maskGenAlgorithm'));
+        const mgfHash = oidOf(required(mgfRec.children[1]?.children[0], 'MGF1 hash'));
+        return SHA2_HASHES.has(hashOID) && mgfOID === MGF1 && mgfHash === hashOID;
+    }
+    catch {
+        return false;
+    }
+}
+
+/** The bits of the modulus of an RSA SubjectPublicKeyInfo, 0 where it gives none. */
+function rsaModulusBits(cert: InspectedX509Certificate): number {
+    try {
+        const modulus = required(readBER(cert.certificate.subjectPublicKeyInfo.key.content.subarray(1)).children[0], 'modulus');
+        const value   = integerOf(modulus);
+        return value > 0n ? value.toString(2).length : 0;
+    }
+    catch {
+        return 0;
+    }
+}
+
+/**
+ * Why the signature of the given certificate by the given issuer breaks the algorithm rules of SPECIFICATION.md 14.1, if it
+ * does (`SignatureAlgorithmProblemOf`): a hash of SHA-256, SHA-384 or SHA-512 (or none, for EdDSA and ML-DSA), by a key of
+ * an accepted algorithm, an RSA key of at least `MIN_RSA_MODULUS_BITS` bits.
+ */
+function signatureAlgorithmProblemOf(child: InspectedX509Certificate, issuer: InspectedX509Certificate, accepted: ReadonlySet<string>, label: string): string | undefined {
+
+    const [ signatureOIDRec, signatureParameters ] = child.certificate.signatureAlgorithm.children;
+    const signatureOID = signatureOIDRec === undefined ? '' : oidOf(signatureOIDRec);
+
+    if (signatureOID === RSASSA_PSS) {
+        if (!isPSSOfSHA2(signatureParameters))
+            return `${label} is signed with RSASSA-PSS of a hash other than SHA-256, SHA-384 or SHA-512!`;
+    }
+    else if (!PERMITTED_CERTIFICATE_SIGNATURES.has(signatureOID))
+        return `${label} is signed with the signature algorithm '${signatureOID}', which is not permitted!`;
+
+    let   keyAlgorithm: string | undefined;
+    const keyOID = issuer.certificate.subjectPublicKeyInfo.algorithm;
+
+    if (keyOID === RSA_ENCRYPTION || keyOID === RSASSA_PSS) {
+
+        keyAlgorithm = RSA;
+
+        const bits = rsaModulusBits(issuer);
+        if (bits < MIN_RSA_MODULUS_BITS)
+            return `${label} is signed by an RSA key of ${String(bits)} bits, fewer than ${String(MIN_RSA_MODULUS_BITS)}!`;
+
+    }
+    else {
+        try {
+            keyAlgorithm = parseSPKIMaterial(issuer.certificate.subjectPublicKeyInfo.record.encoded).algorithm;
+        }
+        catch {
+            keyAlgorithm = undefined;
+        }
+    }
+
+    if (keyAlgorithm === undefined || !accepted.has(keyAlgorithm))
+        return `${label} is signed by a key of the algorithm '${keyAlgorithm ?? keyOID}', which the verifier does not accept!`;
+
+    return undefined;
+
+}
+
+/** The certificates between the end-entity certificate and the CA certificate at the given position that are not self-issued. */
+function intermediatesBelow(certificates: readonly InspectedX509Certificate[], position: number): number {
+    let count = 0;
+    for (let k = 1; k < position; k++) {
+        const cert = required(certificates[k], 'Certificate in chain');
+        if (!cert.subject.equivalentTo(cert.issuer))
+            count++;
+    }
+    return count;
 }
 
 function isCertificateValidAt(cert: InspectedX509Certificate, at: number | undefined): boolean {
@@ -532,44 +768,83 @@ function verifyCertificateChain(chainValue: JSONValue | undefined,
 
     if (options.trustedCertificates !== undefined) {
         if (options.trustedCertificates.length === 0)
-            throw new MeasurementKeyError('untrusted-certificate', 'Caller-trusted CA certificates must not be empty when supplied');
+            throw new MeasurementKeyError('untrusted-certificate', 'Caller-trusted CA certificates must not be empty when supplied!');
         anchors = options.trustedCertificates.map((anchorText, index) => {
-            const raw = decodeCanonicalBase64(anchorText, 'untrusted-certificate', `Caller-trusted CA certificate ${String(index + 1)}`);
-            return inspectX509Certificate(raw, anchorText, 'untrusted-certificate', `Caller-trusted CA certificate ${String(index + 1)}`);
+            const raw = decodeCanonicalBase64(anchorText, 'untrusted-certificate', 'A caller-trusted CA certificate');
+            return inspectX509Certificate(raw, anchorText, 'untrusted-certificate', `Caller-trusted CA certificate ${String(index + 1)}`, {
+                invalid: message => `Invalid caller-trusted CA certificate: ${message}`,
+                notDER:  'A caller-trusted CA certificate must be a single DER-encoded X.509 certificate!',
+            });
         });
     }
 
     if (chainValue === undefined) {
         if (options.requireCertificateChain === true || anchors !== undefined)
-            throw new MeasurementKeyError('untrusted-certificate', 'The measurement public key supplies no X.509 certificateChain');
+            throw new MeasurementKeyError('untrusted-certificate', 'The measurement public key supplies no X.509 certificateChain!');
         return { chain: Object.freeze([]), thumbprints: Object.freeze([]) };
     }
 
     if (!isArray(chainValue) || chainValue.length === 0)
-        throw new MeasurementKeyError('invalid-key', 'The certificateChain of a measurement public key must be a non-empty JSON array');
+        throw new MeasurementKeyError('invalid-key', 'The certificateChain of a measurement public key must be a non-empty JSON array!');
 
-    const certificates = chainValue.map((entry, index) => {
+    if (chainValue.length > MAX_CERTIFICATE_CHAIN_LENGTH)
+        throw new MeasurementKeyError('invalid-key', `The certificateChain of a measurement public key must not hold more than ${String(MAX_CERTIFICATE_CHAIN_LENGTH)} certificates!`);
+
+    const accepted = new Set(options.acceptedCertificateAlgorithms ?? DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS);
+
+    const certificates: InspectedX509Certificate[] = [];
+
+    for (const [ index, entry ] of chainValue.entries()) {
+
+        const label = `The certificate ${String(index + 1)} of the measurement public key`;
+
         if (typeof entry !== 'string')
-            throw new MeasurementKeyError('invalid-key', `The certificate ${String(index + 1)} of the measurement public key must be a Base64 string`);
-        const raw = decodeCanonicalBase64(entry, 'invalid-key', `The certificate ${String(index + 1)} of the measurement public key`);
-        return inspectX509Certificate(raw, entry, 'invalid-key', `The certificate ${String(index + 1)} of the measurement public key`);
-    });
+            throw new MeasurementKeyError('invalid-key', `${label} must be canonical Base64!`);
+        const raw = decodeCanonicalBase64(entry, 'invalid-key', label);
+
+        // Read from the DER before the parser, which keeps only one of an extension given twice (14.1).
+        const extensions = readExtensions(raw, label);
+        if (typeof extensions === 'string')
+            throw new MeasurementKeyError('invalid-key', extensions);
+
+        const cert = inspectX509Certificate(raw, entry, 'invalid-key', label, {
+            invalid: message => `${label} is invalid: ${message}`,
+            notDER:  `${label} must be DER encoded!`,
+        });
+
+        const structureError = structureProblemOf(cert, extensions, label);
+        if (structureError !== undefined)
+            throw new MeasurementKeyError('invalid-key', structureError);
+
+        if (certificates.some(item => item.thumbprint === cert.thumbprint))
+            throw new MeasurementKeyError('invalid-key', `${label} appears more than once in its certificateChain!`);
+
+        if (index === 0 && extensions.some(extension => extension.oid === EXTENDED_KEY_USAGE && extension.critical) &&
+            !(cert.extendedKeyUsage ?? []).includes(ANY_EXTENDED_KEY_USAGE))
+            throw new MeasurementKeyError('invalid-key', 'The critical extendedKeyUsage of the end-entity measurement certificate must allow anyExtendedKeyUsage!');
+
+        certificates.push(cert);
+
+    }
 
     const leaf = required(certificates[0], 'End-entity measurement certificate');
     const leafSPKI = leaf.certificate.subjectPublicKeyInfo.record.encoded;
 
     if (format === 'spki-der') {
         if (!bytesEqual(leafSPKI, keyBytes))
-            throw new MeasurementKeyError('invalid-key', 'The first certificate of a measurement public key must be the one of the key');
+            throw new MeasurementKeyError('invalid-key', 'The first certificate of a measurement public key must be the one of the key!');
     }
     else {
         const parsedLeafKey = parseSPKIMaterial(leafSPKI);
         if (parsedLeafKey.canonicalId !== canonicalKeyId)
-            throw new MeasurementKeyError('invalid-key', 'The first certificate of a measurement public key must be the one of the key');
+            throw new MeasurementKeyError('invalid-key', 'The first certificate of a measurement public key must be the one of the key!');
     }
 
     if (leaf.keyUsage !== null && leaf.keyUsage[0] !== true)
-        throw new MeasurementKeyError('invalid-key', 'The end-entity measurement certificate does not allow digital signatures');
+        throw new MeasurementKeyError('invalid-key', 'The end-entity measurement certificate does not allow digital signatures!');
+
+    if (leaf.basicConstraints >= 0)
+        throw new MeasurementKeyError('invalid-key', 'The end-entity measurement certificate must not be a CA certificate!');
 
     let maxNotBefore = leaf.notBefore;
     let minNotAfter  = leaf.notAfter;
@@ -578,14 +853,27 @@ function verifyCertificateChain(chainValue: JSONValue | undefined,
         if (cert.notBefore > maxNotBefore) maxNotBefore = cert.notBefore;
         if (cert.notAfter  < minNotAfter)  minNotAfter  = cert.notAfter;
         if (!isCertificateValidAt(cert, options.at))
-            throw new MeasurementKeyError('invalid-key', `The certificate ${String(index + 1)} of the measurement public key is not valid at ${new Date(options.at ?? 0).toISOString()}`);
+            throw new MeasurementKeyError('invalid-key', `The certificate ${String(index + 1)} of the measurement public key is not valid at ${new Date(options.at ?? 0).toISOString()}!`);
     }
 
     for (let i = 0; i < certificates.length - 1; i++) {
         const child  = required(certificates[i], 'Certificate in chain');
         const issuer = required(certificates[i + 1], 'Issuer certificate in chain');
+
+        const algorithmError = signatureAlgorithmProblemOf(child, issuer, accepted, `The certificate ${String(i + 1)} of the measurement public key`);
+        if (algorithmError !== undefined)
+            throw new MeasurementKeyError('untrusted-certificate', algorithmError);
+
         if (!isIssuedAndSignedByCA(child, issuer))
-            throw new MeasurementKeyError('invalid-key', `The certificate ${String(i + 1)} of a measurement public key is not validly issued by the CA certificate ${String(i + 2)}`);
+            throw new MeasurementKeyError('invalid-key', `The certificate ${String(i + 1)} of a measurement public key is not validly issued by the CA certificate ${String(i + 2)}!`);
+    }
+
+    // The pathLenConstraint of every CA certificate (RFC 5280 6.1.4): the intermediate CA certificates below it, not self-issued.
+    for (let j = 1; j < certificates.length; j++) {
+        const pathLength = required(certificates[j], 'CA certificate in chain').basicConstraints;
+        const below      = intermediatesBelow(certificates, j);
+        if (below > pathLength)
+            throw new MeasurementKeyError('invalid-key', `The certificate ${String(j + 1)} of the measurement public key allows ${String(pathLength)} intermediate CA certificates below it, but ${String(below)} follow!`);
     }
 
     if (anchors !== undefined) {
@@ -594,7 +882,26 @@ function verifyCertificateChain(chainValue: JSONValue | undefined,
         if (directMatch === undefined) {
             const issuingAnchor = anchors.find(anchor => isCertificateValidAt(anchor, options.at) && isIssuedAndSignedByCA(last, anchor));
             if (issuingAnchor === undefined)
-                throw new MeasurementKeyError('untrusted-certificate', 'The measurement certificate chain does not terminate at a caller-trusted CA certificate');
+                throw new MeasurementKeyError('untrusted-certificate', 'The measurement certificate chain does not terminate at a caller-trusted CA certificate!');
+
+            // A caller-trusted CA issuing the chain obeys the same rules (14.1).
+            const anchorLabel      = 'The caller-trusted CA certificate issuing the measurement certificate chain';
+            const anchorExtensions = readExtensions(issuingAnchor.raw, anchorLabel);
+            let   anchorError      = typeof anchorExtensions === 'string'
+                                         ? anchorExtensions
+                                         : structureProblemOf(issuingAnchor, anchorExtensions, anchorLabel);
+
+            anchorError ??= signatureAlgorithmProblemOf(last, issuingAnchor, accepted, `The certificate ${String(certificates.length)} of the measurement public key`);
+
+            if (anchorError === undefined) {
+                const below = intermediatesBelow(certificates, certificates.length);
+                if (below > issuingAnchor.basicConstraints)
+                    anchorError = `${anchorLabel} allows ${String(issuingAnchor.basicConstraints)} intermediate CA certificates below it, but ${String(below)} follow!`;
+            }
+
+            if (anchorError !== undefined)
+                throw new MeasurementKeyError('untrusted-certificate', anchorError);
+
             if (issuingAnchor.notAfter < minNotAfter)
                 minNotAfter = issuingAnchor.notAfter;
         }
@@ -646,13 +953,14 @@ export function parseMeasurementPublicKey(value: JSONValue,
     let id: string;
     let keyText: string;
 
-    try {
-        json    = requireObject(value, 'A measurement public key');
-        id      = requireString(json, '@id');
-        keyText = requireString(json, 'key');
-    }
-    catch (error) {
-        throw new MeasurementKeyError('invalid-key', error instanceof Error ? error.message : 'Invalid measurement public key');
+    {
+        const idValue  = isObject(value) ? get(value, '@id') : undefined;
+        const keyValue = isObject(value) ? get(value, 'key') : undefined;
+        if (!isObject(value) || typeof idValue !== 'string' || typeof keyValue !== 'string')
+            throw new MeasurementKeyError('invalid-key', 'A measurement public key is a JSON object with an @id and a key!');
+        json    = value;
+        id      = idValue;
+        keyText = keyValue;
     }
 
     const bytes = decodeCanonicalBase64(keyText, 'invalid-key', 'The key of a measurement public key');
@@ -667,7 +975,7 @@ export function parseMeasurementPublicKey(value: JSONValue,
         if (format === 'spki-der') {
             const parsed = parseSPKIMaterial(bytes);
             if (id !== toHex(hash('sha256', bytes)))
-                throw new MeasurementKeyError('invalid-key', 'The measurement SPKI hash does not match its ID');
+                throw new MeasurementKeyError('invalid-key', 'The SHA-256 of the measurement SubjectPublicKeyInfo does not match its @id!');
             idScheme        = 'sha256-spki';
             canonicalId     = parsed.canonicalId;
             normalizedValue = parsed.value;
@@ -675,9 +983,18 @@ export function parseMeasurementPublicKey(value: JSONValue,
             algorithm       = parsed.algorithm;
         }
         else {
-            const parsedCOSE = CoseKey.parse(bytes);
+            let parsedCOSE: CoseKey;
+            try {
+                parsedCOSE = CoseKey.parse(bytes);
+            }
+            catch (error) {
+                // In the words of WWCP_POI3, of its CBOR decoder too where it says the same.
+                const message  = error instanceof Error ? error.message : String(error);
+                const trailing = /^(\d+) bytes follow the decoded item\./u.exec(message);
+                throw new MeasurementKeyError('invalid-key', `The measurement COSE key is invalid: ${trailing === null ? message : `${trailing[1] ?? ''} unexpected trailing byte(s) after the CBOR data item!`}`);
+            }
             if (parsedCOSE.isPrivate)
-                throw new MeasurementKeyError('unsupported-key', 'A public COSE measurement key without private parts is required');
+                throw new MeasurementKeyError('unsupported-key', 'A public COSE measurement key without private parts is required!');
 
             let canonicalCOSE: CoseKey;
 
@@ -685,39 +1002,42 @@ export function parseMeasurementPublicKey(value: JSONValue,
                 const spec = parsedCOSE.curveId === null ? undefined : EC_BY_COSE_ID.get(parsedCOSE.curveId);
                 if (spec === undefined || spec.coseCurve === null ||
                     parsedCOSE.x?.length !== spec.fieldSize || parsedCOSE.y?.length !== spec.fieldSize)
-                    throw new MeasurementKeyError('unsupported-key', 'Unsupported or malformed EC2 COSE measurement key curve or coordinate width');
+                    throw new MeasurementKeyError('unsupported-key', 'Unsupported or malformed EC2 COSE measurement key curve or coordinate width!');
                 const point = concatBytes(Uint8Array.of(0x04), parsedCOSE.x, parsedCOSE.y);
                 const coords = decodeECPoint(spec, point);
                 if (coords === null)
-                    throw new MeasurementKeyError('invalid-key', `The measurement point is not on ${spec.curveName}`);
+                    throw new MeasurementKeyError('invalid-key', `The measurement point is not on ${spec.curveName}!`);
                 canonicalCOSE = CoseKey.fromCoordinates(spec.coseCurve, coords.x, coords.y);
                 algorithm     = spec.algorithm;
             }
             else if (parsedCOSE.keyType === KEY_TYPE_OKP) {
-                if ((parsedCOSE.curveId !== 6 && parsedCOSE.curveId !== 7) || parsedCOSE.y !== null || parsedCOSE.x === null)
-                    throw new MeasurementKeyError('unsupported-key', 'Only Ed25519 and Ed448 OKP COSE measurement keys are supported');
+                if (parsedCOSE.curveId === null || parsedCOSE.y !== null || parsedCOSE.x === null)
+                    throw new MeasurementKeyError('unsupported-key', 'Unsupported or malformed OKP COSE measurement key!');
+                if (parsedCOSE.curveId !== 6 && parsedCOSE.curveId !== 7)
+                    throw new MeasurementKeyError('unsupported-key', 'Only Ed25519 and Ed448 OKP COSE measurement keys are supported!');
                 const isEd25519 = parsedCOSE.curveId === 6;
+                const curveName = isEd25519 ? 'Ed25519' : 'Ed448';
                 const expectedLength = isEd25519 ? 32 : 57;
                 if (parsedCOSE.x.length !== expectedLength)
-                    throw new MeasurementKeyError('unsupported-key', 'Invalid EdDSA COSE public key length');
-                if (!isValidEdwardsRawKey(isEd25519 ? 'Ed25519' : 'Ed448', parsedCOSE.x))
-                    throw new MeasurementKeyError('invalid-key', 'The measurement key is not a valid EdDSA public key');
+                    throw new MeasurementKeyError('unsupported-key', `Invalid ${curveName} COSE public key length!`);
+                if (!isValidEdwardsRawKey(curveName, parsedCOSE.x))
+                    throw new MeasurementKeyError('invalid-key', `The measurement key is not a valid ${curveName} public key!`);
                 canonicalCOSE = CoseKey.fromOkpPublicKey(isEd25519 ? CoseCurves.Ed25519 : CoseCurves.Ed448, parsedCOSE.x);
                 algorithm     = isEd25519 ? 'EdDSA-Ed25519' : 'EdDSA-Ed448';
             }
             else if (parsedCOSE.keyType === KEY_TYPE_AKP) {
                 const mldsa = parsedCOSE.algorithm === null ? undefined : MLDSA_BY_COSE_ID.get(parsedCOSE.algorithm.id);
                 if (mldsa === undefined || parsedCOSE.pub?.length !== mldsa.publicKeyBytes)
-                    throw new MeasurementKeyError('unsupported-key', 'Only public ML-DSA-44, ML-DSA-65 and ML-DSA-87 AKP COSE measurement keys are supported');
+                    throw new MeasurementKeyError('unsupported-key', 'Only public ML-DSA-44, ML-DSA-65 and ML-DSA-87 AKP COSE measurement keys are supported!');
                 canonicalCOSE = CoseKey.fromAkpPublicKey(mldsa.coseAlgorithm, parsedCOSE.pub);
                 algorithm     = mldsa.name;
             }
             else {
-                throw new MeasurementKeyError('unsupported-key', `Unsupported COSE measurement key type '${String(parsedCOSE.keyType)}'`);
+                throw new MeasurementKeyError('unsupported-key', `Unsupported COSE measurement key type '${String(parsedCOSE.keyType)}'!`);
             }
 
             if (toBase64(parsedCOSE.toBytes()) !== toBase64(bytes) || id !== toHex(canonicalCOSE.thumbprint()))
-                throw new MeasurementKeyError('invalid-key', 'The COSE key must be deterministic and match its thumbprint');
+                throw new MeasurementKeyError('invalid-key', 'The COSE key must be deterministic and match its thumbprint!');
 
             idScheme        = 'sha256-cose-key-thumbprint';
             canonicalId     = toHex(canonicalCOSE.thumbprint());
@@ -728,7 +1048,7 @@ export function parseMeasurementPublicKey(value: JSONValue,
     catch (error) {
         if (error instanceof MeasurementKeyError)
             throw error;
-        throw new MeasurementKeyError('invalid-key', error instanceof Error ? error.message : 'Invalid measurement key');
+        throw new MeasurementKeyError('invalid-key', `Invalid measurement key: ${error instanceof Error ? error.message : String(error)}`);
     }
 
     const chainInfo = verifyCertificateChain(json['certificateChain'], format, bytes, canonicalId, options);
@@ -774,22 +1094,22 @@ export function verifyMeterKey(context: TrustContext,
         const evse = station.evses.find(item => item['@id'] === request.evseId);
         const meter = evse?.['energyMeter'];
         if (!isObject(meter))
-            throw new MeasurementKeyError('missing-meter', 'The selected EVSE supplies no directly associated energy meter');
+            throw new MeasurementKeyError('missing-meter', 'The selected EVSE supplies no directly associated energy meter!');
         boundMeterId = typeof meter['@id'] === 'string' ? meter['@id'] : '';
         boundSerial  = typeof meter['serialNumber'] === 'string' ? meter['serialNumber'] : '';
         if (boundMeterId.length === 0 || boundSerial.length === 0 || request.meterSerialNumber.trim() === '' ||
             boundSerial !== request.meterSerialNumber ||
             (request.meterId !== undefined && boundMeterId !== request.meterId))
-            throw new MeasurementKeyError('identity-mismatch', 'The signed meter identity does not match the selected EVSE meter');
+            throw new MeasurementKeyError('identity-mismatch', 'The signed meter identity does not match the selected EVSE meter!');
         signerEntity = meter;
     }
     else if (meterSource === 'station-meter') {
         const rawStationMeters = station.chargingStation['energyMeters'];
         const stationMeters = isArray(rawStationMeters) ? rawStationMeters.filter(isObject) : [];
         if (stationMeters.length === 0)
-            throw new MeasurementKeyError('missing-meter', 'The charging station of the selected EVSE supplies no station energy meters');
+            throw new MeasurementKeyError('missing-meter', 'The charging station of the selected EVSE supplies no station energy meters!');
         if (request.meterSerialNumber.trim() === '')
-            throw new MeasurementKeyError('identity-mismatch', 'The signed meter identity does not match any energy meter of the charging station');
+            throw new MeasurementKeyError('identity-mismatch', 'The signed meter identity does not match any energy meter of the charging station!');
         const matchingMeters = stationMeters.filter(meter => {
             const id     = typeof meter['@id'] === 'string' ? meter['@id'] : '';
             const serial = typeof meter['serialNumber'] === 'string' ? meter['serialNumber'] : '';
@@ -798,9 +1118,9 @@ export function verifyMeterKey(context: TrustContext,
                    (request.meterId === undefined || id === request.meterId);
         });
         if (matchingMeters.length === 0)
-            throw new MeasurementKeyError('identity-mismatch', 'The signed meter identity does not match any energy meter of the charging station');
+            throw new MeasurementKeyError('identity-mismatch', 'The signed meter identity does not match any energy meter of the charging station!');
         if (matchingMeters.length > 1)
-            throw new MeasurementKeyError('ambiguous-key', 'Select exactly one explicitly identified station energy meter');
+            throw new MeasurementKeyError('ambiguous-key', 'Select exactly one explicitly identified station energy meter!');
         signerEntity = required(matchingMeters[0], 'Selected station energy meter');
         boundMeterId = requireString(signerEntity, '@id');
         boundSerial  = requireString(signerEntity, 'serialNumber');
@@ -810,13 +1130,13 @@ export function verifyMeterKey(context: TrustContext,
         const hasStationKeys    = isArray(stationJSON['publicKeys']) && stationJSON['publicKeys'].length > 0;
         const hasStationMethods = isArray(stationJSON['signatureMethods']) && stationJSON['signatureMethods'].length > 0;
         if (!hasStationKeys && !hasStationMethods)
-            throw new MeasurementKeyError('missing-meter', 'The charging station of the selected EVSE supplies no station measurement keys');
+            throw new MeasurementKeyError('missing-meter', 'The charging station of the selected EVSE supplies no station measurement keys!');
         boundMeterId = chargingStationId;
         boundSerial  = typeof stationJSON['serialNumber'] === 'string' ? stationJSON['serialNumber'] : '';
         if (boundMeterId.length === 0 || boundSerial.length === 0 || request.meterSerialNumber.trim() === '' ||
             boundSerial !== request.meterSerialNumber ||
             (request.meterId !== undefined && boundMeterId !== request.meterId))
-            throw new MeasurementKeyError('identity-mismatch', 'The signed meter identity does not match the charging station');
+            throw new MeasurementKeyError('identity-mismatch', 'The signed meter identity does not match the charging station!');
         signerEntity = stationJSON;
     }
 
@@ -826,10 +1146,10 @@ export function verifyMeterKey(context: TrustContext,
     if (request.signatureMethod !== undefined) {
         const requestedCanonical = canonicalSignatureMethod(request.signatureMethod);
         if (requestedCanonical === null)
-            throw new MeasurementKeyError('unsupported-signature-method', 'The requested signature method must not be empty');
+            throw new MeasurementKeyError('unsupported-signature-method', 'The requested signature method must not be empty!');
         const matched = declaredMethods.find(method => method.toLowerCase() === requestedCanonical.toLowerCase());
         if (matched === undefined)
-            throw new MeasurementKeyError('unsupported-signature-method', `The selected measurement signer does not declare the requested signature method '${requestedCanonical}'`);
+            throw new MeasurementKeyError('unsupported-signature-method', `The selected measurement signer does not declare the requested signature method '${requestedCanonical}'!`);
         matchedSignatureMethod = matched;
     }
 
@@ -838,12 +1158,13 @@ export function verifyMeterKey(context: TrustContext,
                      ? all.filter(item => request.keyId === undefined || (isObject(item) && item['@id'] === request.keyId))
                      : [];
     if (keys.length !== 1)
-        throw new MeasurementKeyError('ambiguous-key', 'Select exactly one explicitly identified meter key; no trial verification across keys');
+        throw new MeasurementKeyError('ambiguous-key', 'Select exactly one explicitly identified meter key; no trial verification across keys!');
 
     const key = parseMeasurementPublicKey(keys[0] ?? null, request.keyFormat, {
         at: context.evaluatedAt,
         ...(request.trustedCertificates     === undefined ? {} : { trustedCertificates: request.trustedCertificates }),
         ...(request.requireCertificateChain === undefined ? {} : { requireCertificateChain: request.requireCertificateChain }),
+        ...(request.acceptedCertificateAlgorithms === undefined ? {} : { acceptedCertificateAlgorithms: request.acceptedCertificateAlgorithms }),
     });
 
     const validUntil = key.certificateNotAfter !== undefined && key.certificateNotAfter < station.verification.validUntil

@@ -88,10 +88,7 @@
       "expected": "refused",
       "id": "commit-etag-uppercase",
       "kind": "commit",
-      "reasons": {
-        "wwcp-poi3": "A sha256 digest requires 64 lowercase hexadecimal digits.",
-        "wwcp-poi.ts": "'4FB78B6663BEAB8A9C2328A36A1CA40E9B7B222B9947141CA6C9C4CA09836184' is no lowercase hexadecimal text!"
-      },
+      "reason": "A sha256 digest requires 64 lowercase hexadecimal digits.",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 3.1",
       "description": "An ETag digest of a commit in uppercase hex.",
       "document": {
@@ -147,10 +144,7 @@
       "expected": "refused",
       "id": "commit-etag-algorithm",
       "kind": "commit",
-      "reasons": {
-        "wwcp-poi3": "Unsupported ETag hash algorithm.",
-        "wwcp-poi.ts": "Unknown ETag hash algorithm 'sha1'!"
-      },
+      "reason": "Unsupported ETag hash algorithm.",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 3.1",
       "description": "An ETag of an algorithm POI does not know.",
       "document": {
@@ -572,10 +566,7 @@
       "expected": "refused",
       "id": "checkpoint-epoch",
       "kind": "checkpoint",
-      "reasons": {
-        "wwcp-poi3": "Missing or invalid 'epoch'!",
-        "wwcp-poi.ts": "The epoch of the checkpoint '2154d516e996de7322180f1c7542bf3e5ff5b4642ac0f0c0abe2d49411bcdec6' must be a whole number from 1 to 4294967295!"
-      },
+      "reason": "Missing or invalid 'epoch'!",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 10.1, 11",
       "description": "A checkpoint of epoch 1 without \"epoch\": its @id is calculated with it (csharp-review 11).",
       "document": {
@@ -18202,10 +18193,7 @@
       "expected": "refused",
       "id": "priceStatement-sequence",
       "kind": "priceStatement",
-      "reasons": {
-        "wwcp-poi3": "A price statement names the digest of the one before it, unless it is the first one of its entity!",
-        "wwcp-poi.ts": "The price statement 7 must name the digest of the one before as its previous!"
-      },
+      "reason": "A price statement names the digest of the one before it, unless it is the first one of its entity!",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
       "description": "Another sequence.",
       "document": {

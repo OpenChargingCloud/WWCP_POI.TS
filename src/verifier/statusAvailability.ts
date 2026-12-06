@@ -29,6 +29,12 @@ import { OperatorTrust }                        from './trust.ts';
 import { POIError }                             from '../errors.ts';
 
 
+/** A point in time as .NET writes a UTC `DateTimeOffset` round-trip (`:O`): `2026-10-17T18:00:00.0000000+00:00`. */
+function roundTripTimestamp(at: number): string {
+    return toTimestamp(at).replace(/Z$/u, '0000+00:00');
+}
+
+
 /** Caller-authorized key compromise timestamp (`invalidFrom` inclusive). */
 export interface StatusKeyRevocation {
     readonly keyId:       string;
@@ -272,7 +278,7 @@ export function verifyStatusAvailability(request: VerifyStatusAvailabilityReques
             throw new POIError(`The status statement ${statement.digestHex()} targets ${statement.entityType} '${statement.entityId}', not ${entityType} '${request.entityId}'!`);
 
         if (isRevokedAt(policy.revocations, statement.keyId, statement.signedAt))
-            throw new POIError(`The signing key '${statement.keyId}' of status statement ${statement.digestHex()} was revoked when it signed!`);
+            throw new POIError(`The signing key '${statement.keyId}' of status statement ${statement.digestHex()} was revoked at ${roundTripTimestamp(statement.signedAt)}!`);
 
         const digest = statement.digestHex();
         signedWith.set(digest, statement.verify(request.station.roamingNetwork.id, operatorId, request.station.operatorSigningKeys));

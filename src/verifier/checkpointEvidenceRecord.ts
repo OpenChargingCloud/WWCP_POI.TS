@@ -16,14 +16,14 @@
  */
 
 import type { CoseKey }                                   from '@vanaheimr/cose';
-import { onlyProperties, optionalString, requireArray, requireInteger, requireObject, requireString, requireTimestamp, timeOf, toTimestamp } from '../common.ts';
+import { onlyProperties, timeOf, timestampAt, toTimestamp } from '../common.ts';
 import { canonicalJSONBytes, ordinal }                    from '../json/canonical.ts';
-import { clone, get, without, type JSONObject, type JSONValue } from '../json/value.ts';
-import { bytesEqual, isLowerHex, toHex }                  from '../encoding/text.ts';
+import { clone, get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
+import { isLowerHex, toHex }                              from '../encoding/text.ts';
 import { hash }                                           from '../crypto/hash.ts';
 import { signatureAlgorithm, verifySignature }            from '../crypto/signature.ts';
 import { etagToJSON, parseETags, sameETags, type ETag }   from '../etags.ts';
-import { leafHash, merkleRootOfLeafHashes, parseMerkleTreeHead } from '../merkle.ts';
+import { leafHash, merkleRootOfLeafHashes }               from '../merkle.ts';
 import { KeyUsages }                                      from '../keys.ts';
 import { SignatureRoles }                                 from '../history/commit.ts';
 import { Checkpoint }                                     from '../history/checkpoint.ts';
@@ -101,8 +101,43 @@ function isValidPublicationId(text: string | undefined, maxLength: number): text
     return true;
 }
 
-function isHexId(text: string): boolean {
-    return isLowerHex(text) && (text.length === 64 || text.length === 96 || text.length === 128);
+/** Whether the value is lower hex text of exactly the given length. */
+function isLowerHexOf(value: JSONValue | undefined, length: number): value is string {
+    return typeof value === 'string' && value.length === length && isLowerHex(value);
+}
+
+function isHexId(text: string | undefined): text is string {
+    return isLowerHexOf(text, 64) || isLowerHexOf(text, 96) || isLowerHexOf(text, 128);
+}
+
+/** The text the given object names, or `undefined` where it names none or another value. */
+function textOf(object: JSONObject, property: string): string | undefined {
+    const value = get(object, property);
+    return typeof value === 'string' ? value : undefined;
+}
+
+/** Whether the value is a JSON integer of at least the given minimum. */
+function isInteger(value: JSONValue | undefined, minimum: number): value is number {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum;
+}
+
+/**
+ * Whether the text is absent, empty or whitespace only, as `String.IsNullOrWhiteSpace` judges it.
+ * Only its `false` answer narrows: the text is then a string. Callers refuse on `true`.
+ */
+function isBlank(text: string | undefined): text is undefined {
+    return text === undefined || text.trim() === '';
+}
+
+/** Whether the name is a canonical COSE signing algorithm. */
+function isSigningAlgorithm(name: string): boolean {
+    try {
+        signatureAlgorithm(name);
+        return true;
+    }
+    catch {
+        return false;
+    }
 }
 
 
@@ -223,7 +258,11 @@ export class CheckpointEvidenceRecord {
 
     public static parse(value: JSONValue | undefined): CheckpointEvidenceRecord {
 
-        const json = requireObject(value, 'A checkpoint evidence record');
+        // In the order and words of WWCP_POI3.
+        if (!isObject(value))
+            throw new POIError('A checkpoint evidence record must be a JSON object!');
+
+        const json = value;
         onlyProperties(json, [ '@context', 'roamingNetworkId', 'sourceEpoch', 'targetEpoch', 'sequence', 'previousRecordDigest',
                                'hashAlgorithm', 'signatureAlgorithms', 'checkpoints', 'archiveTree', 'createdAt', 'signatures' ],
                        'A checkpoint evidence record');
@@ -231,40 +270,40 @@ export class CheckpointEvidenceRecord {
         if (get(json, '@context') !== CHECKPOINT_EVIDENCE_RECORD_CONTEXT)
             throw new POIError(`The JSON-LD context of a checkpoint evidence record must be '${CHECKPOINT_EVIDENCE_RECORD_CONTEXT}'!`);
 
-        const rnId = requireString(json, 'roamingNetworkId');
+        const rnId = textOf(json, 'roamingNetworkId');
         if (!isValidPublicationId(rnId, 128))
             throw new POIError('Invalid roamingNetworkId in checkpoint evidence record!');
 
-        const sourceEpoch = requireInteger(json, 'sourceEpoch', 1, 0xFFFFFFFF, 'sourceEpoch');
-        const targetEpoch = requireInteger(json, 'targetEpoch', 1, 0xFFFFFFFF, 'targetEpoch');
-        if (targetEpoch < sourceEpoch)
-            throw new POIError('targetEpoch must not precede sourceEpoch!');
+        const sourceEpoch = get(json, 'sourceEpoch');
+        const targetEpoch = get(json, 'targetEpoch');
+        if (!isInteger(sourceEpoch, 1) || !isInteger(targetEpoch, 1) || sourceEpoch > 0xFFFFFFFF || targetEpoch > 0xFFFFFFFF || targetEpoch < sourceEpoch)
+            throw new POIError('Invalid sourceEpoch / targetEpoch in checkpoint evidence record!');
 
-        const sequence = requireInteger(json, 'sequence', 0, Number.MAX_SAFE_INTEGER, 'sequence');
+        const sequence = get(json, 'sequence');
+        if (!isInteger(sequence, 0))
+            throw new POIError('Invalid sequence in checkpoint evidence record!');
 
-        const hashAlgRaw = requireString(json, 'hashAlgorithm');
+        const hashAlgRaw = textOf(json, 'hashAlgorithm');
         if (hashAlgRaw !== 'sha384' && hashAlgRaw !== 'sha512')
-            throw new POIError('Checkpoint evidence records require a stronger hashAlgorithm (sha384 or sha512)!');
+            throw new POIError('Checkpoint evidence record hashAlgorithm must be sha384 or sha512!');
 
         const expectedHexLen = hashAlgRaw === 'sha384' ? 96 : 128;
-        const prevDigest     = optionalString(json, 'previousRecordDigest');
-        if (prevDigest !== undefined && (!isLowerHex(prevDigest) || prevDigest.length !== expectedHexLen))
+        const prevToken      = get(json, 'previousRecordDigest');
+        if (prevToken !== undefined && !isLowerHexOf(prevToken, expectedHexLen))
             throw new POIError('Invalid previousRecordDigest in checkpoint evidence record!');
+        const prevDigest     = prevToken;
 
         if ((sequence === 0) !== (prevDigest === undefined))
             throw new POIError('Initial evidence record (sequence 0) omits previousRecordDigest; renewals (sequence >= 1) require it!');
 
-        const sigAlgArr = requireArray(get(json, 'signatureAlgorithms'), 'signatureAlgorithms');
-        if (sigAlgArr.length < 1 || sigAlgArr.length > 8)
+        const sigAlgArr = get(json, 'signatureAlgorithms');
+        if (!isArray(sigAlgArr) || sigAlgArr.length < 1 || sigAlgArr.length > 8)
             throw new POIError('Checkpoint evidence record signatureAlgorithms must hold 1 to 8 algorithms!');
 
         const sigAlgs: string[] = [];
         let prevAlg: string | undefined;
         for (const item of sigAlgArr) {
-            if (typeof item !== 'string')
-                throw new POIError('signatureAlgorithms entries must be strings!');
-            signatureAlgorithm(item);
-            if (prevAlg !== undefined && ordinal(prevAlg, item) >= 0)
+            if (typeof item !== 'string' || !isSigningAlgorithm(item) || (prevAlg !== undefined && ordinal(prevAlg, item) >= 0))
                 throw new POIError('Checkpoint evidence record signatureAlgorithms must be strictly ordered canonical COSE signing algorithms!');
             prevAlg = item;
             sigAlgs.push(item);
@@ -273,8 +312,8 @@ export class CheckpointEvidenceRecord {
         if (!sigAlgs.some(algorithm => CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS.includes(algorithm)))
             throw new POIError(`Checkpoint evidence record signatureAlgorithms must name a post-quantum algorithm (${CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS.join(', ')})!`);
 
-        const cpArr = requireArray(get(json, 'checkpoints'), 'checkpoints');
-        if (cpArr.length < 1 || cpArr.length > 1024)
+        const cpArr = get(json, 'checkpoints');
+        if (!isArray(cpArr) || cpArr.length < 1 || cpArr.length > 1024)
             throw new POIError('Checkpoint evidence record checkpoints must hold 1 to 1024 entries!');
 
         const entries: CheckpointEvidenceEntry[] = [];
@@ -282,61 +321,75 @@ export class CheckpointEvidenceRecord {
         let prevSeq = -1;
 
         for (let i = 0; i < cpArr.length; i++) {
-            const eObj = requireObject(cpArr[i], `Checkpoint evidence entry ${String(i)}`);
+            const eObj = cpArr[i];
+            if (!isObject(eObj))
+                throw new POIError(`Checkpoint evidence entry ${String(i)} must be a JSON object!`);
             onlyProperties(eObj, [ 'checkpointId', 'sequence', 'commitId', 'eTags', 'fullCheckpointDigest' ], 'A checkpoint evidence entry');
 
-            const cpId  = requireString(eObj, 'checkpointId');
-            const cpSeq = requireInteger(eObj, 'sequence', 0, Number.MAX_SAFE_INTEGER, 'checkpoint sequence');
-            const cmtId = requireString(eObj, 'commitId');
-            const etags = parseETags(get(eObj, 'eTags'), true, 'Checkpoint evidence entry eTags');
-            const fDig  = requireString(eObj, 'fullCheckpointDigest');
+            const cpId     = textOf(eObj, 'checkpointId');
+            const cmtId    = textOf(eObj, 'commitId');
+            const fDig     = get(eObj, 'fullCheckpointDigest');
+            const cpSeq    = get(eObj, 'sequence');
+            const etagsArr = get(eObj, 'eTags');
 
-            if (!isHexId(cpId) || !isHexId(cmtId) || etags.length === 0 || !isLowerHex(fDig) || fDig.length !== expectedHexLen)
+            if (!isHexId(cpId) || !isHexId(cmtId) || !isLowerHexOf(fDig, expectedHexLen) ||
+                !isInteger(cpSeq, 0) || !isArray(etagsArr) || etagsArr.length === 0)
                 throw new POIError(`Invalid fields on checkpoint evidence entry ${String(i)}!`);
 
             if (cpSeq <= prevSeq)
                 throw new POIError('Checkpoint evidence entries must be strictly ordered by checkpoint sequence!');
             prevSeq = cpSeq;
 
+            const etags = parseETags(etagsArr, true, 'Checkpoint evidence entry eTags');
+
             const clonedEntry = clone(eObj);
             leafHashes.push(leafHash(hashAlgRaw, canonicalJSONBytes(clonedEntry)));
             entries.push({ checkpointId: cpId, sequence: cpSeq, commitId: cmtId, eTags: etags, fullCheckpointDigest: fDig, json: clonedEntry });
         }
 
-        const archiveHead  = parseMerkleTreeHead(get(json, 'archiveTree'), hashAlgRaw, 'The archiveTree of a checkpoint evidence record');
-        const computedRoot = merkleRootOfLeafHashes(hashAlgRaw, leafHashes);
-        if (archiveHead.size !== entries.length || !bytesEqual(archiveHead.root, computedRoot))
+        const treeObj = get(json, 'archiveTree');
+        if (!isObject(treeObj))
+            throw new POIError('Invalid archiveTree in checkpoint evidence record!');
+        onlyProperties(treeObj, [ '@merkleRoot', '@size' ], 'An archiveTree');
+        const declaredRoot = get(treeObj, '@merkleRoot');
+        if (!isLowerHexOf(declaredRoot, expectedHexLen) || get(treeObj, '@size') !== cpArr.length)
+            throw new POIError('Invalid archiveTree in checkpoint evidence record!');
+
+        if (declaredRoot !== toHex(merkleRootOfLeafHashes(hashAlgRaw, leafHashes)))
             throw new POIError('Checkpoint evidence record archiveTree @merkleRoot does not match its checkpoints!');
 
-        const createdAt = requireTimestamp(json, 'createdAt', 'createdAt');
-        const sigsArr   = requireArray(get(json, 'signatures'), 'signatures');
-        if (sigsArr.length < 1 || sigsArr.length > 32)
-            throw new POIError('Checkpoint evidence record signatures must hold 1 to 32 signatures!');
+        const createdAt = timestampAt(json, 'createdAt');
+        if (createdAt === undefined)
+            throw new POIError('Invalid createdAt timestamp in checkpoint evidence record!');
+
+        const sigsArr = get(json, 'signatures');
+        if (!isArray(sigsArr) || sigsArr.length < 1 || sigsArr.length > 32)
+            throw new POIError('Checkpoint evidence record signatures must hold 1 to 32 entries!');
 
         const sigs: CheckpointEvidenceSignature[] = [];
         const seenRoleKey = new Set<string>();
 
-        for (let i = 0; i < sigsArr.length; i++) {
-            const sObj = requireObject(sigsArr[i], `Evidence signature ${String(i)}`);
-            onlyProperties(sObj, [ 'role', 'signer', 'signedAt', 'algorithm', 'keyId', 'value' ], 'A checkpoint evidence signature');
+        for (const sObj of sigsArr) {
+            if (!isObject(sObj))
+                throw new POIError('Each signature must be a JSON object!');
+            onlyProperties(sObj, [ 'algorithm', 'keyId', 'role', 'signer', 'signedAt', 'value' ], 'A checkpoint evidence record signature');
 
-            const role   = requireString(sObj, 'role');
-            const signer = optionalString(sObj, 'signer');
-            const sAt    = requireTimestamp(sObj, 'signedAt');
-            const alg    = requireString(sObj, 'algorithm');
-            const keyId  = requireString(sObj, 'keyId');
-            const val    = requireString(sObj, 'value');
+            const alg         = textOf(sObj, 'algorithm');
+            const keyId       = get(sObj, 'keyId');
+            const role        = textOf(sObj, 'role');
+            const signerToken = get(sObj, 'signer');
+            const signer      = typeof signerToken === 'string' ? signerToken : undefined;
+            const val         = textOf(sObj, 'value');
+            const sAt         = timestampAt(sObj, 'signedAt');
 
-            if ((role !== SignatureRoles.RoamingNetworkOperator && role !== SignatureRoles.Witness) ||
-                !sigAlgs.includes(alg) ||
-                !isLowerHex(keyId) || keyId.length !== 64 ||
-                val.trim() === '' ||
-                (signer !== undefined && !isValidPublicationId(signer, 256)))
-                throw new POIError('Invalid signature entry on checkpoint evidence record!');
+            // A signature of any role and algorithm is read: one the verifier does not count is passed over when verifying (14.13).
+            if (isBlank(alg) || !isLowerHexOf(keyId, 64) || isBlank(role) || isBlank(val) || sAt === undefined ||
+                (signerToken !== undefined && signerToken !== null && !isValidPublicationId(signer, 128)))
+                throw new POIError('Invalid signature fields on checkpoint evidence record!');
 
-            const rk = `${role}\u0000${keyId}`;
+            const rk = `${keyId}\u0000${role}`;
             if (seenRoleKey.has(rk))
-                throw new POIError('Duplicate (role, keyId) signature in checkpoint evidence record!');
+                throw new POIError('Duplicate (keyId, role) signature on checkpoint evidence record!');
             seenRoleKey.add(rk);
 
             sigs.push({
@@ -359,8 +412,8 @@ export class CheckpointEvidenceRecord {
             hashAlgRaw,
             sigAlgs,
             entries,
-            toHex(archiveHead.root),
-            archiveHead.size,
+            declaredRoot,
+            cpArr.length,
             createdAt,
             sigs
         );
@@ -430,25 +483,23 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
 
     const parsedTargets = checkpointsToVerify.map(cp => cp instanceof Checkpoint ? cp : Checkpoint.parse(cp));
     if (parsedTargets.length === 0)
-        throw new POIError('At least one checkpoint to verify must be supplied!');
+        throw new POIError('At least one checkpoint must be supplied to verify against the evidence record!');
 
     const entryByCpId = new Map(record.checkpoints.map(e => [ e.checkpointId, e ] as const));
     const verifiedIds: string[] = [];
 
     for (const cp of parsedTargets) {
-        if (cp.roamingNetworkId !== record.roamingNetworkId || cp.epoch !== record.sourceEpoch)
-            throw new POIError(`Checkpoint '${cp.id}' does not belong to sourceEpoch ${String(record.sourceEpoch)} of '${record.roamingNetworkId}'!`);
-
         const entry = entryByCpId.get(cp.id);
         if (entry === undefined)
-            throw new POIError(`Checkpoint '${cp.id}' is not covered by the evidence record!`);
+            throw new POIError(`Checkpoint '${cp.id}' is not bound in this checkpoint evidence record!`);
 
-        if (entry.sequence !== cp.sequence || entry.commitId !== cp.commitId || !sameETags(entry.eTags, cp.eTags))
-            throw new POIError(`Checkpoint '${cp.id}' metadata does not match evidence entry!`);
-
-        const actualFullDigest = toHex(hash(record.hashAlgorithm, canonicalJSONBytes(cp.json)));
-        if (actualFullDigest !== entry.fullCheckpointDigest)
-            throw new POIError(`Checkpoint '${cp.id}' fullCheckpointDigest mismatch!`);
+        if (cp.roamingNetworkId !== record.roamingNetworkId ||
+            cp.epoch            !== record.sourceEpoch      ||
+            cp.sequence         !== entry.sequence          ||
+            cp.commitId         !== entry.commitId          ||
+            !sameETags(entry.eTags, cp.eTags)               ||
+            toHex(hash(record.hashAlgorithm, canonicalJSONBytes(cp.json))) !== entry.fullCheckpointDigest)
+            throw new POIError(`Checkpoint '${cp.id}' fullCheckpointDigest mismatch in checkpoint evidence record!`);
 
         verifiedIds.push(cp.id);
     }
@@ -476,11 +527,12 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
     };
 
     // Every signature that does not count is passed over without spoiling a valid quorum (14.13, 10.2): one in an algorithm
-    // the verifier does not accept, one signed before the record was created or after it is evaluated, by a revoked key,
-    // by an unknown one, or one that does not verify.
+    // the record does not name or the verifier does not accept, one signed before the record was created or after it is
+    // evaluated, by a revoked key, by an unknown one, one of another role, or one that does not verify.
     for (const sig of record.signatures) {
 
-        if (!accepted.includes(sig.algorithm)                          ||
+        if (!record.signatureAlgorithms.includes(sig.algorithm)        ||
+            !accepted.includes(sig.algorithm)                          ||
             sig.signedAt < record.createdAt                            ||
             (evaluatedAt !== undefined && sig.signedAt > evaluatedAt) ||
             isRevoked(sig.keyId, sig.signedAt))

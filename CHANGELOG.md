@@ -205,6 +205,83 @@ different identities.
   algorithms of `newOperator` and the quorums at the anchor and the genesis. `lifecycle-recovery-lightweight-without-versions`
   is retired. Every refusal passes in the words of WWCP_POI3; the harness gives the `acceptedAlgorithms` of a case to
   the policy.
+- `EpochRecovery.parse`, `verifyEpochRecovery`, `CheckpointEvidenceRecord.parse` and `verifyCheckpointEvidenceRecord`
+  check in the order and refuse in the words of WWCP_POI3 (`183f5f3`), also where the TS port had its own before. For
+  example, "Checkpoint evidence record hashAlgorithm must be sha384 or sha512!", "Invalid sourceEpoch / targetEpoch in
+  checkpoint evidence record!", "Epoch recovery is signed by N trusted witness organization(s), requiring M!" and
+  "Invalid witness signature on epoch recovery!". Several checks of one part give one message, as in C#:
+  - the fields of an epoch recovery's `newAnchor`, of a surviving holder signature or of a witness signature, and of a
+    checkpoint evidence entry or signature;
+  - a covered checkpoint that differs from its evidence entry in network, epoch, sequence, commit, ETags or digest:
+    "Checkpoint '…' fullCheckpointDigest mismatch in checkpoint evidence record!". One the record does not cover:
+    "Checkpoint '…' is not bound in this checkpoint evidence record!".
+
+  An epoch recovery checks `newOperator` before its `reason` and window, as WWCP_POI3 does. A checkpoint evidence record
+  reads signatures of any role and of any algorithm, with a `signer` of at most 128 characters. A signature in an
+  algorithm its `signatureAlgorithms` do not name is passed over when verifying, not refused when parsing.
+- **Breaking:** the `certificateChain` of a measurement public key follows fixed X.509 rules (14.1), as WWCP_POI
+  `bab34e7` has them, in its order and words:
+  - It holds at most 4 certificates (`MAX_CERTIFICATE_CHAIN_LENGTH`), each once.
+  - Each certificate is X.509 v3, names one signature algorithm inside and outside its TBSCertificate and no extension
+    twice. It marks no extension critical but basicConstraints, keyUsage, extendedKeyUsage, subjectAltName and the key
+    identifiers.
+  - The end-entity certificate is no CA, and a critical extendedKeyUsage of it allows anyExtendedKeyUsage.
+  - A CA's pathLenConstraint counts the intermediate CAs below it that are not self-issued.
+  - Each certificate is signed with ecdsa-with-SHA2, sha2WithRSAEncryption, RSASSA-PSS of SHA-2 with MGF1 of the same
+    hash, EdDSA or ML-DSA, by a key of an algorithm the verifier accepts:
+    `ParseMeasurementPublicKeyOptions.acceptedCertificateAlgorithms`, also of `VerifyMeterKeyRequest` and of the request
+    of `verifyHistoricalMeterEvidence`. By default `DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS`: EC P-256/384/521,
+    brainpool P256r1/P384r1/P512r1, Ed25519, Ed448, ML-DSA-44/65/87, and `RSA` of at least 2048 bits
+    (`MIN_RSA_MODULUS_BITS`).
+  - A caller-trusted CA issuing the chain obeys the same rules: "The caller-trusted CA certificate issuing the
+    measurement certificate chain …".
+
+  A chain breaking a rule of its structure is refused as `invalid-key`. One whose signature algorithms or signing keys
+  break them is refused as `untrusted-certificate`, also for a caller-trusted CA. `tests/meterCertificateChainRules.test.ts`
+  checks every rule with certificates it builds, as `MeterCertificateChainRuleTests` of WWCP_POI does.
+- WWCP_POI `f6332a9` gives words to a server that does not hold the version the change set of its head applies to, as
+  after a snapshot: it takes no further signatures of that change set. `History` takes no further signatures of a commit
+  it holds, and checks a commit's signatures naming signatures of its change set only on the version it holds before
+  it, so it has no such case.
+- More refusals in the words of WWCP_POI3, where the vectors of WWCPPOIConformanceTests kept words of the TS port
+  apart. Of 25 such vectors, 18 now take the words of WWCP_POI3 too. The 7 left are refused in other words on purpose:
+  - 5 commits identified and signed over their change set as it is written again;
+  - a trust anchor of another QR code version;
+  - a QI-Digital number beyond Int64.
+
+  The words, by part:
+  - Attestations (8.5): `Attestation.parse` checks in the order of `RoamingNetworkAttestation.TryParse`. It also
+    refuses what WWCP_POI3 refuses and the TS port took before: a `commitId` of other than 64, 96 or 128 lowercase hex
+    digits, and a `subject` other than `{ entityType, entityId, digest }`, its digest in lowercase hex of the hash
+    algorithm of the ETag. A snapshot and a proof name the attestation they cannot read by its index:
+    "Invalid attestation 2 of the snapshot: …".
+  - Ownership of a change set (10.2): `applyChangeSet` checks change by change, as `TryCheckOwners` does:
+    - the signatures of the owners of a change, then the change of its parties, then the proof of possession of each
+      identity key it enters anew: "Change 0: … needs a signature by the new identity key '…' of the
+      ChargingStationOperator 'DE*GEF', as the proof that it holds it!";
+    - a signature of an unknown key: "Signature 0: the key '…' is no key of a party of the roaming network 'rn1'!".
+  - Status and price statements (12.6, 14.11):
+    - "Missing or invalid operational status of the ChargingStation status statement!";
+    - "A status statement is not valid before it was signed!";
+    - "The digest of the statement before must be 64 lowercase hexadecimal digits!", then "A price statement names the
+      digest of the one before it, unless it is the first one of its entity!";
+    - a split view by the entity as WWCP_POI3 writes it;
+    - "Status statement '…' was signed after checkpoint '…' was created!";
+    - a revoked signing key with the time of its revocation in .NET's round-trip form, "…+00:00".
+  - Archive segments (14.12): "Archive segment base must carry either roamingNetwork or prunedRoamingNetwork!" and
+    "Redacted commit '…' must omit changeSet and signatures!".
+  - ETags and checkpoints:
+    - "Unsupported ETag hash algorithm." and "A sha256 digest requires 64 lowercase hexadecimal digits.";
+    - a checkpoint without its epoch: "Missing or invalid 'epoch'!", and of epoch 0: "Invalid epoch!".
+  - Measurement keys (14.1): every refusal of `parseMeasurementPublicKey` and `verifyMeterKey` ends with "!" and has the
+    words of `VerifyMeterKeyBinding`. For example:
+    - "A measurement public key is a JSON object with an @id and a key!";
+    - "The SHA-256 of the measurement SubjectPublicKeyInfo does not match its @id!";
+    - "The measurement COSE key is invalid: 90 unexpected trailing byte(s) after the CBOR data item!";
+    - "Unsupported or malformed OKP COSE measurement key!";
+    - "Invalid ML-DSA-65 measurement public key length (1951 != 1952)!";
+    - "The certificate 2 of the measurement public key must be DER encoded!";
+    - "A caller-trusted CA certificate must be canonical Base64!".
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,

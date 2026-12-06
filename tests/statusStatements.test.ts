@@ -401,7 +401,7 @@ describe('Operational status statements, reservation commitments and AFIR availa
             signedAt:   '2026-10-20T10:00:00.000Z',
             validFrom:  '2026-10-20T10:00:00.000Z',
             sequence:   0,
-        }))).toThrow(/Invalid operational status/u);
+        }))).toThrow(/Missing or invalid operational status of the \w+ status statement!/u);
 
         // Refuses key restricted to priceStatements
         const priceOnlyKey = POIPublicKey.parse({ '@id': CPO_STATUS_KEY.id, key: CPO_STATUS_KEY.cose, usages: [ KeyUsages.PriceStatements ] });

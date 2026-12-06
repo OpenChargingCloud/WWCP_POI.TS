@@ -1980,8 +1980,9 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
     // Who owns what an earlier change of this change set adds or removes.
     const earlier: Earlier = { energyMeterChildren: new Map(), embedded: new Map(), gridPoints: new Map(), removedParties: new Set() };
 
-    // The identity keys its changes enter anew: each must sign it.
+    // The identity keys its changes enter anew, by change: each must sign it.
     const newIdentityKeys: POIPublicKey[] = [];
+    const newIdentityKeysOf = new Map<number, POIPublicKey[]>();
 
     changeSet.changes.forEach((change, index) => {
 
@@ -2002,8 +2003,10 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
                           : parties.get(`${change.entityType}:${change.entityId}`)?.identityKeys ?? [];
 
         for (const key of POIPublicKey.parseAll(keys, `identity keys of change ${index}`))
-            if (!known.some(knownKey => knownKey.id === key.id))
+            if (!known.some(knownKey => knownKey.id === key.id)) {
                 newIdentityKeys.push(key);
+                newIdentityKeysOf.set(index, [ ...(newIdentityKeysOf.get(index) ?? []), key ]);
+            }
 
     });
 
@@ -2027,7 +2030,7 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
         const key = allKeys.get(signature.keyId);
 
         if (key === undefined)
-            throw new POIError(`Signature ${index} is by the key '${signature.keyId}', which is no key of a party of this roaming network!`);
+            throw new POIError(`Signature ${index}: the key '${signature.keyId}' is no key of a party of the roaming network '${before.id}'!`);
 
         for (const partyKey of partyKeys.filter(item => item.key.id === signature.keyId))
             if (!partyKey.key.isValidAt(createdAt))
@@ -2043,11 +2046,6 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
         valid.add(signature.keyId);
 
     });
-
-    // Proof of possession.
-    for (const key of newIdentityKeys)
-        if (!valid.has(key.id))
-            throw new POIError(`The new identity key '${key.id}' did not sign the change set: no proof of possession!`);
 
     const signedValid = (key: POIPublicKey): boolean =>
         valid.has(key.id) && key.isValidAt(createdAt);
@@ -2107,9 +2105,20 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
     const signaturesOf = (owners: readonly Owner[]): string =>
         `${owners.some(byQuorum) ? 'signatures' : 'a signature'} by ${[ ...new Set(owners.map(signatureOf)) ].join(' or ')}`;
 
+    // Change by change as WWCP_POI3 checks them (`TryCheckOwners`): signed by its owners, a valid change of a party, and
+    // signed by every identity key it enters, the proof that its party holds it.
     changeSet.changes.forEach((change, index) => {
 
+        checkOwners(change, index);
         checkPartyChange(change, index);
+
+        for (const key of newIdentityKeysOf.get(index) ?? [])
+            if (!valid.has(key.id))
+                throw new POIError(`${describeChange(change, index)} needs a signature by the new identity key '${key.id}' of ${change.entityType === 'RoamingNetworkOperator' ? 'the roaming network operator' : `the ${change.entityType}`} '${change.entityId}', as the proof that it holds it!`);
+
+    });
+
+    function checkOwners(change: Change, index: number): void {
 
         const owned  = ownerOf(before.content, change, index, earlier);
         const owners = isOwnerList(owned) ? owned : [ owned ];
@@ -2180,7 +2189,7 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
 
         }
 
-    });
+    }
 
 }
 

@@ -98,7 +98,8 @@ describe('Example A2: the charging station operator DE*GEF and the manufacturers
         // Without the signatures of the identity keys of DE*GEF, there is no proof of possession.
         const withoutProof = clone(defined(committed.changeSet));
         withoutProof['signatures'] = (withoutProof['signatures'] as JSONObject[]).filter(signature => signature['algorithm'] === 'ES256');
-        expect(() => applyChangeSet(before, ChangeSet.parse(withoutProof))).toThrow(/no proof of possession/);
+        expect(() => applyChangeSet(before, ChangeSet.parse(withoutProof)))
+            .toThrow(/^Change 0: Add of the ChargingStationOperator 'DE\*GEF' needs a signature by the new identity key '[0-9a-f]{64}' of the ChargingStationOperator 'DE\*GEF', as the proof that it holds it!$/u);
 
     });
 
@@ -283,7 +284,9 @@ describe('Example A4: the first checkpoint, and joining from it', () => {
         expect(commit.epoch).toBe(1);
 
         expect(() => Checkpoint.parse(without(checkpoint0, 'epoch')))
-            .toThrow(`The epoch of the checkpoint '${checkpoint.id}' must be a whole number from 1 to 4294967295!`);
+            .toThrow("Missing or invalid 'epoch'!");
+        expect(() => Checkpoint.parse({ ...checkpoint0, epoch: 0 }))
+            .toThrow('Invalid epoch!');
         expect(() => Commit.parse({ ...revision1, epoch: 1 }))
             .toThrow(`The epoch of the commit '${commit.id}' must be a whole number from 2 to 9007199254740991!`);
 

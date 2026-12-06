@@ -135,7 +135,7 @@ describe('The proof of a charging station, as an app checks it', () => {
         expect(Attestation.parse({ ...attestation, validUntil: toTimestamp(signedAt + 24 * 60 * 60 * 1000) }).validUntil).toBe(signedAt + 24 * 60 * 60 * 1000);
         expect(() => Attestation.parse({ ...attestation, validUntil: toTimestamp(signedAt + 24 * 60 * 60 * 1000 + 1) })).toThrow(/valid for 24 hours at most/);
         delete attestation['validUntil'];
-        expect(() => Attestation.parse(attestation)).toThrow(/The validUntil of an attestation/);
+        expect(() => Attestation.parse(attestation)).toThrow('The end of the validity must be given, written as yyyy-MM-ddTHH:mm:ss.fffZ!');
 
     });
 

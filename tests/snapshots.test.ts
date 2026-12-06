@@ -121,10 +121,10 @@ describe('A snapshot of the head', () => {
 
         // Every attestation read as POI reads it: one it cannot read is refused, not left out.
         expect(() => History.fromSnapshot(ofHead({ attestations: [ ...attestations, { ...defined(attestations[0]), validUntil: '2026-11-29T01:29:00.000Z' } ] }), anchoredPQ))
-            .toThrow('Invalid attestation of the snapshot: An attestation is valid for 24 hours at most');
+            .toThrow(`Invalid attestation ${String(attestations.length)} of the snapshot: An attestation is valid for 24 hours at most, not until 2026-11-29T01:29:00.000Z when it was signed at `);
 
         expect(() => History.fromSnapshot(ofHead({ attestations: {} }), anchoredPQ))
-            .toThrow('The attestations of a snapshot');
+            .toThrow('The attestations of the snapshot must be a JSON array!');
 
     });
 
@@ -153,8 +153,12 @@ describe('A snapshot of the head', () => {
             .toThrow(/of 0 holders attest the root .* \(the attestation by '[0-9a-f]+' is in the role 'leader';/);
 
         // An attestation of a subject attests one entity, not the root.
-        expect(() => History.fromSnapshot(ofHead({ attestations: changed(attestation => { attestation['subject'] = { chargingStationId: 'DE*GEF*S1' }; }) }), anchoredPQ))
+        expect(() => History.fromSnapshot(ofHead({ attestations: changed(attestation => { attestation['subject'] = { entityType: 'ChargingStation', entityId: 'DE*GEF*S1', digest: '00'.repeat(32) }; }) }), anchoredPQ))
             .toThrow(/of 0 holders attest the root .* \(an attestation by '[0-9a-f]+' attests a subject;/);
+
+        // A subject read as WWCP_POI3 reads it: { entityType, entityId, digest }, or the attestation is not read at all.
+        expect(() => History.fromSnapshot(ofHead({ attestations: changed(attestation => { attestation['subject'] = { chargingStationId: 'DE*GEF*S1' }; }) }), anchoredPQ))
+            .toThrow('Invalid attestation 0 of the snapshot: The subject must be { entityType, entityId, digest }, the digest in lowercase hex of the hash algorithm of the ETag!');
 
         // One holder of a quorum of two.
         expect(() => History.fromSnapshot(ofHead({ attestations: attestations.slice(0, 1) }), anchoredPQ))

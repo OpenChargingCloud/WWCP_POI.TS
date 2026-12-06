@@ -462,7 +462,7 @@ export function verifyPriceStatements(station:     VerifiedChargingStation,
         chain.sort((left, right) => left.sequence - right.sequence);
 
         if (new Set(chain.map(statement => statement.sequence)).size !== chain.length)
-            throw new POIError(`Two price statements of one sequence of '${key}': a split view!`);
+            throw new POIError(`Two price statements of one sequence of '${chain[0]?.chain ?? key}': a split view!`);
 
         // Of what is given, each statement directly after another one names its digest; gaps did not reach the caller.
         chain.forEach((statement, index) => {
@@ -550,7 +550,7 @@ export function verifyStatusStatements(station:     VerifiedChargingStation,
         chain.sort((left, right) => left.sequence - right.sequence);
 
         if (new Set(chain.map(statement => statement.sequence)).size !== chain.length)
-            throw new POIError(`Two status statements of one sequence of '${key}': a split view!`);
+            throw new POIError(`Two status statements of one sequence of '${chain[0]?.chain ?? key}': a split view!`);
 
         verifyStatusStatementChain(chain);
 

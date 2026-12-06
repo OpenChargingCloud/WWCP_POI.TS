@@ -1066,7 +1066,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         }, {
             anchorVersion:   net1,
             recoveryVersion: recNet,
-        })).toThrow('Epoch recovery carries 1 trusted witness organization(s), requiring 2!');
+        })).toThrow('Epoch recovery is signed by 1 trusted witness organization(s), requiring 2!');
 
         // As WWCP_POI3 bee7578 verifies an epoch recovery (14.14, invariants 2 and 3), in its words.
         const policy = {

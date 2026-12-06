@@ -29,6 +29,16 @@ import type { POIPublicKey }         from '../keys.ts';
 import { POIError }                  from '../errors.ts';
 
 
+/** The epoch of a checkpoint, in the words of WWCP_POI3 (`TryParseUInt`): a whole number from 1 to 4294967295. */
+function epochOf(value: JSONValue | undefined): number {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
+        throw new POIError("Missing or invalid 'epoch'!");
+    if (value === 0 || value > 0xFFFFFFFF)
+        throw new POIError('Invalid epoch!');
+    return value;
+}
+
+
 export const CHECKPOINT_CONTEXT            = CONTEXT_PREFIX + 'roamingNetwork/checkpoint/v1';
 export const CHECKPOINT_SIGNATURE_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/checkpointSignature/v1';
 export const CHECKPOINT_PROOF_CONTEXT      = CONTEXT_PREFIX + 'roamingNetwork/checkpointProof/v1';
@@ -115,7 +125,7 @@ export class Checkpoint {
             throw new POIError(`The checkpoint '${id}' of the sequence ${sequence} ${sequence === 0 ? 'names no previous checkpoint' : 'names the checkpoint before it'}!`);
 
         const signaturesJSON  = get(json, 'signatures');
-        const epoch           = requireInteger(json, 'epoch', 1, 0xFFFFFFFF, `The epoch of the checkpoint '${id}'`);
+        const epoch           = epochOf(get(json, 'epoch'));
         const commitId        = requireString (json, 'commitId', `The commit of the checkpoint '${id}'`);
 
         // A checkpoint, its commit and the checkpoint before are identified with the hash of their epoch, SHA-256 in the first.

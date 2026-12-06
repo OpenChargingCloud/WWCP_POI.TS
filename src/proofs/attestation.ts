@@ -15,9 +15,10 @@
  * limitations under the License.
  */
 
-import { checkContext, onlyProperties, optionalString, requireInteger, requireObject, requireString, requireTimestamp, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
+import { checkContext, onlyProperties, requireObject, requireString, timestampAt, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { canonicalJSONBytes }        from '../json/canonical.ts';
-import { get, type JSONObject, type JSONValue } from '../json/value.ts';
+import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
+import { isLowerHex }                from '../encoding/text.ts';
 import { verifySignature }           from '../crypto/signature.ts';
 import { etagToJSON, parseETag, type ETag } from '../etags.ts';
 import type { POIPublicKey }         from '../keys.ts';
@@ -25,6 +26,15 @@ import { POIError }                  from '../errors.ts';
 
 
 export const ATTESTATION_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/attestation/v1';
+
+/** The JSON-LD context a subject of an attestation may name. */
+const ATTESTATION_SUBJECT_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/attestationSubject/v1';
+
+/** The text the given object names, or `undefined` where it names none or another value. */
+const textOf = (object: JSONObject, property: string): string | undefined => {
+    const value = get(object, property);
+    return typeof value === 'string' ? value : undefined;
+};
 
 /** How long an attestation is valid at most, from its `signedAt` to its `validUntil` (8.5): 24 hours, in milliseconds. */
 export const MAX_ATTESTATION_VALIDITY = 24 * 60 * 60 * 1000;
@@ -56,40 +66,86 @@ export class Attestation {
 
     public static parse(value: JSONValue | undefined): Attestation {
 
+        // In the order and words of WWCP_POI3 (RoamingNetworkAttestation.TryParse).
         const json = requireObject(value, 'An attestation');
 
-        checkContext(json, ATTESTATION_CONTEXT, 'an attestation');
+        checkContext(json, ATTESTATION_CONTEXT, 'the attestation');
         onlyProperties(json, [ '@context', 'roamingNetworkId', 'commitId', 'revision', 'eTag', 'role', 'signer', 'signedAt', 'validUntil', 'subject', 'algorithm', 'keyId', 'value' ], 'An attestation');
 
-        const eTag = parseETag(get(json, 'eTag'), true);
+        const roamingNetworkId = requireString(json, 'roamingNetworkId', 'The roaming network of an attestation');
+
+        const commitId = textOf(json, 'commitId');
+        if (commitId === undefined || !isLowerHex(commitId) || ![ 64, 96, 128 ].includes(commitId.length))
+            throw new POIError('Missing or invalid commit identification!');
+
+        const revision = get(json, 'revision');
+        if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0)
+            throw new POIError('Missing or invalid revision!');
+
+        const eTagJSON = get(json, 'eTag');
+        if (!isArray(eTagJSON))
+            throw new POIError('The ETag must be an effectiveTree ETag in hex!');
+
+        const eTag = parseETag(eTagJSON, true);
 
         if (eTag.format !== 'effectiveTree')
-            throw new POIError('An attestation attests an effectiveTree ETag!');
+            throw new POIError('The ETag must be an effectiveTree ETag in hex!');
 
-        const signedAt    = requireTimestamp(json, 'signedAt',   'The signedAt of an attestation');
-        const validUntil  = requireTimestamp(json, 'validUntil', 'The validUntil of an attestation');
+        const role      = textOf(json, 'role');
+        const algorithm = textOf(json, 'algorithm');
+        const keyId     = textOf(json, 'keyId');
+        const signature = textOf(json, 'value');
+
+        if (role === undefined || role.length === 0 || algorithm === undefined || algorithm.length === 0 ||
+            keyId === undefined || keyId.length === 0 || signature === undefined || signature.length === 0)
+            throw new POIError('An attestation requires a role, an algorithm, a key identification and a value!');
+
+        const signerJSON = get(json, 'signer');
+        if (signerJSON !== undefined && typeof signerJSON !== 'string')
+            throw new POIError('The signer must be a text!');
+
+        const signedAt = timestampAt(json, 'signedAt');
+        if (signedAt === undefined)
+            throw new POIError('The signing timestamp must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
+
+        const validUntil = timestampAt(json, 'validUntil');
+        if (validUntil === undefined)
+            throw new POIError('The end of the validity must be given, written as yyyy-MM-ddTHH:mm:ss.fffZ!');
+
+        const subject = get(json, 'subject');
+
+        // { entityType, entityId, digest }, and its JSON-LD context, if it names one.
+        if (subject !== undefined) {
+            const entityType = isObject(subject) ? textOf(subject, 'entityType') : undefined;
+            const entityId   = isObject(subject) ? textOf(subject, 'entityId')   : undefined;
+            const digest     = isObject(subject) ? textOf(subject, 'digest')     : undefined;
+            if (!isObject(subject) ||
+                Object.keys(subject).length !== (get(subject, '@context') === ATTESTATION_SUBJECT_CONTEXT ? 4 : 3) ||
+                entityType === undefined || entityType.length === 0 ||
+                entityId   === undefined || entityId.length   === 0 ||
+                digest?.length !== 2 * eTag.digest.length || !isLowerHex(digest))
+                throw new POIError('The subject must be { entityType, entityId, digest }, the digest in lowercase hex of the hash algorithm of the ETag!');
+        }
 
         if (validUntil < signedAt)
             throw new POIError('An attestation is not valid until before it was signed!');
 
         if (validUntil - signedAt > MAX_ATTESTATION_VALIDITY)
-            throw new POIError(`An attestation is valid for 24 hours at most, not from ${toTimestamp(signedAt)} until ${toTimestamp(validUntil)}!`);
-
-        const subject = get(json, 'subject');
+            throw new POIError(`An attestation is valid for 24 hours at most, not until ${toTimestamp(validUntil)} when it was signed at ${toTimestamp(signedAt)}!`);
 
         return new Attestation(
-                   requireString (json, 'roamingNetworkId', 'The roaming network of an attestation'),
-                   requireString (json, 'commitId',         'The commit of an attestation'),
-                   requireInteger(json, 'revision', 0, Number.MAX_SAFE_INTEGER, 'The revision of an attestation'),
+                   roamingNetworkId,
+                   commitId,
+                   revision,
                    eTag,
-                   requireString (json, 'role',             'The role of an attestation'),
-                   optionalString(json, 'signer',           'The signer of an attestation'),
+                   role,
+                   signerJSON,
                    signedAt,
                    validUntil,
-                   subject === undefined ? undefined : requireObject(subject, 'The subject of an attestation'),
-                   requireString (json, 'algorithm'),
-                   requireString (json, 'keyId'),
-                   requireString (json, 'value'),
+                   isObject(subject) ? subject : undefined,
+                   algorithm,
+                   keyId,
+                   signature,
                    json
                );
 

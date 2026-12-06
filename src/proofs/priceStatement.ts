@@ -211,18 +211,16 @@ export class PriceStatement {
         const previous    = optionalString   (json, 'previous',   'The previous of a price statement');
 
         if (validFrom < signedAt)
-            throw new POIError('A price statement is not valid from before it was signed!');
+            throw new POIError('A price statement is not valid before it was signed!');
 
         if (validUntil !== undefined && validUntil < validFrom)
             throw new POIError('A price statement is not valid until before it is valid from!');
 
-        if ((sequence === 0) !== (previous === undefined))
-            throw new POIError(sequence === 0
-                                   ? 'The first price statement of an entity names no previous one!'
-                                   : `The price statement ${sequence} must name the digest of the one before as its previous!`);
-
         if (previous !== undefined && !isLowerHex(previous, 32))
-            throw new POIError('The previous of a price statement is a digest of 64 lowercase hexadecimal digits!');
+            throw new POIError('The digest of the statement before must be 64 lowercase hexadecimal digits!');
+
+        if ((sequence === 0) !== (previous === undefined))
+            throw new POIError('A price statement names the digest of the one before it, unless it is the first one of its entity!');
 
         const role = requireString(json, 'role', 'The role of a price statement');
 

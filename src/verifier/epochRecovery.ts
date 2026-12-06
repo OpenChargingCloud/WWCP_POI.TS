@@ -15,9 +15,9 @@
  * limitations under the License.
  */
 
-import { onlyProperties, requireArray, requireInteger, requireObject, requireString, requireTimestamp, timeOf, toTimestamp } from '../common.ts';
+import { onlyProperties, timeOf, timestampAt, toTimestamp } from '../common.ts';
 import { canonicalJSON, canonicalJSONBytes, ordinal }     from '../json/canonical.ts';
-import { clone, get, without, type JSONObject, type JSONValue } from '../json/value.ts';
+import { clone, get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { isLowerHex, toHex }                              from '../encoding/text.ts';
 import { hash }                                           from '../crypto/hash.ts';
 import { verifySignature }                                from '../crypto/signature.ts';
@@ -104,6 +104,30 @@ function isHexId(text: string): boolean {
     return isLowerHex(text) && (text.length === 64 || text.length === 96 || text.length === 128);
 }
 
+/** The text the given object names, or `undefined` where it names none or another value. */
+function textOf(object: JSONObject, property: string): string | undefined {
+    const value = get(object, property);
+    return typeof value === 'string' ? value : undefined;
+}
+
+/** Whether the value is a JSON integer of at least the given minimum. */
+function isInteger(value: JSONValue | undefined, minimum: number): value is number {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum;
+}
+
+/**
+ * Whether the text is absent, empty or whitespace only, as `String.IsNullOrWhiteSpace` judges it.
+ * Only its `false` answer narrows: the text is then a string. Callers refuse on `true`.
+ */
+function isBlank(text: string | undefined): text is undefined {
+    return text === undefined || text.trim() === '';
+}
+
+/** Whether the text identifies a key: 64 lower hex digits. */
+function isKeyId(text: string | undefined): text is string {
+    return text?.length === 64 && isLowerHex(text);
+}
+
 function stripOperatorAndMeta(networkJSON: JSONObject): JSONObject {
     let stripped = without(networkJSON, 'operator');
     stripped = without(stripped, 'eTags');
@@ -180,9 +204,18 @@ export class EpochRecovery {
         return this.cachedDigest;
     }
 
+    /**
+     * Reads an epoch recovery as `EpochRecovery.TryParse` of WWCP_POI3 reads it, in its order and words: its properties,
+     * context, roaming network, epochs, anchor checkpoint, new anchor, recovery genesis, new operator, reason, window and
+     * signatures.
+     */
     public static parse(value: JSONValue | undefined): EpochRecovery {
 
-        const json = requireObject(value, 'An epoch recovery document');
+        if (!isObject(value))
+            throw new POIError('An epoch recovery document must be a JSON object!');
+
+        const json = value;
+
         onlyProperties(json, [ '@context', 'roamingNetworkId', 'abandonedEpoch', 'newEpoch', 'anchorCheckpoint', 'newAnchor',
                                'recoveryGenesis', 'newOperator', 'reason', 'signedAt', 'validUntil',
                                'survivingHolderSignatures', 'witnessSignatures' ],
@@ -191,47 +224,52 @@ export class EpochRecovery {
         if (get(json, '@context') !== EPOCH_RECOVERY_CONTEXT)
             throw new POIError(`The JSON-LD context of an epoch recovery document must be '${EPOCH_RECOVERY_CONTEXT}'!`);
 
-        const rnId = requireString(json, 'roamingNetworkId');
+        const rnId = textOf(json, 'roamingNetworkId');
         if (!isValidPublicationId(rnId, 128))
             throw new POIError('Invalid roamingNetworkId in epoch recovery document!');
 
-        const abandonedEpoch = requireInteger(json, 'abandonedEpoch', 1, 0xFFFFFFFF - 1, 'abandonedEpoch');
-        const newEpoch       = parseEpoch(get(json, 'newEpoch'), 'Epoch recovery newEpoch');
+        const abandonedEpoch = get(json, 'abandonedEpoch');
+        if (!isInteger(abandonedEpoch, 1) || abandonedEpoch > 0xFFFFFFFF - 1)
+            throw new POIError('Invalid abandonedEpoch in epoch recovery document!');
+
+        const newEpoch = parseEpoch(get(json, 'newEpoch'), 'Epoch recovery newEpoch');
         if (newEpoch.number !== abandonedEpoch + 1)
             throw new POIError('Epoch recovery newEpoch must equal abandonedEpoch + 1!');
 
-        const acpObj = requireObject(get(json, 'anchorCheckpoint'), 'Epoch recovery anchorCheckpoint');
+        const acpObj = get(json, 'anchorCheckpoint');
+        if (!isObject(acpObj))
+            throw new POIError('Invalid anchorCheckpoint in epoch recovery document!');
+
         onlyProperties(acpObj, [ 'checkpointId', 'sequence', 'commitId', 'revision', 'eTags' ], 'An anchorCheckpoint reference');
-        const acpId  = requireString(acpObj, 'checkpointId');
-        const aseq   = requireInteger(acpObj, 'sequence', 0, Number.MAX_SAFE_INTEGER, 'anchorCheckpoint sequence');
-        const acmtId = requireString(acpObj, 'commitId');
-        const arev   = requireInteger(acpObj, 'revision', 0, Number.MAX_SAFE_INTEGER, 'anchorCheckpoint revision');
-        const aetags = parseETags(get(acpObj, 'eTags'), true, 'anchorCheckpoint eTags');
-        if (!isHexId(acpId) || !isHexId(acmtId) || aetags.length === 0)
+
+        const acpId     = textOf(acpObj, 'checkpointId');
+        const acmtId    = textOf(acpObj, 'commitId');
+        const aseq      = get(acpObj, 'sequence');
+        const arev      = get(acpObj, 'revision');
+        const aetagsArr = get(acpObj, 'eTags');
+        if (acpId === undefined || !isHexId(acpId) || acmtId === undefined || !isHexId(acmtId) ||
+            !isInteger(aseq, 0) || !isInteger(arev, 0) || !isArray(aetagsArr) || aetagsArr.length === 0)
             throw new POIError('Invalid anchorCheckpoint fields in epoch recovery document!');
 
-        const naObj = requireObject(get(json, 'newAnchor'), 'Epoch recovery newAnchor');
-        if (get(naObj, '@context') !== undefined)
+        const aetags = parseETags(aetagsArr, true, 'anchorCheckpoint eTags');
+
+        const naObj = get(json, 'newAnchor');
+        if (!isObject(naObj) || get(naObj, '@context') !== undefined)
             throw new POIError("Epoch recovery newAnchor must be an embedded trust anchor without '@context'!");
 
         const newAnchor = TrustAnchor.fromJSON(naObj);
-        if (newAnchor.id !== rnId)
-            throw new POIError('Epoch recovery newAnchor must match roamingNetworkId!');
-
-        for (const u of newAnchor.urls) {
-            try {
-                publicPublicationURL(u);
-            }
-            catch {
-                throw new POIError('Epoch recovery newAnchor must declare public HTTPS URLs!');
-            }
-        }
+        if (newAnchor.id !== rnId || !newAnchor.urls.every(url => verifies(() => { publicPublicationURL(url); })))
+            throw new POIError('Epoch recovery newAnchor must match roamingNetworkId and declare public HTTPS URLs!');
 
         const canonicalNa = without(newAnchor.toJSON(), '@context');
         if (canonicalJSON(naObj) !== canonicalJSON(canonicalNa))
             throw new POIError('Epoch recovery newAnchor is not in canonical written form!');
 
-        const genesis = Commit.parse(get(json, 'recoveryGenesis'));
+        const genObj = get(json, 'recoveryGenesis');
+        if (!isObject(genObj))
+            throw new POIError('Invalid recoveryGenesis in epoch recovery document!');
+
+        const genesis = Commit.parse(genObj);
         if (genesis.roamingNetworkId !== rnId          ||
             genesis.revision         !== 0             ||
             genesis.parentIds.length !== 0             ||
@@ -240,20 +278,19 @@ export class EpochRecovery {
             !sameEpoch({ number: genesis.epoch, profiles: genesis.profiles }, newEpoch))
             throw new POIError('Epoch recovery recoveryGenesis must be a valid genesis commit of newEpoch!');
 
-        const signedAt   = requireTimestamp(json, 'signedAt',   'signedAt');
-        const validUntil = requireTimestamp(json, 'validUntil', 'validUntil');
-        if (validUntil <= signedAt)
-            throw new POIError('Invalid signedAt / validUntil window on epoch recovery document!');
+        const newOpObj = get(json, 'newOperator');
+        if (!isObject(newOpObj))
+            throw new POIError('Invalid newOperator in epoch recovery document!');
 
-        const newOpObj  = requireObject(get(json, 'newOperator'), 'Epoch recovery newOperator');
-        const parsedOp  = RoamingNetworkOperator.parse(newOpObj, rnId);
+        const parsedOp = RoamingNetworkOperator.parse(newOpObj, rnId);
         if (parsedOp.keyStatement === undefined)
-            throw new POIError('Epoch recovery newOperator must carry a valid keyStatement!');
+            throw new POIError('Epoch recovery newOperator keyStatement does not satisfy newAnchor quorum!');
 
+        // At the signedAt of the recovery, or now where it names none as POI writes it, as WWCP_POI3 asks.
         TrustContext.create(newAnchor, parsedOp.keyStatement, {
             trustedIdentityKeyIds: newAnchor.keys,
             otherIdentityKeys:     parsedOp.identityKeys,
-            at:                    signedAt,
+            at:                    timestampAt(json, 'signedAt') ?? Date.now(),
         });
 
         // newOperator is the operator of the recovery genesis, so as with every version a commit of newEpoch carries, its
@@ -266,48 +303,68 @@ export class EpochRecovery {
             if (!newEpoch.profiles.allowsSignatureAlgorithm(certificate.algorithm))
                 throw new POIError(`Epoch recovery newOperator certificate of the signing key '${certificate.signingKey.id}' algorithm '${certificate.algorithm}' is not permitted by newEpoch!`);
 
-        const reason = requireString(json, 'reason');
+        const reason = textOf(json, 'reason');
         if (!isValidPublicationId(reason, 1024))
             throw new POIError('Epoch recovery reason must be a non-empty trimmed string!');
 
+        const signedAt   = timestampAt(json, 'signedAt');
+        const validUntil = timestampAt(json, 'validUntil');
+        if (signedAt === undefined || validUntil === undefined || validUntil <= signedAt)
+            throw new POIError('Invalid signedAt / validUntil window on epoch recovery document!');
+
         const surviving: SurvivingHolderSignature[] = [];
-        if (get(json, 'survivingHolderSignatures') !== undefined) {
-            const shArr = requireArray(get(json, 'survivingHolderSignatures'), 'survivingHolderSignatures');
-            if (shArr.length > 32)
+        const shArr = get(json, 'survivingHolderSignatures');
+        if (shArr !== undefined) {
+
+            if (!isArray(shArr) || shArr.length > 32)
                 throw new POIError('Invalid survivingHolderSignatures array!');
+
             const seenSh = new Set<string>();
-            for (const item of shArr) {
-                const sObj = requireObject(item, 'A surviving holder signature');
+            for (const sObj of shArr) {
+
+                if (!isObject(sObj))
+                    throw new POIError('Invalid surviving holder signature!');
+
                 onlyProperties(sObj, [ 'algorithm', 'keyId', 'value' ], 'A surviving holder signature');
-                const alg = requireString(sObj, 'algorithm');
-                const kid = requireString(sObj, 'keyId');
-                const val = requireString(sObj, 'value');
-                if (alg.trim() === '' || !isLowerHex(kid) || kid.length !== 64 || val.trim() === '' || seenSh.has(kid))
+
+                const alg = textOf(sObj, 'algorithm');
+                const kid = textOf(sObj, 'keyId');
+                const val = textOf(sObj, 'value');
+                if (isBlank(alg) || !isKeyId(kid) || isBlank(val) || seenSh.has(kid))
                     throw new POIError('Invalid or duplicate surviving holder signature!');
+
                 seenSh.add(kid);
                 surviving.push({ algorithm: alg, keyId: kid, value: val });
+
             }
+
         }
 
-        const wsArr = requireArray(get(json, 'witnessSignatures'), 'witnessSignatures');
-        if (wsArr.length < 1 || wsArr.length > 32)
+        const wsArr = get(json, 'witnessSignatures');
+        if (!isArray(wsArr) || wsArr.length < 1 || wsArr.length > 32)
             throw new POIError('Epoch recovery witnessSignatures must hold 1 to 32 entries!');
 
         const witnesses: RecoveryWitnessSignature[] = [];
         const seenWs = new Set<string>();
-        for (const item of wsArr) {
-            const wObj = requireObject(item, 'A recovery witness signature');
-            onlyProperties(wObj, [ 'witness', 'algorithm', 'keyId', 'signedAt', 'value' ], 'A recovery witness signature');
-            const wit = requireString(wObj, 'witness');
-            const alg = requireString(wObj, 'algorithm');
-            const kid = requireString(wObj, 'keyId');
-            const wAt = requireTimestamp(wObj, 'signedAt');
-            const val = requireString(wObj, 'value');
+        for (const wObj of wsArr) {
 
-            if (!isValidPublicationId(wit, 512) || alg.trim() === '' || !isLowerHex(kid) || kid.length !== 64 || val.trim() === '' || seenWs.has(kid))
+            if (!isObject(wObj))
+                throw new POIError('Invalid recovery witness signature!');
+
+            onlyProperties(wObj, [ 'witness', 'algorithm', 'keyId', 'signedAt', 'value' ], 'A recovery witness signature');
+
+            const wit = textOf(wObj, 'witness');
+            const alg = textOf(wObj, 'algorithm');
+            const kid = textOf(wObj, 'keyId');
+            const val = textOf(wObj, 'value');
+            const wAt = timestampAt(wObj, 'signedAt');
+
+            if (!isValidPublicationId(wit, 512) || isBlank(alg) || !isKeyId(kid) || isBlank(val) || wAt === undefined || seenWs.has(kid))
                 throw new POIError('Invalid or duplicate recovery witness signature!');
+
             seenWs.add(kid);
             witnesses.push({ witness: wit, algorithm: alg, keyId: kid, signedAt: wAt, value: val });
+
         }
 
         return new EpochRecovery(
@@ -439,7 +496,7 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
     const reqSurviving = policy.requiredSurvivingHolders ?? 1;
     const allowZero    = policy.allowZeroSurvivingHolders === true;
     if (reqSurviving < 0 || (reqSurviving === 0 && !allowZero))
-        throw new POIError('Zero surviving holders require explicit allowZeroSurvivingHolders policy override!');
+        throw new POIError('Zero surviving holders require explicit AllowZeroSurvivingHolders policy override!');
 
     const reqAnchorWit   = policy.requiredAnchorWitnesses   ?? 2;
     const reqRecoveryWit = policy.requiredRecoveryWitnesses ?? 2;
@@ -557,7 +614,7 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
             signedSurvivingIdxSet.add(hIdx);
         }
         catch {
-            throw new POIError('Invalid surviving holder signature on epoch recovery document!');
+            throw new POIError('Invalid surviving holder signature on epoch recovery!');
         }
     }
 
@@ -578,7 +635,7 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
             continue;
 
         if (!tw.key.isValidAt(wsig.signedAt) || !tw.key.maySign(KeyUsages.Party))
-            throw new POIError(`Recovery witness key '${tw.key.id}' is not valid or lacks 'party' usage!`);
+            throw new POIError(`Recovery witness key '${tw.key.id}' is not valid or authorized for 'party'!`);
 
         if (!recovery.newEpoch.profiles.allowsSignatureAlgorithm(wsig.algorithm))
             throw new POIError(`Recovery witness signature algorithm '${wsig.algorithm}' is not permitted by newEpoch!`);
@@ -589,12 +646,12 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
             recWitOrgs.add(tw.organization ?? `id:${tw.witness}`);
         }
         catch {
-            throw new POIError(`Invalid witness signature by '${wsig.witness}' on epoch recovery document!`);
+            throw new POIError('Invalid witness signature on epoch recovery!');
         }
     }
 
     if (recWitOrgs.size < reqRecoveryWit)
-        throw new POIError(`Epoch recovery carries ${String(recWitOrgs.size)} trusted witness organization(s), requiring ${String(reqRecoveryWit)}!`);
+        throw new POIError(`Epoch recovery is signed by ${String(recWitOrgs.size)} trusted witness organization(s), requiring ${String(reqRecoveryWit)}!`);
 
     return {
         recovery,

@@ -272,12 +272,14 @@ export class History {
         // Every one read as POI reads it: one it cannot read is refused, not left out.
         const attestations = get(json, 'attestations') === undefined
                                  ? []
-                                 : requireArray(get(json, 'attestations'), 'The attestations of a snapshot').map(attestation => {
+                                 : requireArray(get(json, 'attestations'), 'The attestations of the snapshot').map((attestation, index) => {
+                                       if (!isObject(attestation))
+                                           throw new POIError(`Invalid attestation ${String(index)} of the snapshot: it must be a JSON object!`);
                                        try {
                                            return Attestation.parse(attestation);
                                        }
                                        catch (e) {
-                                           throw new POIError(`Invalid attestation of the snapshot: ${e instanceof Error ? e.message : String(e)}`);
+                                           throw new POIError(`Invalid attestation ${String(index)} of the snapshot: ${e instanceof Error ? e.message : String(e)}`);
                                        }
                                    });
 

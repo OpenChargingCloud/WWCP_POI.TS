@@ -361,7 +361,7 @@ export function verifyArchiveSegment(segmentValue: JSONValue,
     const hasFullRn   = get(baseObj, 'roamingNetwork')       !== undefined;
     const hasPrunedRn = get(baseObj, 'prunedRoamingNetwork') !== undefined;
     if (hasFullRn === hasPrunedRn)
-        throw new POIError("Archive segment base must carry either 'roamingNetwork' or 'prunedRoamingNetwork', not both or neither!");
+        throw new POIError('Archive segment base must carry either roamingNetwork or prunedRoamingNetwork!');
 
     let baseRedacted = false;
     if (hasFullRn) {
@@ -396,9 +396,12 @@ export function verifyArchiveSegment(segmentValue: JSONValue,
     const rnId       = rootCommit.roamingNetworkId;
 
     for (let i = 0; i < commitsArr.length; i++) {
-        const cObj         = requireObject(commitsArr[i], `Commit ${String(i)} in archive segment`);
+        const cObj         = commitsArr[i];
+        if (!isObject(cObj))
+            throw new POIError(`Archive segment commit ${String(i)} must be a JSON object!`);
         const expectedId   = info.commitIds[i];
-        const isRedacted   = get(cObj, 'redacted') !== undefined;
+        // Redacted where it names what was redacted, as WWCP_POI3 reads it.
+        const isRedacted   = isObject(get(cObj, 'redacted'));
 
         if (!isRedacted) {
             const parsedCommit = Commit.parse(cObj);
@@ -413,7 +416,10 @@ export function verifyArchiveSegment(segmentValue: JSONValue,
             prevRevision = parsedCommit.revision;
         }
         else {
-            onlyProperties(cObj, [ '@id', '@context', 'roamingNetworkId', 'epoch', 'revision', 'eTags', 'parentIds', 'redacted' ], 'A redacted archived commit');
+            if (get(cObj, 'changeSet') !== undefined || get(cObj, 'signatures') !== undefined)
+                throw new POIError(`Redacted commit '${String(expectedId)}' must omit changeSet and signatures!`);
+
+            onlyProperties(cObj, [ '@id', '@context', 'roamingNetworkId', 'epoch', 'revision', 'eTags', 'parentIds', 'redacted' ], 'A redacted archive commit');
             if (get(cObj, '@context') !== undefined && get(cObj, '@context') !== COMMIT_CONTEXT)
                 throw new POIError('Invalid @context on redacted archived commit!');
 

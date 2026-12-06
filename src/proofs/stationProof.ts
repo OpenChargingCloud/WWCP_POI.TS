@@ -105,7 +105,17 @@ export class ChargingStationProof {
                    commitId,
                    requireInteger(json, 'revision', 0, Number.MAX_SAFE_INTEGER, 'The revision of a proof'),
                    requireObject(get(json, 'roamingNetwork'), 'The roaming network of a proof'),
-                   get(json, 'attestations') === undefined ? [] : requireArray(get(json, 'attestations'), 'The attestations of a proof').map(attestation => Attestation.parse(attestation)),
+                   get(json, 'attestations') === undefined ? [] : requireArray(get(json, 'attestations'), 'The attestations').map((attestation, index) => {
+                       // In the words of WWCP_POI3 (RoamingNetworkProof.TryParse).
+                       if (!isObject(attestation))
+                           throw new POIError(`Invalid attestation ${String(index)}: it must be a JSON object!`);
+                       try {
+                           return Attestation.parse(attestation);
+                       }
+                       catch (e) {
+                           throw new POIError(`Invalid attestation ${String(index)}: ${e instanceof Error ? e.message : String(e)}`);
+                       }
+                   }),
                    json
                );
 
