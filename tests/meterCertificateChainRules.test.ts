@@ -18,7 +18,8 @@
 // The X.509 rules of a certificateChain of a measurement public key (SPECIFICATION.md 14.1), as WWCP_POI bab34e7 checks
 // them in MeterCertificateChainRuleTests: the certificates built here in DER, signed by keys of node:crypto.
 
-import { constants, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
+import { constants, generateKeyPairSync, randomBytes, sign, type KeyObject } from 'node:crypto';
+import { mldsaPublicKeyFor, mldsaSign } from '@vanaheimr/cose';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS, MeasurementKeyError, parseMeasurementPublicKey, toBase64, toHex, hash,
@@ -87,7 +88,8 @@ type KeyKind = 'p256' | 'k1' | 'ed25519' | 'rsa1024' | 'rsa2048' | 'mldsa65';
 
 interface TestKey {
     readonly kind:       KeyKind;
-    readonly privateKey: KeyObject;
+    /** The private key of node:crypto, or for ML-DSA the seed of @vanaheimr/cose, which Node 22 lacks ML-DSA for. */
+    readonly privateKey: KeyObject | Uint8Array;
     readonly spki:       Uint8Array;
 }
 
@@ -98,12 +100,16 @@ function keyOf(kind: KeyKind, n = 0): TestKey {
     const made = keys.get(kind) ?? [];
     keys.set(kind, made);
     while (made.length <= n) {
+        if (kind === 'mldsa65') {
+            const seed = Uint8Array.from(randomBytes(32));
+            made.push({ kind, privateKey: seed, spki: seq(seq(oid('2.16.840.1.101.3.4.3.18')), bitString(mldsaPublicKeyFor('ML-DSA-65', seed))) });
+            continue;
+        }
         const pair = kind === 'p256'    ? generateKeyPairSync('ec', { namedCurve: 'P-256' })
                    : kind === 'k1'      ? generateKeyPairSync('ec', { namedCurve: 'secp256k1' })
                    : kind === 'ed25519' ? generateKeyPairSync('ed25519')
                    : kind === 'rsa1024' ? generateKeyPairSync('rsa', { modulusLength: 1024 })
-                   : kind === 'rsa2048' ? generateKeyPairSync('rsa', { modulusLength: 2048 })
-                   :                      generateKeyPairSync('ml-dsa-65');
+                   :                      generateKeyPairSync('rsa', { modulusLength: 2048 });
         made.push({ kind, privateKey: pair.privateKey, spki: Uint8Array.from(pair.publicKey.export({ type: 'spki', format: 'der' })) });
     }
     return made[n] as TestKey;
@@ -137,9 +143,10 @@ function signatureAlgorithmOf(key: TestKey, h: Hash, pss?: { readonly hash: Hash
 }
 
 function signatureOf(key: TestKey, data: Uint8Array, h: Hash, pss?: { readonly hash: Hash }): Uint8Array {
+    if (key.privateKey instanceof Uint8Array)
+        return mldsaSign('ML-DSA-65', data, key.privateKey);
     switch (key.kind) {
         case 'ed25519':
-        case 'mldsa65':
             return Uint8Array.from(sign(null, data, key.privateKey));
         case 'rsa1024':
         case 'rsa2048':
