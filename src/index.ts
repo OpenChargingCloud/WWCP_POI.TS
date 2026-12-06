@@ -103,7 +103,7 @@ export { EVTalerAmountChecks, EVTalerContractTerms, evTalerSessionPrices, evTale
 export { EVTalerSettlement, EV_TALER_SETTLEMENT_CONTEXT, type EVTalerSettledOrder, type EVTalerSettlementVerification } from './evTaler/settlement.ts';
 export { parseTrustedWitnesses, verifyCheckpointLine, verifyCheckpointSignatures, type CheckpointSignatures, type TrustedWitness } from './verifier/checkpoints.ts';
 export { parseEvidence, verifyEvidence, type Evidence, type VerifiedEvidence } from './verifier/evidence.ts';
-export { POIClient, type CheckedAbsenceProof, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type CheckedStatusStatements, type CheckedTrustList, type Fetch } from './client.ts';
+export { DEFAULT_MAX_RESPONSE_SIZE, DEFAULT_TIMEOUT, POIClient, type POIClientOptions, type CheckedAbsenceProof, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type CheckedStatusStatements, type CheckedTrustList, type Fetch } from './client.ts';
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
 export {
@@ -120,30 +120,38 @@ export {
     type VerifyMeterKeyRequest,
 } from './verifier/measurementKeys.ts';
 
-export * from './verifier/historicalMeasurements.ts';
+export { HISTORICAL_METER_EVIDENCE_CONTEXT, HistoricalTrustContext, historicalOperatorContext, parseHistoricalMeterEvidence, verifyAuthorizedCheckpoint, verifyHistoricalMeterEvidence,
+         type HistoricalMeterEvidence, type HistoricalMeterKeyBinding, type HistoricalMeterPolicy, type HistoricalMeterVerification } from './verifier/historicalMeasurements.ts';
+export { CONTRACT_GROSS_PRICE_PROFILE, SESSION_PRICE_AGREEMENT_CONTEXT, SESSION_PRICE_EVIDENCE_CONTEXT, SIMPLE_GROSS_PRICE_PROFILE, SessionPriceAgreement, parseSessionPriceEvidence, verifySessionPriceEvidence,
+         type SessionPriceEvidence, type SessionPriceRequest, type SessionPriceVerification } from './verifier/sessionPrices.ts';
+export { checkpointRootVersionObservation, checkpointVersionObservation, compareObservedVersions, emptyObservedVersions, observedVersionsChecksum, priceVersionObservation, stationVersionObservation,
+         type ObservedVersions, type VersionComparison, type VersionConflict, type VersionIssue, type VersionObservation } from './verifier/observedVersions.ts';
+export { CHARGING_DOCUMENT_USAGE, verifyChargingDocumentKeys, type AuthorizedChargingDocumentKeys } from './verifier/documentKeys.ts';
+export { TRUST_TRANSITION_CONTEXT, TrustTransition, VerifiedTrustTransition, applyVerifiedTrustTransition, initialTrustEpoch, trustPolicyId, trustStatementDigest,
+         type TransitionVerificationOptions } from './verifier/trustTransitions.ts';
+export { PRICE_PUBLICATION_RECEIPT_CONTEXT, PricePublicationReceipt, WITNESS_PUBLICATION_POLICY_CONTEXT, parseWitnessPublicationPolicy, pricePublicationOfferHashes, publicPublicationURL, verifyPricePublication,
+         type PricePublicationVerification, type PublicationWitness, type WitnessPublicationPolicy } from './verifier/pricePublication.ts';
+export { CUSTOMER_CONSENT_CONTEXT, CUSTOMER_CONSENT_RECEIPT_CONTEXT, CustomerConsent, CustomerConsentReceipt, customerConsentHashes, parseCustomerConsentPolicy, verifyCustomerConsentReceipt,
+         type CustomerConsentHashes, type CustomerConsentPolicy, type CustomerConsentStatus, type CustomerConsentVerification, type VerifyCustomerConsentOptions } from './verifier/customerConsent.ts';
+export { parseQIDigitalDocument, qiDigitalBodyIds, verifyQIDigitalBundle,
+         type ParsedQIDigitalDocument, type QIDigitalBundlePolicy, type QIDigitalComplianceLevel, type QIDigitalDocumentKind, type QIDigitalTrustSource, type VerifiedQIDigitalBundle,
+         type VerifiedQIDigitalDocumentEntry, type VerifyQIDigitalBundleBaseRequest, type VerifyQIDigitalBundleRequest } from './verifier/qiDigital.ts';
+export { verifyStatusAvailability,
+         type StatusAvailabilityPolicy, type StatusKeyRevocation, type StatusSegmentClassification, type StatusTimelineSegment, type VerifiedStatusAvailability,
+         type VerifyStatusAvailabilityRequest } from './verifier/statusAvailability.ts';
+export { MAX_TRUST_LIST_SEQUENCE, MAX_TRUST_LIST_SIZE, TRUST_LIST_CONTEXT, TRUST_LIST_CURATOR_ANCHOR_CONTEXT, TrustList, TrustListCuratorAnchor, applyTrustListSelection, reviewTrustList, verifyTrustList,
+         type LocalWitnessTrustState, type MaterializedTrustSelection, type TrustListChainState, type TrustListIssuer, type TrustListNetworkDiffStatus, type TrustListNetworkEntry,
+         type TrustListNetworkReview, type TrustListReview, type TrustListSelectionInput, type TrustListSignature, type TrustListWitnessDiffStatus, type TrustListWitnessEntry,
+         type TrustListWitnessReview, type VerifiedTrustList, type VerifyTrustListOptions } from './verifier/trustList.ts';
 
-export * from './verifier/sessionPrices.ts';
-
-export * from './verifier/observedVersions.ts';
-
-export * from './verifier/documentKeys.ts';
-
-export * from './verifier/trustTransitions.ts';
-
-export * from './verifier/pricePublication.ts';
-
-export * from './verifier/customerConsent.ts';
-
-export * from './verifier/qiDigital.ts';
-
-export * from './verifier/statusAvailability.ts';
-
-export * from './verifier/trustList.ts';
-
-export * from './verifier/absenceProof.ts';
-
-export * from './verifier/archiveRedaction.ts';
-
-export * from './verifier/checkpointEvidenceRecord.ts';
-
-export * from './verifier/epochRecovery.ts';
+// Proofs of absence, archives, evidence records and epoch recovery (14.12-14.14): verified. What builds a proof or an
+// evidence record, or gives the bytes to sign, is not public, as this library verifies and does not sign; redacting an
+// archive segment is, as a holder of an archive may have to (10.6).
+export { verifyAbsenceProof, verifyAbsenceProofAgainstETag,
+         type AbsencePathStep, type AbsenceProofForm, type AbsenceProofQuery, type ProvenAncestorAbsence, type TargetAbsenceResolution, type VerifiedAbsenceProof } from './verifier/absenceProof.ts';
+export { redactArchiveSegment, verifyArchiveSegment, type ArchiveRedactionTarget, type VerifiedArchiveSegment } from './verifier/archiveRedaction.ts';
+export { CHECKPOINT_EVIDENCE_RECORD_CONTEXT, CHECKPOINT_EVIDENCE_RECORD_SIGNATURE_CONTEXT, CheckpointEvidenceRecord, verifyCheckpointEvidenceRecord,
+         type CheckpointEvidenceEntry, type CheckpointEvidencePolicy, type CheckpointEvidenceSignature, type EvidenceHashAlgorithm, type VerifiedCheckpointEvidenceRecord } from './verifier/checkpointEvidenceRecord.ts';
+export { EPOCH_RECOVERY_CONTEXT, EpochRecovery, verifyEpochRecovery,
+         type EpochRecoveryAnchorRef, type EpochRecoveryPolicy, type RecoveryTrustedWitness, type RecoveryWitnessSignature, type SurvivingHolderSignature,
+         type VerifiedEpochRecovery } from './verifier/epochRecovery.ts';

@@ -22,14 +22,167 @@ import { verifyChargingStation, verifyPriceStatements, verifyStatusStatements, t
 import type { MeasurementKeySource }      from './verifier/measurementKeys.ts';
 import { verifyChargingTariffOffers, type VerifiedChargingTariffOffers } from './verifier/offers.ts';
 import { qiDigitalBodyIds, verifyQIDigitalBundle, type QIDigitalBundlePolicy, type VerifiedQIDigitalBundle } from './verifier/qiDigital.ts';
-import { TrustListCuratorAnchor, verifyTrustList, type TrustListChainState, type VerifiedTrustList } from './verifier/trustList.ts';
+import { MAX_TRUST_LIST_SIZE, TrustListCuratorAnchor, verifyTrustList, type TrustListChainState, type VerifiedTrustList } from './verifier/trustList.ts';
 import { verifyAbsenceProof, type AbsenceProofQuery, type VerifiedAbsenceProof } from './verifier/absenceProof.ts';
 import type { HashAlgorithm }             from './crypto/hash.ts';
 import { POIError }                       from './errors.ts';
 
 
-/** The `fetch` this client uses: the global one by default, any compatible one otherwise. */
-export type Fetch = (url: string, init?: { headers?: Record<string, string>, signal?: AbortSignal }) => Promise<{ ok: boolean, status: number, text(): Promise<string> }>;
+/**
+ * The `fetch` this client uses: the global one by default, any compatible one otherwise. Where its answer has `headers`,
+ * their `Content-Type` and `Content-Length` are checked; where it has a `body`, it is read only up to the size limit.
+ */
+export type Fetch = (url: string, init?: { headers?: Record<string, string>, signal?: AbortSignal }) => Promise<{
+    ok:       boolean;
+    status:   number;
+    text():   Promise<string>;
+    headers?: { get(name: string): string | null };
+    body?:    ReadableStream<Uint8Array> | null;
+}>;
+
+/** How long the client waits for each document, in milliseconds, unless told otherwise. */
+export const DEFAULT_TIMEOUT           = 30_000;
+
+/** How large a document the client reads, in bytes, unless told otherwise. */
+export const DEFAULT_MAX_RESPONSE_SIZE = 16 * 1024 * 1024;
+
+/** What the client fetches with, and the limits of what it waits for and reads. */
+export interface POIClientOptions {
+    /** The `fetch` to use: the global one by default. */
+    readonly fetch?:           Fetch;
+    /** How long to wait for each document, in milliseconds, `DEFAULT_TIMEOUT` by default; `Infinity` waits as long as it takes. */
+    readonly timeout?:         number;
+    /** How large a document to read, in bytes, `DEFAULT_MAX_RESPONSE_SIZE` by default. */
+    readonly maxResponseSize?: number;
+}
+
+
+interface Limits {
+    readonly timeout:         number;
+    readonly maxResponseSize: number;
+}
+
+function limitsOf(options: POIClientOptions): Limits {
+
+    const timeout         = options.timeout         ?? DEFAULT_TIMEOUT;
+    const maxResponseSize = options.maxResponseSize ?? DEFAULT_MAX_RESPONSE_SIZE;
+
+    if (Number.isNaN(timeout) || timeout <= 0)
+        throw new POIError('The timeout must be a positive number of milliseconds!');
+
+    if (!Number.isSafeInteger(maxResponseSize) || maxResponseSize <= 0)
+        throw new POIError('The maximum response size must be a positive number of bytes!');
+
+    return { timeout, maxResponseSize };
+
+}
+
+function fetchOf(options: POIClientOptions): Fetch {
+
+    const fetch = options.fetch ?? (globalThis as { fetch?: Fetch }).fetch;
+
+    if (fetch === undefined)
+        throw new POIError('No fetch is given, and this platform has none!');
+
+    return fetch;
+
+}
+
+const JSON_CONTENT_TYPE = /^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/i;
+
+/**
+ * Downloads the text of a JSON document: within the timeout, and only up to the size limit, before anything parses it.
+ * The caller's `signal` aborts it as well.
+ */
+async function download(fetch: Fetch, url: string, limits: Limits, signal?: AbortSignal): Promise<string> {
+
+    const controller = new AbortController();
+    const onAbort    = (): void => { controller.abort(signal?.reason); };
+
+    if (signal?.aborted === true)
+        controller.abort(signal.reason);
+    else
+        signal?.addEventListener('abort', onAbort, { once: true });
+
+    const timer = Number.isFinite(limits.timeout)
+                      ? setTimeout(() => { controller.abort(new POIError(`No answer within ${String(limits.timeout)} ms!`)); }, limits.timeout)
+                      : undefined;
+
+    // Also where a fetch does not listen to its signal, the download ends with it.
+    const aborted = new Promise<never>((_, reject) => {
+        if (controller.signal.aborted)
+            reject(controller.signal.reason as Error);
+        else
+            controller.signal.addEventListener('abort', () => { reject(controller.signal.reason as Error); }, { once: true });
+    });
+
+    try {
+        return await Promise.race([ aborted, read(fetch, url, limits.maxResponseSize, controller.signal) ]);
+    }
+    finally {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', onAbort);
+    }
+
+}
+
+async function read(fetch: Fetch, url: string, maxResponseSize: number, signal: AbortSignal): Promise<string> {
+
+    const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
+
+    if (!response.ok)
+        throw new POIError(`HTTP ${String(response.status)}`);
+
+    const contentType = response.headers?.get('content-type') ?? null;
+    if (contentType !== null && !JSON_CONTENT_TYPE.test(contentType))
+        throw new POIError(`The content type '${contentType}' is not JSON!`);
+
+    const tooLarge      = (): POIError => new POIError(`The answer is larger than ${String(maxResponseSize)} bytes!`);
+    const contentLength = response.headers?.get('content-length') ?? null;
+    if (contentLength !== null && Number(contentLength) > maxResponseSize)
+        throw tooLarge();
+
+    const body = response.body ?? null;
+
+    if (body === null) {
+        const text = await response.text();
+        if (new TextEncoder().encode(text).length > maxResponseSize)
+            throw tooLarge();
+        return text;
+    }
+
+    const reader = body.getReader();
+    const chunks: Uint8Array[] = [];
+    let   size   = 0;
+
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done)
+            break;
+        size += value.length;
+        if (size > maxResponseSize) {
+            await reader.cancel().catch(() => undefined);
+            throw tooLarge();
+        }
+        chunks.push(value);
+    }
+
+    const bytes = new Uint8Array(size);
+    let   at    = 0;
+    for (const chunk of chunks) {
+        bytes.set(chunk, at);
+        at += chunk.length;
+    }
+
+    return new TextDecoder().decode(bytes);
+
+}
+
+/** Where the caller aborted, nothing more is asked: its reason is thrown, not counted as a server's failure. */
+function rethrowIfAborted(signal: AbortSignal | undefined): void {
+    if (signal?.aborted === true)
+        throw signal.reason;
+}
 
 
 /** What an app gets for a charging station it selected: checked, and kept as it came, as evidence. */
@@ -99,18 +252,13 @@ export class POIClient {
 
     private readonly anchor: TrustAnchor;
     private readonly fetch:  Fetch;
+    private readonly limits: Limits;
 
-    constructor(trustAnchor: TrustAnchor | string, options: { fetch?: Fetch } = {}) {
+    constructor(trustAnchor: TrustAnchor | string, options: POIClientOptions = {}) {
 
-        this.anchor  = typeof trustAnchor === 'string' ? TrustAnchor.parse(trustAnchor) : trustAnchor;
-
-        const global = (globalThis as { fetch?: Fetch }).fetch;
-        const fetch  = options.fetch ?? global;
-
-        if (fetch === undefined)
-            throw new POIError('No fetch is given, and this platform has none!');
-
-        this.fetch = fetch;
+        this.anchor = typeof trustAnchor === 'string' ? TrustAnchor.parse(trustAnchor) : trustAnchor;
+        this.fetch  = fetchOf(options);
+        this.limits = limitsOf(options);
 
     }
 
@@ -122,12 +270,7 @@ export class POIClient {
     /** Gets a JSON document below the given URL of the roaming network. */
     private async get(url: string, path: string, signal?: AbortSignal): Promise<JSONValue> {
 
-        const response = await this.fetch(url.replace(/\/+$/, '') + path, { headers: { Accept: 'application/json' }, ...(signal !== undefined ? { signal } : {}) });
-
-        if (!response.ok)
-            throw new POIError(`HTTP ${response.status}`);
-
-        return parseJSON(await response.text());
+        return parseJSON(await download(this.fetch, url.replace(/\/+$/, '') + path, this.limits, signal));
 
     }
 
@@ -167,6 +310,7 @@ export class POIClient {
 
             }
             catch (e) {
+                rethrowIfAborted(options.signal);
                 errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
             }
 
@@ -209,6 +353,7 @@ export class POIClient {
 
             }
             catch (e) {
+                rethrowIfAborted(options.signal);
                 errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
             }
 
@@ -271,6 +416,7 @@ export class POIClient {
 
             }
             catch (e) {
+                rethrowIfAborted(options.signal);
                 errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
             }
 
@@ -313,6 +459,7 @@ export class POIClient {
 
             }
             catch (e) {
+                rethrowIfAborted(options.signal);
                 errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
             }
 
@@ -364,6 +511,7 @@ export class POIClient {
 
             }
             catch (e) {
+                rethrowIfAborted(options.signal);
                 errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
             }
 
@@ -383,16 +531,15 @@ export class POIClient {
                                       urls?:     readonly string[];
                                       at?:       number | Date | string;
                                       previous?: TrustListChainState;
-                                      fetch?:    Fetch;
                                       signal?:   AbortSignal;
-                                  } = {}): Promise<CheckedTrustList> {
+                                  } & POIClientOptions = {}): Promise<CheckedTrustList> {
 
         const curator = typeof curatorInput === 'string' ? TrustListCuratorAnchor.parse(curatorInput) : curatorInput;
-        const global  = (globalThis as { fetch?: Fetch }).fetch;
-        const fetchFn = options.fetch ?? global;
+        const fetchFn = fetchOf(options);
+        const given   = limitsOf(options);
 
-        if (fetchFn === undefined)
-            throw new POIError('No fetch is given, and this platform has none!');
+        // A trust list is read no further than it may be large (13.4).
+        const limits  = { timeout: given.timeout, maxResponseSize: Math.min(given.maxResponseSize, MAX_TRUST_LIST_SIZE) };
 
         const urls = options.urls ?? curator.urls;
         if (urls.length === 0)
@@ -405,16 +552,9 @@ export class POIClient {
 
             try {
 
-                const response = await fetchFn(source, {
-                    headers: { Accept: 'application/json' },
-                    ...(options.signal !== undefined ? { signal: options.signal } : {}),
-                });
-
-                if (!response.ok)
-                    throw new POIError(`HTTP ${response.status}`);
-
-                const raw      = parseJSON(await response.text());
-                const verified = verifyTrustList(raw, curator, {
+                // The text as it came, so that its size is that of what the curator signed, not of a reserialization.
+                const text     = await download(fetchFn, source, limits, options.signal);
+                const verified = verifyTrustList(text, curator, {
                     at,
                     ...(options.previous !== undefined ? { previous: options.previous } : {}),
                 });
@@ -423,11 +563,12 @@ export class POIClient {
                     verified,
                     checkedAt: new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
                     source,
-                    documents: { trustList: raw },
+                    documents: { trustList: parseJSON(text) },
                 };
 
             }
             catch (e) {
+                rethrowIfAborted(options.signal);
                 errors.push(`${source}: ${e instanceof Error ? e.message : String(e)}`);
             }
 

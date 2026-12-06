@@ -107,6 +107,24 @@ different identities.
   - `poi-histories.json` has a new head selection, `head-selection-reordered-changeSet-signatures-not-quorum`: a commit
     signature signs the signatures of the change set in their order (5.4). Reordering them breaks it, so the commit is
     no quorum. `selectCanonicalHead` already chose so.
+- `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
+  of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
+  `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,
+  `epochRecoverySurvivingHolderSigningBytes` and `epochRecoveryWitnessSigningBytes`. They came after 0.6.0, so no
+  release had them. `redactArchiveSegment` stays public, as a holder of an archive may have to redact it.
+- `POIClient` waits for each document at most `timeout` milliseconds (`DEFAULT_TIMEOUT`, 30 s) and reads at most
+  `maxResponseSize` bytes of it (`DEFAULT_MAX_RESPONSE_SIZE`, 16 MiB) before parsing it: by its `Content-Length`, its
+  `body` or its text. It refuses a `Content-Type` that is not JSON. A server failing either is passed over like one
+  that does not answer. `POIClientOptions` names these options, and `POIClient.trustList` takes them too.
+- `POIClient.trustList` reads no more than 2 MiB (`MAX_TRUST_LIST_SIZE`) and verifies the text as it came, so the limit
+  holds for what the curator signed, not for a reserialization of it.
+- `POIClient` asks no further server once the caller's `signal` aborts, and throws the reason of the abort. Before, the
+  abort was reported as a server failing ("No server … verifies").
+- `Fetch` may give the `headers` and `body` of its answer; a `fetch` giving only `ok`, `status` and `text()` still serves.
+- `verifyArchiveSegment` says what it does not do: it does not verify the checkpoints it is given, and it counts every
+  archived batch of statements, also of a checkpoint not given, whose root it could not check, as WWCP_POI3 does.
+
+  Found by a review of WWCPPOIConformanceTests.
 - For development, ESLint 10.16.0, globals 17.15.0, Playwright 1.65.2 and Vite 8.4.1, and beneath ESLint cross-spawn
   7.1.2 and minimatch 11.0.10, which close the advisories `npm audit` named for them. TypeScript stays at 6.0:
   typescript-eslint 8.74.0 still requires a version below 6.1. What the package depends on is unchanged.

@@ -4,6 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 import { without } from '../src/json/value.ts';
 
+// What builds proofs and evidence, and the bytes to sign, are not public (src/index.ts): taken from their modules.
+import { buildAbsenceProof } from '../src/verifier/absenceProof.ts';
+import { buildCheckpointEvidenceContent, checkpointEvidenceSigningBytes } from '../src/verifier/checkpointEvidenceRecord.ts';
+import { epochRecoverySurvivingHolderSigningBytes, epochRecoveryWitnessSigningBytes } from '../src/verifier/epochRecovery.ts';
+
 import {
     ARCHIVE_SEGMENT_CONTEXT,
     ARCHIVE_SEGMENT_INFO_CONTEXT,
@@ -29,14 +34,9 @@ import {
     SignatureRoles,
     TrustAnchor,
     TrustContext,
-    buildAbsenceProof,
-    buildCheckpointEvidenceContent,
     canonicalJSON,
     canonicalJSONBytes,
     clone,
-    checkpointEvidenceSigningBytes,
-    epochRecoverySurvivingHolderSigningBytes,
-    epochRecoveryWitnessSigningBytes,
     etagToJSON,
     leafHash,
     merkleRootOfLeafHashes,

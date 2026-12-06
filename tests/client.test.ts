@@ -77,4 +77,85 @@ describe('POIClient', () => {
 
     });
 
+
+    // The first server answers in a way the client does not wait for or read; the others as before.
+    const answering = (first: (url: string, signal?: AbortSignal) => ReturnType<Fetch>): Fetch => async (url, init) =>
+        url.startsWith('https://down.example/') ? first(url, init?.signal) : fetch(url, init);
+
+    it('passes over a server that does not answer within the timeout', async () => {
+
+        const hanging = answering(async () => new Promise(() => undefined));
+        const checked = await new POIClient(anchor, { fetch: hanging, timeout: 50 }).chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT });
+
+        expect(checked.source).toBe('https://open.charging.cloud/RNs/QA');
+
+    });
+
+    it('reads no answer larger than its limit, by its Content-Length, its body or its text', async () => {
+
+        const limit   = 1024 * 1024;
+        const large   = '['.padEnd(limit + 1, ' ') + ']';
+        const byHeader: Fetch = answering(async () => Promise.resolve({
+            ok: true, status: 200, text: async () => Promise.reject(new Error('read!')),
+            headers: { get: (name: string) => name === 'content-length' ? String(limit + 1) : null },
+        }));
+        const byBody: Fetch = answering(async () => Promise.resolve({
+            ok: true, status: 200, text: async () => Promise.reject(new Error('read!')),
+            body: new Blob([ large ]).stream(),
+        }));
+        const byText: Fetch = answering(async () => Promise.resolve({ ok: true, status: 200, text: async () => Promise.resolve(large) }));
+
+        for (const given of [ byHeader, byBody, byText ]) {
+            const only = TrustAnchor.create('QA', [ 'https://down.example/RNs/QA' ], scanned.keys, scanned.minConsensus);
+            await expect(new POIClient(only, { fetch: given, maxResponseSize: limit }).chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT }))
+                .rejects.toThrow(`https://down.example/RNs/QA: The answer is larger than ${String(limit)} bytes!`);
+            expect((await new POIClient(anchor, { fetch: given, maxResponseSize: limit }).chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT })).source)
+                .toBe('https://open.charging.cloud/RNs/QA');
+        }
+
+    });
+
+    it('reads JSON only, by its Content-Type where there is one', async () => {
+
+        const html: Fetch = answering(async () => Promise.resolve({
+            ok: true, status: 200, text: async () => Promise.resolve('{}'),
+            headers: { get: (name: string) => name === 'content-type' ? 'text/html; charset=utf-8' : null },
+        }));
+        const only = TrustAnchor.create('QA', [ 'https://down.example/RNs/QA' ], scanned.keys, scanned.minConsensus);
+
+        await expect(new POIClient(only, { fetch: html }).chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT }))
+            .rejects.toThrow("https://down.example/RNs/QA: The content type 'text/html; charset=utf-8' is not JSON!");
+
+        const ldJSON: Fetch = async (url, init) => {
+            const answer = await fetch(url, init);
+            return { ...answer, headers: { get: (name: string) => name === 'content-type' ? 'application/ld+json; charset=utf-8' : null } };
+        };
+        expect((await new POIClient(anchor, { fetch: ldJSON }).chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT })).source)
+            .toBe('https://open.charging.cloud/RNs/QA');
+
+    });
+
+    it('asks no further server once the caller aborts, and throws its reason', async () => {
+
+        const controller = new AbortController();
+        const asked: string[] = [];
+        const aborting: Fetch = async (url, init) => {
+            asked.push(url);
+            controller.abort(new Error('The app closed the view.'));
+            return new Promise((_, reject) => { init?.signal?.addEventListener('abort', () => { reject(new Error('aborted')); }); });
+        };
+
+        await expect(new POIClient(anchor, { fetch: aborting }).chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT, signal: controller.signal }))
+            .rejects.toThrow('The app closed the view.');
+        expect(asked).toEqual([ 'https://down.example/RNs/QA/EVSEs/DE*GEF*E1*1/proof' ]);
+
+    });
+
+    it('refuses limits that are none', () => {
+
+        expect(() => new POIClient(anchor, { fetch, timeout: 0 })).toThrow('The timeout must be a positive number of milliseconds!');
+        expect(() => new POIClient(anchor, { fetch, maxResponseSize: -1 })).toThrow('The maximum response size must be a positive number of bytes!');
+
+    });
+
 });

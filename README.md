@@ -99,6 +99,15 @@ What is checked (sections 8.4 to 8.6, 12.4 of the specification):
   `priceStatements`, names only charging tariffs of its EVSE, and chains with the statements before it; it is current no
   longer than its key.
 
+The client waits for each document at most `timeout` milliseconds (30 s by default) and reads at most `maxResponseSize`
+bytes of it (16 MiB by default, 2 MiB for a trust list) before it parses anything; a `Content-Type` that is not JSON is
+refused. A server that fails one of these is passed over like one that does not answer. Where the caller's `signal`
+aborts, no further server is asked, and the reason of the abort is thrown.
+
+```ts
+const client = new POIClient(trustAnchor, { timeout: 10_000, maxResponseSize: 4 * 1024 * 1024 });
+```
+
 When a roaming network moves into a new epoch and replaces the keys of its operator (example A11), its operator publishes
 a new QR code: a key statement signed only by the new keys is refused under the old trust anchor. A verifier that follows
 the history commit by commit follows the keys as well (`OperatorTrust.followedBy`), and finds the new trust anchor naming
@@ -577,6 +586,10 @@ signature encodings nor changed tariff definitions reuse another original's rece
 ### General proofs of absence, archive redaction, post-quantum evidence records and epoch recovery
 
 `History.keyStatements`, `verifyAbsenceProof`, `redactArchiveSegment`, `verifyArchiveSegment`, `CheckpointEvidenceRecord`, `verifyCheckpointEvidenceRecord`, `EpochRecovery` and `verifyEpochRecovery` implement sections 8.4, 8.6, 10.6 and 14.12–14.14 of `SPECIFICATION.md`: retaining RNO `keyStatements` across compactions and epoch handoffs, proving entity absence via bounding leaves in any sorted `effectiveTree` child array, verifying archived `priceStatements`/`statusStatements` and GDPR-redacted archive segments (`prunedRoamingNetwork` + `redacted` commit stubs), re-attesting historical checkpoints under `sha384`/`sha512` and post-quantum `ML-DSA` signatures (`checkpointEvidenceRecord/v1`), and validating witness-anchored emergency epoch recovery ceremonies (`epochRecovery/v1`) without silent auto-trust.
+
+`verifyArchiveSegment` reads the checkpoints it is given but does not verify them: verify their signatures and signers
+first (`verifyCheckpointLine`, `verifyCheckpointSignatures`). It checks an archived batch of statements only against a
+checkpoint it is given, yet counts every batch, as WWCP_POI3 does.
 
 
 ## Publishing

@@ -47,8 +47,14 @@ export interface VerifiedArchiveSegment {
     readonly toRevision:                    number;
     readonly baseRedacted:                  boolean;
     readonly redactedCommitIds:             readonly string[];
+    /** The checkpoints given whose commits Merkle tree the segment's commits match. */
     readonly verifiedCheckpointIds:         readonly string[];
+    /**
+     * The batches of archived price statements, as WWCP_POI3 counts them: also those of a checkpoint not given, whose
+     * root nothing checked.
+     */
     readonly archivedPriceCheckpointCount:  number;
+    /** The batches of archived status statements, counted as those of price statements. */
     readonly archivedStatusCheckpointCount: number;
 }
 
@@ -323,6 +329,15 @@ function validateRedactedMetadata(value: JSONValue | undefined): void {
  * Verifies an unredacted or GDPR-redacted `archiveSegment/v1` JSON document against `checkpoints`:
  * checks base ETag integrity (full or `prunedRoamingNetwork`), commit chain & checkpoint Merkle coverage of any redacted
  * commits, and any archived `checkpointPriceStatements` / `checkpointStatusStatements` Merkle roots (SPECIFICATION.md 10.6, 12.7).
+ *
+ * The checkpoints are read, not verified: their signatures and the trust in their signers are not checked here. Verify
+ * them first (`verifyCheckpointLine`, `verifyCheckpointSignatures`), or the segment is proven only against what someone
+ * claims are checkpoints.
+ *
+ * A batch of archived statements is checked against the root of its checkpoint only where that checkpoint is given. A
+ * batch of a checkpoint not given is only read, but counted in `archivedPriceCheckpointCount` and
+ * `archivedStatusCheckpointCount` all the same, as WWCP_POI3 counts it. Which batches were checked, the caller knows by
+ * their `checkpointId`: those of the checkpoints it gave.
  */
 export function verifyArchiveSegment(segmentValue: JSONValue,
                                      checkpoints:  readonly (Checkpoint | JSONValue)[] = []): VerifiedArchiveSegment {
