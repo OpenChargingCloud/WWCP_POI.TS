@@ -88,6 +88,14 @@ different identities.
 - `poi-histories.json` of WWCPPOIConformanceTests `0c358ae`: three head selections where Beta's root attestation, RNO
   commit signature or RNO checkpoint signature is the value its key gave another input. It is not counted, Alpha alone
   is no quorum, and B4 leads; `selectCanonicalHead` already chose so.
+- `poi-lifecycle.json` of WWCPPOIConformanceTests `e8f9491`: twelve more vectors of evidence records and epoch
+  recoveries.
+  - Ten hold the counting of signatures above.
+  - Two are known deviations of this library. D23: an RNO signature naming another `signer` is passed over, where
+    WWCP_POI3 counts it. D24: a renewal of another `sourceEpoch` is refused, where WWCP_POI3, as 14.13, does not ask
+    for the same one.
+
+  The tests read the new `revocations` and `targetOperator` of the vectors.
 - For development, ESLint 10.16.0, globals 17.15.0, Playwright 1.65.2 and Vite 8.4.1, and beneath ESLint cross-spawn
   7.1.2 and minimatch 11.0.10, which close the advisories `npm audit` named for them. TypeScript stays at 6.0:
   typescript-eslint 8.74.0 still requires a version below 6.1. What the package depends on is unchanged.

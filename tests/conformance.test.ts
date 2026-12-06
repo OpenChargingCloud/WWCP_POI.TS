@@ -1781,13 +1781,14 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
         });
 
         const verified = verifyCheckpointEvidenceRecord(trustCtx, parseJSON(c.record), c.checkpoints.map(cp => parseJSON(cp)), {
-            operator: opJson,
+            ...(c.targetOperator === false ? {} : { operator: opJson }),
             ...(c.previousRecord === undefined ? {} : { previousRecord: parseJSON(c.previousRecord) }),
             policy: {
                 requireOperatorQuorum: c.requireOperatorQuorum ?? true,
                 witnesses:             (c.witnesses ?? []).map(w => ({ witness: w.witness, key: POIPublicKey.parse(parseJSON(w.key)) })),
                 requiredWitnesses:     c.requiredWitnesses ?? 0,
                 ...(c.at === undefined ? {} : { at: c.at }),
+                ...(c.revocations === undefined ? {} : { revocations: c.revocations }),
             },
         });
 

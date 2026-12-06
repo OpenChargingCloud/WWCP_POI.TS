@@ -801,6 +801,9 @@ export interface LifecycleEvidenceCase {
     readonly requiredWitnesses?:     number;
     readonly requireOperatorQuorum?: boolean;
     readonly at?:                    string;
+    readonly revocations?:           readonly { readonly keyId: string; readonly invalidFrom: string }[];
+    /** `false`: the operator is not given to the verifier, which still builds its trust context from it. */
+    readonly targetOperator?:        boolean;
 }
 
 export interface LifecycleEvidenceVector extends Vector, LifecycleEvidenceCase {
