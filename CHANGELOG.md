@@ -107,6 +107,9 @@ different identities.
   - `poi-histories.json` has a new head selection, `head-selection-reordered-changeSet-signatures-not-quorum`: a commit
     signature signs the signatures of the change set in their order (5.4). Reordering them breaks it, so the commit is
     no quorum. `selectCanonicalHead` already chose so.
+- `poi-lifecycle.json` of WWCPPOIConformanceTests `fa7815e`: five epoch recoveries bound by the signature algorithms of
+  their new epoch (14.14, invariant 4; WWCP_POI `de772bf`). `verifyEpochRecovery` already refused and counted them so,
+  in the same words.
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,
