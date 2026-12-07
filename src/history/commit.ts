@@ -270,6 +270,19 @@ export class Commit {
         if (changeSet !== undefined && !isObject(changeSet))
             throw new POIError('The change set must be a JSON object!');
 
+        // Its change set read before its identification is checked, as RoamingNetworkCommit.TryParse reads it: one it can
+        // not read is refused in its own words, not as a commit identified over another content.
+        let parsedChangeSet: ChangeSet | undefined;
+
+        if (changeSet !== undefined) {
+            try {
+                parsedChangeSet = ChangeSet.parse(changeSet);
+            }
+            catch (e) {
+                throw new POIError(`Invalid change set: ${e instanceof Error ? e.message : String(e)}`);
+            }
+        }
+
         if ((parentIds.length === 0) !== (changeSet === undefined))
             throw new POIError(`The commit '${id}' must have parents and a change set, or neither, as a genesis commit!`);
 
@@ -318,22 +331,13 @@ export class Commit {
             throw new POIError(`The commit identification '${id}' is not the one of its content, '${computed}'!`);
 
         // Its change set identified by its content, with changes, unless it is the one of a merge, identified by its parents (4, 5.2).
-        if (changeSet !== undefined) {
+        if (parsedChangeSet !== undefined) {
 
-            let parsed: ChangeSet;
+            if (parentIds.length === 1 && parsedChangeSet.id.startsWith(MERGE_CHANGE_SET_ID_PREFIX))
+                throw new POIError(`The change set '${parsedChangeSet.id}' of the commit '${id}' is identified as the change set of a merge, which only a merge commit has!`);
 
-            try {
-                parsed = ChangeSet.parse(changeSet);
-            }
-            catch (e) {
-                throw new POIError(`Invalid change set of the commit '${id}': ${e instanceof Error ? e.message : String(e)}`);
-            }
-
-            if (parentIds.length === 1 && parsed.id.startsWith(MERGE_CHANGE_SET_ID_PREFIX))
-                throw new POIError(`The change set '${parsed.id}' of the commit '${id}' is identified as the change set of a merge, which only a merge commit has!`);
-
-            if (parentIds.length === 1 && parsed.changes.length === 0)
-                throw new POIError(`The change set '${parsed.id}' of the commit '${id}' has no changes: it would change nothing!`);
+            if (parentIds.length === 1 && parsedChangeSet.changes.length === 0)
+                throw new POIError(`The change set '${parsedChangeSet.id}' of the commit '${id}' has no changes: it would change nothing!`);
 
         }
 

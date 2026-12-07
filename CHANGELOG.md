@@ -295,6 +295,16 @@ different identities.
   "A caller-trusted CA certificate repeats the extension '2.5.29.15'!" (`untrusted-certificate`).
 - The vectors of WWCPPOIConformanceTests `a556e50`: `meterKey-cert-anchor-repeated-extension`, and the recoveries of
   `poi-lifecycle.json` without `contentPreserved`.
+- `Commit.parse` reads the change set of a commit before it checks the identification of the commit, as
+  `RoamingNetworkCommit.TryParse` does. A change set it cannot read is refused in its own words, after "Invalid change
+  set: ". For example: "Invalid change set: A change set must not name the property 'note'!". Before, it was refused
+  as a commit identified over another content, and with "Invalid change set of the commit '…': ". Nothing is taken or
+  refused that was not before. The 5 `*-commit-as-written` vectors of `poi-histories.json` now take the words of
+  WWCP_POI3 too. Only 2 vectors keep words of the TS port: `trustAnchor-prefix` and
+  `qid-calibration-number-beyond-int64`.
+- `poi-histories.json` of WWCPPOIConformanceTests `985a2c7`: the 5 `*-commit-as-written` vectors have one reason, in
+  the words of WWCP_POI3. `merge-refused-conflicting-branches` is checked against `batch-conflicting-branches`, which
+  holds the same branches without the merge commit.
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,
