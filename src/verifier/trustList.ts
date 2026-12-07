@@ -16,7 +16,7 @@
  */
 
 import { onlyProperties, requireArray, requireObject, requireString, requireTimestamp, timeOf, toTimestamp } from '../common.ts';
-import { canonicalJSON, canonicalJSONBytes, ordinal, prettyJSON } from '../json/canonical.ts';
+import { canonicalJSON, canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { parseJSON }                         from '../json/parse.ts';
 import { clone, get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { isLowerHex, toHex }                 from '../encoding/text.ts';
@@ -311,16 +311,20 @@ export class TrustList {
     ) {}
 
     public static parse(value: JSONValue | string): TrustList {
+        return TrustList.parseInternal(value, false);
+    }
+
+    private static parseInternal(value: JSONValue | string, sizeChecked: boolean): TrustList {
 
         if (typeof value === 'string') {
             if (new TextEncoder().encode(value).length > MAX_TRUST_LIST_SIZE)
                 throw new POIError('Trust list exceeds maximum size!');
-            return TrustList.parse(parseJSON(value));
+            return TrustList.parseInternal(parseJSON(value), true);
         }
 
         const json = requireObject(value, 'A trust list');
 
-        if (new TextEncoder().encode(prettyJSON(json)).length > MAX_TRUST_LIST_SIZE)
+        if (!sizeChecked && canonicalJSONBytes(json).length > MAX_TRUST_LIST_SIZE)
             throw new POIError('Trust list exceeds maximum size!');
 
         onlyProperties(json, [ '@context', 'issuer', 'sequence', 'previous', 'signedAt', 'validUntil', 'networks', 'witnesses', 'signatures' ], 'A trust list');

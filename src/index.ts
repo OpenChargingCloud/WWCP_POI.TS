@@ -51,7 +51,7 @@ export { auditPath, leafHash, merkleRoot, merkleRootOfLeafHashes, merkleTreeHead
 // Roaming networks
 export { RoamingNetwork, RoamingNetworkOperator, ROAMING_NETWORK_CONTEXT } from './network/roamingNetwork.ts';
 export { EV_TALER_EXCHANGE_CONTEXT, EV_TALER_MERCHANT_CONTEXT, EV_TALER_PAYMENT_MEANS, EV_TALER_PAYMENT_OPTION, evTalerMerchantOf, isTalerPublicKey, paymentOptionName, type EVTalerExchange, type EVTalerMerchant } from './network/evTaler.ts';
-export { effectiveContent, effectiveChargingStationOperator } from './network/effective.ts';
+export { effectiveContent, effectiveChargingStationOperator, effectiveParkingOperator, effectiveGridOperator } from './network/effective.ts';
 export { CHILD_ARRAYS, effectiveTreeETag, entityDigest, givesCompletely, prunedTree, sizeOf, skeleton, type PrunedTree, type TreeNodeKind } from './network/tree.ts';
 
 // Proofs, statements and trust anchors
@@ -74,6 +74,8 @@ export { History, keyMaySignIn, type EpochStatus, type HistoryOptions, type Snap
 export { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, sameEpoch, EPOCH_CONTEXT, EPOCH_LINK_CONTEXT, EPOCH_PROFILES_CONTEXT, STYX_CANONICAL_JSON, type Epoch, type EpochLink } from './history/epoch.ts';
 export { ARCHIVE_SEGMENT_CONTEXT, ARCHIVE_SEGMENT_INFO_CONTEXT, ArchiveSegment, parseArchiveSegmentInfo, verifySegmentLine, type ArchiveSegmentInfo } from './history/archive.ts';
 export { selectCanonicalHead, isCanonicalCommitOrder, type HeadSelectionInput, type HeadSelectionResult, type HeadSelectionTip } from './history/headSelection.ts';
+export { CONFLICT_MARKER_PROPERTY, MERGE_CONFLICT_CONTEXT, MergeBase, commonAncestryOf, mergeChangeSetId, mergeConflictToJSON, resolveMergeBase, tryMergeCommits, tryMergeVersions,
+         type CommonAncestry, type MergeConflict, type MergeConflictKind, type MergeResult } from './history/merge.ts';
 
 // QI-Digital metrological documents (14.10; concepts/QIDigital.md): read and checked against roaming networks and station proofs
 export { QIDigitalDocument, QIDigitalSignature }            from './qidigital/document.ts';

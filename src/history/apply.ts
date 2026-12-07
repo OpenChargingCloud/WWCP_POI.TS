@@ -18,7 +18,7 @@
 import { ordinal }                        from '../json/canonical.ts';
 import { asText, clone, get, isArray, isObject, sameValue, set, unset, without, type JSONArray, type JSONObject, type JSONValue } from '../json/value.ts';
 import { toTimestamp, withArticle }       from '../common.ts';
-import { cborETag, etagToText, jsonETag, sameETag, type ETag } from '../etags.ts';
+import { cborETag, etagToJSON, etagToText, jsonETag, sameETag, type ETag } from '../etags.ts';
 import { KeyUsages, POIPublicKey, type KeyUsage } from '../keys.ts';
 import { invalidRoamingNetworkOperator, RoamingNetwork } from '../network/roamingNetwork.ts';
 import { invalidNetworkURLs, invalidParty, invalidTreeHashAlgorithms } from '../network/reading.ts';
@@ -29,8 +29,8 @@ import { caseId, evseGroupId, evseId, evseTemplateId, freeId, operatorId, operat
          stationTemplateId, tariffGroupId, tariffId, tariffTemplateId, timestampOf, type Id } from '../network/poiJSON.ts';
 import { trimmed }                        from '../network/versionTexts.ts';
 import { contentText, heldAs, notWritten } from '../network/writtenForm.ts';
-import { entityPropertyName, isElementChange, type Change, type ChangeSet } from './changeSet.ts';
-import { applyElement, pathText }       from './elements.ts';
+import { CHANGE_SET_CONTEXT, ChangeSet, entityPropertyName, isElementChange, type Change } from './changeSet.ts';
+import { applyElement, buildChange, pathText } from './elements.ts';
 import { brokenPrecondition }           from './preconditions.ts';
 import { POIError, required }             from '../errors.ts';
 
@@ -1501,14 +1501,14 @@ function applyOperatorChange(content: JSONObject, change: Change, index: number,
 // Owners and their signatures (4.1)
 
 
-interface PartyKeys {
+export interface PartyKeys {
     readonly type:          string;
     readonly id:            string;
     readonly signingKeys:   readonly POIPublicKey[];
     readonly identityKeys:  readonly POIPublicKey[];
 }
 
-function partiesOf(network: RoamingNetwork): Map<string, PartyKeys> {
+export function partiesOf(network: RoamingNetwork): Map<string, PartyKeys> {
 
     const parties = new Map<string, PartyKeys>();
 
@@ -2449,5 +2449,230 @@ function checkKeyHolders(before: RoamingNetwork, after: RoamingNetwork): void {
             throw new POIError(`The key '${key.id}' of the ${party} keeps its holder ${previous.key.holder === undefined ? 'none' : `'${previous.key.holder}'`}, not ${key.holder === undefined ? 'none' : `'${key.holder}'`}!`);
 
     }
+
+}
+
+
+/** The properties of an entity type a change set can update or remove (`ChangeableProperties` of `RoamingNetwork.Merge.cs`). */
+export function changeablePropertiesOf(entityType: string): ReadonlySet<string> {
+
+    if (entityType === 'RoamingNetwork')
+        return new Set(NETWORK_PROPERTIES);
+
+    const registry = PARTY_REGISTRIES[entityType];
+    if (registry !== undefined)
+        return new Set(registry.changeable);
+
+    const partyChild = PARTY_CHILD_TYPES[entityType];
+    if (partyChild !== undefined)
+        return new Set(partyChild.changeable);
+
+    const energyMeterChild = ENERGY_METER_CHILD_TYPES[entityType];
+    if (energyMeterChild !== undefined)
+        return new Set(energyMeterChild.changeable);
+
+    const embedded = EMBEDDED_TYPES[entityType];
+    if (embedded !== undefined)
+        return new Set(embedded.changeable);
+
+    const infrastructure = INFRASTRUCTURE[entityType];
+    if (infrastructure !== undefined)
+        return new Set(infrastructure.changeable);
+
+    return new Set();
+
+}
+
+
+/** Finds the JSON object of the entity a change targets in `content`, before `change` is applied. */
+function currentEntityInContent(content: JSONObject, change: Change): JSONObject | undefined {
+
+    if (change.entityType === 'RoamingNetwork')
+        return change.entityId === content['@id'] ? content : undefined;
+
+    if (change.entityType === 'RoamingNetworkOperator') {
+        const op = get(content, 'operator');
+        return isObject(op) && op['@id'] === change.entityId ? op : undefined;
+    }
+
+    const networkArray = NETWORK_ARRAYS[change.entityType];
+    if (networkArray !== undefined)
+        return objectsOf(get(content, networkArray)).find(item => item['@id'] === change.entityId);
+
+    const partyChild = PARTY_CHILD_TYPES[change.entityType];
+    if (partyChild !== undefined) {
+        if (partyChild.inParent !== undefined) {
+            const party = change.parentEntityType === partyChild.parentType ? partyNamed(content, partyChild.parentType, change.parentEntityId) : undefined;
+            return party === undefined ? undefined : objectsOf(get(party, partyChild.property)).find(item => typeof item['@id'] === 'string' && sameId(item['@id'], change.entityId));
+        }
+        return partyChildOf(content, partyChild, change.entityId)?.child;
+    }
+
+    const energyMeterChild = ENERGY_METER_CHILD_TYPES[change.entityType];
+    if (energyMeterChild !== undefined)
+        return energyMeterChildOf(content, energyMeterChild, change.entityId)?.child;
+
+    const embeddedType = embeddedTypeOf(content, change);
+    if (embeddedType !== undefined)
+        return embeddedOf(content, embeddedType, change.entityId)?.child;
+
+    if (INFRASTRUCTURE_TYPES.has(change.entityType)) {
+        const ownerId  = operatorIdOf(change.entityType, change.entityId);
+        const operator = ownerId === undefined ? undefined : operatorNamed(content, ownerId);
+        return operator === undefined ? undefined : find(operator, change.entityType, change.entityId)?.entity;
+    }
+
+    return undefined;
+
+}
+
+
+/**
+ * Applies deterministic merge changes to `left` as `TryApplyChanges(..., AsHeld: true)` of `WWCP_POI3` does: records the
+ * exact `oldValue` each change finds (and strips top-level `lastChange` from added entities), validates the resulting
+ * roaming network, and returns the merged `RoamingNetwork` together with the unsigned merge `ChangeSet`.
+ */
+export function applyMergeChanges(
+    left:           RoamingNetwork,
+    pendingChanges: readonly Change[],
+    changeSetId:    string,
+    createdAt:      number
+): { readonly network: RoamingNetwork; readonly changeSet: ChangeSet } {
+
+    const content        = clone(left.content);
+    const lastChangeText = get(left.content, 'lastChange');
+    const leftLastChange = typeof lastChangeText === 'string' ? timestampOf(lastChangeText) : undefined;
+    const stamp          = toTimestamp(leftLastChange !== undefined && leftLastChange > createdAt ? leftLastChange : createdAt);
+
+    const recordedChanges: Change[] = [];
+
+    const applyOne = (change: Change, index: number): void => {
+
+        let changed: Changed | undefined;
+
+        if (change.entityType === 'RoamingNetwork' && change.entityId === left.id)
+            applyNetworkChange(content, change, index, stamp);
+        else if (change.entityType === 'RoamingNetworkOperator')
+            changed = applyOperatorChange(content, change, index, stamp);
+        else if (NETWORK_ARRAYS[change.entityType] !== undefined)
+            changed = applyNetworkArrayChange(content, change, index, stamp);
+        else if (PARTY_CHILD_TYPES[change.entityType] !== undefined)
+            changed = applyPartyChildChange(content, change, index, stamp);
+        else if (ENERGY_METER_CHILD_TYPES[change.entityType] !== undefined)
+            changed = applyEnergyMeterChildChange(content, change, index, stamp);
+        else if (embeddedTypeOf(content, change) !== undefined)
+            changed = applyEmbeddedChange(content, change, index, stamp, required(embeddedTypeOf(content, change), change.entityType));
+        else if (INFRASTRUCTURE_TYPES.has(change.entityType))
+            changed = applyInfrastructureChange(content, change, index, stamp);
+        else
+            throw new POIError(`Change ${index}: changes of ${change.entityType} '${change.entityId}' are not supported by this library yet!`);
+
+        const invalid = changed === undefined                     ? undefined
+                      : changed.type === 'RoamingNetworkOperator' ? invalidRoamingNetworkOperator(changed.json, left.id)
+                      :                                             invalidParty(changed.type, changed.json);
+
+        if (invalid !== undefined)
+            throw new POIError(`Change ${index}: ${invalid}`);
+
+        for (const check of heldChecks ?? [])
+            check();
+
+    };
+
+    pendingChanges.forEach((rawChange, index) => {
+
+        let change = rawChange;
+
+        if (change.kind === 'Add') {
+            if (isObject(change.newValue) && get(change.newValue, 'lastChange') !== undefined)
+                change = buildChange({
+                    kind:       'Add',
+                    entityType: change.entityType,
+                    entityId:   change.entityId,
+                    newValue:   without(change.newValue, 'lastChange'),
+                    ...(change.parentEntityType === undefined ? {} : { parentEntityType: change.parentEntityType }),
+                    ...(change.parentEntityId   === undefined ? {} : { parentEntityId:   change.parentEntityId }),
+                });
+        }
+        else if (change.kind !== 'AddElement' && change.oldValue === undefined) {
+
+            const entity = currentEntityInContent(content, change);
+            let foundOld: JSONValue | undefined;
+
+            if (isElementChange(change)) {
+                const prop    = entityPropertyName(change) ?? '';
+                const applied = applyElement(change, entity === undefined ? undefined : get(entity, prop));
+                foundOld      = applied.error === undefined ? applied.current : undefined;
+            }
+            else if (change.kind === 'UpdateProperty' || change.kind === 'RemoveProperty') {
+                const prop = change.propertyName ?? '';
+                foundOld   = change.entityType === 'RoamingNetwork'
+                                 ? (NETWORK_PROPERTIES.includes(prop) ? get(content, prop) : undefined)
+                                 : (entity === undefined ? undefined : get(entity, prop));
+            }
+            else {
+                foundOld = entity === undefined ? undefined : clone(entity);
+            }
+
+            change = buildChange({
+                kind:       change.kind,
+                entityType: change.entityType,
+                entityId:   change.entityId,
+                oldValue:   foundOld ?? null,
+                ...(change.propertyName     === undefined ? {} : { propertyName:     change.propertyName }),
+                ...(change.newValue         === undefined ? {} : { newValue:         change.newValue }),
+                ...(change.parentEntityType === undefined ? {} : { parentEntityType: change.parentEntityType }),
+                ...(change.parentEntityId   === undefined ? {} : { parentEntityId:   change.parentEntityId }),
+                ...(change.elementPath      === undefined ? {} : { elementPath:      change.elementPath }),
+            });
+
+        }
+
+        heldChecks = [];
+        try {
+            applyOne(change, index);
+        }
+        finally {
+            heldChecks = undefined;
+        }
+
+        recordedChanges.push(change);
+
+    });
+
+    const groupOrOffer = objectsOf(get(content, 'chargingStationOperators')).
+                             sort((a, b) => ordinal(asText(a['@id']), asText(b['@id']))).
+                             map(operator => invalidGroupOrOffer(operator) ?? invalidPaymentOption(operator)).
+                             find(error => error !== undefined);
+
+    if (groupOrOffer !== undefined)
+        throw new POIError(groupOrOffer);
+
+    const changedVersion = changedReleaseVersion(left.content, content);
+
+    if (changedVersion !== undefined)
+        throw new POIError(changedVersion);
+
+    content['lastChange'] = stamp;
+
+    const after = RoamingNetwork.afterChangeSet(content, left.content);
+
+    checkKeyHolders(left, after);
+
+    const beforeETags = left.eTags().filter(eTag => eTag.format !== 'effectiveTree').map(eTag => etagToJSON(eTag, 'hex'));
+    const afterETags  = after.eTags().filter(eTag => eTag.format !== 'effectiveTree').map(eTag => etagToJSON(eTag, 'hex'));
+
+    const changeSetJSON: JSONObject = {
+        '@context':         CHANGE_SET_CONTEXT,
+        '@id':              changeSetId,
+        roamingNetworkId:   left.id,
+        createdAt:          toTimestamp(createdAt),
+        description:        { en: 'Merge' },
+        changes:            recordedChanges.map(change => change.json),
+        beforeETags,
+        afterETags,
+    };
+
+    return { network: after, changeSet: ChangeSet.parse(changeSetJSON) };
 
 }

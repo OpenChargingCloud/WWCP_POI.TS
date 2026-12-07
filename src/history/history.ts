@@ -16,10 +16,11 @@
  */
 
 import { onlyProperties, requireArray, requireObject, CONTEXT_PREFIX } from '../common.ts';
-import { get, isArray, isObject, type JSONValue } from '../json/value.ts';
+import { get, isArray, isObject, without, type JSONValue } from '../json/value.ts';
 import { operatorId, timestampOf }        from '../network/poiJSON.ts';
 import { compactJSON }                    from '../qidigital/json.ts';
 import { sameETags }                      from '../etags.ts';
+import { KeyUsages }                      from '../keys.ts';
 import { RoamingNetwork }                 from '../network/roamingNetwork.ts';
 import { Attestation }                    from '../proofs/attestation.ts';
 import { KeyStatement }                   from '../proofs/keyStatement.ts';
@@ -28,8 +29,9 @@ import { canonicalJSON }                  from '../json/canonical.ts';
 import type { TrustAnchor }               from '../proofs/trustAnchor.ts';
 import { Commit, SignatureRoles, describeRoleSignature, ofTheSameKeyAndRole, sameRoleSignature, type RoleSignature } from './commit.ts';
 import { Checkpoint }                     from './checkpoint.ts';
-import { ChangeSet }                      from './changeSet.ts';
+import { ChangeSet, changeSetAsWritten }  from './changeSet.ts';
 import { applyChangeSet, checkOwnership } from './apply.ts';
+import { isCanonicalCommitOrder, tryMergeCommits, type MergeConflict } from './merge.ts';
 import { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, sameEpoch, type Epoch, type EpochLink } from './epoch.ts';
 import { POIError, required }             from '../errors.ts';
 
@@ -151,17 +153,21 @@ export type EpochStatus = 'active' | 'closing' | 'closed';
 
 
 /**
- * A linear history of a roaming network in one epoch, as a server, a witness or an app following it keeps it
- * (SPECIFICATION.md sections 5, 10 and 11): it starts from a snapshot, of the genesis or of a checkpoint, and takes the
- * commits since one after the other, each checked as section 5.2 says: its change set fits the version of its parent, is
- * signed by its owners and leads to its ETags; each of its epoch, identified and signed as the profiles of the epoch say.
- * After its final checkpoint it takes nothing more, and starts the next epoch. Merges are not taken here.
+ * A history of a roaming network in one epoch, as a server, a witness or an app following it keeps it
+ * (SPECIFICATION.md sections 5, 10 and 11): it starts from a snapshot, of the genesis or of a checkpoint, and takes
+ * single-parent commits and deterministic three-way merge commits (5.2, 5.3), merging non-conflicting tips automatically
+ * and ordering conflicting tips by quorum-anchored canonical commit order (5.3). After its final checkpoint it takes
+ * nothing more, and starts the next epoch.
  */
 export class History {
 
-    private readonly versions:        Version[] = [];
-    private readonly checkpointList:  Checkpoint[] = [];
-    private readonly retainedKeys:    KeyStatement[] = [];
+    private readonly versions:          Version[] = [];
+    private readonly versionsById       = new Map<string, Version>();
+    private readonly tipIds:            string[] = [];
+    private readonly conflictList:      MergeConflict[] = [];
+    private readonly conflictingPairs   = new Map<string, readonly MergeConflict[]>();
+    private readonly checkpointList:    Checkpoint[] = [];
+    private readonly retainedKeys:      KeyStatement[] = [];
     private nextEpochStarted = false;
 
     private constructor(/** The version the history started from. */
@@ -174,6 +180,8 @@ export class History {
                         private readonly options:  HistoryOptions,
                         retainedKeyStatements: readonly KeyStatement[] = []) {
         this.versions.push(root);
+        this.versionsById.set(root.commit.id, root);
+        this.tipIds.push(root.commit.id);
         for (const statement of retainedKeyStatements)
             History.appendDistinctKeyStatement(this.retainedKeys, statement);
     }
@@ -212,9 +220,20 @@ export class History {
     }
 
 
-    /** The latest version. */
+    /** The canonical head version (first tip in quorum-anchored canonical commit order, 5.3). */
     public get head(): Version {
-        return this.versions.at(-1) ?? this.root;
+        const headId = this.tipIds[0];
+        return (headId === undefined ? undefined : this.versionsById.get(headId)) ?? this.versions.at(-1) ?? this.root;
+    }
+
+    /** The current tips of the history DAG, in quorum-anchored canonical commit order (5.3). */
+    public get tips(): readonly Version[] {
+        return this.tipIds.map(id => required(this.versionsById.get(id), `tip '${id}'`));
+    }
+
+    /** The current merge conflicts among unmerged tips, if any (5.3). */
+    public get conflicts(): readonly MergeConflict[] {
+        return this.conflictList;
     }
 
     /** Every version since the root, in their order. */
@@ -431,11 +450,19 @@ export class History {
     /** Refuses a signed commit without a verifier of commit signatures, as `CheckSignatures` of WWCP_POI; verifies it otherwise. */
     private verifyCommitSignatures(commit: Commit, before: RoamingNetwork | undefined, after: RoamingNetwork): void {
 
+        for (const signature of commit.signatures)
+            commit.namedChangeSetSignatures(signature);
+
         if (this.options.verifyCommit !== undefined)
             this.options.verifyCommit(commit, before, after);
 
         else if (commit.signatures.length > 0)
             throw new POIError(`The commit '${commit.id}' is signed, but there is no verifier of commit signatures!`);
+
+        if (commit.namesChangeSetSignatures)
+            for (const signature of commit.signatures)
+                if (signature.changeSetSignatures?.length === 0)
+                    throw new POIError(`The signature of the commit '${commit.id}' by ${describeRoleSignature(signature)} covers signatures of its change set that do not suffice: no signature of the change set is named!`);
 
     }
 
@@ -620,44 +647,290 @@ export class History {
     }
 
 
-    /**
-     * Takes the next commit (5.2): of this roaming network and epoch, with the head as its only parent, one revision
-     * more, its change set fitting the head, signed by its owners and leading to the ETags of the commit, the commit's
-     * signatures those required. Returns the new version.
-     */
-    public append(value: JSONValue | Commit): Version {
+    private ancestorsOf(commitId: string): Set<string> {
+        const visited = new Set<string>();
+        const stack   = [ commitId ];
+        let currentId: string | undefined;
+        while ((currentId = stack.pop()) !== undefined) {
+            if (visited.has(currentId))
+                continue;
+            const entry = this.versionsById.get(currentId);
+            if (entry === undefined)
+                continue;
+            visited.add(currentId);
+            if (currentId !== this.root.commit.id)
+                for (const parentId of entry.commit.parentIds)
+                    stack.push(parentId);
+        }
+        return visited;
+    }
+
+    private isCommitQuorumBacked(version: Version): boolean {
+
+        const op = version.network.operator;
+        if (op === undefined || op.signingKeys.length === 0)
+            return false;
+
+        const holders = new Set<string>();
+        const commit  = version.commit;
+
+        for (const signature of commit.signatures) {
+            if (signature.role !== SignatureRoles.RoamingNetworkOperator || !this.epoch.profiles.allowsSignatureAlgorithm(signature.algorithm))
+                continue;
+            try {
+                const covered = commit.namedChangeSetSignatures(signature);
+                if (!commit.coversEveryChangeSetSignature(signature) && commit.namesChangeSetSignatures) {
+                    const parentId = commit.parentIds[0];
+                    const parent   = parentId !== undefined && commit.id !== this.root.commit.id ? this.versionsById.get(parentId) : undefined;
+                    if (parent === undefined)
+                        continue;
+                    checkOwnership(parent.network, ChangeSet.parse({ ...commit.changeSet, signatures: covered }));
+                }
+            }
+            catch {
+                continue;
+            }
+            const key = op.signingKeys.find(candidate => candidate.id === signature.keyId);
+            if (key === undefined || !key.maySign(KeyUsages.Party) || !key.isValidAt(signature.signedAt))
+                continue;
+            try {
+                commit.verifySignature(signature, key);
+            }
+            catch {
+                continue;
+            }
+            holders.add(key.holderOrUnnamed);
+            if (holders.size >= op.minConsensus)
+                return true;
+        }
+
+        for (const checkpoint of this.checkpointList) {
+            if (checkpoint.commitId !== commit.id)
+                continue;
+            for (const signature of checkpoint.signatures) {
+                if (signature.role !== SignatureRoles.RoamingNetworkOperator)
+                    continue;
+                const key = op.signingKeys.find(candidate => candidate.id === signature.keyId);
+                if (key === undefined || !key.maySign(KeyUsages.Party) || !key.isValidAt(signature.signedAt))
+                    continue;
+                try {
+                    checkpoint.verifySignature(signature, key);
+                }
+                catch {
+                    continue;
+                }
+                holders.add(key.holderOrUnnamed);
+                if (holders.size >= op.minConsensus)
+                    return true;
+            }
+        }
+
+        return false;
+
+    }
+
+    private quorumAnchoredRevisionOf(tipId: string): number | null {
+        const ordered = [ ...this.ancestorsOf(tipId) ]
+            .map(id => required(this.versionsById.get(id), id))
+            .sort((a, b) => a.commit.id === b.commit.id ? 0 : isCanonicalCommitOrder(a.commit, b.commit) ? -1 : 1);
+        for (const entry of ordered)
+            if (this.isCommitQuorumBacked(entry))
+                return entry.commit.revision;
+        return null;
+    }
+
+    private sortTips(): void {
+        if (this.tipIds.length <= 1)
+            return;
+        const ranks = new Map(this.tipIds.map(id => [ id, this.quorumAnchoredRevisionOf(id) ?? -1 ]));
+        this.tipIds.sort((leftId, rightId) => {
+            if (leftId === rightId)
+                return 0;
+            const leftRank  = ranks.get(leftId)  ?? -1;
+            const rightRank = ranks.get(rightId) ?? -1;
+            if (leftRank !== rightRank)
+                return rightRank - leftRank;
+            const leftCommit  = required(this.versionsById.get(leftId),  leftId).commit;
+            const rightCommit = required(this.versionsById.get(rightId), rightId).commit;
+            return isCanonicalCommitOrder(leftCommit, rightCommit) ? -1 : 1;
+        });
+    }
+
+    private takeVersion(commit: Commit, network: RoamingNetwork): Version {
+        const version: Version = { network, commit };
+        this.versions.push(version);
+        this.versionsById.set(commit.id, version);
+        for (const parentId of commit.parentIds) {
+            const idx = this.tipIds.indexOf(parentId);
+            if (idx >= 0)
+                this.tipIds.splice(idx, 1);
+        }
+        if (!this.tipIds.includes(commit.id))
+            this.tipIds.push(commit.id);
+        this.sortTips();
+        return version;
+    }
+
+    private mergeTips(): void {
+
+        if ((this.options.requiredSignatureRoles ?? []).length > 0)
+            return;
+
+        const found: MergeConflict[] = [];
+        let merged = true;
+
+        while (merged && this.tipIds.length > 1) {
+
+            merged = false;
+            found.length = 0;
+
+            for (let i = 0; i < this.tipIds.length && !merged; i++) {
+                for (let j = i + 1; j < this.tipIds.length && !merged; j++) {
+
+                    const tipI = required(this.versionsById.get(required(this.tipIds[i], 'tip i')), 'tip i').commit;
+                    const tipJ = required(this.versionsById.get(required(this.tipIds[j], 'tip j')), 'tip j').commit;
+                    const [ left, right ] = isCanonicalCommitOrder(tipI, tipJ) ? [ tipI, tipJ ] : [ tipJ, tipI ];
+                    const pairKey = `${left.id}+${right.id}`;
+
+                    const known = this.conflictingPairs.get(pairKey);
+                    if (known !== undefined) {
+                        found.push(...known);
+                        continue;
+                    }
+
+                    const commitsMap  = new Map([ ...this.versionsById.entries() ].map(([ id, v ]) => [ id, v.commit ]));
+                    const networksMap = new Map([ ...this.versionsById.entries() ].map(([ id, v ]) => [ id, v.network ]));
+                    const outcome     = tryMergeCommits(commitsMap, networksMap, left, right);
+
+                    if (outcome.status === 'merged' && outcome.commit !== undefined) {
+                        this.takeVersion(outcome.commit, outcome.network);
+                        merged = true;
+                    }
+                    else if (outcome.status === 'conflict') {
+                        this.conflictingPairs.set(pairKey, outcome.conflicts);
+                        found.push(...outcome.conflicts);
+                    }
+
+                }
+            }
+
+        }
+
+        const activeTips = new Set(this.tipIds);
+        for (const pairKey of [ ...this.conflictingPairs.keys() ]) {
+            const [ leftId, rightId ] = pairKey.split('+');
+            if (leftId === undefined || rightId === undefined || !activeTips.has(leftId) || !activeTips.has(rightId))
+                this.conflictingPairs.delete(pairKey);
+        }
+
+        this.conflictList.length = 0;
+        if (this.tipIds.length > 1)
+            this.conflictList.push(...found);
+
+    }
+
+    private appendSingle(value: JSONValue | Commit, autoMerge: boolean): Version {
 
         const commit = value instanceof Commit ? value : Commit.parse(value);
-        const head   = this.head;
+
+        if (commit.isMerge && commit.changeSet !== undefined && ChangeSet.parse(commit.changeSet).signatures.length > 0)
+            throw new POIError(`The change set of the merge commit '${commit.id}' is signed, which the change set of a merge never is!`);
+
+        const existing = this.versionsById.get(commit.id);
+        if (existing !== undefined) {
+            if (commit.signatures.length > 0) {
+                this.checkCommitEpoch(commit);
+                const parent = commit.parentIds.length === 1 ? this.versionsById.get(commit.parentIds[0] ?? '')?.network : undefined;
+                this.verifyCommitSignatures(commit, parent, existing.network);
+                if (parent !== undefined)
+                    this.checkCovered(commit, parent);
+                const updatedCommit = existing.commit.withSignatures(commit.signatures);
+                if (updatedCommit !== existing.commit) {
+                    const updatedVersion: Version = { network: existing.network, commit: updatedCommit };
+                    this.versionsById.set(commit.id, updatedVersion);
+                    const idx = this.versions.indexOf(existing);
+                    if (idx >= 0)
+                        this.versions[idx] = updatedVersion;
+                    this.sortTips();
+                    return updatedVersion;
+                }
+            }
+            return existing;
+        }
 
         // Whether it is signed as required first: its signatures are verified in its version, once calculated.
         this.checkSignedAsRequired(commit);
 
         this.checkOpen();
 
-        if (commit.roamingNetworkId !== head.network.id)
+        if (commit.roamingNetworkId !== this.root.network.id)
             throw new POIError(`The commit '${commit.id}' is one of the roaming network '${commit.roamingNetworkId}'!`);
 
         this.checkCommitEpoch(commit);
 
-        if (commit.parentIds.length !== 1)
-            throw new POIError(commit.parentIds.length === 0
-                                   ? `The commit '${commit.id}' is a genesis commit!`
-                                   : `The commit '${commit.id}' is a merge, which this library does not take yet!`);
+        if (commit.parentIds.length === 0)
+            throw new POIError(`The genesis commit '${commit.id}' starts another history!`);
 
-        if (commit.parentIds[0] !== head.commit.id)
-            throw new POIError(`The commit '${commit.id}' does not follow the head '${head.commit.id}' of this history!`);
+        for (const parentId of commit.parentIds)
+            if (!this.versionsById.has(parentId))
+                throw new POIError(`The parent '${parentId}' of the commit '${commit.id}' is unknown here!`);
 
-        if (commit.revision !== head.commit.revision + 1)
-            throw new POIError(`The commit '${commit.id}' has the revision ${commit.revision}, not ${head.commit.revision + 1}!`);
+        const parents          = commit.parentIds.map(parentId => required(this.versionsById.get(parentId), parentId));
+        const expectedRevision = Math.max(...parents.map(p => p.commit.revision)) + 1;
+
+        if (commit.revision !== expectedRevision)
+            throw new POIError(`The commit '${commit.id}' has the revision ${commit.revision}, not ${expectedRevision}!`);
 
         let network: RoamingNetwork;
 
-        try {
-            network = applyChangeSet(head.network, ChangeSet.parse(commit.changeSet));
+        if (commit.parentIds.length === 1) {
+
+            const parent    = required(parents[0], 'parent');
+            const changeSet = ChangeSet.parse(commit.changeSet);
+
+            for (const held of this.versions)
+                if (held.commit.parentIds.length === 1 && held.commit.changeSet !== undefined && get(held.commit.changeSet, '@id') === changeSet.id)
+                    throw new POIError(`The change set '${changeSet.id}' was committed already!`);
+
+            try {
+                network = applyChangeSet(parent.network, changeSet);
+            }
+            catch (e) {
+                throw new POIError(`The change set of the commit '${commit.id}' can not be applied: ${e instanceof Error ? e.message : String(e)}`);
+            }
+
         }
-        catch (e) {
-            throw new POIError(`The change set of the commit '${commit.id}' can not be applied: ${e instanceof Error ? e.message : String(e)}`);
+        else {
+
+            const leftParent     = required(parents[0], 'left parent');
+            const rightParent    = required(parents[1], 'right parent');
+            const givenChangeSet = ChangeSet.parse(commit.changeSet);
+
+            if (leftParent.commit.id === rightParent.commit.id)
+                throw new POIError(`The merge commit '${commit.id}' names '${leftParent.commit.id}' twice!`);
+
+            if (!isCanonicalCommitOrder(leftParent.commit, rightParent.commit))
+                throw new POIError(`The merge commit '${commit.id}' does not name its parents in their order: the higher revision first, the lower identification among equal ones!`);
+
+            if (this.ancestorsOf(leftParent.commit.id).has(rightParent.commit.id) ||
+                this.ancestorsOf(rightParent.commit.id).has(leftParent.commit.id))
+                throw new POIError(`The merge commit '${commit.id}' merges an ancestor with its descendant!`);
+
+            const commitsMap  = new Map([ ...this.versionsById.entries() ].map(([ id, v ]) => [ id, v.commit ]));
+            const networksMap = new Map([ ...this.versionsById.entries() ].map(([ id, v ]) => [ id, v.network ]));
+            const merged      = tryMergeCommits(commitsMap, networksMap, leftParent.commit, rightParent.commit);
+
+            if (merged.status === 'conflict')
+                throw new POIError(`The merge commit '${commit.id}' merges conflicting commits: ${merged.conflicts.map(c => c.description).join(' ')}`);
+
+            const expectedCS = canonicalJSON(without(changeSetAsWritten(merged.changeSet.json), '@context', 'signatures'));
+            const actualCS   = canonicalJSON(without(changeSetAsWritten(givenChangeSet.json),   '@context', 'signatures'));
+
+            if (expectedCS !== actualCS)
+                throw new POIError(`The merge commit '${commit.id}' is not the merge of its parents!`);
+
+            network = merged.network;
+
         }
 
         if (!network.matchesCommitETags(commit.eTags))
@@ -665,22 +938,53 @@ export class History {
 
         this.checkVersionEpoch(network);
 
-        // Its signatures by the keys of the version it leads to, a required role by a key that may sign in it.
-        this.verifyCommitSignatures(commit, head.network, network);
-        this.checkCovered(commit, head.network);
+        const singleParent = parents.length === 1 ? parents[0]?.network : undefined;
+        this.verifyCommitSignatures(commit, singleParent, network);
+        if (singleParent !== undefined)
+            this.checkCovered(commit, singleParent);
         this.checkRequiredRoles(commit, network);
 
-        const version = { network, commit };
-        this.versions.push(version);
+        const version = this.takeVersion(commit, network);
 
-        return version;
+        if (autoMerge)
+            this.mergeTips();
 
+        return this.head.commit.id === version.commit.id ? version : version;
+
+    }
+
+
+    /**
+     * Takes a commit (5.2, 5.3): a single-parent commit on any held parent or a deterministic two-parent merge commit,
+     * merging non-conflicting tips automatically afterwards (`TryAppend(Commit)` of `WWCP_POI3`).
+     */
+    public append(value: JSONValue | Commit): Version {
+        return this.appendSingle(value, true);
+    }
+
+    /**
+     * Takes a batch of commits in causal order without merging tips in between, then merges any remaining non-conflicting
+     * tips at the end (`TryAppend(IEnumerable<RoamingNetworkCommit>)` of `WWCP_POI3`).
+     */
+    public appendAll(values: readonly (JSONValue | Commit)[]): Version {
+        let appended = 0;
+        try {
+            for (const value of values) {
+                this.appendSingle(value, false);
+                appended += 1;
+            }
+        }
+        finally {
+            if (appended > 0)
+                this.mergeTips();
+        }
+        return this.head;
     }
 
 
     /** The version of the given commit, if this history holds it. */
     public versionOf(commitId: string): Version | undefined {
-        return this.versions.find(version => version.commit.id === commitId);
+        return this.versionsById.get(commitId);
     }
 
 
@@ -726,25 +1030,30 @@ export class History {
 
         }
 
-        const from    = latest === undefined ? 0 : this.versions.findIndex(item => item.commit.id === latest.commitId);
-        const until   = this.versions.indexOf(version);
+        const included = this.ancestorsOf(version.commit.id);
+        const again    = latest !== undefined && checkpoint.isFinal && latest.commitId === version.commit.id;
 
-        // A final checkpoint may name the commit of the checkpoint before it, its commits then being that commit alone.
-        const again   = latest !== undefined && checkpoint.isFinal && until === from;
-
-        if (from < 0 || until <= from && latest !== undefined && !again)
+        if (latest !== undefined && !again && !included.has(latest.commitId))
             throw new POIError(`The commit of the checkpoint '${checkpoint.id}' does not follow the commit of the previous checkpoint!`);
 
-        // The commits of the checkpoint: since the previous checkpoint, or every one since the root, the genesis included.
+        if (!again) {
+            const excluded = latest === undefined
+                                 ? (this.root.commit.revision === 0 ? new Set<string>() : new Set([ this.root.commit.id ]))
+                                 : this.ancestorsOf(latest.commitId);
+            for (const id of excluded)
+                included.delete(id);
+        }
+
         const commits = again
                             ? [ version.commit ]
-                            : this.versions.slice(latest === undefined && this.root.commit.revision === 0 ? 0 : from + 1, until + 1).map(item => item.commit);
+                            : [ ...included ].map(id => required(this.versionsById.get(id), id).commit);
 
         if (latest !== undefined || this.root.commit.revision === 0)
             checkpoint.verifyCommits(commits);
 
         const taken = this.verifyCheckpointSignatures(checkpoint);
         this.checkpointList.push(taken);
+        this.sortTips();
 
         return taken;
 

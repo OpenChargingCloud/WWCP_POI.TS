@@ -4877,7 +4877,10 @@
       "request": {
         "evseId": "DE*POI*E1*1",
         "meterSerialNumber": "STATION-EDL40-METER-01",
-        "keyFormat": "spki-der"
+        "keyFormat": "spki-der",
+        "trustedCertificates": [
+          "MIIBETCBxKADAgECAgEBMAUGAytlcDAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwHhcNMjYwMTAxMDAwMDAwWhcNMzAwMTAxMDAwMDAwWjAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwKjAFBgMrZXADIQCAVEDuSAUfyC6mTZBayr/w0heA9/yrppAODkE4ex1KV6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EAbjIQdb1RlgMsjXYiFM/HC7NqbMilqPadv1ilbrGqMVVQ9bWJMnaWsi/80VXc1vrbWGSmzSEXtozi8Ni0eCiIBw=="
+        ]
       },
       "control": {
         "trust": {
@@ -4901,7 +4904,10 @@
           "evseId": "DE*POI*E1*1",
           "meterSerialNumber": "STATION-EDL40-METER-01",
           "keyFormat": "spki-der",
-          "meterSource": "station-meter"
+          "meterSource": "station-meter",
+          "trustedCertificates": [
+            "MIIBETCBxKADAgECAgEBMAUGAytlcDAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwHhcNMjYwMTAxMDAwMDAwWhcNMzAwMTAxMDAwMDAwWjAgMR4wHAYDVQQDDBVQVEIgTWV0cm9sb2d5IFJvb3QgQ0EwKjAFBgMrZXADIQCAVEDuSAUfyC6mTZBayr/w0heA9/yrppAODkE4ex1KV6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EAbjIQdb1RlgMsjXYiFM/HC7NqbMilqPadv1ilbrGqMVVQ9bWJMnaWsi/80VXc1vrbWGSmzSEXtozi8Ni0eCiIBw=="
+          ]
         }
       },
       "reason": "The signed meter identity does not match the selected EVSE meter",
@@ -6425,6 +6431,130 @@
     },
     {
       "expected": "refused",
+      "id": "meterKey-cert-negative-path-length",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "A meter certificate whose basicConstraints sets cA = true and pathLenConstraint = -1.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-certificate-chains.json",
+        "pointer": "/proofs/negativePathLength"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-certificate-chains.json",
+          "pointer": "/proofs/valid"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The certificate 1 of the measurement public key has an invalid basicConstraints extension",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/certificateChain",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-cert-non-ca-with-path-length",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "A meter certificate whose basicConstraints leaves cA false and sets pathLenConstraint = 0 (RFC 5280 4.2.1.9).",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-certificate-chains.json",
+        "pointer": "/proofs/nonCAWithPathLength"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-certificate-chains.json",
+          "pointer": "/proofs/valid"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The certificate 1 of the measurement public key has an invalid basicConstraints extension",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/certificateChain",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
       "id": "meterKey-cert-critical-eku-without-any",
       "kind": "meterKey",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
@@ -6445,6 +6575,68 @@
         "documents": "chargy",
         "file": "POIPrices/meter-certificate-chains.json",
         "pointer": "/proofs/criticalEKUWithoutAny"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-certificate-chains.json",
+          "pointer": "/proofs/criticalEKUWithAny"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The critical extendedKeyUsage of the end-entity measurement certificate must allow anyExtendedKeyUsage",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/certificateChain",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-cert-malformed-critical-eku",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "A meter certificate whose critical extendedKeyUsage extension holds an OCTET STRING instead of a SEQUENCE of keyPurposeIds.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-certificate-chains.json",
+        "pointer": "/proofs/malformedCriticalEKU"
       },
       "request": {
         "evseId": "DE*POI*E1*1",
@@ -6669,6 +6861,66 @@
         "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/certificateChain",
         "/commitId",
         "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-cert-leaf-only-unanchored",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "A certificateChain of the meter certificate alone, with no caller-trusted CA certificate: no signature of the chain is verified.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-certificate-chains.json",
+        "pointer": "/proofs/leafOnly"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-certificate-chains.json",
+          "pointer": "/proofs/leafOnly"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der",
+          "trustedCertificates": [
+            "MIIBBzCBuqADAgECAgFkMAUGAytlcDAbMRkwFwYDVQQDDBBQT0kgVGVzdCBSb290IENBMB4XDTI2MDEwMTAwMDAwMFoXDTMwMDEwMTAwMDAwMFowGzEZMBcGA1UEAwwQUE9JIFRlc3QgUm9vdCBDQTAqMAUGAytlcAMhACWRRa0mVSGbdoN2droxuXeQNf+qiMRXpZXSLko3RSfCoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAFBgMrZXADQQAfSpB1aHtzFd70FVEgJhKWlzh1PkWE444wUuqY9ERifWN03//5DAIOZQ2zl8TEvjY48lg4drnEW4TYD0MwuEkE"
+          ]
+        }
+      },
+      "reason": "A certificateChain of one certificate has no issuing CA certificate in the chain or in trustedCertificates",
+      "changes": [
+        "/request/trustedCertificates"
       ]
     },
     {

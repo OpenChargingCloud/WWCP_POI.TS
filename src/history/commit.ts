@@ -21,11 +21,12 @@ import { get, isArray, isObject, without, type JSONObject, type JSONValue } from
 import { toHex, isLowerHex }         from '../encoding/text.ts';
 import { hash, hashAlgorithmOfIdentification, type HashAlgorithm } from '../crypto/hash.ts';
 import { verifySignature }           from '../crypto/signature.ts';
-import { parseETags, type ETag }     from '../etags.ts';
+import { etagToJSON, parseETags, type ETag } from '../etags.ts';
 import { EpochProfiles, type Epoch } from './epoch.ts';
 import { ChangeSet, changeSetAsWritten, MERGE_CHANGE_SET_ID_PREFIX } from './changeSet.ts';
 import { trimmed }                   from '../network/versionTexts.ts';
 import type { POIPublicKey }         from '../keys.ts';
+import type { RoamingNetwork }       from '../network/roamingNetwork.ts';
 import { POIError }                  from '../errors.ts';
 
 
@@ -121,9 +122,13 @@ export function parseRoleSignature(value: JSONValue | undefined, what: string, o
 
 }
 
-/** Whether two signatures of a commit or checkpoint are the same: of one role, signer, time, algorithm, key and value. */
+const sameChangeSetSignatures = (a: readonly string[] | undefined, b: readonly string[] | undefined): boolean =>
+    a === undefined ? b === undefined : b?.length === a.length && a.every((item, index) => item === b[index]);
+
+/** Whether two signatures of a commit or checkpoint are the same: of one role, signer, time, algorithm, key, value and covered change-set signatures. */
 export const sameRoleSignature = (a: RoleSignature, b: RoleSignature): boolean =>
-    a.role === b.role && a.signer === b.signer && a.signedAt === b.signedAt && a.algorithm === b.algorithm && a.keyId === b.keyId && a.value === b.value;
+    a.role === b.role && a.signer === b.signer && a.signedAt === b.signedAt && a.algorithm === b.algorithm && a.keyId === b.keyId && a.value === b.value &&
+    sameChangeSetSignatures(a.changeSetSignatures, b.changeSetSignatures);
 
 /**
  * Whether two signatures of a commit or checkpoint are of one key in one role (`IsOfTheSameKeyAndRoleAs` of WWCP_POI):
@@ -208,6 +213,29 @@ export class Commit {
     }
 
 
+    /**
+     * Builds the deterministic unsigned merge commit of `left` and `right` (5.3), with `left` and `right` in canonical
+     * commit order, `revision = max(left.revision, right.revision) + 1`, and the merge change set embedded without
+     * `@context` or `signatures`.
+     */
+    public static merge(left: Commit, right: Commit, changeSet: ChangeSet, network: RoamingNetwork): Commit {
+
+        const revision = Math.max(left.revision, right.revision) + 1;
+        const content: JSONObject = {
+            '@context':        COMMIT_CONTEXT,
+            roamingNetworkId:  network.id,
+            revision,
+            eTags:             network.eTags().map(eTag => etagToJSON(eTag, 'hex')),
+            ...(left.epoch > 1 ? { epoch: left.epoch } : {}),
+            parentIds:         [ left.id, right.id ],
+            changeSet:         without(changeSetAsWritten(changeSet.json), '@context', 'signatures'),
+        };
+
+        return Commit.parse({ '@id': toHex(hash(left.identificationHash, canonicalJSONBytes(content))), ...content });
+
+    }
+
+
     public static parse(value: JSONValue | undefined): Commit {
 
         const json = requireObject(value, 'A commit');
@@ -254,6 +282,13 @@ export class Commit {
         const signatures      = signaturesJSON === undefined
                                     ? []
                                     : requireArray(signaturesJSON, 'The signatures of a commit').map(signature => parseRoleSignature(signature, 'A signature of a commit'));
+
+        if (parentIds.length !== 1)
+            for (const signature of signatures)
+                if (signature.changeSetSignatures !== undefined)
+                    throw new POIError(parentIds.length === 0
+                                           ? "A signature of a genesis commit must not name the property 'changeSetSignatures'!"
+                                           : "A signature of a merge commit must not name the property 'changeSetSignatures'!");
 
         // The identification hash of the epoch: SHA-256 in the first one, told by the length of the identification; the
         // genesis of a later epoch names its profiles (11.3), no other commit does.
@@ -379,6 +414,11 @@ export class Commit {
      */
     public namedChangeSetSignatures(signature: RoleSignature): JSONObject[] {
 
+        if (signature.changeSetSignatures !== undefined && !this.namesChangeSetSignatures)
+            throw new POIError(this.parentIds.length === 0
+                                   ? "A signature of a genesis commit must not name the property 'changeSetSignatures'!"
+                                   : "A signature of a merge commit must not name the property 'changeSetSignatures'!");
+
         const signatures = this.changeSet === undefined ? undefined : get(changeSetAsWritten(this.changeSet), 'signatures');
         const held       = isArray(signatures) ? signatures.filter(isObject) : [];
 
@@ -425,6 +465,22 @@ export class Commit {
     public get description(): string | undefined {
         const description = this.changeSet === undefined ? undefined : get(this.changeSet, 'description');
         return isObject(description) && typeof Object.values(description)[0] === 'string' ? Object.values(description)[0] as string : undefined;
+    }
+
+    /** Whether this commit is a two-parent merge commit (5.3). */
+    public get isMerge(): boolean {
+        return this.parentIds.length === 2;
+    }
+
+    /** Returns a copy of this commit with the additional signatures appended (keeping its `@id`). */
+    public withSignatures(additional: readonly RoleSignature[]): Commit {
+        if (additional.length === 0)
+            return this;
+        const combined = [ ...this.signatures, ...additional.filter(sig => !this.signatures.some(held => sameRoleSignature(held, sig))) ];
+        if (combined.length === this.signatures.length)
+            return this;
+        const updated: JSONObject = { ...this.json, signatures: combined.map(sig => sig.json) };
+        return new Commit(this.id, this.roamingNetworkId, this.revision, this.eTags, this.epoch, this.parentIds, this.changeSet, combined, this.identificationHash, this.profiles, updated);
     }
 
     /** The leaf of the commit in the tree of the commits of a checkpoint (10.1): `{commitId, eTags, revision}`. */

@@ -16,7 +16,8 @@
  */
 
 import { onlyProperties, requireObject, requireString, requireInteger, requireTimestamp, requireArray } from '../common.ts';
-import { canonicalJSONBytes, prettyJSON }      from '../json/canonical.ts';
+import { canonicalJSONBytes, prettyJSON }       from '../json/canonical.ts';
+import { parseJSON }                            from '../json/parse.ts';
 import { get, type JSONValue, type JSONObject } from '../json/value.ts';
 import { hash }                                 from '../crypto/hash.ts';
 import { verifySignature }                      from '../crypto/signature.ts';
@@ -77,14 +78,24 @@ export class TrustTransition {
                         public readonly operator:             JSONObject) {}
 
 
-    public static parse(value: JSONValue): TrustTransition {
+    public static parse(value: JSONValue | string): TrustTransition {
+        return TrustTransition.parseInternal(value, false);
+    }
+
+    private static parseInternal(value: JSONValue | string, sizeChecked: boolean): TrustTransition {
+
+        if (typeof value === 'string') {
+            if (new TextEncoder().encode(value).length > 2 * 1024 * 1024)
+                throw new POIError('Unsupported or excessive trust transition');
+            return TrustTransition.parseInternal(parseJSON(value), true);
+        }
 
         const json = requireObject(value, 'A trust transition');
 
         onlyProperties(json, [ '@context', 'sequence', 'previous', 'fromPolicyId', 'fromStatementDigest', 'toAnchor', 'toOperator',
                                'signedAt', 'validUntil', 'checkpoints', 'epochChange', 'signatures' ], 'A trust transition');
 
-        if (json['@context'] !== TRUST_TRANSITION_CONTEXT || new TextEncoder().encode(prettyJSON(json)).length > 2 * 1024 * 1024)
+        if (json['@context'] !== TRUST_TRANSITION_CONTEXT || (!sizeChecked && canonicalJSONBytes(json).length > 2 * 1024 * 1024))
             throw new POIError('Unsupported or excessive trust transition');
 
         const previous = get(json, 'previous');

@@ -16,7 +16,7 @@
  */
 
 import { ordinal }   from '../json/canonical.ts';
-import { clone, get, isArray, isObject, set, unset, type JSONArray, type JSONObject, type JSONValue } from '../json/value.ts';
+import { clone, get, isArray, isObject, sameValue, set, unset, type JSONArray, type JSONObject, type JSONValue } from '../json/value.ts';
 import { evseGroupId, evseId, evseTemplateId, freeId, caseId, operatorId, poolGroupId, poolId, poolTemplateId, providerId, stationGroupId, stationId,
          stationTemplateId, tariffId, tariffTemplateId, type Id } from '../network/poiJSON.ts';
 import type { Change, ElementPathSegment } from './changeSet.ts';
@@ -355,5 +355,270 @@ export function applyElement(change: Change, propertyValue: JSONValue | undefine
     }
 
     return { newValue: get(root, first.propertyName), current };
+
+}
+
+
+/** Whether two optional property values are equal (`undefined` means absent). */
+const sameOptional = (left: JSONValue | undefined, right: JSONValue | undefined): boolean =>
+    left === undefined ? right === undefined : right !== undefined && sameValue(left, right);
+
+/** An optional value as an array of identified elements, an absent value counting as an empty array (`TryIdentified`). */
+function tryIdentified(property: string, value: JSONValue | undefined): JSONArray | undefined {
+    if (value === undefined)
+        return [];
+    return isArray(value) && isIdentified(property, value) ? value : undefined;
+}
+
+/** Builds a `Change` and its canonical JSON representation (`RoamingNetworkChange.ToJSON(Embedded: true)`). */
+export function buildChange(fields: {
+    readonly kind:              Change['kind'];
+    readonly entityType:        string;
+    readonly entityId:          string;
+    readonly propertyName?:     string;
+    readonly oldValue?:         JSONValue;
+    readonly newValue?:         JSONValue;
+    readonly parentEntityType?: string;
+    readonly parentEntityId?:   string;
+    readonly elementPath?:      readonly ElementPathSegment[];
+}): Change {
+
+    const json: JSONObject = {
+        kind:        fields.kind,
+        entityType:  fields.entityType,
+        entityId:    fields.entityId,
+    };
+
+    if (fields.elementPath !== undefined && fields.elementPath.length > 0)
+        json['elementPath'] = fields.elementPath.map(segment => {
+            const seg: JSONObject = { propertyName: segment.propertyName };
+            if (segment.elementId !== undefined)
+                seg['elementId'] = segment.elementId;
+            return seg;
+        });
+
+    if (fields.propertyName !== undefined)
+        json['propertyName'] = fields.propertyName;
+
+    if (fields.oldValue !== undefined)
+        json['oldValue'] = clone(fields.oldValue);
+
+    if (fields.newValue !== undefined)
+        json['newValue'] = clone(fields.newValue);
+
+    if (fields.parentEntityType !== undefined)
+        json['parentEntityType'] = fields.parentEntityType;
+
+    if (fields.parentEntityId !== undefined)
+        json['parentEntityId'] = fields.parentEntityId;
+
+    return {
+        kind:              fields.kind,
+        entityType:        fields.entityType,
+        entityId:          fields.entityId,
+        propertyName:      fields.propertyName,
+        oldValue:          fields.oldValue === undefined ? undefined : clone(fields.oldValue),
+        newValue:          fields.newValue === undefined ? undefined : clone(fields.newValue),
+        parentEntityType:  fields.parentEntityType,
+        parentEntityId:    fields.parentEntityId,
+        elementPath:       fields.elementPath,
+        json,
+    };
+
+}
+
+
+/**
+ * Merges the changes of `right` against `base` into `left` element by element (`POIElements.TryMerge`), when all of them
+ * are arrays of identified elements (an absent value counting as an empty array): an element only `right` added is added,
+ * one it removed is removed (unless `left` changed it), one it changed takes its change (unless `left` changed it
+ * otherwise), and an object element both changed differently is merged property by property, each as a whole.
+ */
+export function tryMergeElements(
+    property: string,
+    base:     JSONValue | undefined,
+    left:     JSONValue | undefined,
+    right:    JSONValue | undefined
+): { readonly merged: true; readonly value: JSONValue | undefined } | { readonly merged: false } {
+
+    const baseArray  = tryIdentified(property, base);
+    const leftArray  = tryIdentified(property, left);
+    const rightArray = tryIdentified(property, right);
+
+    if (baseArray === undefined || leftArray === undefined || rightArray === undefined ||
+        (base === undefined && left === undefined && right === undefined))
+        return { merged: false };
+
+    const merged    = clone(leftArray);
+    const rightKeys = new Set(rightArray.map(element => keyOf(property, idOf(element) ?? '')));
+
+    const find      = (array: JSONArray, id: string): JSONValue | undefined =>
+        array.find(element => sameId(property, idOf(element), id));
+    const findIndex = (array: JSONArray, id: string): number =>
+        array.findIndex(element => sameId(property, idOf(element), id));
+
+    // Removed by the right one: removed, unless the left one changed it.
+    for (const baseElement of baseArray) {
+
+        const id = idOf(baseElement) ?? '';
+
+        if (rightKeys.has(keyOf(property, id)))
+            continue;
+
+        const leftIndex = findIndex(merged, id);
+        if (leftIndex < 0)
+            continue;
+
+        const leftElement = merged[leftIndex];
+        if (leftElement === undefined || !sameValue(leftElement, baseElement))
+            return { merged: false };
+
+        merged.splice(leftIndex, 1);
+
+    }
+
+    // Added or changed by the right one.
+    for (const rightElement of rightArray) {
+
+        const id          = idOf(rightElement) ?? '';
+        const baseElement = find(baseArray, id);
+        const leftIndex   = findIndex(merged, id);
+        const leftElement = leftIndex >= 0 ? merged[leftIndex] : undefined;
+
+        if (sameOptional(rightElement, baseElement) || sameOptional(rightElement, leftElement))
+            continue;
+
+        // Added by the right one, or changed by it and removed by the left one.
+        if (leftElement === undefined) {
+            if (baseElement !== undefined)
+                return { merged: false };
+            insert(property, merged, clone(rightElement));
+            continue;
+        }
+
+        // Added by both differently, or changed by both.
+        if (baseElement === undefined)
+            return { merged: false };
+
+        if (sameValue(leftElement, baseElement)) {
+            merged[leftIndex] = clone(rightElement);
+            continue;
+        }
+
+        if (!isObject(leftElement) || !isObject(rightElement) || !isObject(baseElement))
+            return { merged: false };
+
+        const propertyNames = [ ...new Set([
+            ...Object.keys(leftElement),
+            ...Object.keys(rightElement),
+            ...Object.keys(baseElement),
+        ]) ];
+
+        for (const propName of propertyNames) {
+
+            const bv = get(baseElement,  propName);
+            const lv = get(leftElement,  propName);
+            const rv = get(rightElement, propName);
+
+            if (sameOptional(lv, rv) || sameOptional(rv, bv))
+                continue;
+
+            if (!sameOptional(lv, bv))
+                return { merged: false };
+
+            if (rv === undefined)
+                unset(leftElement, propName);
+            else
+                set(leftElement, propName, clone(rv));
+
+        }
+
+    }
+
+    return { merged: true, value: merged.length > 0 ? merged : undefined };
+
+}
+
+
+/**
+ * Computes the changes leading from `oldValue` to `newValue` of `property` on `(entityType, entityId)` (`POIElements.Diff`),
+ * with their `oldValue`s: element changes when both are arrays of identified elements, `changes.length <= newArray.length`,
+ * and applying them in order yields `newValue`; otherwise one `UpdateProperty` or `RemoveProperty`.
+ */
+export function diffElements(
+    entityType: string,
+    entityId:   string,
+    property:   string,
+    oldValue:   JSONValue | undefined,
+    newValue:   JSONValue | undefined
+): Change[] {
+
+    if (sameOptional(oldValue, newValue))
+        return [];
+
+    const oldArray = tryIdentified(property, oldValue);
+    const newArray = tryIdentified(property, newValue);
+
+    if (oldArray !== undefined && newArray !== undefined) {
+
+        const changes: Change[] = [];
+        const newKeys = new Set(newArray.map(element => keyOf(property, idOf(element) ?? '')));
+        const pathOf  = (id: string): readonly ElementPathSegment[] => [ { propertyName: property, elementId: id } ];
+
+        for (const oldElement of oldArray) {
+            const id = idOf(oldElement) ?? '';
+            if (!newKeys.has(keyOf(property, id)))
+                changes.push(buildChange({ kind: 'RemoveElement', entityType, entityId, elementPath: pathOf(id), oldValue: oldElement }));
+        }
+
+        for (const newElement of newArray) {
+
+            const id         = idOf(newElement) ?? '';
+            const oldElement = oldArray.find(element => sameId(property, idOf(element), id));
+
+            if (oldElement === undefined)
+                changes.push(buildChange({ kind: 'AddElement', entityType, entityId, elementPath: pathOf(id), newValue: newElement }));
+
+            else if (!sameValue(oldElement, newElement)) {
+
+                if (isObject(oldElement) && isObject(newElement)) {
+                    for (const propName of [ ...new Set([ ...Object.keys(oldElement), ...Object.keys(newElement) ]) ]) {
+                        const oldProp = get(oldElement, propName);
+                        const newProp = get(newElement, propName);
+                        if (!sameOptional(oldProp, newProp))
+                            changes.push(newProp !== undefined
+                                             ? buildChange({ kind: 'UpdateElementProperty', entityType, entityId, elementPath: pathOf(id), propertyName: propName, oldValue: oldProp ?? null, newValue: newProp })
+                                             : buildChange({ kind: 'RemoveElementProperty', entityType, entityId, elementPath: pathOf(id), propertyName: propName, ...(oldProp === undefined ? {} : { oldValue: oldProp }) }));
+                    }
+                }
+                else
+                    changes.push(buildChange({ kind: 'ReplaceElement', entityType, entityId, elementPath: pathOf(id), oldValue: oldElement, newValue: newElement }));
+
+            }
+
+        }
+
+        if (changes.length <= newArray.length) {
+            let value: JSONValue | undefined = oldValue;
+            let ok = true;
+            for (const change of changes) {
+                const applied = applyElement(change, value);
+                if (applied.error !== undefined) {
+                    ok = false;
+                    break;
+                }
+                value = applied.newValue;
+            }
+            if (ok && sameOptional(value, newValue))
+                return changes;
+        }
+
+    }
+
+    return [
+        newValue === undefined
+            ? buildChange({ kind: 'RemoveProperty', entityType, entityId, propertyName: property, ...(oldValue === undefined ? {} : { oldValue }) })
+            : buildChange({ kind: 'UpdateProperty', entityType, entityId, propertyName: property, oldValue: oldValue ?? null, newValue }),
+    ];
 
 }

@@ -347,8 +347,10 @@ function replayStep(current: History | undefined, step: ReplayStep, documentOf: 
 
         case 'append': {
             const commits: JSONValue = documentOf(step);
-            for (const commit of isArray(commits) ? commits : [ commits ])
-                now().append(commit);
+            if (isArray(commits))
+                now().appendAll(commits);
+            else
+                now().append(commits);
             return now();
         }
 

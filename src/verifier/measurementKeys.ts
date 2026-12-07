@@ -531,12 +531,44 @@ function inspectX509Certificate(raw: Uint8Array, base64: string, problem: Measur
                         continue;
                     const oid = oidOf(oidRec);
                     if (oid === '2.5.29.19') {
-                        const bc = readBER(valRec.content);
+                        const invalidBC = `${label} has an invalid basicConstraints extension!`;
+                        let bc: BER;
+                        try {
+                            bc = readBER(valRec.content);
+                        }
+                        catch {
+                            throw new MeasurementKeyError(problem, invalidBC);
+                        }
+                        if (!bc.der || !isSequence(bc) || bc.children.length > 2)
+                            throw new MeasurementKeyError(problem, invalidBC);
+
+                        let index = 0;
                         const first = bc.children[0];
-                        isCA = first?.tagClass === 0 && first.tagNumber === TAG.boolean && first.content[0] === 0xff;
-                        if (isCA) {
-                            const pathLen = bc.children[1];
-                            basicConstraints = pathLen !== undefined && isInteger(pathLen) ? Number(integerOf(pathLen)) : 2147483647;
+                        if (first?.tagClass === 0 && first.tagNumber === TAG.boolean) {
+                            // In DER, DEFAULT FALSE must be omitted; only TRUE (0xff) may be encoded explicitly.
+                            if (first.content.length !== 1 || first.content[0] !== 0xff)
+                                throw new MeasurementKeyError(problem, invalidBC);
+                            isCA = true;
+                            index = 1;
+                        }
+
+                        if (index < bc.children.length) {
+                            const pathLen = bc.children[index];
+                            if (index !== bc.children.length - 1 || !isCA || pathLen === undefined || !isInteger(pathLen))
+                                throw new MeasurementKeyError(problem, invalidBC);
+                            let parsedLen: bigint;
+                            try {
+                                parsedLen = integerOf(pathLen);
+                            }
+                            catch {
+                                throw new MeasurementKeyError(problem, invalidBC);
+                            }
+                            if (parsedLen < 0n || parsedLen > 2147483647n)
+                                throw new MeasurementKeyError(problem, invalidBC);
+                            basicConstraints = Number(parsedLen);
+                        }
+                        else if (isCA) {
+                            basicConstraints = 2147483647;
                         }
                     }
                     else if (oid === EXTENDED_KEY_USAGE) {
@@ -548,7 +580,13 @@ function inspectX509Certificate(raw: Uint8Array, base64: string, problem: Measur
                         }
                     }
                     else if (oid === '2.5.29.15') {
-                        const ku = readBER(valRec.content);
+                        let ku: BER;
+                        try {
+                            ku = readBER(valRec.content);
+                        }
+                        catch {
+                            throw new MeasurementKeyError(problem, `${label} has an invalid keyUsage extension!`);
+                        }
                         const pad = ku.content[0] ?? 0;
                         const data = ku.content.subarray(1);
                         const totalBits = Math.max(0, data.length * 8 - pad);
@@ -847,7 +885,7 @@ function verifyCertificateChain(chainValue: JSONValue | undefined,
     if (leaf.keyUsage !== null && leaf.keyUsage[0] !== true)
         throw new MeasurementKeyError('invalid-key', 'The end-entity measurement certificate does not allow digital signatures!');
 
-    if (leaf.basicConstraints >= 0)
+    if (leaf.isCA)
         throw new MeasurementKeyError('invalid-key', 'The end-entity measurement certificate must not be a CA certificate!');
 
     let maxNotBefore = leaf.notBefore;
@@ -909,6 +947,9 @@ function verifyCertificateChain(chainValue: JSONValue | undefined,
             if (issuingAnchor.notAfter < minNotAfter)
                 minNotAfter = issuingAnchor.notAfter;
         }
+    }
+    else if (certificates.length < 2) {
+        throw new MeasurementKeyError('untrusted-certificate', 'A certificateChain of one certificate has no issuing CA certificate in the chain or in trustedCertificates!');
     }
 
     return {

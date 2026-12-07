@@ -20,6 +20,7 @@ import { asText, clone, get, isArray, isObject, set, type JSONArray, type JSONOb
 import { parseTimestamp, toTimestamp }            from '../common.ts';
 import { POIError }                               from '../errors.ts';
 import { ignoringCase }                           from './identifications.ts';
+import { evseTemplateId, poolTemplateId, stationId, stationTemplateId, tariffTemplateId } from './poiJSON.ts';
 
 
 // The effective members of a version (SPECIFICATION.md sections 8.1 and 9.2), calculated on the JSON of the content as
@@ -57,7 +58,15 @@ const ordinalIds:   UnionRule = { key: byText, order: 'ordinal' };
 
 /** Names of an open set compared without case, e.g. payment options (`PaymentOptions`), kept in the order of their texts. */
 const namesWithoutCase: UnionRule = { key: element => typeof element === 'string' ? ignoringCase(element) : canonicalJSON(element), order: 'ordinal', sortBy: byText };
-const keptIds:      UnionRule = { key: byText, order: 'given'   };
+const stationIdsRule:   UnionRule = { key: element => typeof element === 'string' ? (stationId(element)?.key ?? ignoringCase(element)) : canonicalJSON(element), order: 'ordinal', sortBy: byText };
+const keptIds:          UnionRule = { key: byText, order: 'given'   };
+
+const templateKey = (id: string): string =>
+    evseTemplateId(id)?.key ??
+    stationTemplateId(id)?.key ??
+    poolTemplateId(id)?.key ??
+    tariffTemplateId(id)?.key ??
+    ignoringCase(id);
 
 
 /** Effective(EVSE, …) of ChargingStationOperator.Effective.cs. */
@@ -136,6 +145,24 @@ const ENERGY_METER_RULES: MemberRules = {
     },
 };
 
+/** Effective(ParkingSpace, …) of ParkingOperator.Effective.cs: `apdsReference` and `templateIds` belong to the space itself. */
+const PARKING_SPACE_RULES: MemberRules = {
+    singles: [ 'geoLocation', 'parkingGarageId', 'physicalReference', 'maxVehicleWeight', 'maxVehicleHeight', 'maxVehicleLength',
+               'maxVehicleWidth', 'length', 'width', 'evsePosition', 'direction', 'surface', 'slope', 'timeLimit',
+               'restrictedToVehicleTypes', 'driveThrough', 'reservationRequired', 'roofed', 'illuminated', 'refrigerationOutlet',
+               'dangerousGoodsAllowed', 'protectedArea' ],
+    unions:  {
+        parkingSensorIds:     namesWithoutCase,
+        chargingStationIds:   stationIdsRule,
+        parkingProductIds:    ordinalIds,
+        parkingRestrictions:  namesWithoutCase,
+        euVehicleCategories:  namesWithoutCase,
+        vehicleTypes:         namesWithoutCase,
+        standards:            namesWithoutCase,
+        images:               { key: byURL, order: 'given' },
+    },
+};
+
 
 /** Whether a value counts as given: a multilingual text without texts does not (`Given` of the C# implementation). */
 function isGiven(property: string, value: JSONValue | undefined): value is JSONValue {
@@ -163,7 +190,7 @@ function templatesOf(member: JSONObject, templates: ReadonlyMap<string, JSONObje
         throw new POIError(`The templateIds of '${asText(member['@id'])}' must be an array of texts!`);
 
     return (ids as string[]).flatMap(id => {
-        const template = templates.get(id);
+        const template = templates.get(templateKey(id));
         return template !== undefined ? [ template ] : [];
     });
 
@@ -293,7 +320,7 @@ function mapOf(operator: JSONObject, property: string): Map<string, JSONObject> 
     if (isArray(values))
         for (const value of values)
             if (isObject(value) && typeof value['@id'] === 'string')
-                map.set(value['@id'], value);
+                map.set(templateKey(value['@id']), value);
 
     return map;
 
@@ -306,6 +333,11 @@ const objects = (value: JSONValue | undefined, what: string): JSONObject[] => {
         throw new POIError(`The ${what} must be an array of objects!`);
     return value;
 };
+
+
+/** Whether a mapping changed anything: an entity without anything to apply is given back as it is. */
+const anyChanged = (effective: readonly JSONObject[], given: readonly JSONObject[]): boolean =>
+    effective.some((entity, index) => entity !== given[index]);
 
 
 /**
@@ -322,10 +354,6 @@ export function effectiveChargingStationOperator(operator: JSONObject): JSONObje
     const meterTemplates     = mapOf(operator, 'energyMeterTemplates');
 
     const result             = clone(operator);
-
-    /** Whether a mapping changed anything: an entity without anything to apply is given back as it is. */
-    const anyChanged = (effective: readonly JSONObject[], given: readonly JSONObject[]): boolean =>
-        effective.some((entity, index) => entity !== given[index]);
 
     // Charging pools, their charging stations and EVSEs.
     const pools           = objects(get(operator, 'chargingPools'), 'charging pools');
@@ -449,39 +477,106 @@ export function effectiveChargingStationOperator(operator: JSONObject): JSONObje
 }
 
 
-/** Parking operators and grid operators whose members take properties of templates are not calculated here yet. */
-function refuseUnsupportedTemplates(network: JSONObject): void {
+/**
+ * The parking operator with its effective parking spaces, as the effective content embeds it (8.1, 9.2): a parking space
+ * naming no templates is as it is.
+ */
+export function effectiveParkingOperator(operator: JSONObject): JSONObject {
 
-    for (const parkingOperator of objects(get(network, 'parkingOperators'), 'parking operators'))
-        for (const space of objects(get(parkingOperator, 'parkingSpaces'), 'parking spaces'))
-            if (hasTemplates(space))
-                throw new POIError(`The parking space '${asText(space['@id'])}' takes properties of templates, which this library does not calculate yet!`);
+    const spaceTemplates   = mapOf(operator, 'parkingSpaceTemplates');
+    const spaces           = objects(get(operator, 'parkingSpaces'), 'parking spaces');
+    const effectiveSpaces  = spaces.map(space => {
 
-    for (const gridOperator of objects(get(network, 'gridOperators'), 'grid operators'))
-        for (const point of objects(get(gridOperator, 'gridConnectionPoints'), 'grid connection points'))
-            for (const meter of objects(get(point, 'energyMeters'), 'energy meters'))
-                if (hasTemplates(meter))
-                    throw new POIError(`The energy meter '${asText(meter['@id'])}' of the grid connection point '${asText(point['@id'])}' takes properties of templates, which this library does not calculate yet!`);
+        if (!hasTemplates(space))
+            return space;
+
+        const ofSpace    = templatesOf(space, spaceTemplates);
+        const effective  = applyTemplates(space, ofSpace, PARKING_SPACE_RULES);
+        set(effective, 'lastChange', toTimestamp(latest(lastChangeOf(space), ...ofSpace.map(lastChangeOf))));
+
+        return effective;
+
+    });
+
+    if (!anyChanged(effectiveSpaces, spaces))
+        return operator;
+
+    const result = clone(operator);
+    set(result, 'parkingSpaces', effectiveSpaces);
+
+    return result;
 
 }
 
 
 /**
- * The effective content of a version (8.1): its content with every charging pool, charging station, EVSE and charging
- * tariff replaced by its effective one; templates, groups, offers and every other entity as in the content.
+ * The grid operator with its effective grid connection points, as the effective content embeds it (8.1, 9.2): a grid
+ * connection point whose `energyMeter` names no templates is as it is; a grid connection point has no `lastChange` of its
+ * own, only its `energyMeter` updates its `lastChange`.
+ */
+export function effectiveGridOperator(operator: JSONObject): JSONObject {
+
+    const meterTemplates   = mapOf(operator, 'energyMeterTemplates');
+    const points           = objects(get(operator, 'gridConnectionPoints'), 'grid connection points');
+    const effectivePoints  = points.map(point => {
+
+        const meter = get(point, 'energyMeter');
+
+        if (!isObject(meter) || !hasTemplates(meter))
+            return point;
+
+        const effectiveMeter = effectiveEnergyMeter(meter, meterTemplates);
+
+        if (effectiveMeter === meter)
+            return point;
+
+        const effective = clone(point);
+        set(effective, 'energyMeter', effectiveMeter);
+
+        return effective;
+
+    });
+
+    if (!anyChanged(effectivePoints, points))
+        return operator;
+
+    const result = clone(operator);
+    set(result, 'gridConnectionPoints', effectivePoints);
+
+    return result;
+
+}
+
+
+/**
+ * The effective content of a version (8.1): its content with every charging pool, charging station, EVSE, charging tariff,
+ * parking space and grid connection point replaced by its effective one; templates, groups, offers and every other entity
+ * as in the content.
  */
 export function effectiveContent(content: JSONObject): JSONObject {
 
-    refuseUnsupportedTemplates(content);
+    let effective: JSONObject | undefined;
 
-    const operators = get(content, 'chargingStationOperators');
+    for (const [ property, what, transform ] of [
+        [ 'chargingStationOperators', 'charging station operators', effectiveChargingStationOperator ],
+        [ 'parkingOperators',         'parking operators',          effectiveParkingOperator ],
+        [ 'gridOperators',            'grid operators',             effectiveGridOperator ],
+    ] as const) {
 
-    if (!isArray(operators))
-        return content;
+        const raw = get(content, property);
+        if (!isArray(raw))
+            continue;
 
-    const effective = clone(content);
-    set(effective, 'chargingStationOperators', objects(operators, 'charging station operators').map(effectiveChargingStationOperator));
+        const given       = objects(raw, what);
+        const transformed = given.map(transform);
 
-    return effective;
+        if (anyChanged(transformed, given)) {
+            effective ??= clone(content);
+            set(effective, property, transformed);
+        }
+
+    }
+
+    return effective ?? content;
 
 }

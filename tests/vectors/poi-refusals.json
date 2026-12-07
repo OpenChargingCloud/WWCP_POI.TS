@@ -275,6 +275,25 @@
     },
     {
       "expected": "refused",
+      "id": "commit-signature-genesis-changeSetSignatures",
+      "kind": "commit",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4",
+      "reason": "A signature of a genesis commit must not name the property 'changeSetSignatures'!",
+      "description": "A signature of the genesis commit naming changeSetSignatures: a genesis commit has no change set.",
+      "document": {
+        "file": "published/QA-genesis.json",
+        "pointer": "/commit",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/signatures/0/changeSetSignatures",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "expected": "refused",
       "id": "changeSet-id",
       "kind": "commit",
       "reason": "is not identified by its content",

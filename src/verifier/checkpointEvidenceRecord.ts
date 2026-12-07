@@ -450,9 +450,9 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
                             ? timeOf(policy.at)
                             : authority instanceof TrustContext || authority instanceof HistoricalTrustContext
                                   ? authority.evaluatedAt
-                                  : undefined;
+                                  : Date.now();
 
-    if (evaluatedAt !== undefined && record.createdAt > evaluatedAt)
+    if (record.createdAt > evaluatedAt)
         throw new POIError('Checkpoint evidence record createdAt is in the future!');
 
     // Which algorithms count is the verifier's choice, not the record's (14.13).
@@ -531,10 +531,10 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
     // evaluated, by a revoked key, by an unknown one, one of another role, or one that does not verify.
     for (const sig of record.signatures) {
 
-        if (!record.signatureAlgorithms.includes(sig.algorithm)        ||
-            !accepted.includes(sig.algorithm)                          ||
-            sig.signedAt < record.createdAt                            ||
-            (evaluatedAt !== undefined && sig.signedAt > evaluatedAt) ||
+        if (!record.signatureAlgorithms.includes(sig.algorithm) ||
+            !accepted.includes(sig.algorithm)                   ||
+            sig.signedAt < record.createdAt                     ||
+            sig.signedAt > evaluatedAt                          ||
             isRevoked(sig.keyId, sig.signedAt))
             continue;
 

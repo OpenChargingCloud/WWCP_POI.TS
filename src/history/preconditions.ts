@@ -85,7 +85,7 @@ export function parsePreconditions(value: JSONValue | undefined): Precondition[]
 
 
 /** The entity types a change set addresses on their own, by the type embedding them, with the property holding them (`MergeChildren`). */
-const CHILDREN: Readonly<Record<string, readonly (readonly [ string, string ])[]>> = {
+export const MERGE_CHILDREN: Readonly<Record<string, readonly (readonly [ string, string ])[]>> = {
     RoamingNetwork:                    [ [ 'operator', 'RoamingNetworkOperator' ], [ 'chargingStationOperators', 'ChargingStationOperator' ],
                                          [ 'chargingStationManufacturers', 'ChargingStationManufacturer' ], [ 'eMobilityProviders', 'EMobilityProvider' ],
                                          [ 'gridOperators', 'GridOperator' ], [ 'parkingOperators', 'ParkingOperator' ],
@@ -144,7 +144,7 @@ const ID_TYPES: Readonly<Record<string, (given: string) => Id | undefined>> = {
  * where its type does not read it. A model is unique within its manufacturer only and keyed with it, so that a precondition,
  * which names no parent, never finds one, as in WWCP_POI3.
  */
-function keyOf(type: string, id: string, parent?: string): string {
+export function mergeKeyOf(type: string, id: string, parent?: string): string {
     const typed = ID_TYPES[type]?.(id);
     const own   = typed === undefined ? `\u0001${id}` : `\u0000${typed.key}`;
     return (type === 'ChargingStationModel' || type === 'EnergyMeterModel') && parent !== undefined
@@ -156,16 +156,16 @@ function keyOf(type: string, id: string, parent?: string): string {
  * The entities of a version by their key, each as the roaming network embeds it, with everything it embeds (`Flatten`): the
  * roaming network itself, and every entity a change set addresses on their own. A later one of the same key replaces one before.
  */
-function entitiesOf(content: JSONObject): Map<string, JSONObject> {
+export function entitiesOf(content: JSONObject): Map<string, JSONObject> {
 
     const entities = new Map<string, JSONObject>();
 
     const walk = (type: string, id: string, parent: string | undefined, json: JSONObject): void => {
 
-        const key = keyOf(type, id, parent);
+        const key = mergeKeyOf(type, id, parent);
         entities.set(key, json);
 
-        for (const [ property, childType ] of CHILDREN[type] ?? []) {
+        for (const [ property, childType ] of MERGE_CHILDREN[type] ?? []) {
             const children = get(json, property);
             for (const child of isObject(children) ? [ children ] : isArray(children) ? children.filter(isObject) : [])
                 walk(childType, typeof child['@id'] === 'string' ? child['@id'] : '', key, child);
@@ -199,7 +199,7 @@ export function brokenPrecondition(content: JSONObject, preconditions: readonly 
 
     for (const [ index, precondition ] of preconditions.entries()) {
 
-        const entity = entities.get(keyOf(precondition.entityType, precondition.entityId));
+        const entity = entities.get(mergeKeyOf(precondition.entityType, precondition.entityId));
 
         if (entity === undefined)
             return `Precondition ${index}: the ${precondition.entityType} '${precondition.entityId}' does not exist!`;

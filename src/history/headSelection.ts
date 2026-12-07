@@ -16,19 +16,22 @@
  */
 
 import { onlyProperties, requireObject, timeOf } from '../common.ts';
-import { ordinal }                               from '../json/canonical.ts';
-import { get, isObject, type JSONValue }         from '../json/value.ts';
+import { canonicalJSON }                         from '../json/canonical.ts';
+import { get, isObject, without, type JSONValue } from '../json/value.ts';
 import { sameETag }                              from '../etags.ts';
 import { KeyUsages }                             from '../keys.ts';
 import { RoamingNetwork }                        from '../network/roamingNetwork.ts';
 import { Attestation }                           from '../proofs/attestation.ts';
-import { Commit, SignatureRoles }                from './commit.ts';
+import { Commit, describeRoleSignature, SignatureRoles, type RoleSignature } from './commit.ts';
 import { Checkpoint }                            from './checkpoint.ts';
-import { ChangeSet, MERGE_CHANGE_SET_ID_PREFIX } from './changeSet.ts';
-import { applyChangeSet }                        from './apply.ts';
+import { ChangeSet, changeSetAsWritten, MERGE_CHANGE_SET_ID_PREFIX } from './changeSet.ts';
+import { applyChangeSet, checkOwnership }        from './apply.ts';
+import { isCanonicalCommitOrder, tryMergeCommits } from './merge.ts';
 import { FIRST_EPOCH, parseEpoch, sameEpoch, type Epoch } from './epoch.ts';
 import type { Version }                          from './history.ts';
 import { POIError, required }                    from '../errors.ts';
+
+export { isCanonicalCommitOrder };
 
 
 /** Summary of one tip in a branching history DAG (SPECIFICATION.md section 5.3). */
@@ -61,15 +64,12 @@ export interface HeadSelectionInput {
 }
 
 
-/**
- * Pure canonical commit order (SPECIFICATION.md section 5.3): higher `revision` first, then lexicographically lower
- * commit `@id` (`ordinal`). Merge `parentIds` always follow this pure commit order, whereas tip/head selection orders by
- * `quorumAnchoredRevision` descending first and breaks ties with this pure commit order.
- */
-export function isCanonicalCommitOrder(left: Commit, right: Commit): boolean {
-    if (left.revision !== right.revision)
-        return left.revision > right.revision;
-    return ordinal(left.id, right.id) <= 0;
+function checkSnapshotCommitCoverage(commit: Commit): void {
+    for (const signature of commit.signatures) {
+        commit.namedChangeSetSignatures(signature);
+        if (commit.namesChangeSetSignatures && signature.changeSetSignatures?.length === 0)
+            throw new POIError(`The signature of the commit '${commit.id}' by ${describeRoleSignature(signature)} covers signatures of its change set that do not suffice: no signature of the change set is named!`);
+    }
 }
 
 
@@ -88,6 +88,7 @@ function parseRoot(root: JSONValue | Version): { readonly version: Version; read
     if (isVersion(root)) {
         if (root.commit.roamingNetworkId !== root.network.id || !root.network.matchesCommitETags(root.commit.eTags))
             throw new POIError('The roaming network of the root does not lead to the ETags of its commit!');
+        checkSnapshotCommitCoverage(root.commit);
         const epoch: Epoch = root.commit.profiles !== undefined
                                  ? { number: root.commit.epoch, profiles: root.commit.profiles }
                                  : FIRST_EPOCH;
@@ -95,7 +96,7 @@ function parseRoot(root: JSONValue | Version): { readonly version: Version; read
     }
 
     const json = requireObject(root, 'The root snapshot');
-    onlyProperties(json, [ '@context', 'timestamp', 'commit', 'roamingNetwork', 'effectiveLastChanges', 'runtimeStatus', 'epoch', 'checkpoint', 'attestations' ], 'The root snapshot');
+    onlyProperties(json, [ '@context', 'timestamp', 'commit', 'roamingNetwork', 'effectiveLastChanges', 'runtimeStatus', 'epoch', 'checkpoint', 'attestations', 'keyStatements' ], 'The root snapshot');
 
     const network = RoamingNetwork.parse(get(json, 'roamingNetwork'));
     const commit  = Commit.parse(get(json, 'commit'));
@@ -118,6 +119,8 @@ function parseRoot(root: JSONValue | Version): { readonly version: Version; read
 
     if (commit.profiles !== undefined && !sameEpoch(epoch, { number: commit.epoch, profiles: commit.profiles }))
         throw new POIError(`The genesis '${commit.id}' does not match epoch ${epoch.number}!`);
+
+    checkSnapshotCommitCoverage(commit);
 
     return { version: { commit, network }, epoch };
 
@@ -208,6 +211,18 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
 
             network = applyChangeSet(parent.network, changeSet);
 
+            for (const signature of commit.signatures) {
+                const covered = commit.namedChangeSetSignatures(signature);
+                if (commit.coversEveryChangeSetSignature(signature) || !commit.namesChangeSetSignatures)
+                    continue;
+                try {
+                    checkOwnership(parent.network, ChangeSet.parse({ ...commit.changeSet, signatures: covered }));
+                }
+                catch (e) {
+                    throw new POIError(`The signature of the commit '${commit.id}' by ${describeRoleSignature(signature)} covers signatures of its change set that do not suffice: ${e instanceof Error ? e.message : String(e)}`);
+                }
+            }
+
         }
         else {
 
@@ -218,6 +233,9 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
 
             if (left.commit.id === right.commit.id)
                 throw new POIError(`The merge commit '${commit.id}' names '${left.commit.id}' twice!`);
+
+            if (changeSet.signatures.length > 0)
+                throw new POIError(`The change set of the merge commit '${commit.id}' is signed, which the change set of a merge never is!`);
 
             if (!isCanonicalCommitOrder(left.commit, right.commit))
                 throw new POIError(`The parents of the merge commit '${commit.id}' are not in canonical commit order!`);
@@ -232,7 +250,20 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
             if (!changeSet.id.startsWith(MERGE_CHANGE_SET_ID_PREFIX))
                 throw new POIError(`The change set '${changeSet.id}' of the merge commit '${commit.id}' is not a merge change set!`);
 
-            network = applyChangeSet(left.network, changeSet, { checkOwnership: false });
+            const commitsMap  = new Map([ ...versions.entries() ].map(([ id, v ]) => [ id, v.commit ]));
+            const networksMap = new Map([ ...versions.entries() ].map(([ id, v ]) => [ id, v.network ]));
+            const merged      = tryMergeCommits(commitsMap, networksMap, left.commit, right.commit);
+
+            if (merged.status === 'conflict')
+                throw new POIError(`The merge commit '${commit.id}' merges conflicting commits: ${merged.conflicts.map(c => c.description).join(' ')}`);
+
+            const expectedCS = canonicalJSON(without(changeSetAsWritten(merged.changeSet.json), '@context', 'signatures'));
+            const actualCS   = canonicalJSON(without(changeSetAsWritten(changeSet.json),        '@context', 'signatures'));
+
+            if (expectedCS !== actualCS)
+                throw new POIError(`The merge commit '${commit.id}' is not the merge of its parents!`);
+
+            network = merged.network;
 
         }
 
@@ -308,6 +339,29 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
         const holders = new Set<string>();
         const commit  = version.commit;
 
+        const signatureCoversChangeSet = (commit: Commit, signature: RoleSignature): boolean => {
+            let covered: ReturnType<Commit['namedChangeSetSignatures']>;
+            try {
+                covered = commit.namedChangeSetSignatures(signature);
+            }
+            catch {
+                return false;
+            }
+            if (commit.coversEveryChangeSetSignature(signature) || !commit.namesChangeSetSignatures)
+                return true;
+            const parentId = commit.parentIds[0];
+            const parent   = parentId !== undefined && commit.id !== root.commit.id ? versions.get(parentId) : undefined;
+            if (parent === undefined)
+                return false;
+            try {
+                checkOwnership(parent.network, ChangeSet.parse({ ...commit.changeSet, signatures: covered }));
+                return true;
+            }
+            catch {
+                return false;
+            }
+        };
+
         // 1. Valid RNO commit signatures on `commit`.
         for (const signature of commit.signatures) {
 
@@ -315,6 +369,9 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
                 continue;
 
             if (!epoch.profiles.allowsSignatureAlgorithm(signature.algorithm))
+                continue;
+
+            if (!signatureCoversChangeSet(commit, signature))
                 continue;
 
             const key = keys.find(candidate => candidate.id === signature.keyId);

@@ -180,7 +180,7 @@ describe('Measurement keys from a locally authorized EVSE proof', () => {
         evseMeter['publicKeys'] = [ {
             '@id': toHex(hash('sha256', Uint8Array.from(Buffer.from(meterCertKey, 'base64')))),
             key: meterCertKey,
-            certificateChain: [ leafCert ],
+            certificateChain: [ leafCert, caCert ],
         } ];
         station['serialNumber'] = 'STATION-WB-2026-09';
         station['signatureMethods'] = [ 'EDL40', 'OCMF' ];
@@ -216,6 +216,27 @@ describe('Measurement keys from a locally authorized EVSE proof', () => {
         const chainBound = verifyMeterKey(validCertContext, reattested, { ...request, signatureMethod: 'ocmf' });
         expect(chainBound.certificateTrust).toBe('chain-verified');
         expect(chainBound.signatureMethod).toBe('OCMF');
+
+        // A 1-certificate leaf-only chain without trustedCertificates is refused as untrusted-certificate (14.1),
+        // while supplying the issuing CA in trustedCertificates succeeds as ca-anchored.
+        const leafOnlyProof = clone(reattested);
+        const leafOnlyOps = (leafOnlyProof['roamingNetwork'] as JSONObject)['chargingStationOperators'] as JSONObject[];
+        const leafOnlyLeaves = ((leafOnlyOps[0]?.['chargingPools'] as JSONObject[])[0]?.['chargingStations'] as JSONObject)['@leaves'] as JSONObject[];
+        const leafOnlyMeter = (((leafOnlyLeaves[0]?.['@entity'] as JSONObject)['EVSEs'] as JSONObject[])[0] as JSONObject)['energyMeter'] as JSONObject;
+        ((leafOnlyMeter['publicKeys'] as JSONObject[])[0] as JSONObject)['certificateChain'] = [ leafCert ];
+        reattest(leafOnlyProof);
+
+        expect(() => verifyMeterKey(validCertContext, leafOnlyProof, {
+            ...request,
+            signatureMethod: 'OCMF',
+        })).toThrow(/no issuing CA certificate/);
+
+        const leafOnlyAnchored = verifyMeterKey(validCertContext, leafOnlyProof, {
+            ...request,
+            signatureMethod: 'OCMF',
+            trustedCertificates: [ caCert ],
+        });
+        expect(leafOnlyAnchored.certificateTrust).toBe('ca-anchored');
 
         const caBound = verifyMeterKey(validCertContext, reattested, {
             ...request,

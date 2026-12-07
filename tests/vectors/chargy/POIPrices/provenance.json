@@ -31,7 +31,7 @@
     "flat-fee.chargy": "6a5545a819488159fc1396338436120d4e1ee487f36b62017d94554d860738ae",
     "foreign-tariff.chargy": "54a65318edb50072fb3f1a621e964ec5f2189b9a4841d23b3790cc6103599126",
     "invalid-signature.chargy": "db05795df050c4367152911caa60c5a3c44c28d3c474867e9278f630dd4034f4",
-    "meter-certificate-chains.json": "97a4e473c00119967c4569509e5ead3dec590bcee37fa1a8b641894608ff8d02",
+    "meter-certificate-chains.json": "525e13d87ae9e8c3e44c4047e012ba534e89e41ecc974e4e6429b624afa80733",
     "meter-key-vectors.json": "04d6cdf6188df25067c47243a1c39be3a2d208335c63502bb1a4f2215502afa3",
     "missing-agreement.chargy": "ee4711c7551c29c70b260d627b669bf726bbb727536c16cf269ba0291d002350",
     "missing-publication.chargy": "28d3bc96737e97316aca5e28909d597f2a1068895548cc555076e9a430faea5a",
