@@ -244,9 +244,8 @@ different identities.
   it holds, and checks a commit's signatures naming signatures of its change set only on the version it holds before
   it, so it has no such case.
 - More refusals in the words of WWCP_POI3, where the vectors of WWCPPOIConformanceTests kept words of the TS port
-  apart. Of 25 such vectors, 23 now take the words of WWCP_POI3 too. The 2 left are refused in other words on purpose:
-  - a trust anchor of another QR code version;
-  - a QI-Digital number beyond Int64.
+  apart. All 25 such vectors now take the words of WWCP_POI3 too: 23 as WWCP_POI3 had them, the last 2 (a trust
+  anchor of another QR code version, a QI-Digital number beyond Int64) in words WWCP_POI `07549ac` gives both.
 
   The words, by part:
   - Attestations (8.5): `Attestation.parse` checks in the order of `RoamingNetworkAttestation.TryParse`. It also
@@ -360,6 +359,19 @@ different identities.
 - `poi-histories.json` of WWCPPOIConformanceTests `18aa6d6`: `merge-refused-key-removed-on-the-other-branch` and
   `merge-refused-key-expired-on-the-other-branch`. A change set signed by a key the other branch removed, or let
   expire, conflicts in the merge (5.3).
+- The last 2 refusals in words of the TS port now have words both share, as WWCP_POI `07549ac` gives them:
+  - A trust anchor whose text starts with the QR code prefix of another version, `WWCP/TA-1:`, is said to be one:
+    "A trust anchor of another version, 'WWCP/TA-1:', is not read: its QR code starts with 'WWCP/TA-2:'!". The prefix
+    is compared with its case, after the text is trimmed. Any text neither `WWCP/TA-2:` nor an http(s) URL gets the
+    sentence it got before.
+  - A number of a QI-Digital quantity that is a whole number beyond Int64 is refused where it is read, however it is
+    written, with its plain digits: "The coverage factor 9223372036854775808 is beyond the whole numbers WWCP_POI holds
+    (Int64)!". `9223372036854775808.0` and `9.223372036854775808E18` are refused so too. Before, the document was read
+    and its signature refused with "Value was either too large or too small for an Int64.". A whole number of 30
+    digits gets this sentence, not "… is out of range!".
+  - Written again, a whole number beyond Int64 is written as it is, as `POIJSON.Number` writes it, no longer refused.
+
+  The vectors of WWCPPOIConformanceTests `5e3b49c` give both one reason, so no vector keeps words of the TS port.
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,

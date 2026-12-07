@@ -327,6 +327,10 @@ export function optionalTimestamp(json: JSONObject, property: string, descriptio
 /** A System.Decimal holds a mantissa below 2^96. */
 const MAX_DECIMAL_MANTISSA = (1n << 96n) - 1n;
 
+/** The whole numbers WWCP_POI holds as one, an Int64. */
+const MIN_INT64 = -(1n << 63n);
+const MAX_INT64 = (1n << 63n) - 1n;
+
 /** An optional number, e.g. a measurement error: a JSON number, not a text (`QIDigitalJSON.TryParseDecimal`), without trailing zeros. */
 export function optionalDecimal(json: JSONObject, property: string, description: string): Decimal | undefined {
 
@@ -339,11 +343,17 @@ export function optionalDecimal(json: JSONObject, property: string, description:
         throw new POIError(`The ${description} must be a number!`);
 
     const decimal = toDecimal(value);
+    const number  = withoutTrailingZeros(decimal);
+
+    // A whole number beyond Int64, however it is written, nothing of WWCP_POI holds as one (WWCP_POI 07549ac): refused
+    // with its plain digits, before the range of a decimal, as WWCP_POI3 refuses a whole number written beyond it.
+    if (number.scale === 0 && (number.mantissa < MIN_INT64 || number.mantissa > MAX_INT64))
+        throw new POIError(`The ${description} ${number.mantissa.toString()} is beyond the whole numbers WWCP_POI holds (Int64)!`);
 
     if (decimal.mantissa > MAX_DECIMAL_MANTISSA || -decimal.mantissa > MAX_DECIMAL_MANTISSA)
         throw new POIError(`The ${description} is out of range!`);
 
-    return withoutTrailingZeros(decimal);
+    return number;
 
 }
 
@@ -361,19 +371,14 @@ export function withoutTrailingZeros(value: Decimal): Decimal {
 
 }
 
-const MIN_INT64 = -(1n << 63n);
-const MAX_INT64 = (1n << 63n) - 1n;
-
 /** A number as WWCP_POI writes it, a whole one as an integer (`POIJSON.Number`), of one without trailing zeros. */
 export function numberJSON(value: Decimal): JSONValue {
 
     if (value.scale > 0)
         return value;
 
-    // WWCP_POI casts a whole number to Int64.
-    if (value.mantissa < MIN_INT64 || value.mantissa > MAX_INT64)
-        throw new POIError('Value was either too large or too small for an Int64.');
-
+    // WWCP_POI casts a whole number within Int64 to one, and writes any other decimal as it is (`POIJSON.Number`): its
+    // digits either way. One beyond Int64 is refused where it is read (`optionalDecimal`).
     return normalizeNumber(value);
 
 }

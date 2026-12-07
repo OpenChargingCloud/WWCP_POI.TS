@@ -51,6 +51,14 @@ describe('Example A1: checking QA from its trust anchor', () => {
         expect(fromURL.keys).toEqual(anchor.keys);
         expect(fromURL.minConsensus).toBe(2);
 
+        // The QR code of another version is said to be one, and a text neither a QR code nor an http(s) URL is not read
+        // as a URL, as KeyStatementTests of WWCP_POI 07549ac have it.
+        const otherVersion = 'WWCP/TA-1:' + anchor.toQRCode().slice('WWCP/TA-2:'.length);
+        expect(() => TrustAnchor.parse(otherVersion)).toThrow("A trust anchor of another version, 'WWCP/TA-1:', is not read: its QR code starts with 'WWCP/TA-2:'!");
+        expect(() => TrustAnchor.parse(' WWCP/TA-02:x')).toThrow("A trust anchor of another version, 'WWCP/TA-02:', is not read: its QR code starts with 'WWCP/TA-2:'!");
+        expect(() => TrustAnchor.parse('wwcp/ta-1:x')).toThrow("A trust anchor is the text of its QR code, 'WWCP/TA-2:' and the Base45 of its CBOR, or its URL!");
+        expect(() => TrustAnchor.parse('urn:wwcp:rn1')).toThrow("A trust anchor is the text of its QR code, 'WWCP/TA-2:' and the Base45 of its CBOR, or its URL!");
+
     });
 
     it('checks QA as an app does (steps a to g): revision 2, signed by the three holders of OCC', () => {

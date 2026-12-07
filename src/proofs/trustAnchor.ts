@@ -100,6 +100,12 @@ export class TrustAnchor {
 
         }
 
+        // The QR code of another version is no URL to read the keys from (`RoamingNetworkTrustAnchor.TryParse` of WWCP_POI 07549ac).
+        const otherVersion = /^WWCP\/TA-[0-9]+:/.exec(trimmed);
+
+        if (otherVersion !== null)
+            throw new POIError(`A trust anchor of another version, '${otherVersion[0]}', is not read: its QR code starts with '${TRUST_ANCHOR_QR_PREFIX}'!`);
+
         if (/^https?:\/\//i.test(trimmed))
             return TrustAnchor.fromURL(trimmed);
 

@@ -609,6 +609,26 @@ describe('QI-Digital: refused documents', () => {
         expect(quantity({ name: { en: 5 } })).toBe("JSON property 'name' (name of a quantity) could not be parsed: the text in 'en' must be a text!");
         expect(quantity({ name: { en: 'Error', EN: 'Error' } })).toBe("JSON property 'name' (name of a quantity) could not be parsed: the language 'en' is given twice!");
         expect(quantity({ name: 'Error' })).toBe("JSON property 'name' is not an object!");
+
+        // A whole number beyond Int64, however it is written, is refused with its plain digits, as
+        // A_whole_number_beyond_Int64_is_refused_in_words of WWCP_POI 07549ac has it.
+        const coverage = (written: string): string | undefined => {
+            try {
+                QIDigitalQuantity.parse(parseJSON(`{"refType": "basic_measurementError", "value": 0.42, "unit": "percent", "expandedUncertainty": 0.08, "coverageFactor": ${written}, "coverageProbability": 0.95}`) as JSONObject);
+                return undefined;
+            }
+            catch (e) {
+                return e instanceof Error ? e.message : String(e);
+            }
+        };
+        const beyond = (digits: string): string => `The coverage factor ${digits} is beyond the whole numbers WWCP_POI holds (Int64)!`;
+        expect(coverage('9223372036854775808')).toBe(beyond('9223372036854775808'));
+        expect(coverage('-9223372036854775809')).toBe(beyond('-9223372036854775809'));
+        expect(coverage('123456789012345678901234567890')).toBe(beyond('123456789012345678901234567890'));
+        expect(coverage('9223372036854775808.0')).toBe(beyond('9223372036854775808'));
+        expect(coverage('9.223372036854775808E18')).toBe(beyond('9223372036854775808'));
+        expect(coverage('9223372036854775807')).toBeUndefined();
+        expect(coverage('1.5E3')).toBeUndefined();
         expect(refused(calibrationJSON({ measurementResults: [ { name: { en: 'M' }, results: [ { name: { en: 'R' }, quantities: [ { value: 1 } ] } ] } ] }), parseDCC))
             .toBe('Invalid measurement result \'{"name":{"en":"M"},"results":[{"name":{"en":"R"},"quantities":[{"value":1}]}]}\': Invalid result \'{"name":{"en":"R"},"quantities":[{"value":1}]}\': Invalid quantity \'{"value":1}\': A quantity requires a value and a unit!');
 
