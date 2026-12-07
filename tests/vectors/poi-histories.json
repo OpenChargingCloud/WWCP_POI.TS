@@ -9449,7 +9449,7 @@
         }
       ],
       "control": "batch-conflicting-branches",
-      "reason": "merges conflicting commits"
+      "reason": "merges conflicting commits: Both versions changed 'homepage' of the ChargingStationOperator 'DE*GEF' differently!"
     }
   ],
   "anchoredSnapshots": [

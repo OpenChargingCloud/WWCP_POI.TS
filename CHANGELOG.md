@@ -244,8 +244,7 @@ different identities.
   it holds, and checks a commit's signatures naming signatures of its change set only on the version it holds before
   it, so it has no such case.
 - More refusals in the words of WWCP_POI3, where the vectors of WWCPPOIConformanceTests kept words of the TS port
-  apart. Of 25 such vectors, 18 now take the words of WWCP_POI3 too. The 7 left are refused in other words on purpose:
-  - 5 commits identified and signed over their change set as it is written again;
+  apart. Of 25 such vectors, 23 now take the words of WWCP_POI3 too. The 2 left are refused in other words on purpose:
   - a trust anchor of another QR code version;
   - a QI-Digital number beyond Int64.
 
@@ -295,16 +294,69 @@ different identities.
   "A caller-trusted CA certificate repeats the extension '2.5.29.15'!" (`untrusted-certificate`).
 - The vectors of WWCPPOIConformanceTests `a556e50`: `meterKey-cert-anchor-repeated-extension`, and the recoveries of
   `poi-lifecycle.json` without `contentPreserved`.
+- Merges (5.3), as WWCP_POI3 calculates them (`src/history/merge.ts`, `tests/mergesAndTemplates.test.ts`):
+  - `tryMergeCommits` and `tryMergeVersions` merge two commits deterministically over their merge base
+    (`resolveMergeBase`, `commonAncestryOf`). Several common ancestors give a virtual merge base, its conflicts marked
+    with `@conflict` (`CONFLICT_MARKER_PROPERTY`, `MERGE_CONFLICT_CONTEXT`). Arrays are merged element by element.
+    Preconditions broken by the other branch and keys the other branch revoked are conflicts (`MergeConflict`,
+    `MergeConflictKind`, `mergeConflictToJSON`). `mergeChangeSetId` identifies the merge change set.
+  - `Commit.merge` builds the unsigned merge commit of two commits: its parents in canonical commit order, its revision
+    one above the higher one, its change set embedded without `@context` and `signatures`. `Commit.isMerge` says
+    whether a commit has two parents. `Commit.withSignatures` adds signatures to a commit, each once.
+  - `selectCanonicalHead` takes a merge commit only if it is the merge of its parents, and refuses a signed merge
+    change set: "The change set of the merge commit '…' is signed, which the change set of a merge never is!".
+- **Breaking:** `History` holds branches (5.3), as `TryAppend` of WWCP_POI3 does:
+  - `append` takes a commit on any version it holds, and a merge commit of two of them. It no longer refuses a commit
+    that does not follow the head ("The commit '…' does not follow the head '…' of this history!"). It refuses one
+    whose parent it does not hold: "The parent '…' of the commit '…' is unknown here!". It also refuses a change set
+    committed before: "The change set '…' was committed already!".
+  - After each commit, `append` merges the tips that do not conflict. `appendAll` takes a batch of commits in their
+    order and merges the tips once, at the end.
+  - `tips` gives the tips, in quorum-anchored canonical commit order. `head` is the first of them. `conflicts` gives
+    the conflicts of the tips that were not merged.
+  - A merge commit is refused if its parents are not in canonical commit order, if one is an ancestor of the other, if
+    they conflict, or if it is not their merge.
+- **Breaking:** signatures of a commit naming signatures of its change set (`commitSignature/v2`, 5.4):
+  - A signature of a genesis or a merge commit must not name `changeSetSignatures`: "A signature of a genesis commit
+    must not name the property 'changeSetSignatures'!", or "… of a merge commit …".
+  - The root of a history, and of `selectCanonicalHead`, refuses a commit signature naming none of the signatures of
+    its change set: "The signature of the commit '…' by … covers signatures of its change set that do not suffice: no
+    signature of the change set is named!".
+  - `selectCanonicalHead` refuses a commit signature whose named signatures do not suffice for the owners of the change
+    set, and counts no such signature for a quorum.
+  - `sameRoleSignature` also compares the `changeSetSignatures` two signatures name.
+- Effective members (9.2): `effectiveParkingOperator` and `effectiveGridOperator` calculate the parking spaces and the
+  energy meters of grid connection points that take templates. Before, they were refused: "… takes properties of
+  templates, which this library does not calculate yet!". The effective members are now complete.
+- A root snapshot may name `keyStatements`.
+- **Breaking:** measurement certificate chains (14.1):
+  - A `certificateChain` of one certificate needs its issuing CA in `trustedCertificates`: "A certificateChain of one
+    certificate has no issuing CA certificate in the chain or in trustedCertificates!" (`untrusted-certificate`).
+  - A basicConstraints extension is read as DER: a `cA` of FALSE written out, a `pathLenConstraint` without `cA`,
+    negative or beyond Int32, or anything further is refused: "The certificate … has an invalid basicConstraints
+    extension!". A keyUsage that cannot be read: "… has an invalid keyUsage extension!".
+- **Breaking:** `verifyCheckpointEvidenceRecord`, given a bare `TrustAnchor` and no `policy.at`, verifies at the current
+  time, as `CheckpointEvidenceRecord.TryVerify` does. Before, it checked no time then: a record created in the future
+  and signatures signed after the time of evaluation counted.
+- `TrustList.parse` measures a JSON object by its canonical JSON, not by its pretty form, against
+  `MAX_TRUST_LIST_SIZE`, and a text only once. `TrustTransition.parse` also takes a text, of at most 2 MiB.
+- The vectors of WWCPPOIConformanceTests `c5a0180`: merges, effective templates, X.509 chains and
+  `commitSignature/v2`, in `poi-histories.json`, `poi-refusals.json`, `poi-verifier.json` and
+  `chargy/POIPrices/meter-certificate-chains.json`.
+
+  Achim's WP 5.1 (`d45fab6`).
 - `Commit.parse` reads the change set of a commit before it checks the identification of the commit, as
   `RoamingNetworkCommit.TryParse` does. A change set it cannot read is refused in its own words, after "Invalid change
   set: ". For example: "Invalid change set: A change set must not name the property 'note'!". Before, it was refused
   as a commit identified over another content, and with "Invalid change set of the commit '…': ". Nothing is taken or
   refused that was not before. The 5 `*-commit-as-written` vectors of `poi-histories.json` now take the words of
-  WWCP_POI3 too. Only 2 vectors keep words of the TS port: `trustAnchor-prefix` and
-  `qid-calibration-number-beyond-int64`.
+  WWCP_POI3 too.
 - `poi-histories.json` of WWCPPOIConformanceTests `985a2c7`: the 5 `*-commit-as-written` vectors have one reason, in
   the words of WWCP_POI3. `merge-refused-conflicting-branches` is checked against `batch-conflicting-branches`, which
   holds the same branches without the merge commit.
+- `poi-histories.json` of WWCPPOIConformanceTests `3ae34bc`: `merge-refused-conflicting-branches` names the conflict,
+  "merges conflicting commits: Both versions changed 'homepage' of the ChargingStationOperator 'DE*GEF' differently!".
+  The generator calculates the merges of `history-merges` itself now. Its merge commits are the same as before.
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,
