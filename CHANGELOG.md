@@ -357,6 +357,9 @@ different identities.
 - `poi-histories.json` of WWCPPOIConformanceTests `3ae34bc`: `merge-refused-conflicting-branches` names the conflict,
   "merges conflicting commits: Both versions changed 'homepage' of the ChargingStationOperator 'DE*GEF' differently!".
   The generator calculates the merges of `history-merges` itself now. Its merge commits are the same as before.
+- `poi-histories.json` of WWCPPOIConformanceTests `18aa6d6`: `merge-refused-key-removed-on-the-other-branch` and
+  `merge-refused-key-expired-on-the-other-branch`. A change set signed by a key the other branch removed, or let
+  expire, conflicts in the merge (5.3).
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,
