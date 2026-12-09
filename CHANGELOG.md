@@ -393,6 +393,13 @@ different identities.
 - For development, ESLint 10.16.0, globals 17.15.0, Playwright 1.65.2 and Vite 8.4.1, and beneath ESLint cross-spawn
   7.1.2 and minimatch 11.0.10, which close the advisories `npm audit` named for them. TypeScript stays at 6.0:
   typescript-eslint 8.74.0 still requires a version below 6.1. What the package depends on is unchanged.
+- `@vanaheimr/cose` ^0.16.1, with `@noble/post-quantum` 0.8.0 beneath it, so that `@noble/curves` and `@noble/hashes`
+  are each there once, at 2.5.0: ML-DSA signs and verifies several times faster. Ed25519 signatures are verified as
+  RFC 8032 says, no longer by the laxer rules of ZIP-215: a public key or an R not encoded canonically, and a public
+  key of small order, are refused, as Styx refuses them for WWCP_POI3. No signature of an RFC 8032 signer is affected.
+  `@vanaheimr/metrological-cbor` stays at ^0.12.0.
+- For development, typescript-eslint 8.75.0 and Vite 8.4.2. TypeScript stays at 6.0: typescript-eslint 8.75.0 still
+  requires a version below 6.1, while TypeScript 7.0.2 is out.
 
 ## 0.6.0 (2026-11-27)
 
