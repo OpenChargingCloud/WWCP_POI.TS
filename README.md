@@ -24,16 +24,15 @@ ML-DSA-44/65/87.
 
 ## Status
 
-**0.7.0 is prepared, not yet published to npm.** Its histories branch and merge deterministically, the head anchored
-by a quorum, and it verifies what sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add:
-offer proofs, the cost of a charging session, customer consent, QI-Digital bundles, status statements, trust lists,
-proofs of absence, archives, evidence records, epoch recovery, `commitSignature/v2` and X.509 chains of measurement
-keys. Every refusal of the vectors of WWCPPOIConformanceTests is worded as WWCP_POI3 words it. See
-[the changelog](CHANGELOG.md#070-prepared-not-yet-published) for the changes and migration requirements: commits,
-epochs and attestations 0.6.0 took are refused. Until then 0.6.0, published to npm on 27 November 2026, is the latest
-release. Local trust contexts, compact trust transitions and session, meter and price publication verification are
-specified in sections 13 and 14 of `SPECIFICATION.md`; a package release does not establish production witness
-services or independently verified actual measurement time.
+**0.7.0 was published to npm on 9 December 2026.** Its histories branch and merge deterministically, the head anchored
+by a quorum, and it verifies what sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add: offer
+proofs, the cost of a charging session, customer consent, QI-Digital bundles, status statements, trust lists, proofs of
+absence, archives, evidence records, epoch recovery, `commitSignature/v2` and X.509 chains of measurement keys. Every
+refusal of the vectors of WWCPPOIConformanceTests is worded as WWCP_POI3 words it. See [the changelog](CHANGELOG.md) for
+the changes and migration requirements: commits, epochs and attestations 0.6.0 took are refused. Local trust contexts,
+compact trust transitions and session, meter and price publication verification are specified in sections 13 and 14 of
+`SPECIFICATION.md`; a package release does not establish production witness services or independently verified actual
+measurement time.
 
 **Milestone 1: the examples of WWCP_POI, checked in TypeScript.** The examples A1 to A16 of
 [WWCP_POI/examples](https://github.com/OpenChargingCloud/WWCP_POI/tree/master/examples) are checked from what the C#
@@ -597,10 +596,9 @@ checkpoint it is given, yet counts every batch, as WWCP_POI3 does.
 
 ## Publishing
 
-Version 0.6.0 is available on npm; 0.7.0 is prepared. The commands below are its release procedure. For a later
-release, choose a new version and replace the version, tag and archive names below; published versions are immutable.
-Update package.json, package-lock.json and the release notes, then validate the source and inspect the package before
-approving a release:
+Version 0.7.0 is available on npm. The commands below record its release procedure. For a future release, choose a new
+version and replace the version, tag and archive names below; published versions are immutable. Update package.json,
+package-lock.json and the release notes, then validate the source and inspect the package before approving a release:
 
 ```bash
 npm ci

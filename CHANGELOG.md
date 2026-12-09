@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 (prepared; not yet published)
+## 0.7.0 (2026-12-09)
 
 What sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add, as WWCP_POI3 implements them:
 histories that branch and merge deterministically, with the head a quorum anchors; offer proofs, the cost of a charging
