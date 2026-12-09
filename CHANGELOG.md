@@ -1,11 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (prepared; not yet published)
 
 What sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add, as WWCP_POI3 implements them:
-offer proofs, the cost of a charging session, customer consent, QI-Digital bundles, status statements, trust lists,
-proofs of absence, archive redaction, evidence records and epoch recovery, each with the vectors of
-WWCPPOIConformanceTests. `README.md` describes them.
+histories that branch and merge deterministically, with the head a quorum anchors; offer proofs, the cost of a charging
+session, customer consent, QI-Digital bundles, status statements, trust lists, proofs of absence, archive redaction,
+evidence records and epoch recovery; commit signatures naming the signatures of their change set
+(`commitSignature/v2`); X.509 certificate chains of measurement keys; and the effective parking spaces and energy meters
+of templates, so that every effective member is calculated. Each comes with the vectors of WWCPPOIConformanceTests, and
+`README.md` describes them. The vectors of WWCPPOIConformanceTests `5e3b49c` hold on WWCP_POI `07549ac`, none deviating,
+and every refusal they name is worded as WWCP_POI3 words it. See [Migration](#migration) before upgrading: commits,
+epochs and attestations 0.6.0 took are refused, a history takes branches it refused, and the words of many refusals
+change.
+
+The entries marked **Breaking** below change, within this release, what it adds: trust lists, epoch recovery, evidence
+records, certificate chains of measurement keys, merges. What an upgrade from 0.6.0 meets is under Migration.
 
 - Head selection (5.3): `selectCanonicalHead` and `isCanonicalCommitOrder` rank the tips of a history by the quorum of
   RNO commit signatures, checkpoint signatures and root attestations (`tests/headSelection.test.ts`, the
@@ -400,6 +409,51 @@ different identities.
   `@vanaheimr/metrological-cbor` stays at ^0.12.0.
 - For development, typescript-eslint 8.75.0 and Vite 8.4.2. TypeScript stays at 6.0: typescript-eslint 8.75.0 still
   requires a version below 6.1, while TypeScript 7.0.2 is out.
+
+### Migration
+
+- **Histories branch.** `History.append` takes a commit on any version it holds, and a merge commit of two of them,
+  and merges the tips that do not conflict after each commit (5.3). It no longer refuses a commit that does not follow
+  the head, "The commit '…' does not follow the head '…' of this history!", nor every merge, as 0.6.0 did. `head` is
+  the first of `tips`, in quorum-anchored canonical commit order; `conflicts` gives what could not be merged. An
+  application that relied on the refusal of a competing commit checks `tips` and `conflicts` instead. New refusals: a
+  parent it does not hold, a change set committed before, and a merge commit that is not the merge of its parents.
+- **Commits are read as WWCP_POI3 reads them.** Their change set is read before their identification is checked: a
+  change set that can not be read is refused as "Invalid change set: …", no longer as "Invalid change set of the commit
+  '…': …" or as a commit identified over another content. A signature of a commit may name the signatures of its change
+  set it covers (`commitSignature/v2`, 5.4); one of a genesis or of a merge commit must not, and the root of a history
+  refuses a signature whose `changeSetSignatures` is empty.
+- **Epochs are identified as WWCP_POI3 writes them.** A genesis or final checkpoint identified over profiles as given,
+  leaving out `signatureAlgorithms`, which 0.6.0 took, is refused; `EpochProfiles` keeps the algorithms in their order,
+  and `sameEpoch` compares profiles as written. The first checkpoint of an epoch names the epoch before as
+  `{ epoch, checkpointId, eTags }`: one identified over it with its `@context`, which 0.6.0 took, is refused, and what
+  else it names is passed over, where 0.6.0 refused it.
+- **Attestations:** a `commitId` of other than 64, 96 or 128 lowercase hex digits, and a `subject` other than
+  `{ entityType, entityId, digest }`, which 0.6.0 took, are refused, as WWCP_POI3 refuses them.
+- **Measurement keys:** every refusal of `parseMeasurementPublicKey` and `verifyMeterKey` is in the words of
+  WWCP_POI3, ending with "!". `VerifiedMeterKeyBinding` carries its `meterSource`: bindings of the same meter and key
+  from different sources are different identities. `verifyHistoricalMeterEvidence` also refuses a key whose certificate
+  thumbprint is revoked.
+- **Charging sessions:** `SessionPriceVerification.customerConsent` is a `CustomerConsentStatus`, no longer the literal
+  `'not-proven'`.
+- **QI-Digital:** a number of a quantity that is a whole number beyond Int64 is refused where the document is read,
+  "The coverage factor … is beyond the whole numbers WWCP_POI holds (Int64)!". 0.6.0 read the document and refused its
+  signature with "Value was either too large or too small for an Int64.".
+- **Trust anchors:** a text with the QR code prefix of another version is refused as one, "A trust anchor of another
+  version, 'WWCP/TA-1:', is not read: …".
+- **Ed25519** signatures are verified as RFC 8032 says (`@vanaheimr/cose` 0.16), no longer by ZIP-215: a public key or
+  R not encoded canonically, and a public key of small order, are refused. No signature of an RFC 8032 signer is
+  affected.
+- **`POIClient`** waits at most `timeout` (30 s) for a document, reads at most `maxResponseSize` (16 MiB) of it and
+  refuses a `Content-Type` that is not JSON; a server failing so is passed over. When the caller's `signal` aborts, it
+  throws the reason of the abort, no longer "No server … verifies".
+- **Words:** many refusals take the words of WWCP_POI3, of ownership, price statements, ETags, checkpoints and the
+  reading of changes among them (see the entries above). Code or tests matching the messages of 0.6.0 may have to
+  follow them; no verdict changes by its words alone.
+- The API is that of 0.6.0 and more: nothing removed. What 0.6.0 exported with `export *` is named in `src/index.ts`.
+- The dependencies are `@vanaheimr/cose` ^0.16.1, where 0.6.0 had ^0.15.0, with `@noble/post-quantum` 0.8.0 and
+  `@noble/curves` and `@noble/hashes` 2.5.0 beneath it, and `@vanaheimr/metrological-cbor` ^0.12.0. The minimum runtime
+  remains Node 22.18, and the package remains ESM-only. The package is 5.5 MB unpacked, where 0.6.0 was 4.0 MB.
 
 ## 0.6.0 (2026-11-27)
 

@@ -24,11 +24,14 @@ ML-DSA-44/65/87.
 
 ## Status
 
-**0.6.0 was published to npm on 27 November 2026.** It reads who states a certificate with it, refusing another than
-the roaming network operator in the place of its conformity assessment body, and passes over a signature of a key
-statement by an identity key the statement names no longer, so that the key statements of an operator lead on where a
-holder leaves. See [the changelog](CHANGELOG.md) for the changes and migration requirements: versions 0.5.0 took are
-refused. Local trust contexts, compact trust transitions and session, meter and price publication verification are
+**0.7.0 is prepared, not yet published to npm.** Its histories branch and merge deterministically, the head anchored
+by a quorum, and it verifies what sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add:
+offer proofs, the cost of a charging session, customer consent, QI-Digital bundles, status statements, trust lists,
+proofs of absence, archives, evidence records, epoch recovery, `commitSignature/v2` and X.509 chains of measurement
+keys. Every refusal of the vectors of WWCPPOIConformanceTests is worded as WWCP_POI3 words it. See
+[the changelog](CHANGELOG.md#070-prepared-not-yet-published) for the changes and migration requirements: commits,
+epochs and attestations 0.6.0 took are refused. Until then 0.6.0, published to npm on 27 November 2026, is the latest
+release. Local trust contexts, compact trust transitions and session, meter and price publication verification are
 specified in sections 13 and 14 of `SPECIFICATION.md`; a package release does not establish production witness
 services or independently verified actual measurement time.
 
@@ -594,9 +597,10 @@ checkpoint it is given, yet counts every batch, as WWCP_POI3 does.
 
 ## Publishing
 
-Version 0.6.0 is available on npm. The commands below record its release procedure. For a future release, choose a new
-version and replace the version, tag and archive names below; published versions are immutable. Update package.json,
-package-lock.json and the release notes, then validate the source and inspect the package before approving a release:
+Version 0.6.0 is available on npm; 0.7.0 is prepared. The commands below are its release procedure. For a later
+release, choose a new version and replace the version, tag and archive names below; published versions are immutable.
+Update package.json, package-lock.json and the release notes, then validate the source and inspect the package before
+approving a release:
 
 ```bash
 npm ci
@@ -612,10 +616,10 @@ check the final archive. Commit the reviewed release files, then tag and push th
 remote:
 
 ```bash
-git tag -s v0.6.0 -m "v0.6.0"
-git push origin master v0.6.0
-git push git1 master v0.6.0
-git push git2 master v0.6.0
+git tag -s v0.7.0 -m "v0.7.0"
+git push origin master v0.7.0
+git push git1 master v0.7.0
+git push git2 master v0.7.0
 ```
 
 Publish the inspected archive only after that separate approval:
@@ -623,11 +627,11 @@ Publish the inspected archive only after that separate approval:
 ```bash
 npm login
 npm whoami
-npm publish ./open-charging-cloud-wwcp-poi-0.6.0.tgz --access public
+npm publish ./open-charging-cloud-wwcp-poi-0.7.0.tgz --access public
 ```
 
-Consumers read [Migration](CHANGELOG.md#migration) and move to `@open-charging-cloud/wwcp-poi@^0.6.0`, which a range of
-`^0.5.0` does not take, then refresh their lockfile and verify a clean install.
+Consumers read [Migration](CHANGELOG.md#migration) and move to `@open-charging-cloud/wwcp-poi@^0.7.0`, which a range of
+`^0.6.0` does not take, then refresh their lockfile and verify a clean install.
 
 
 ## License
