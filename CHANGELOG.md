@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The vectors of WWCPPOIConformanceTests `8549acd`: three calibration certificates of `poi-qidigital.json` with a number
+  no decimal holds, refused as they are read in the same words by both implementations, as WWCP_POI `07691c7` now
+  words them in C#: a mantissa above 96 bits (`1e30`), more than 28 decimal places, an exponent beyond 1000.
+
 ## 0.7.0 (2026-12-09)
 
 What sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add, as WWCP_POI3 implements them:
