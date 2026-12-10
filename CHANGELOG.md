@@ -5,6 +5,9 @@
 - The vectors of WWCPPOIConformanceTests `8549acd`: three calibration certificates of `poi-qidigital.json` with a number
   no decimal holds, refused as they are read in the same words by both implementations, as WWCP_POI `07691c7` now
   words them in C#: a mantissa above 96 bits (`1e30`), more than 28 decimal places, an exponent beyond 1000.
+- `poi-canonical-json.json` of WWCPPOIConformanceTests `26e4441`: its six invalid inputs of `decimalOutOfRange` name
+  the `reason` both readers give, three of them new (`1e30`, `1e1001`, `1e-99999999999999999999`); the tests hold this
+  library to it. A syntax error or a property given twice names none, as each reader words it otherwise.
 
 ## 0.7.0 (2026-12-09)
 

@@ -528,21 +528,48 @@
       "description": "More than 28 decimal places: a decimal can not hold it as written.",
       "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "1e-30",
-      "expectedError": "decimalOutOfRange"
+      "expectedError": "decimalOutOfRange",
+      "reason": "The number '1e-30' has more than 28 decimal places, which a decimal can not hold!"
     },
     {
       "id": "refuse-decimal-scale-2",
       "description": "More than 28 decimal places.",
       "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "1.0000000000000000000000000000000001",
-      "expectedError": "decimalOutOfRange"
+      "expectedError": "decimalOutOfRange",
+      "reason": "The number '1.0000000000000000000000000000000001' has more than 28 decimal places, which a decimal can not hold!"
     },
     {
       "id": "refuse-decimal-mantissa",
       "description": "A mantissa above 96 bits.",
       "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "7922816251426433759354395033.6",
-      "expectedError": "decimalOutOfRange"
+      "expectedError": "decimalOutOfRange",
+      "reason": "The mantissa of the number '7922816251426433759354395033.6' is above 96 bits, which a decimal can not hold!"
+    },
+    {
+      "id": "refuse-decimal-mantissa-exponent",
+      "description": "A mantissa above 96 bits, written with an exponent: 10^30.",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 1",
+      "input": "1e30",
+      "expectedError": "decimalOutOfRange",
+      "reason": "The mantissa of the number '1e30' is above 96 bits, which a decimal can not hold!"
+    },
+    {
+      "id": "refuse-decimal-exponent",
+      "description": "An exponent no decimal holds at all: its scale beyond 1000 (1e1000 would be a mantissa above 96 bits).",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 1",
+      "input": "1e1001",
+      "expectedError": "decimalOutOfRange",
+      "reason": "The number '1e1001' can not be held as a decimal!"
+    },
+    {
+      "id": "refuse-decimal-exponent-huge",
+      "description": "An exponent beyond what a number of 64 bits holds, to be refused without calculating its power.",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 1",
+      "input": "1e-99999999999999999999",
+      "expectedError": "decimalOutOfRange",
+      "reason": "The number '1e-99999999999999999999' can not be held as a decimal!"
     },
     {
       "id": "refuse-duplicate-property",
