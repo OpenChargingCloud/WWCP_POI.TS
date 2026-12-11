@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `parseJSON` reads an unpaired surrogate, escaped or not, as U+FFFD, as Json.NET does in WWCP_POI3; a surrogate pair
+  stays the character it encodes. A property is therefore ordered and compared by the character canonical JSON writes
+  for it, and deterministic CBOR carries it in UTF-8. Three known deviations of this library are gone (D26 to D28 of
+  WWCPPOIConformanceTests, below), and its vectors of `14c6a99` no longer mark them:
+  - A name that is an unpaired surrogate is ordered as U+FFFD: `{"\uE000":1,"\uD800":2}` is written with U+E000 first.
+  - Two names that are both U+FFFD as read are one property named twice and refused, "Invalid JSON at position N: the
+    property '…' is named twice!", where 0.7.0 took both and wrote two equal keys.
+  - `deterministicCbor` encodes such a string, its unpaired surrogate as `EF BF BD`, where 0.7.0 refused it.
 - The vectors of WWCPPOIConformanceTests `8549acd`: three calibration certificates of `poi-qidigital.json` with a number
   no decimal holds, refused as they are read in the same words by both implementations, as WWCP_POI `07691c7` now
   words them in C#: a mantissa above 96 bits (`1e30`), more than 28 decimal places, an exponent beyond 1000.
@@ -17,12 +25,12 @@
   it refuses the input, so that a fix turns the test red. Nothing in the library changes with them.
   - D25, of WWCP_POI3: a number with a large exponent this library writes as the vector has it (`0e30`, `0.0e+31`,
     `-0E+40` as `0`; `0.007304095356640839556702203836e31` as `73040953566408395567022038360`), WWCP_POI3 refuses it.
-  - D26, of this library: `{"":1,"\uD800":2}` should be written with the unpaired surrogate as U+FFFD, after `""`
-    (`styx-lone-surrogate-key-order`); this library sorts the key by the surrogate as read and writes it first.
-  - D27, of this library: `{"\uD800":1,"�":2}` and `{"\uD800":1,"\uDC00":2}` name one property twice once an
-    unpaired surrogate is read as U+FFFD, and WWCP_POI3 refuses them; this library takes them and writes two equal keys.
+  - D26, of this library: `{"\uE000":1,"\uD800":2}` should be written with the unpaired surrogate as U+FFFD, after
+    U+E000 (`styx-lone-surrogate-key-order`); this library sorted the key by the surrogate as read and wrote it first.
+  - D27, of this library: `{"\uD800":1,"\uFFFD":2}` and `{"\uD800":1,"\uDC00":2}` name one property twice once an
+    unpaired surrogate is read as U+FFFD, and WWCP_POI3 refuses them; this library took them and wrote two equal keys.
   - D28, of this library: `"\uD800x"` should be written with U+FFFD for the unpaired surrogate, in CBOR `64efbfbd78`
-    (`styx-lone-surrogate-cbor`); `deterministicCbor` refuses it.
+    (`styx-lone-surrogate-cbor`); `deterministicCbor` refused it.
 - `poi-histories.json` of WWCPPOIConformanceTests `b5d6344`: `head-selection-v2-held-base-sufficing-coverage-quorum`.
   The change set of commit 1 carries a fourth signature, by a key of Beta for tariffs that may not sign adding a party.
   The RNO signatures under `commitSignature/v2` name only the three that suffice, on a base the history holds, so they

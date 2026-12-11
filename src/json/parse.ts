@@ -63,6 +63,41 @@ export function parseJSONBytes(bytes: Uint8Array): JSONValue {
 }
 
 
+/**
+ * The string with every unpaired surrogate replaced by U+FFFD, as Json.NET reads it in WWCP_POI3: so that a property is
+ * ordered and compared by the character canonical JSON writes for it (Styx section 2.3), and deterministic CBOR can
+ * carry it in UTF-8. A surrogate pair, escaped or not, stays the character it encodes.
+ */
+function wellFormed(text: string): string {
+
+    let result = '';
+    let start  = 0;
+
+    for (let index = 0; index < text.length; index++) {
+
+        const codeUnit = text.charCodeAt(index);
+
+        if (codeUnit < 0xD800 || codeUnit > 0xDFFF)
+            continue;
+
+        if (codeUnit <= 0xDBFF) {
+            const next = text.charCodeAt(index + 1);
+            if (next >= 0xDC00 && next <= 0xDFFF) {
+                index++;
+                continue;
+            }
+        }
+
+        result += text.slice(start, index) + '\uFFFD';
+        start   = index + 1;
+
+    }
+
+    return result + text.slice(start);
+
+}
+
+
 class Parser {
 
     private position = 0;
@@ -211,8 +246,9 @@ class Parser {
 
         this.position++;
 
-        let result  = '';
-        let start   = this.position;
+        let result      = '';
+        let start       = this.position;
+        let surrogates  = false;
 
         for (;;) {
 
@@ -224,13 +260,15 @@ class Parser {
             if (c === 0x22) {
                 result += this.text.slice(start, this.position);
                 this.position++;
-                return result;
+                return surrogates ? wellFormed(result) : result;
             }
 
             if (c < 0x20)
                 this.fail('a control character within a string');
 
             if (c !== 0x5C) {
+                if (c >= 0xD800 && c <= 0xDFFF)
+                    surrogates = true;
                 this.position++;
                 continue;
             }
@@ -253,7 +291,10 @@ class Parser {
                     const hex = this.text.slice(this.position + 1, this.position + 5);
                     if (!/^[0-9a-fA-F]{4}$/.test(hex))
                         this.fail('an invalid \\u escape');
-                    result += String.fromCharCode(Number.parseInt(hex, 16));
+                    const codeUnit = Number.parseInt(hex, 16);
+                    if (codeUnit >= 0xD800 && codeUnit <= 0xDFFF)
+                        surrogates = true;
+                    result += String.fromCharCode(codeUnit);
                     this.position += 4;
                     break;
                 }

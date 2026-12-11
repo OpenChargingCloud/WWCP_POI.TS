@@ -73,6 +73,27 @@ describe('canonical JSON and deterministic CBOR of Styx', () => {
         expect(parseJSON('{"__proto__":1}')).toEqual(JSON.parse('{"__proto__":1}'));
     });
 
+    it('reads an unpaired surrogate as U+FFFD, as Json.NET does, and keeps a pair', () => {
+
+        // Escaped or not, alone, at the end, or a low one first: U+FFFD.
+        expect(parseJSON('"\\uD800x"')).toBe('\uFFFDx');
+        expect(parseJSON('"x\\uDC00"')).toBe('x\uFFFD');
+        expect(parseJSON('"\\uDC00\\uD800"')).toBe('\uFFFD\uFFFD');
+        expect(parseJSON('"\uD800x"')).toBe('\uFFFDx');
+
+        // A pair, escaped, not, or half and half, is the character it encodes.
+        expect(parseJSON('"\\uD83D\\uDE00"')).toBe('\u{1F600}');
+        expect(parseJSON('"\u{1F600}"')).toBe('\u{1F600}');
+        expect(parseJSON('"\\uD83D\uDE00"')).toBe('\u{1F600}');
+
+        // Ordered and compared as U+FFFD, and so carried by deterministic CBOR (D26 to D28 of WWCPPOIConformanceTests).
+        expect(canonicalJSON(parseJSON('{"\\uE000":1,"\\uD800":2}'))).toBe('{"\\uE000":1,"\uFFFD":2}');
+        expect(() => parseJSON('{"\\uD800":1,"\\uFFFD":2}')).toThrow('Invalid JSON at position 20: the property \'\uFFFD\' is named twice!');
+        expect(() => parseJSON('{"\\uD800":1,"\\uDC00":2}')).toThrow('Invalid JSON at position 20: the property \'\uFFFD\' is named twice!');
+        expect(toHex(deterministicCbor(parseJSON('"\\uD800x"')))).toBe('64efbfbd78');
+
+    });
+
 });
 
 

@@ -528,11 +528,7 @@
       "input": "{\"\\uE000\":1,\"\\uD800\":2}",
       "expected": {
         "canonical": "{\"\\uE000\":1,\"�\":2}"
-      },
-      "knownDeviations": [
-        "wwcp-poi.ts"
-      ],
-      "deviation": "docs/implementation-deviations.md#d26-surrogate-key-order"
+      }
     },
     {
       "id": "styx-lone-surrogate-cbor",
@@ -542,11 +538,7 @@
       "expected": {
         "canonical": "\"�x\"",
         "cborHex": "64efbfbd78"
-      },
-      "knownDeviations": [
-        "wwcp-poi.ts"
-      ],
-      "deviation": "docs/implementation-deviations.md#d28-surrogate-cbor"
+      }
     },
     {
       "id": "decimal-zero-exponent",
@@ -813,12 +805,9 @@
       "input": "{\"\\uD800\":1,\"\\uFFFD\":2}",
       "expectedError": "duplicateProperty",
       "reasons": {
-        "wwcp-poi3": "Property with the name '�' already exists in the current JSON object."
-      },
-      "knownDeviations": [
-        "wwcp-poi.ts"
-      ],
-      "deviation": "docs/implementation-deviations.md#d27-surrogate-duplicate"
+        "wwcp-poi3": "Property with the name '�' already exists in the current JSON object.",
+        "wwcp-poi.ts": "Invalid JSON at position 20: the property '�' is named twice!"
+      }
     },
     {
       "id": "refuse-duplicate-lone-surrogates",
@@ -827,12 +816,9 @@
       "input": "{\"\\uD800\":1,\"\\uDC00\":2}",
       "expectedError": "duplicateProperty",
       "reasons": {
-        "wwcp-poi3": "Property with the name '�' already exists in the current JSON object."
-      },
-      "knownDeviations": [
-        "wwcp-poi.ts"
-      ],
-      "deviation": "docs/implementation-deviations.md#d27-surrogate-duplicate"
+        "wwcp-poi3": "Property with the name '�' already exists in the current JSON object.",
+        "wwcp-poi.ts": "Invalid JSON at position 20: the property '�' is named twice!"
+      }
     }
   ]
 }
