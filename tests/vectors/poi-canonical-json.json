@@ -592,119 +592,136 @@
       "description": "RFC 8259: no trailing comma in an array.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[1,]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 3: unexpected ']'!"
     },
     {
       "id": "refuse-trailing-comma-object",
       "description": "RFC 8259: no trailing comma in an object.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "{\"a\":1,}",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 7: expected a property name!"
     },
     {
       "id": "refuse-comment",
       "description": "RFC 8259: JSON has no comments.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "{\"a\":1/* a comment */}",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 6: expected ',' or '}'!"
     },
     {
       "id": "refuse-single-quotes",
       "description": "RFC 8259: strings are written in double quotes.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "{'a':1}",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 1: expected a property name!"
     },
     {
       "id": "refuse-unquoted-name",
       "description": "RFC 8259: names are strings.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "{a:1}",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 1: expected a property name!"
     },
     {
       "id": "refuse-nan",
       "description": "RFC 8259: NaN is no number.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[NaN]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 1: unexpected 'N'!"
     },
     {
       "id": "refuse-infinity",
       "description": "RFC 8259: Infinity is no number.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[Infinity]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 1: unexpected 'I'!"
     },
     {
       "id": "refuse-leading-zero",
       "description": "RFC 8259: no leading zeros.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[01]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 2: expected ',' or ']'!"
     },
     {
       "id": "refuse-leading-plus",
       "description": "RFC 8259: no leading plus.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[+1]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 1: unexpected '+'!"
     },
     {
       "id": "refuse-bare-fraction",
       "description": "RFC 8259: a fraction needs an integer part.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[.5]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 1: unexpected '.'!"
     },
     {
       "id": "refuse-trailing-dot",
       "description": "RFC 8259: a fraction needs digits.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[1.]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 2: expected ',' or ']'!"
     },
     {
       "id": "refuse-hex-number",
       "description": "RFC 8259: no hexadecimal numbers.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[0x10]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 2: expected ',' or ']'!"
     },
     {
       "id": "refuse-invalid-escape",
       "description": "RFC 8259: \\x is no escape.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[\"\\x41\"]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 3: an invalid escape!"
     },
     {
       "id": "refuse-raw-control-character",
       "description": "RFC 8259: a control character in a string must be escaped.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "[\"a\tb\"]",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 3: a control character within a string!"
     },
     {
       "id": "refuse-second-value",
       "description": "Two JSON texts are not one: what follows the first value must not be dropped silently.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "{\"a\":1} {\"b\":2}",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 8: more than one JSON value!"
     },
     {
       "id": "refuse-unclosed",
       "description": "Not closed.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "{\"a\":[1,2}",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 9: expected ',' or ']'!"
     },
     {
       "id": "refuse-empty",
       "description": "No JSON text at all.",
       "source": "RFC 8259; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "",
-      "expectedError": "syntax"
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 0: unexpected end!"
     }
   ]
 }

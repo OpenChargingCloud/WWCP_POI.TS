@@ -78,8 +78,6 @@ describe('Golden vectors: canonical JSON, deterministic CBOR and encodings', () 
         it(`${vector.id} (${vector.expectedError}): ${vector.description}`, () => {
             if (deviates(vector))
                 expect(() => parseJSON(vector.input)).not.toThrow();
-            else if (vector.reason === undefined)
-                expect(() => parseJSON(vector.input)).toThrow();
             else
                 expect(() => parseJSON(vector.input)).toThrow(vector.reason);
         });

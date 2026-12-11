@@ -7,9 +7,11 @@
   words them in C#: a mantissa above 96 bits (`1e30`), more than 28 decimal places, an exponent beyond 1000.
 - `poi-canonical-json.json` of WWCPPOIConformanceTests `26e4441`: its six invalid inputs of `decimalOutOfRange` name
   the `reason` both readers give, three of them new (`1e30`, `1e1001`, `1e-99999999999999999999`); the tests hold this
-  library to it. A syntax error names none, as each reader words it otherwise. Since `2de4e6a`, a property named
-  twice names its reason too, as WWCP_POI `ef64372` words it: "Invalid JSON at position N: the property '…' is named
-  twice!" (`refuse-duplicate-property`, `refuse-duplicate-nested`).
+  library to it. Since `2de4e6a`, a property named twice names its reason too, as WWCP_POI `ef64372` words it:
+  "Invalid JSON at position N: the property '…' is named twice!" (`refuse-duplicate-property`,
+  `refuse-duplicate-nested`). Since `bd3b587`, the 17 syntax errors name theirs as well, the words of `parseJSON` that
+  WWCP_POI `731f02d` now gives too ("Invalid JSON at position N: …"), so all 25 invalid inputs name a reason and the
+  tests compare it for each.
 - `poi-histories.json` of WWCPPOIConformanceTests `b5d6344`: `head-selection-v2-held-base-sufficing-coverage-quorum`.
   The change set of commit 1 carries a fourth signature, by a key of Beta for tariffs that may not sign adding a party.
   The RNO signatures under `commitSignature/v2` name only the three that suffice, on a base the history holds, so they
