@@ -10,6 +10,13 @@
   - Two names that are both U+FFFD as read are one property named twice and refused, "Invalid JSON at position N: the
     property '…' is named twice!", where 0.7.0 took both and wrote two equal keys.
   - `deterministicCbor` encodes such a string, its unpaired surrogate as `EF BF BD`, where 0.7.0 refused it.
+- `canonicalJSON` orders the properties of an object built in code by their names as it writes them, an unpaired
+  surrogate as U+FFFD, as Styx `327a9278` orders them: `{"\uD800":1,"\uFF61":2}` is written with U+FF61 first, where
+  the name was sorted by the surrogate and written as U+FFFD before U+FF61. Two names written alike, e.g. `"\uD800"`
+  and `"\uDC00"`, are refused in the words of Styx, "The property '…' is named twice and can not be represented as
+  canonical RFC 8259 JSON.", where both were written as two equal keys. `parseJSON` never yields such names; Styx's
+  `CanonicalJSON` writes an unpaired surrogate as the character U+FFFD as well since `327a9278`, no longer as the
+  escape `\uFFFD`.
 - The vectors of WWCPPOIConformanceTests `8549acd`: three calibration certificates of `poi-qidigital.json` with a number
   no decimal holds, refused as they are read in the same words by both implementations, as WWCP_POI `07691c7` now
   words them in C#: a mantissa above 96 bits (`1e30`), more than 28 decimal places, an exponent beyond 1000.

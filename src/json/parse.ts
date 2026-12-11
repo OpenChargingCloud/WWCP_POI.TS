@@ -68,7 +68,7 @@ export function parseJSONBytes(bytes: Uint8Array): JSONValue {
  * ordered and compared by the character canonical JSON writes for it (Styx section 2.3), and deterministic CBOR can
  * carry it in UTF-8. A surrogate pair, escaped or not, stays the character it encodes.
  */
-function wellFormed(text: string): string {
+export function wellFormed(text: string): string {
 
     let result = '';
     let start  = 0;

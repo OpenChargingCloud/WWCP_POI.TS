@@ -94,6 +94,20 @@ describe('canonical JSON and deterministic CBOR of Styx', () => {
 
     });
 
+    it('writes an object built in code ordered by its names as written, an unpaired surrogate as U+FFFD, as Styx', () => {
+
+        // U+FFFD sorts after U+FF61, where D800 would sort before it (Styx 327a9278).
+        expect(canonicalJSON({ '\uD800': 1, '｡': 2 })).toBe('{"｡":2,"�":1}');
+        expect(canonicalJSON({ '｡': 2, 'a\uDC00': 1 })).toBe('{"a�":1,"｡":2}');
+        expect(canonicalJSON({ '\u{1F600}': 1, '｡': 2 })).toBe('{"\\uD83D\\uDE00":1,"｡":2}');
+
+        // Two names written alike are refused, as parseJSON() refuses them.
+        expect(() => canonicalJSON({ '\uD800': 1, '\uDC00': 2 })).toThrow('The property \'�\' is named twice and can not be represented as canonical RFC 8259 JSON.');
+        expect(() => canonicalJSON({ '\uD800': 1, '�': 2 })).toThrow('The property \'�\' is named twice and can not be represented as canonical RFC 8259 JSON.');
+        expect(() => canonicalJSON([ { x: { '\uDBFF': 1, '\uDFFF': 2 } } ])).toThrow('named twice');
+
+    });
+
 });
 
 

@@ -16,6 +16,7 @@
  */
 
 import { Decimal }                         from './decimal.ts';
+import { wellFormed }                      from './parse.ts';
 import { isObject, type JSONValue }        from './value.ts';
 import { POIError }                        from '../errors.ts';
 
@@ -131,6 +132,27 @@ export const ordinal = (left: string, right: string): number =>
 
 
 /**
+ * The properties of an object in the ordinal order of their names as canonical JSON writes them: an unpaired surrogate
+ * as U+FFFD (Styx sections 2.1 and 2.3), as Styx orders them. Two names written alike, e.g. "\uD800" and "\uDC00", are
+ * refused, as an object must not have two properties of the same name (Styx section 1). Only an object built in code
+ * can have them: parseJSON() reads an unpaired surrogate as U+FFFD already.
+ */
+function propertiesInOrder(value: Record<string, JSONValue>): [ string, JSONValue ][] {
+
+    const properties = Object.entries(value).map(([ property, item ]): [ string, JSONValue ] => [ wellFormed(property), item ]).
+                                             sort(([ left ], [ right ]) => ordinal(left, right));
+
+    properties.forEach(([ name ], index) => {
+        if (index > 0 && name === properties[index - 1]?.[0])
+            throw new POIError(`The property '${name}' is named twice and can not be represented as canonical RFC 8259 JSON.`);
+    });
+
+    return properties;
+
+}
+
+
+/**
  * The canonical JSON of Styx (Styx section 2): properties in the ordinal order of their names as UTF-16 code units,
  * arrays in their order, no whitespace, decimals keeping their scale, Styx's string escaping.
  */
@@ -155,7 +177,7 @@ export function canonicalJSON(value: JSONValue): string {
         return '[' + value.map(canonicalJSON).join(',') + ']';
 
     if (isObject(value))
-        return '{' + Object.entries(value).sort(([left], [right]) => ordinal(left, right)).map(([property, item]) => canonicalString(property) + ':' + canonicalJSON(item)).join(',') + '}';
+        return '{' + propertiesInOrder(value).map(([property, item]) => canonicalString(property) + ':' + canonicalJSON(item)).join(',') + '}';
 
     throw new POIError(`A ${typeof value} can not be written as canonical JSON!`);
 
