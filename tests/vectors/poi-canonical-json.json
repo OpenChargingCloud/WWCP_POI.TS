@@ -548,11 +548,7 @@
       "expected": {
         "canonical": "0",
         "cborHex": "00"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d25-decimal-exponent"
+      }
     },
     {
       "id": "decimal-zero-fraction-exponent",
@@ -562,11 +558,7 @@
       "expected": {
         "canonical": "0",
         "cborHex": "00"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d25-decimal-exponent"
+      }
     },
     {
       "id": "decimal-negative-zero-exponent",
@@ -576,11 +568,7 @@
       "expected": {
         "canonical": "0",
         "cborHex": "00"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d25-decimal-exponent"
+      }
     },
     {
       "id": "decimal-exponent-whole",
@@ -590,11 +578,7 @@
       "expected": {
         "canonical": "73040953566408395567022038360",
         "cborHex": "c24cec020f8adb0b56e7e4e95d58"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d25-decimal-exponent"
+      }
     }
   ],
   "invalidInputs": [
@@ -804,10 +788,7 @@
       "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, sections 1 and 2.3",
       "input": "{\"\\uD800\":1,\"\\uFFFD\":2}",
       "expectedError": "duplicateProperty",
-      "reasons": {
-        "wwcp-poi3": "Property with the name '�' already exists in the current JSON object.",
-        "wwcp-poi.ts": "Invalid JSON at position 20: the property '�' is named twice!"
-      }
+      "reason": "Invalid JSON at position 20: the property '�' is named twice!"
     },
     {
       "id": "refuse-duplicate-lone-surrogates",
@@ -815,10 +796,7 @@
       "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, sections 1 and 2.3",
       "input": "{\"\\uD800\":1,\"\\uDC00\":2}",
       "expectedError": "duplicateProperty",
-      "reasons": {
-        "wwcp-poi3": "Property with the name '�' already exists in the current JSON object.",
-        "wwcp-poi.ts": "Invalid JSON at position 20: the property '�' is named twice!"
-      }
+      "reason": "Invalid JSON at position 20: the property '�' is named twice!"
     }
   ]
 }

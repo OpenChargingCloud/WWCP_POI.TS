@@ -24,7 +24,11 @@
   tests now pin a deviation among the canonical vectors too: what this library gives must differ from the vector, or
   it refuses the input, so that a fix turns the test red. Nothing in the library changes with them.
   - D25, of WWCP_POI3: a number with a large exponent this library writes as the vector has it (`0e30`, `0.0e+31`,
-    `-0E+40` as `0`; `0.007304095356640839556702203836e31` as `73040953566408395567022038360`), WWCP_POI3 refuses it.
+    `-0E+40` as `0`; `0.007304095356640839556702203836e31` as `73040953566408395567022038360`), WWCP_POI3 refused it.
+    WWCP_POI `88cc78a` writes them alike, and the vectors of `5e73291` no longer mark D25: no vector of
+    WWCPPOIConformanceTests marks a deviation any more. With it, the two refusals of D27 name one `reason` for both,
+    the words of this library, "Invalid JSON at position 20: the property '…' is named twice!", and all 27 invalid
+    inputs of `poi-canonical-json.json` name one reason.
   - D26, of this library: `{"\uE000":1,"\uD800":2}` should be written with the unpaired surrogate as U+FFFD, after
     U+E000 (`styx-lone-surrogate-key-order`); this library sorted the key by the surrogate as read and wrote it first.
   - D27, of this library: `{"\uD800":1,"\uFFFD":2}` and `{"\uD800":1,"\uDC00":2}` name one property twice once an
