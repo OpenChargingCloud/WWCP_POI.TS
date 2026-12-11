@@ -10,6 +10,10 @@
   library to it. A syntax error names none, as each reader words it otherwise. Since `2de4e6a`, a property named
   twice names its reason too, as WWCP_POI `ef64372` words it: "Invalid JSON at position N: the property '…' is named
   twice!" (`refuse-duplicate-property`, `refuse-duplicate-nested`).
+- `poi-histories.json` of WWCPPOIConformanceTests `b5d6344`: `head-selection-v2-held-base-sufficing-coverage-quorum`.
+  The change set of commit 1 carries a fourth signature, by a key of Beta for tariffs that may not sign adding a party.
+  The RNO signatures under `commitSignature/v2` name only the three that suffice, on a base the history holds, so they
+  count, and branch B is anchored at revision 1. `selectCanonicalHead` already chose so.
 - For development, Playwright 1.66.0 and @types/node 26.6.12. TypeScript stays at 6.0: typescript-eslint 8.75.0 still
   requires a version below 6.1.
 
