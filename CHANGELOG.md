@@ -8,6 +8,8 @@
 - `poi-canonical-json.json` of WWCPPOIConformanceTests `26e4441`: its six invalid inputs of `decimalOutOfRange` name
   the `reason` both readers give, three of them new (`1e30`, `1e1001`, `1e-99999999999999999999`); the tests hold this
   library to it. A syntax error or a property given twice names none, as each reader words it otherwise.
+- For development, Playwright 1.66.0 and @types/node 26.6.12. TypeScript stays at 6.0: typescript-eslint 8.75.0 still
+  requires a version below 6.1.
 
 ## 0.7.0 (2026-12-09)
 
