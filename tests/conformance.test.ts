@@ -68,6 +68,27 @@ describe('Golden vectors: canonical JSON, deterministic CBOR and encodings', () 
 
     for (const vector of canonical.vectors.filter(applies))
         it(`${vector.id}: ${vector.description}`, () => {
+
+            // A known deviation pinned: what this library gives differs from the vector, or it refuses the input. Once it
+            // holds, the marker goes in WWCPPOIConformanceTests.
+            if (deviates(vector)) {
+
+                let holds: boolean;
+
+                try {
+                    const value = parseJSON(vector.input);
+                    holds = canonicalJSON(value) === vector.expected.canonical &&
+                            (vector.expected.cborHex === undefined || toHex(deterministicCbor(value)) === vector.expected.cborHex);
+                }
+                catch {
+                    holds = false;
+                }
+
+                expect(holds).toBe(false);
+                return;
+
+            }
+
             const value = parseJSON(vector.input);
             expect(canonicalJSON(value)).toBe(vector.expected.canonical);
             if (vector.expected.cborHex !== undefined)

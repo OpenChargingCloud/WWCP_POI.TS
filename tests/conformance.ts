@@ -82,7 +82,8 @@ export interface PublicKeyOf { readonly coseKey: string, readonly keyId: string 
 
 export const canonical = load('poi-canonical-json.json') as {
     readonly vectors:        ReadonlyArray<Vector & { input: string, expected: { canonical: string, cborHex?: string } }>;
-    /** Every refusal names the `reason` both implementations give, a syntax error included. */
+    /** Every refusal names the `reason` both implementations give, a syntax error included; only one this library is
+     *  known to take (knownDeviations) names none for it. */
     readonly invalidInputs:  ReadonlyArray<Vector & { input: string, expectedError: string, reason: string }>;
 };
 

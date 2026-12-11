@@ -12,6 +12,17 @@
   `refuse-duplicate-nested`). Since `bd3b587`, the 17 syntax errors name theirs as well, the words of `parseJSON` that
   WWCP_POI `731f02d` now gives too ("Invalid JSON at position N: …"), so all 25 invalid inputs name a reason and the
   tests compare it for each.
+- `poi-canonical-json.json` of WWCPPOIConformanceTests `9a514b3`: eight vectors of D25 to D28, known deviations. The
+  tests now pin a deviation among the canonical vectors too: what this library gives must differ from the vector, or
+  it refuses the input, so that a fix turns the test red. Nothing in the library changes with them.
+  - D25, of WWCP_POI3: a number with a large exponent this library writes as the vector has it (`0e30`, `0.0e+31`,
+    `-0E+40` as `0`; `0.007304095356640839556702203836e31` as `73040953566408395567022038360`), WWCP_POI3 refuses it.
+  - D26, of this library: `{"":1,"\uD800":2}` should be written with the unpaired surrogate as U+FFFD, after `""`
+    (`styx-lone-surrogate-key-order`); this library sorts the key by the surrogate as read and writes it first.
+  - D27, of this library: `{"\uD800":1,"�":2}` and `{"\uD800":1,"\uDC00":2}` name one property twice once an
+    unpaired surrogate is read as U+FFFD, and WWCP_POI3 refuses them; this library takes them and writes two equal keys.
+  - D28, of this library: `"\uD800x"` should be written with U+FFFD for the unpaired surrogate, in CBOR `64efbfbd78`
+    (`styx-lone-surrogate-cbor`); `deterministicCbor` refuses it.
 - `poi-histories.json` of WWCPPOIConformanceTests `b5d6344`: `head-selection-v2-held-base-sufficing-coverage-quorum`.
   The change set of commit 1 carries a fourth signature, by a key of Beta for tariffs that may not sign adding a party.
   The RNO signatures under `commitSignature/v2` name only the three that suffice, on a base the history holds, so they

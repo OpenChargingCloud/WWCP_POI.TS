@@ -520,6 +520,89 @@
       "expected": {
         "canonical": "\"�x\""
       }
+    },
+    {
+      "id": "styx-lone-surrogate-key-order",
+      "description": "A name that is an unpaired surrogate is ordered as U+FFFD, the name written: after U+E000, not before it.",
+      "source": "libs/Styx/Styx/Illias/JSON/README.md, sections 2.3 and 4",
+      "input": "{\"\\uE000\":1,\"\\uD800\":2}",
+      "expected": {
+        "canonical": "{\"\\uE000\":1,\"�\":2}"
+      },
+      "knownDeviations": [
+        "wwcp-poi.ts"
+      ],
+      "deviation": "docs/implementation-deviations.md#d26-surrogate-key-order"
+    },
+    {
+      "id": "styx-lone-surrogate-cbor",
+      "description": "An unpaired surrogate is U+FFFD in deterministic CBOR as in canonical JSON: the text string EF BF BD 78.",
+      "source": "libs/Styx/Styx/Illias/JSON/README.md, section 2.3",
+      "input": "\"\\uD800x\"",
+      "expected": {
+        "canonical": "\"�x\"",
+        "cborHex": "64efbfbd78"
+      },
+      "knownDeviations": [
+        "wwcp-poi.ts"
+      ],
+      "deviation": "docs/implementation-deviations.md#d28-surrogate-cbor"
+    },
+    {
+      "id": "decimal-zero-exponent",
+      "description": "Zero with an exponent of 30: zero.",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 4",
+      "input": "0e30",
+      "expected": {
+        "canonical": "0",
+        "cborHex": "00"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d25-decimal-exponent"
+    },
+    {
+      "id": "decimal-zero-fraction-exponent",
+      "description": "Zero of one decimal place with an exponent of 31: zero, its scale -30 written out.",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 4",
+      "input": "0.0e+31",
+      "expected": {
+        "canonical": "0",
+        "cborHex": "00"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d25-decimal-exponent"
+    },
+    {
+      "id": "decimal-negative-zero-exponent",
+      "description": "A negative zero with an exponent of 40: zero, without its sign.",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 4",
+      "input": "-0E+40",
+      "expected": {
+        "canonical": "0",
+        "cborHex": "00"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d25-decimal-exponent"
+    },
+    {
+      "id": "decimal-exponent-whole",
+      "description": "A fraction of 30 decimal places with an exponent of 31: a whole number of 29 digits, below 2^96.",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 4",
+      "input": "0.007304095356640839556702203836e31",
+      "expected": {
+        "canonical": "73040953566408395567022038360",
+        "cborHex": "c24cec020f8adb0b56e7e4e95d58"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d25-decimal-exponent"
     }
   ],
   "invalidInputs": [
@@ -722,6 +805,34 @@
       "input": "",
       "expectedError": "syntax",
       "reason": "Invalid JSON at position 0: unexpected end!"
+    },
+    {
+      "id": "refuse-duplicate-lone-surrogate",
+      "description": "An unpaired surrogate and U+FFFD as names: both U+FFFD as read, so one property named twice.",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, sections 1 and 2.3",
+      "input": "{\"\\uD800\":1,\"\\uFFFD\":2}",
+      "expectedError": "duplicateProperty",
+      "reasons": {
+        "wwcp-poi3": "Property with the name '�' already exists in the current JSON object."
+      },
+      "knownDeviations": [
+        "wwcp-poi.ts"
+      ],
+      "deviation": "docs/implementation-deviations.md#d27-surrogate-duplicate"
+    },
+    {
+      "id": "refuse-duplicate-lone-surrogates",
+      "description": "Two unpaired surrogates as names, a high and a low one apart: both U+FFFD as read.",
+      "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, sections 1 and 2.3",
+      "input": "{\"\\uD800\":1,\"\\uDC00\":2}",
+      "expectedError": "duplicateProperty",
+      "reasons": {
+        "wwcp-poi3": "Property with the name '�' already exists in the current JSON object."
+      },
+      "knownDeviations": [
+        "wwcp-poi.ts"
+      ],
+      "deviation": "docs/implementation-deviations.md#d27-surrogate-duplicate"
     }
   ]
 }
