@@ -7,7 +7,9 @@
   words them in C#: a mantissa above 96 bits (`1e30`), more than 28 decimal places, an exponent beyond 1000.
 - `poi-canonical-json.json` of WWCPPOIConformanceTests `26e4441`: its six invalid inputs of `decimalOutOfRange` name
   the `reason` both readers give, three of them new (`1e30`, `1e1001`, `1e-99999999999999999999`); the tests hold this
-  library to it. A syntax error or a property given twice names none, as each reader words it otherwise.
+  library to it. A syntax error names none, as each reader words it otherwise. Since `2de4e6a`, a property named
+  twice names its reason too, as WWCP_POI `ef64372` words it: "Invalid JSON at position N: the property '…' is named
+  twice!" (`refuse-duplicate-property`, `refuse-duplicate-nested`).
 - For development, Playwright 1.66.0 and @types/node 26.6.12. TypeScript stays at 6.0: typescript-eslint 8.75.0 still
   requires a version below 6.1.
 

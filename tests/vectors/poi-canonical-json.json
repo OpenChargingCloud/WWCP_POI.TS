@@ -576,14 +576,16 @@
       "description": "An object names a property twice.",
       "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "{\"a\":1,\"a\":2}",
-      "expectedError": "duplicateProperty"
+      "expectedError": "duplicateProperty",
+      "reason": "Invalid JSON at position 10: the property 'a' is named twice!"
     },
     {
       "id": "refuse-duplicate-nested",
       "description": "A nested object names a property twice, the same value both times.",
       "source": "libs/WWCP_POI/SPECIFICATION.md, section 1; libs/Styx/Styx/Illias/JSON/README.md, section 1",
       "input": "{\"x\":{\"b\":true,\"b\":true}}",
-      "expectedError": "duplicateProperty"
+      "expectedError": "duplicateProperty",
+      "reason": "Invalid JSON at position 18: the property 'b' is named twice!"
     },
     {
       "id": "refuse-trailing-comma-array",
