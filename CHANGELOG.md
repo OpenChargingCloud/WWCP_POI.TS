@@ -40,7 +40,8 @@
   The RNO signatures under `commitSignature/v2` name only the three that suffice, on a base the history holds, so they
   count, and branch B is anchored at revision 1. `selectCanonicalHead` already chose so.
 - For development, Playwright 1.66.0 and @types/node 26.6.12. TypeScript stays at 6.0: typescript-eslint 8.75.0 still
-  requires a version below 6.1.
+  requires a version below 6.1. Later, the lock file takes 14 patch and minor releases of indirect dependencies, among
+  them rollup 4.70.2, minimatch 11.0.12, brace-expansion 5.1.4, ws 8.23.2 and acorn 8.19.2.
 
 ## 0.7.0 (2026-12-09)
 
