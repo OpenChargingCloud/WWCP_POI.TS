@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { limitedList } from '../verificationBudget.ts';
 import { checkContext, onlyProperties, requireArray, requireObject, requireString, requireTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { canonicalJSON, canonicalJSONBytes } from '../json/canonical.ts';
 import { asText, get, isArray, isObject, set, without, type JSONObject, type JSONValue } from '../json/value.ts';
@@ -613,7 +614,7 @@ export class ChangeSet {
 
         const signatures = get(json, 'signatures') === undefined
                                ? []
-                               : requireArray(get(json, 'signatures'), `The signatures of the change set '${id}'`).map(item => {
+                               : limitedList('maxSignatures', requireArray(get(json, 'signatures'), `The signatures of the change set '${id}'`)).map(item => {
                                      const signature = requireObject(item, 'A signature of a change set');
                                      onlyProperties(signature, [ 'algorithm', 'keyId', 'value' ], 'A signature of a change set');
                                      const read = {

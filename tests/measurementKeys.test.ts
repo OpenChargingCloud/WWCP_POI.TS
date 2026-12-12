@@ -2,7 +2,7 @@ import { createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { CoseAlgorithms, CoseCurves, CoseKey } from '@vanaheimr/cose';
-import { parseJSON, isObject, KeyStatement, TrustAnchor, TrustContext, verifyMeterKey, parseMeasurementPublicKey, MeasurementKeyError, toBase64, toHex, clone, Attestation, SigningKeyCertificate, ChargingStationProof, etagToJSON, hash } from '../src/index.ts';
+import { check, parseJSON, isObject, KeyStatement, TrustAnchor, TrustContext, verifyMeterKey, parseMeasurementPublicKey, MeasurementKeyError, toBase64, toHex, clone, Attestation, SigningKeyCertificate, ChargingStationProof, etagToJSON, hash } from '../src/index.ts';
 import type { JSONObject } from '../src/index.ts';
 
 const raw = parseJSON(readFileSync(new URL('./vectors/meter-session.json', import.meta.url), 'utf8')) as JSONObject;
@@ -17,6 +17,19 @@ const request = { evseId: 'DE*POI*E1*1', meterSerialNumber: 'CHARGY-POI-METER-00
 const proof = evidence['chargingStationProof'] ?? null;
 
 describe('Measurement keys from a locally authorized EVSE proof', () => {
+
+    test.each([
+        [{ meterSerialNumber: '  ' }, 'METER_IDENTITY_MISMATCH'],
+        [{ meterId: 'DE*POI*M9999' }, 'METER_IDENTITY_MISMATCH'],
+        [{ keyId: '00'.repeat(32) }, 'METER_KEY_AMBIGUOUS'],
+        [{ signatureMethod: ' ' }, 'METER_SIGNATURE_METHOD_UNSUPPORTED'],
+        [{ meterSource: 'station-meter' }, 'METER_MISSING'],
+        [{ meterSource: 'charging-station' }, 'METER_MISSING'],
+    ] as const)('refuses mismatched signer constraints %o without fallback', (selection, reasonCode) => {
+        expect(check(() => verifyMeterKey(context, proof, { ...request, ...selection })))
+            .toMatchObject({ ok: false, reasonCode });
+    });
+
     test('binds exactly the selected meter and key with conservative snapshot freshness', () => {
         const binding = verifyMeterKey(context, proof, request);
         expect(binding.meterId).toBe('DE*POI*M1');
@@ -260,6 +273,14 @@ describe('Measurement keys from a locally authorized EVSE proof', () => {
             ...request,
             meterSerialNumber: 'STATION-GRID-METER-01',
         })).toThrow(/identity/);
+
+
+        for (const serial of ['', 'STATION-GRID-METER-01']) {
+            const result = check(() => verifyMeterKey(validCertContext, reattested, {
+                ...request, meterSource: 'station-meter', meterSerialNumber: serial, meterId: 'DE*POI*SM9999',
+            }));
+            expect(result).toMatchObject({ ok: false, reasonCode: 'METER_IDENTITY_MISMATCH' });
+        }
 
         const stationMeterBound = verifyMeterKey(validCertContext, reattested, {
             ...request,

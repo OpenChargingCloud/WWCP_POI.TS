@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { limitedList } from '../verificationBudget.ts';
 import { checkContext, onlyProperties, requireArray, requireInteger, requireObject, requireString, requireTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { canonicalJSONBytes }        from '../json/canonical.ts';
 import { get, without, type JSONObject, type JSONValue } from '../json/value.ts';
@@ -32,9 +33,9 @@ import { POIError }                  from '../errors.ts';
 /** The epoch of a checkpoint, in the words of WWCP_POI3 (`TryParseUInt`): a whole number from 1 to 4294967295. */
 function epochOf(value: JSONValue | undefined): number {
     if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
-        throw new POIError("Missing or invalid 'epoch'!");
+        throw new POIError("Missing or invalid 'epoch'!", { code: 'CHECKPOINT_INVALID' });
     if (value === 0 || value > 0xFFFFFFFF)
-        throw new POIError('Invalid epoch!');
+        throw new POIError('Invalid epoch!', { code: 'CHECKPOINT_INVALID' });
     return value;
 }
 
@@ -115,14 +116,14 @@ export class Checkpoint {
         const id = requireString(json, '@id', 'The identification of a checkpoint');
 
         if (!isLowerHex(id) || ![ 64, 96, 128 ].includes(id.length))
-            throw new POIError('Missing or invalid checkpoint identification!');
+            throw new POIError('Missing or invalid checkpoint identification!', { code: 'CHECKPOINT_INVALID' });
 
         const identificationHash = hashAlgorithmOfIdentification(id);
         const sequence           = requireInteger(json, 'sequence', 0, Number.MAX_SAFE_INTEGER, `The sequence of the checkpoint '${id}'`);
         const previousId         = get(json, 'previousId') === undefined ? undefined : requireString(json, 'previousId', `The previousId of the checkpoint '${id}'`);
 
         if ((sequence === 0) !== (previousId === undefined))
-            throw new POIError(`The checkpoint '${id}' of the sequence ${sequence} ${sequence === 0 ? 'names no previous checkpoint' : 'names the checkpoint before it'}!`);
+            throw new POIError(`The checkpoint '${id}' of the sequence ${sequence} ${sequence === 0 ? 'names no previous checkpoint' : 'names the checkpoint before it'}!`, { code: 'CHECKPOINT_INVALID' });
 
         const signaturesJSON  = get(json, 'signatures');
         const epoch           = epochOf(get(json, 'epoch'));
@@ -130,31 +131,31 @@ export class Checkpoint {
 
         // A checkpoint, its commit and the checkpoint before are identified with the hash of their epoch, SHA-256 in the first.
         if (epoch === 1 && identificationHash !== 'sha256')
-            throw new POIError(`The checkpoint '${id}' of the first epoch is identified with SHA-256!`);
+            throw new POIError(`The checkpoint '${id}' of the first epoch is identified with SHA-256!`, { code: 'CHECKPOINT_INVALID' });
 
         if (!isLowerHex(commitId) || commitId.length !== id.length || (previousId !== undefined && (!isLowerHex(previousId) || previousId.length !== id.length)))
-            throw new POIError(`The checkpoint '${id}', its commit and the checkpoint before are not identified with the same hash, the one of their epoch!`);
+            throw new POIError(`The checkpoint '${id}', its commit and the checkpoint before are not identified with the same hash, the one of their epoch!`, { code: 'CHECKPOINT_INVALID' });
 
         // The final checkpoint of an epoch names the next one, the first checkpoint of a later epoch the final one before.
         let next: Epoch | undefined;
 
         if (get(json, 'final') !== undefined) {
             if (get(json, 'final') !== true || get(json, 'next') === undefined)
-                throw new POIError('A final checkpoint is "final": true, with the next epoch as "next"!');
+                throw new POIError('A final checkpoint is "final": true, with the next epoch as "next"!', { code: 'CHECKPOINT_INVALID' });
             next = parseEpoch(get(json, 'next'), 'The next epoch');
             if (next.number !== epoch + 1)
-                throw new POIError(`The final checkpoint '${id}' of the epoch ${epoch} names the epoch ${next.number}, not the next one!`);
+                throw new POIError(`The final checkpoint '${id}' of the epoch ${epoch} names the epoch ${next.number}, not the next one!`, { code: 'CHECKPOINT_INVALID' });
         }
         else if (get(json, 'next') !== undefined)
-            throw new POIError(`The checkpoint '${id}' names a next epoch without being final!`);
+            throw new POIError(`The checkpoint '${id}' names a next epoch without being final!`, { code: 'CHECKPOINT_INVALID' });
 
         const previous = get(json, 'previous') === undefined ? undefined : parseEpochLink(get(json, 'previous'));
 
         if ((previous !== undefined) !== (sequence === 0 && epoch > 1))
-            throw new POIError(`The first checkpoint of an epoch after the first one names the final checkpoint of the one before, no other checkpoint does: '${id}'!`);
+            throw new POIError(`The first checkpoint of an epoch after the first one names the final checkpoint of the one before, no other checkpoint does: '${id}'!`, { code: 'CHECKPOINT_INVALID' });
 
         if (previous !== undefined && previous.epoch !== epoch - 1)
-            throw new POIError(`The first checkpoint '${id}' of the epoch ${epoch} names a checkpoint of the epoch ${previous.epoch}, not of the one just before!`);
+            throw new POIError(`The first checkpoint '${id}' of the epoch ${epoch} names a checkpoint of the epoch ${previous.epoch}, not of the one just before!`, { code: 'CHECKPOINT_INVALID' });
 
         const checkpoint = new Checkpoint(
             id,
@@ -169,7 +170,7 @@ export class Checkpoint {
             get(json, 'priceStatements')  === undefined ? undefined : parseMerkleTreeHead(get(json, 'priceStatements'),  identificationHash, `The price statements of the checkpoint '${id}'`),
             get(json, 'statusStatements') === undefined ? undefined : parseMerkleTreeHead(get(json, 'statusStatements'), identificationHash, `The status statements of the checkpoint '${id}'`),
             requireTimestamp(json, 'createdAt', `The createdAt of the checkpoint '${id}'`),
-            signaturesJSON === undefined ? [] : requireArray(signaturesJSON, 'The signatures of a checkpoint').map(signature => parseRoleSignature(signature, 'A signature of a checkpoint', true)),
+            signaturesJSON === undefined ? [] : limitedList('maxSignatures', requireArray(signaturesJSON, 'The signatures of a checkpoint')).map(signature => parseRoleSignature(signature, 'A signature of a checkpoint', true)),
             identificationHash,
             next,
             previous,
@@ -179,7 +180,7 @@ export class Checkpoint {
         const computed = toHex(hash(identificationHash, canonicalJSONBytes(checkpoint.identificationContent())));
 
         if (computed !== id)
-            throw new POIError(`The checkpoint identification '${id}' is not the one of its content, '${computed}'!`);
+            throw new POIError(`The checkpoint identification '${id}' is not the one of its content, '${computed}'!`, { code: 'CHECKPOINT_INVALID' });
 
         return checkpoint;
 
@@ -219,7 +220,7 @@ export class Checkpoint {
     public verifySignature(signature: RoleSignature, key: POIPublicKey): void {
 
         if (signature.keyId !== key.id)
-            throw new POIError('The signature key ID does not match the trusted key ID.');
+            throw new POIError('The signature key ID does not match the trusted key ID.', { code: 'SIGNATURE_KEY_MISMATCH' });
 
         verifySignature(signature.algorithm, key.key, this.signingBytes(signature), signature.value);
 
@@ -242,10 +243,10 @@ export class Checkpoint {
         const root    = commitsRoot(ordered, this.identificationHash);
 
         if (ordered.length !== this.commits.size || !bytesEqual(root, this.commits.root))
-            throw new POIError(`The ${ordered.length} commit(s) are not those of the checkpoint '${this.id}'!`);
+            throw new POIError(`The ${ordered.length} commit(s) are not those of the checkpoint '${this.id}'!`, { code: 'CHECKPOINT_INVALID' });
 
         if (ordered.at(-1)?.id !== this.commitId)
-            throw new POIError(`The last commit of the checkpoint '${this.id}' is not its commit!`);
+            throw new POIError(`The last commit of the checkpoint '${this.id}' is not its commit!`, { code: 'CHECKPOINT_INVALID' });
 
     }
 
@@ -314,15 +315,15 @@ export class CheckpointProof {
     public verify(checkpoint: Checkpoint): void {
 
         if (checkpoint.id !== this.checkpointId)
-            throw new POIError(`The proof is for the checkpoint '${this.checkpointId}', not for '${checkpoint.id}'!`);
+            throw new POIError(`The proof is for the checkpoint '${this.checkpointId}', not for '${checkpoint.id}'!`, { code: 'CHECKPOINT_INVALID' });
 
         if (checkpoint.commits.size !== this.size)
-            throw new POIError(`The proof is for a tree of ${this.size} commits, the checkpoint names ${checkpoint.commits.size}!`);
+            throw new POIError(`The proof is for a tree of ${this.size} commits, the checkpoint names ${checkpoint.commits.size}!`, { code: 'CHECKPOINT_INVALID' });
 
         const root = rootFromAuditPath(checkpoint.identificationHash, commitLeafHash(this.leaf, checkpoint.identificationHash), this.index, this.size, this.auditPath);
 
         if (!bytesEqual(root, checkpoint.commits.root))
-            throw new POIError('The proof does not lead to the commits of the checkpoint!');
+            throw new POIError('The proof does not lead to the commits of the checkpoint!', { code: 'CHECKPOINT_INVALID' });
 
     }
 

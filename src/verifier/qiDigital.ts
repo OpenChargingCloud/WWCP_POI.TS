@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
+import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import { timeOf, toTimestamp } from '../common.ts';
 import { POIError } from '../errors.ts';
 import { parseJSON } from '../json/parse.ts';
@@ -125,7 +127,7 @@ function toJSONObject(input: JSONValue | string): JSONObject {
     const parsed = typeof input === 'string' ? parseJSON(input) : input;
 
     if (!isObject(parsed))
-        throw new POIError('A QI-Digital document must be a JSON object!');
+        throw new POIError('A QI-Digital document must be a JSON object!', { code: 'QI_DOCUMENT_INVALID' });
 
     return parsed;
 
@@ -189,7 +191,7 @@ export function parseQIDigitalDocument(value: JSONValue | string): ParsedQIDigit
     if (text === DigitalCalibrationCertificate.CONTEXT)
         return { kind: 'calibrationCertificate', document: DigitalCalibrationCertificate.parse(json) };
 
-    throw new POIError(`Unknown or missing QI-Digital JSON-LD context '${text}'!`);
+    throw new POIError(`Unknown or missing QI-Digital JSON-LD context '${text}'!`, { code: 'QI_DOCUMENT_INVALID' });
 
 }
 
@@ -270,7 +272,7 @@ function resolveTargetItem(source: QIDigitalNetworkSource,
         for (let i = 1; i < calibrations.length; i++) {
             const current = calibrations[i];
             if (current !== undefined && !sameItemIdentity(first.item, current.item))
-                throw new POIError('All calibration certificates in a bundle must refer to the same equipment item!');
+                throw new POIError('All calibration certificates in a bundle must refer to the same equipment item!', { code: 'QI_TARGET_MISMATCH' });
         }
 
         return resolveCanonicalItem(source, first.item);
@@ -290,10 +292,10 @@ function resolveTargetItem(source: QIDigitalNetworkSource,
     const meterIdText   = request.meterId?.trim();
 
     if (meterSource === 'evse-meter' && (evseIdText === undefined || evseIdText.length === 0))
-        throw new POIError('Selecting an EVSE meter requires an EVSEId!');
+        throw new POIError('Selecting an EVSE meter requires an EVSEId!', { code: 'QI_TARGET_MISMATCH' });
 
     if (meterSource === 'charging-station' && meterIdText !== undefined && meterIdText.length > 0)
-        throw new POIError("meterId cannot be combined with meterSource 'charging-station'!");
+        throw new POIError("meterId cannot be combined with meterSource 'charging-station'!", { code: 'QI_TARGET_MISMATCH' });
 
     let stationJSON: JSONObject | undefined;
     let evseJSON:    JSONObject | undefined;
@@ -320,25 +322,25 @@ function resolveTargetItem(source: QIDigitalNetworkSource,
             }
 
             if (stationJSON === undefined || evseJSON === undefined)
-                throw new POIError(`The EVSE '${evseIdText}' is unknown in the roaming network '${source.id}'!`);
+                throw new POIError(`The EVSE '${evseIdText}' is unknown in the roaming network '${source.id}'!`, { code: 'QI_TARGET_MISMATCH' });
 
             if (stationIdText !== undefined && stationIdText.length > 0) {
                 const reqCs = chargingStationIdOf(stationIdText);
                 const actCs = chargingStationIdOf(entityId(stationJSON));
                 if (reqCs === undefined || actCs === undefined || !sameChargingStation(reqCs, actCs))
-                    throw new POIError(`The EVSE '${evseIdText}' belongs to charging station '${entityId(stationJSON)}', not '${stationIdText}'!`);
+                    throw new POIError(`The EVSE '${evseIdText}' belongs to charging station '${entityId(stationJSON)}', not '${stationIdText}'!`, { code: 'QI_TARGET_MISMATCH' });
             }
         }
         else if (stationIdText !== undefined && stationIdText.length > 0) {
             const parsedCs = chargingStationIdOf(stationIdText);
             if (parsedCs === undefined)
-                throw new POIError(`Invalid charging station identification '${stationIdText}'!`);
+                throw new POIError(`Invalid charging station identification '${stationIdText}'!`, { code: 'QI_TARGET_MISMATCH' });
             stationJSON = effectiveChargingStationOf(source, parsedCs);
             if (stationJSON === undefined)
-                throw new POIError(`The charging station '${stationIdText}' is unknown in the roaming network '${source.id}'!`);
+                throw new POIError(`The charging station '${stationIdText}' is unknown in the roaming network '${source.id}'!`, { code: 'QI_TARGET_MISMATCH' });
         }
         else {
-            throw new POIError('Selecting a target equipment item requires an EVSEId or a ChargingStationId!');
+            throw new POIError('Selecting a target equipment item requires an EVSEId or a ChargingStationId!', { code: 'QI_TARGET_MISMATCH' });
         }
 
     }
@@ -351,13 +353,13 @@ function resolveTargetItem(source: QIDigitalNetworkSource,
             const reqCs = chargingStationIdOf(stationIdText);
             const actCs = chargingStationIdOf(actualCsText);
             if (reqCs === undefined || actCs === undefined || !sameChargingStation(reqCs, actCs))
-                throw new POIError(`The verified station proof is for '${actualCsText}', not '${stationIdText}'!`);
+                throw new POIError(`The verified station proof is for '${actualCsText}', not '${stationIdText}'!`, { code: 'QI_TARGET_MISMATCH' });
         }
 
         if (evseIdText !== undefined && evseIdText.length > 0) {
             evseJSON = source.evses.find(candidate => sameId(entityId(candidate), evseIdText));
             if (evseJSON === undefined)
-                throw new POIError(`The EVSE '${evseIdText}' is unknown at the charging station '${actualCsText}'!`);
+                throw new POIError(`The EVSE '${evseIdText}' is unknown at the charging station '${actualCsText}'!`, { code: 'QI_TARGET_MISMATCH' });
         }
 
     }
@@ -367,28 +369,28 @@ function resolveTargetItem(source: QIDigitalNetworkSource,
     if (meterSource === 'evse-meter') {
         const resolvedEvse = evseJSON;
         if (resolvedEvse === undefined)
-            throw new POIError('Selecting an EVSE meter requires an EVSEId!');
+            throw new POIError('Selecting an EVSE meter requires an EVSEId!', { code: 'QI_TARGET_MISMATCH' });
         const evseMeter = get(resolvedEvse, 'energyMeter');
         if (!isObject(evseMeter))
-            throw new POIError(`The EVSE '${entityId(resolvedEvse)}' has no embedded energy meter!`);
+            throw new POIError(`The EVSE '${entityId(resolvedEvse)}' has no embedded energy meter!`, { code: 'QI_TARGET_MISMATCH' });
         if (meterIdText !== undefined && meterIdText.length > 0 && !sameId(entityId(evseMeter), meterIdText))
-            throw new POIError(`The energy meter '${entityId(evseMeter)}' of the EVSE '${entityId(resolvedEvse)}' does not match the requested meter '${meterIdText}'!`);
+            throw new POIError(`The energy meter '${entityId(evseMeter)}' of the EVSE '${entityId(resolvedEvse)}' does not match the requested meter '${meterIdText}'!`, { code: 'QI_TARGET_MISMATCH' });
         return QIDigitalItem.ofEnergyMeter(evseMeter);
     }
 
     if (meterSource === 'station-meter') {
         const stationMeters = objectsOf(get(stationJSON, 'energyMeters'));
         if (stationMeters.length === 0)
-            throw new POIError(`The charging station '${resolvedStationText}' has no station-level energy meters!`);
+            throw new POIError(`The charging station '${resolvedStationText}' has no station-level energy meters!`, { code: 'QI_TARGET_MISMATCH' });
         if (meterIdText !== undefined && meterIdText.length > 0) {
             const selected = stationMeters.find(candidate => sameId(entityId(candidate), meterIdText));
             if (selected === undefined)
-                throw new POIError(`The charging station '${resolvedStationText}' has no station-level energy meter '${meterIdText}'!`);
+                throw new POIError(`The charging station '${resolvedStationText}' has no station-level energy meter '${meterIdText}'!`, { code: 'QI_TARGET_MISMATCH' });
             return QIDigitalItem.ofEnergyMeter(selected);
         }
         const [ single ] = stationMeters;
         if (single === undefined || stationMeters.length > 1)
-            throw new POIError(`The charging station '${resolvedStationText}' has multiple station-level energy meters; specify meterId!`);
+            throw new POIError(`The charging station '${resolvedStationText}' has multiple station-level energy meters; specify meterId!`, { code: 'QI_TARGET_MISMATCH' });
         return QIDigitalItem.ofEnergyMeter(single);
     }
 
@@ -402,11 +404,18 @@ function resolveTargetItem(source: QIDigitalNetworkSource,
  * already-verified `VerifiedChargingStation`, or a `(TrustAnchor | TrustContext, ChargingStationProof)` pair
  * (SPECIFICATION.md section 14.10; concepts/QIDigital.md).
  */
-export function verifyQIDigitalBundle(request: VerifyQIDigitalBundleRequest): VerifiedQIDigitalBundle {
+export function verifyQIDigitalBundle(request: VerifyQIDigitalBundleRequest, trace?: VerificationTrace): VerifiedQIDigitalBundle {
+    return traced(trace, 'qi.bundle', () => verifyBundle(request, trace), bundle => ({
+        evaluatedAt: bundle.at, counted: bundle.documents.length,
+    }));
+}
 
-    if (request.documents.length === 0)
-        throw new POIError('A QI-Digital bundle requires at least one document!');
-
+function resolveBundleSource(request: VerifyQIDigitalBundleRequest, trace?: VerificationTrace): {
+    source: QIDigitalNetworkSource;
+    trustSource: QIDigitalTrustSource;
+    at: number;
+    validUntil: number | undefined;
+} {
     let source:      QIDigitalNetworkSource;
     let trustSource: QIDigitalTrustSource;
     let at:          number;
@@ -437,139 +446,73 @@ export function verifyQIDigitalBundle(request: VerifyQIDigitalBundleRequest): Ve
             at: evalAt,
             ...(request.chargingStationId !== undefined ? { chargingStationId: request.chargingStationId } : {}),
             ...(request.evseId            !== undefined ? { evseId:            request.evseId }            : {}),
-        });
+        }, trace);
         source      = station;
         trustSource = 'station-proof';
         at          = evalAt;
         validUntil  = station.verification.validUntil;
     }
 
-    const policy                                 = request.policy;
-    const requireCompleteDeclarationCertificates = policy?.requireCompleteDeclarationCertificates ?? true;
-    const requirePassingCalibration              = policy?.requirePassingCalibration              ?? true;
-    const requireNotDueForRecalibration          = policy?.requireNotDueForRecalibration          ?? true;
+    return { source, trustSource, at, validUntil };
+}
 
-    const seenIds       = new Set<string>();
-    const certificates: DigitalCertificateOfConformity[] = [];
-    const declarations: DigitalDeclarationOfConformity[] = [];
-    const calibrations: DigitalCalibrationCertificate[]  = [];
-    const entries:      VerifiedQIDigitalDocumentEntry[] = [];
+const documentNames: Record<QIDigitalDocumentKind, string> = {
+    certificateOfConformity: 'certificate of conformity',
+    declarationOfConformity: 'declaration of conformity',
+    calibrationCertificate:  'calibration certificate',
+};
 
-    for (const raw of request.documents) {
+// All document types share the signature and local revocation checks.
+// The issuer and the end of validity depend on the kind of document.
+function verifyDocument(parsed: ParsedQIDigitalDocument, source: QIDigitalNetworkSource, at: number,
+                        policy?: QIDigitalBundlePolicy): VerifiedQIDigitalDocumentEntry {
+    const { document, kind } = parsed;
+    document.verify(source, at);
 
-        const parsed = parseQIDigitalDocument(raw);
+    const signature = document.signature;
+    if (signature === undefined)
+        throw new POIError(`${document.documentText} is not signed!`, { code: 'QI_DOCUMENT_INVALID' });
 
-        if (parsed.kind === 'certificateOfConformity') {
+    if (isKeyRevoked(policy?.revocations, signature.keyId, signature.signedAt, at))
+        throw new POIError(`The signing key '${signature.keyId}' of ${document.issuerText} has been revoked!`, { code: 'KEY_REVOKED' });
 
-            const cert      = parsed.document;
-            const uniqueKey = `${parsed.kind}:${cert.id.toLowerCase()}`;
-            if (seenIds.has(uniqueKey))
-                throw new POIError(`Duplicate QI-Digital certificate of conformity '${cert.id}' in bundle!`);
-            seenIds.add(uniqueKey);
+    const { keyId, algorithm, signedAt } = signature;
+    let issuerId: string;
+    let validUntil: number | undefined;
+    switch (kind) {
+        case 'certificateOfConformity':
+            issuerId = document.conformityAssessmentBodyId;
+            validUntil = minTime(document.validUntil, findBodySigningKey(source, issuerId, keyId)?.notAfter);
+            break;
+        case 'declarationOfConformity':
+            issuerId = document.model.manufacturerId;
+            validUntil = findManufacturerSigningKey(source, document.model.type === 'ChargingStationModel', issuerId, keyId)?.notAfter;
+            break;
+        case 'calibrationCertificate': {
+            const requirePassingCalibration              = policy?.requirePassingCalibration              ?? true;
+            const requireNotDueForRecalibration          = policy?.requireNotDueForRecalibration          ?? true;
+            if (requirePassingCalibration && !document.passes)
+                throw new POIError(`The digital calibration certificate '${document.id}' does not pass all stated measurement conformity checks!`, { code: 'CALIBRATION_FAILED' });
 
-            cert.verify(source, at);
+            if (requireNotDueForRecalibration && document.isDueAt(at))
+                throw new POIError(`The digital calibration certificate '${document.id}' is due for recalibration at ${toTimestamp(at)}!`, { code: 'CALIBRATION_EXPIRED' });
 
-            const signature = cert.signature;
-            if (signature === undefined)
-                throw new POIError(`${cert.documentText} is not signed!`);
-
-            if (isKeyRevoked(policy?.revocations, signature.keyId, signature.signedAt, at))
-                throw new POIError(`The signing key '${signature.keyId}' of ${cert.issuerText} has been revoked!`);
-
-            const signingKey    = findBodySigningKey(source, cert.conformityAssessmentBodyId, signature.keyId);
-            const docValidUntil = minTime(cert.validUntil, signingKey?.notAfter);
-            validUntil          = minTime(validUntil, docValidUntil);
-
-            certificates.push(cert);
-            entries.push({
-                kind:       parsed.kind,
-                id:         cert.id,
-                digest:     cert.digest,
-                issuerId:   cert.conformityAssessmentBodyId,
-                keyId:      signature.keyId,
-                algorithm:  signature.algorithm,
-                signedAt:   signature.signedAt,
-                ...(docValidUntil !== undefined ? { validUntil: docValidUntil } : {}),
-            });
-
+            issuerId = document.calibrationLaboratoryId;
+            const key = findBodySigningKey(source, issuerId, keyId);
+            validUntil = minTime(requireNotDueForRecalibration ? document.recalibrationDue : undefined, key?.notAfter);
+            break;
         }
-        else if (parsed.kind === 'declarationOfConformity') {
-
-            const decl      = parsed.document;
-            const uniqueKey = `${parsed.kind}:${decl.id.toLowerCase()}`;
-            if (seenIds.has(uniqueKey))
-                throw new POIError(`Duplicate QI-Digital declaration of conformity '${decl.id}' in bundle!`);
-            seenIds.add(uniqueKey);
-
-            decl.verify(source, at);
-
-            const signature = decl.signature;
-            if (signature === undefined)
-                throw new POIError(`${decl.documentText} is not signed!`);
-
-            if (isKeyRevoked(policy?.revocations, signature.keyId, signature.signedAt, at))
-                throw new POIError(`The signing key '${signature.keyId}' of ${decl.issuerText} has been revoked!`);
-
-            const signingKey    = findManufacturerSigningKey(source, decl.model.type === 'ChargingStationModel', decl.model.manufacturerId, signature.keyId);
-            const docValidUntil = signingKey?.notAfter;
-            validUntil          = minTime(validUntil, docValidUntil);
-
-            declarations.push(decl);
-            entries.push({
-                kind:       parsed.kind,
-                id:         decl.id,
-                digest:     decl.digest,
-                issuerId:   decl.model.manufacturerId,
-                keyId:      signature.keyId,
-                algorithm:  signature.algorithm,
-                signedAt:   signature.signedAt,
-                ...(docValidUntil !== undefined ? { validUntil: docValidUntil } : {}),
-            });
-
-        }
-        else {
-
-            const cal       = parsed.document;
-            const uniqueKey = `${parsed.kind}:${cal.id.toLowerCase()}`;
-            if (seenIds.has(uniqueKey))
-                throw new POIError(`Duplicate QI-Digital calibration certificate '${cal.id}' in bundle!`);
-            seenIds.add(uniqueKey);
-
-            cal.verify(source, at);
-
-            const signature = cal.signature;
-            if (signature === undefined)
-                throw new POIError(`${cal.documentText} is not signed!`);
-
-            if (isKeyRevoked(policy?.revocations, signature.keyId, signature.signedAt, at))
-                throw new POIError(`The signing key '${signature.keyId}' of ${cal.issuerText} has been revoked!`);
-
-            if (requirePassingCalibration && !cal.passes)
-                throw new POIError(`The digital calibration certificate '${cal.id}' does not pass all stated measurement conformity checks!`);
-
-            if (requireNotDueForRecalibration && cal.isDueAt(at))
-                throw new POIError(`The digital calibration certificate '${cal.id}' is due for recalibration at ${toTimestamp(at)}!`);
-
-            const signingKey    = findBodySigningKey(source, cal.calibrationLaboratoryId, signature.keyId);
-            const docValidUntil = minTime(requireNotDueForRecalibration ? cal.recalibrationDue : undefined, signingKey?.notAfter);
-            validUntil          = minTime(validUntil, docValidUntil);
-
-            calibrations.push(cal);
-            entries.push({
-                kind:       parsed.kind,
-                id:         cal.id,
-                digest:     cal.digest,
-                issuerId:   cal.calibrationLaboratoryId,
-                keyId:      signature.keyId,
-                algorithm:  signature.algorithm,
-                signedAt:   signature.signedAt,
-                ...(docValidUntil !== undefined ? { validUntil: docValidUntil } : {}),
-            });
-
-        }
-
     }
 
+    return {
+        kind, id: document.id, digest: document.digest, issuerId, keyId, algorithm, signedAt,
+        ...(validUntil !== undefined ? { validUntil } : {}),
+    };
+}
+
+function checkDeclarations(declarations: readonly DigitalDeclarationOfConformity[],
+                           certificates: readonly DigitalCertificateOfConformity[],
+                           requireCompleteDeclarationCertificates: boolean): void {
     // Cross-check every declaration against its referenced certificates of conformity.
     for (const decl of declarations)
         for (const nb of decl.notifiedBodies) {
@@ -580,7 +523,7 @@ export function verifyQIDigitalBundle(request: VerifyQIDigitalBundleRequest): Ve
             const matchedCert = certificates.find(cert => sameId(cert.id, nb.certificateId));
             if (matchedCert === undefined) {
                 if (requireCompleteDeclarationCertificates)
-                    throw new POIError(`The certificate of conformity '${nb.certificateId}' named by ${decl.documentText} is missing from the bundle!`);
+                    throw new POIError(`The certificate of conformity '${nb.certificateId}' named by ${decl.documentText} is missing from the bundle!`, { code: 'QI_DOCUMENT_MISSING' });
                 continue;
             }
 
@@ -588,13 +531,83 @@ export function verifyQIDigitalBundle(request: VerifyQIDigitalBundleRequest): Ve
 
         }
 
+}
+
+function assessConformity(certificates: readonly DigitalCertificateOfConformity[],
+                          declarations: readonly DigitalDeclarationOfConformity[],
+                          calibrations: readonly DigitalCalibrationCertificate[],
+                          targetItem: QIDigitalItem | undefined, at: number,
+                          policy?: QIDigitalBundlePolicy): QIDigitalComplianceLevel {
+    const hasModelDCoC         = certificates.some(cert => cert.model !== undefined);
+    const hasStandaloneModel   = certificates.some(cert => cert.module === 'F' || cert.module === 'F1' || cert.module === 'G');
+    const hasQualitySystemDCoC = certificates.some(cert => approvesQualitySystem(cert.module));
+    const hasDDoC              = declarations.length > 0;
+    const hasDCC               = calibrations.length > 0;
+
+    if (policy?.requireTypeExamination === true && !hasModelDCoC)
+        throw new POIError('Policy requires a model type-examination or product-verification certificate of conformity (module B, F, F1 or G)!', { code: 'QI_DOCUMENT_MISSING' });
+
+    if (policy?.requireQualitySystemApproval === true && !hasQualitySystemDCoC)
+        throw new POIError('Policy requires a manufacturer quality-system certificate of conformity (module D, D1, E, E1, H or H1)!', { code: 'QI_DOCUMENT_MISSING' });
+
+    if (policy?.requireDeclarationOfConformity === true && !hasDDoC)
+        throw new POIError('Policy requires a digital EU declaration of conformity!', { code: 'QI_DOCUMENT_MISSING' });
+
+    if (policy?.requireCalibrationCertificate === true && !hasDCC)
+        throw new POIError('Policy requires a digital calibration certificate!', { code: 'QI_DOCUMENT_MISSING' });
+
+    const fullConformity  = hasDDoC && hasModelDCoC && (hasQualitySystemDCoC || hasStandaloneModel);
+    if (targetItem !== undefined && hasDCC && fullConformity && calibrations.every(cal => cal.passes && !cal.isDueAt(at)))
+        return 'full-metrological-chain';
+    if (hasDDoC && (hasModelDCoC || hasQualitySystemDCoC))
+        return 'conformity-assessed';
+    return hasDCC ? 'calibrated' : 'partial';
+}
+
+function verifyBundle(request: VerifyQIDigitalBundleRequest, trace?: VerificationTrace): VerifiedQIDigitalBundle {
+
+    if (request.documents.length === 0)
+        throw new POIError('A QI-Digital bundle requires at least one document!', { code: 'QI_DOCUMENT_MISSING' });
+
+    const authority = resolveBundleSource(request, trace);
+    const { source, trustSource, at } = authority;
+    let validUntil = authority.validUntil;
+    const policy = request.policy;
+    const seenIds       = new Set<string>();
+    const certificates: DigitalCertificateOfConformity[] = [];
+    const declarations: DigitalDeclarationOfConformity[] = [];
+    const calibrations: DigitalCalibrationCertificate[]  = [];
+    const entries:      VerifiedQIDigitalDocumentEntry[] = [];
+
+    for (const raw of request.documents) {
+        currentBudget()?.poll();
+        const parsed = parseQIDigitalDocument(raw);
+        const uniqueKey = `${parsed.kind}:${parsed.document.id.toLowerCase()}`;
+        if (seenIds.has(uniqueKey))
+            throw new POIError(`Duplicate QI-Digital ${documentNames[parsed.kind]} '${parsed.document.id}' in bundle!`, { code: 'QI_DOCUMENT_INVALID' });
+        seenIds.add(uniqueKey);
+
+        const entry = verifyDocument(parsed, source, at, policy);
+        validUntil = minTime(validUntil, entry.validUntil);
+        entries.push(entry);
+        switch (parsed.kind) {
+            case 'certificateOfConformity': certificates.push(parsed.document); break;
+            case 'declarationOfConformity': declarations.push(parsed.document); break;
+            case 'calibrationCertificate':  calibrations.push(parsed.document); break;
+        }
+        trace?.record('qi.document', 'valid', {
+            inputDigest: entry.digest, keyId: entry.keyId, signedAt: entry.signedAt, evaluatedAt: at,
+        });
+    }
+
+    checkDeclarations(declarations, certificates, policy?.requireCompleteDeclarationCertificates ?? true);
     const targetItem = resolveTargetItem(source, request, calibrations);
 
     if (targetItem !== undefined) {
 
         for (const cal of calibrations)
             if (!sameItemIdentity(cal.item, targetItem))
-                throw new POIError(`The digital calibration certificate '${cal.id}' is for the ${cal.item.text}, not for the ${targetItem.text}!`);
+                throw new POIError(`The digital calibration certificate '${cal.id}' is for the ${cal.item.text}, not for the ${targetItem.text}!`, { code: 'QI_TARGET_MISMATCH' });
 
         for (const cert of certificates)
             cert.cover(targetItem);
@@ -604,33 +617,7 @@ export function verifyQIDigitalBundle(request: VerifyQIDigitalBundleRequest): Ve
 
     }
 
-    const hasModelDCoC         = certificates.some(cert => cert.model !== undefined);
-    const hasStandaloneModel   = certificates.some(cert => cert.module === 'F' || cert.module === 'F1' || cert.module === 'G');
-    const hasQualitySystemDCoC = certificates.some(cert => approvesQualitySystem(cert.module));
-    const hasDDoC              = declarations.length > 0;
-    const hasDCC               = calibrations.length > 0;
-
-    if (policy?.requireTypeExamination === true && !hasModelDCoC)
-        throw new POIError('Policy requires a model type-examination or product-verification certificate of conformity (module B, F, F1 or G)!');
-
-    if (policy?.requireQualitySystemApproval === true && !hasQualitySystemDCoC)
-        throw new POIError('Policy requires a manufacturer quality-system certificate of conformity (module D, D1, E, E1, H or H1)!');
-
-    if (policy?.requireDeclarationOfConformity === true && !hasDDoC)
-        throw new POIError('Policy requires a digital EU declaration of conformity!');
-
-    if (policy?.requireCalibrationCertificate === true && !hasDCC)
-        throw new POIError('Policy requires a digital calibration certificate!');
-
-    const fullConformity  = hasDDoC && hasModelDCoC && (hasQualitySystemDCoC || hasStandaloneModel);
-    const complianceLevel: QIDigitalComplianceLevel =
-        targetItem !== undefined && hasDCC && fullConformity && calibrations.every(cal => cal.passes && !cal.isDueAt(at))
-            ? 'full-metrological-chain'
-            : hasDDoC && (hasModelDCoC || hasQualitySystemDCoC)
-                  ? 'conformity-assessed'
-                  : hasDCC
-                        ? 'calibrated'
-                        : 'partial';
+    const complianceLevel = assessConformity(certificates, declarations, calibrations, targetItem, at, policy);
 
     return {
         roamingNetworkId:         networkIdOf(source),

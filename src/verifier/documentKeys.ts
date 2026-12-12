@@ -15,12 +15,12 @@
  * limitations under the License.
  */
 
+import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import { requireString }                     from '../common.ts';
 import type { JSONValue }                    from '../json/value.ts';
 import { ChargingStationProof }              from '../proofs/stationProof.ts';
 import type { TrustContext }                 from '../proofs/trustContext.ts';
-import type { HistoricalTrustContext }       from './historicalMeasurements.ts';
-import { historicalOperatorContext }         from './historicalMeasurements.ts';
+import { HistoricalTrustContext, historicalOperatorContext }         from './historicalMeasurements.ts';
 import { verifyChargingStation }             from './chargingStation.ts';
 import { POIError }                          from '../errors.ts';
 
@@ -57,32 +57,42 @@ const ALGORITHMS: Readonly<Record<number, string>> = {
 /** Authentication and key normalization are shared by web, desktop and mobile callers. No envelope-supplied key is an authority input. */
 export function verifyChargingDocumentKeys(context:  TrustContext | HistoricalTrustContext,
                                            proof:    JSONValue,
-                                           request:  { readonly evseId: string, readonly operatorId: string, readonly at: number }): AuthorizedChargingDocumentKeys {
+                                           request:  { readonly evseId: string, readonly operatorId: string, readonly at: number },
+                                           trace?: VerificationTrace): AuthorizedChargingDocumentKeys {
+    return traced(trace, 'document.keys', () => documentKeys(context, proof, request, trace),
+                  result => ({ commitId: result.commitId, evaluatedAt: result.at, counted: result.keys.length }));
+}
 
+function documentKeys(context: TrustContext | HistoricalTrustContext, proof: JSONValue,
+                      request: { readonly evseId: string, readonly operatorId: string, readonly at: number },
+                      trace?: VerificationTrace): AuthorizedChargingDocumentKeys {
+
+    if (context instanceof HistoricalTrustContext) context.assertActive();
     if (!Number.isFinite(request.at) || request.at > context.evaluatedAt)
-        throw new POIError('Invalid charging-document evaluation time');
+        throw new POIError('Invalid charging-document evaluation time', { code: 'INVALID_TIME' });
 
     const parsed      = ChargingStationProof.parse(proof);
-    const historical  = historicalOperatorContext(context, parsed.roamingNetwork['operator'] ?? null, request.at);
-    const station     = verifyChargingStation(historical, parsed, { evseId: request.evseId });
+    const historical  = historicalOperatorContext(context, parsed.roamingNetwork['operator'] ?? null, request.at, trace);
+    const station     = verifyChargingStation(historical, parsed, { evseId: request.evseId }, trace);
 
     if (station.operator['@id'] !== request.operatorId)
-        throw new POIError('The live document CPO is not the operator of the proven EVSE');
+        throw new POIError('The live document CPO is not the operator of the proven EVSE', { code: 'TRUST_MISMATCH' });
 
     const keys = station.operatorSigningKeys.filter(key => key.isValidAt(request.at) && key.maySign(CHARGING_DOCUMENT_USAGE)).map(key => {
 
         const algorithm = key.key.curve === null ? key.key.algorithm?.name : ALGORITHMS[key.key.curve.id];
 
         if (algorithm === undefined)
-            throw new POIError('Unsupported CPO charging-document key algorithm');
+            throw new POIError('Unsupported CPO charging-document key algorithm', { code: 'UNSUPPORTED_ALGORITHM' });
 
         return { id: key.id, algorithm, encodings: [ 'COSE_Key', 'CBOR', 'base64' ], value: requireString(key.json, 'key'), keyUsage: [ 'signCTRs' ] };
 
     });
 
     if (keys.length === 0)
-        throw new POIError('The proven CPO supplies no valid keys authorized for charging transparency records');
+        throw new POIError('The proven CPO supplies no valid keys authorized for charging transparency records', { code: 'TRUST_REQUIRED' });
 
+    if (context instanceof HistoricalTrustContext) context.assertActive();
     return { evseId:             request.evseId,
              chargingStationId:  requireString(station.chargingStation, '@id'),
              operatorId:         request.operatorId,

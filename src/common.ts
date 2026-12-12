@@ -113,13 +113,13 @@ export function parseTimestamp(text: string, what = 'A timestamp'): number {
     const match = TIMESTAMP.exec(text);
 
     if (match === null)
-        throw new POIError(`${what} must be written as yyyy-MM-ddTHH:mm:ss.fffZ, not '${text}'!`);
+        throw new POIError(`${what} must be written as yyyy-MM-ddTHH:mm:ss.fffZ, not '${text}'!`, { code: 'INVALID_TIME' });
 
     const [ , year, month, day, hour, minute, second, millisecond ] = match.map(Number) as [number, number, number, number, number, number, number, number];
     const time = Date.UTC(year, month - 1, day, hour, minute, second, millisecond);
 
     if (Number.isNaN(time) || toTimestamp(time) !== text)
-        throw new POIError(`${what} '${text}' is no point in time!`);
+        throw new POIError(`${what} '${text}' is no point in time!`, { code: 'INVALID_TIME' });
 
     return time;
 
@@ -132,7 +132,7 @@ export function toTimestamp(time: number | Date): string {
     const year  = date.getUTCFullYear();
 
     if (year < 0 || year > 9999)
-        throw new POIError('A timestamp of POI is within the years 0000 to 9999!');
+        throw new POIError('A timestamp of POI is within the years 0000 to 9999!', { code: 'INVALID_TIME' });
 
     return date.toISOString().replace(/^\+0*(?=\d{4})/, '');
 

@@ -1,3 +1,6 @@
+import { VerificationBudget } from '../src/verificationBudget.ts';
+import { check } from '../src/errors.ts';
+import { VerificationTrace } from '../src/verificationTrace.ts';
 import { describe, expect, it } from 'vitest';
 
 import { asText, defined, readJSON } from './helpers.ts';
@@ -40,9 +43,53 @@ function evseOf(proof: JSONValue): JSONObject | undefined {
 
 describe('Example A10: the evidence of a charging session, months later', () => {
 
+    it('reports the station and tariff without inventing publication when optional proofs are absent', () => {
+        const bare = clone(json);
+        delete bare['checkpoints'];
+        delete bare['commitProof'];
+        delete bare['priceStatementProofs'];
+        const result = new VerificationBudget({ limits: { maxCheckpoints: 0 } })
+            .run(() => verifyEvidence(parseEvidence(bare)));
+        expect(result.versionCheckpoint).toBeUndefined();
+        expect(result.statementCheckpoints.size).toBe(0);
+        expect(result.checkpoints).toEqual([]);
+    });
+
+    it('counts supplied checkpoints and price proofs before station verification', () => {
+        for (const limits of [{ maxCheckpoints: 1 }, { maxPriceStatements: 0 }]) {
+            const budget = new VerificationBudget({ limits });
+            expect(check(() => budget.run(() => verifyEvidence(evidence))))
+                .toMatchObject({ ok: false, incomplete: true, reasonCode: 'RESOURCE_LIMIT_EXCEEDED' });
+            expect(budget.usage.signatureVerifications).toBe(0);
+        }
+    });
+
+    it.each([
+        ['commit checkpoint', 0, true, 'proof of the commit'],
+        ['price checkpoint', 1, true, 'proof of a price statement'],
+        ['earlier checkpoint', 0, false, 'was made after'],
+    ] as const)('rejects a missing %s even when the remaining checkpoint verifies', (_, remove, keepCommit, message) => {
+        const changed = clone(json);
+        (changed['checkpoints'] as JSONArray).splice(remove, 1);
+        if (!keepCommit) delete changed['commitProof'];
+        const trace = new VerificationTrace();
+        const result = check(() => verifyEvidence(parseEvidence(changed), { witnesses, requiredWitnesses: 2 }, trace));
+        expect(result).toMatchObject({ ok: false, reasonCode: 'CHECKPOINT_MISSING' });
+        if (!result.ok) expect(result.error).toContain(message);
+        expect(trace.steps[0]).toMatchObject({ result: 'invalid', reasonCode: 'CHECKPOINT_MISSING' });
+    });
+
+    it('refuses a session without any price at the signed start', () => {
+        expect(check(() => verifyEvidence({ ...evidence, priceStatements: [] })))
+            .toMatchObject({ ok: false, reasonCode: 'PRICE_MISSING' });
+    });
+
     it('proves the station, its tariff and the price that applied as charging began, witnessed (a to e)', () => {
 
-        const verified = verifyEvidence(evidence, { witnesses, requiredWitnesses: 2 });
+        const trace = new VerificationTrace();
+        const verified = verifyEvidence(evidence, { witnesses, requiredWitnesses: 2 }, trace);
+        expect(trace.steps[0]).toMatchObject({ id: 'session.evidence', result: 'valid' });
+        expect(trace.steps[0]?.children?.filter(step => step.id === 'checkpoint.verify')).toHaveLength(2);
 
         // a) Checkpoints 4 and 5, signed by the quorum of OCC with its keys as the station proof gives them, and by both witnesses.
         expect(verified.checkpoints.map(({ checkpoint, signatures }) => `Checkpoint ${checkpoint.sequence}: revision ${checkpoint.revision}, signed by ${signatures.signedBy.join(', ')}, witnessed by ${signatures.witnessedBy.join(', ')}`)).toEqual([

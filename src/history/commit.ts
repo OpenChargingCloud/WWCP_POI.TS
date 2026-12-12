@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { limitedList } from '../verificationBudget.ts';
 import { checkContext, onlyProperties, optionalString, requireArray, requireInteger, requireObject, requireString, requireTimestamp, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { canonicalJSONBytes }        from '../json/canonical.ts';
 import { get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
@@ -294,7 +295,7 @@ export class Commit {
         const signaturesJSON  = get(json, 'signatures');
         const signatures      = signaturesJSON === undefined
                                     ? []
-                                    : requireArray(signaturesJSON, 'The signatures of a commit').map(signature => parseRoleSignature(signature, 'A signature of a commit'));
+                                    : limitedList('maxSignatures', requireArray(signaturesJSON, 'The signatures of a commit')).map(signature => parseRoleSignature(signature, 'A signature of a commit'));
 
         if (parentIds.length !== 1)
             for (const signature of signatures)

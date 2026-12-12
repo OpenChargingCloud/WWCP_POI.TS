@@ -15,9 +15,10 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
 import { algorithmByName, verifyWith, KEY_TYPE_AKP, KEY_TYPE_EC2, KEY_TYPE_OKP, type CoseAlgorithm, type CoseKey } from '@vanaheimr/cose';
 
-import { fromBase64 } from '../encoding/text.ts';
+import { bytesEqual, fromBase64 } from '../encoding/text.ts';
 import { POIError }   from '../errors.ts';
 
 
@@ -45,7 +46,7 @@ export function signatureAlgorithm(name: string): CoseAlgorithm {
                           : null;
 
     if (algorithm?.name !== name)
-        throw new POIError(`Unknown or noncanonical signature algorithm '${name}'!`);
+        throw new POIError(`Unknown or noncanonical signature algorithm '${name}'!`, { code: 'UNSUPPORTED_ALGORITHM' });
 
     return algorithm;
 
@@ -59,23 +60,23 @@ function publicKeyBytes(key: CoseKey, algorithm: CoseAlgorithm): Uint8Array {
 
         case 'ecdsa':
             if (key.keyType !== KEY_TYPE_EC2 || key.x === null || key.y === null)
-                throw new POIError(`The algorithm '${algorithm.name}' needs an elliptic curve key with x and y!`);
+                throw new POIError(`The algorithm '${algorithm.name}' needs an elliptic curve key with x and y!`, { code: 'SIGNATURE_KEY_MISMATCH' });
             return Uint8Array.of(0x04, ...key.x, ...key.y);
 
         case 'eddsa':
             if (key.keyType !== KEY_TYPE_OKP || key.x === null)
-                throw new POIError(`The algorithm '${algorithm.name}' needs an octet key pair!`);
+                throw new POIError(`The algorithm '${algorithm.name}' needs an octet key pair!`, { code: 'SIGNATURE_KEY_MISMATCH' });
             return key.x;
 
         case 'mldsa':
             if (key.keyType !== KEY_TYPE_AKP || key.pub === null)
-                throw new POIError(`The algorithm '${algorithm.name}' needs an algorithm key pair!`);
+                throw new POIError(`The algorithm '${algorithm.name}' needs an algorithm key pair!`, { code: 'SIGNATURE_KEY_MISMATCH' });
             if (key.algorithm?.name !== algorithm.name)
-                throw new POIError(`The algorithm '${algorithm.name}' differs from the one of its key, '${key.algorithm?.name ?? 'none'}'!`);
+                throw new POIError(`The algorithm '${algorithm.name}' differs from the one of its key, '${key.algorithm?.name ?? 'none'}'!`, { code: 'SIGNATURE_KEY_MISMATCH' });
             return key.pub;
 
         default:
-            throw new POIError(`'${algorithm.name}' is no signature algorithm!`);
+            throw new POIError(`'${algorithm.name}' is no signature algorithm!`, { code: 'UNSUPPORTED_ALGORITHM' });
 
     }
 
@@ -94,10 +95,10 @@ export function verifySignature(algorithmName: string,
     const algorithm = signatureAlgorithm(algorithmName);
 
     if (publicKey.isPrivate)
-        throw new POIError('Verification requires a public key!');
+        throw new POIError('Verification requires a public key!', { code: 'SIGNATURE_KEY_MISMATCH' });
 
     if (publicKey.algorithm !== null && publicKey.algorithm.name !== algorithm.name)
-        throw new POIError(`The signature algorithm '${algorithm.name}' differs from the algorithm '${publicKey.algorithm.name}' of the key!`);
+        throw new POIError(`The signature algorithm '${algorithm.name}' differs from the algorithm '${publicKey.algorithm.name}' of the key!`, { code: 'SIGNATURE_KEY_MISMATCH' });
 
     let signature: Uint8Array;
 
@@ -105,23 +106,39 @@ export function verifySignature(algorithmName: string,
         signature = fromBase64(value);
     }
     catch {
-        throw new POIError('The signature value must be nonempty canonical standard Base64!');
+        throw new POIError('The signature value must be nonempty canonical standard Base64!', { code: 'SIGNATURE_INVALID' });
     }
 
     if (signature.length === 0)
-        throw new POIError('The signature value must be nonempty canonical standard Base64!');
+        throw new POIError('The signature value must be nonempty canonical standard Base64!', { code: 'SIGNATURE_INVALID' });
 
     const keyBytes = publicKeyBytes(publicKey, algorithm);
-    let   valid:     boolean;
+    const budget = currentBudget();
+    const cached = budget?.signatureCache.get(value);
+    // Reuse only the primitive's positive result. Validity, role and authorization stay at each call site.
+    if (budget !== undefined && cached?.algorithm === algorithmName &&
+        cached.curve === publicKey.curve && bytesEqual(cached.key, keyBytes) && bytesEqual(cached.input, input)) {
+        budget.cacheHit();
+        return;
+    }
+    budget?.consume('signatureVerifications');
+    let valid: boolean;
 
     try {
         valid = verifyWith(algorithm, publicKey.curve, input, signature, keyBytes);
     }
     catch (e) {
-        throw new POIError(`The signature is invalid: ${e instanceof Error ? e.message : String(e)}`);
+        throw new POIError(`The signature is invalid: ${e instanceof Error ? e.message : String(e)}`, { code: 'SIGNATURE_INVALID' });
     }
 
     if (!valid)
-        throw new POIError('The signature is invalid!');
+        throw new POIError('The signature is invalid!', { code: 'SIGNATURE_INVALID' });
+
+    // Bound retention independently of the caller's document limit. Never retain mutable views.
+    if (budget !== undefined && budget.signatureCache.size < 128 &&
+        value.length + keyBytes.length + input.length <= 16_384)
+        budget.signatureCache.set(value, {
+            algorithm: algorithmName, curve: publicKey.curve, key: new Uint8Array(keyBytes), input: new Uint8Array(input),
+        });
 
 }

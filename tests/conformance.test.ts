@@ -1195,7 +1195,7 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
         const trustAnchor  = TrustAnchor.parse(text(anchor));
         const statement    = KeyStatement.parse(chargyDocument(keyStatement));
         return context === 'historical'
-                   ? HistoricalTrustContext.create(trustAnchor, statement, { trustedIdentityKeyIds: trustAnchor.keys, now: time(at) })
+                   ? HistoricalTrustContext.create(trustAnchor, statement, { trustedIdentityKeyIds: trustAnchor.keys, clock: () => time(at) })
                    : TrustContext.create(trustAnchor, statement, { trustedIdentityKeyIds: trustAnchor.keys, at: time(at) });
     }
 

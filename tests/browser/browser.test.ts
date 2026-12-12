@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { AT }                   from '../at.ts';
 import { readJSON, readText }   from './vectors.ts';
 
-import { fromBase64, hash, toHex, parseJSON, parseMeasurementPublicKey, ChargingStationProof, RoamingNetworkOperator, TrustContext, TrustAnchor, parseEvidence, parseTrustedWitnesses, verifyChargingStation, verifyEvidence, verifyPriceStatements, verifyVersion } from '../../src/index.ts';
+import { check, VerificationBudget, VerificationTrace, fromBase64, hash, toHex, parseJSON, parseMeasurementPublicKey, ChargingStationProof, RoamingNetworkOperator, TrustContext, TrustAnchor, parseEvidence, parseTrustedWitnesses, verifyChargingStation, verifyEvidence, verifyPriceStatements, verifyVersion } from '../../src/index.ts';
 
 // The library in a real browser, Chromium without a window through Playwright, as an EV driver's app runs it: the
 // cryptography of the @noble family and the CBOR of MetrologicalCBOR.TS, without Buffer, WebCrypto or node:* modules.
@@ -15,6 +15,14 @@ describe('The library in Chromium', () => {
         expect('window' in globalThis).toBe(true);
         expect('Buffer' in globalThis).toBe(false);
         expect('process' in globalThis).toBe(false);
+    });
+
+    test('shares an operation budget in Chromium and releases it after interruption', () => {
+        const budget = new VerificationBudget({ limits: { maxHashes: 1 } });
+        expect(check(() => budget.run(() => hash('sha256', hash('sha256', new Uint8Array())))))
+            .toMatchObject({ ok: false, incomplete: true, reasonCode: 'VERIFICATION_BUDGET_EXCEEDED' });
+        expect(budget.usage.hashes).toBe(1);
+        expect(hash('sha256', new Uint8Array())).toHaveLength(32);
     });
 
     test('preserves every composite SPKI and fingerprint in Chromium', () => {
@@ -59,7 +67,9 @@ describe('The library in Chromium', () => {
         const proof = ChargingStationProof.parse(readJSON('proofs/QA-proof-station-DE_GEF_S1.json'));
         const statement = RoamingNetworkOperator.parse(proof.roamingNetwork['operator'], anchor.id).keyStatement;
         if (statement === undefined) throw new Error('Missing key statement');
-        const unknown = TrustContext.evaluate(anchor, statement, { trustedIdentityKeyIds: [], at: AT });
+        const trace = new VerificationTrace();
+        const unknown = TrustContext.evaluate(anchor, statement, { trustedIdentityKeyIds: [], at: AT }, trace);
+        expect(trace.steps[0]).toMatchObject({ id: 'trust.evaluate', result: 'invalid', reasonCode: 'TRUST_QUORUM_NOT_REACHED' });
         expect(unknown.signatures).toBe('valid');
         expect(unknown.quorum).toBe('invalid');
         expect(unknown.context).toBeUndefined();

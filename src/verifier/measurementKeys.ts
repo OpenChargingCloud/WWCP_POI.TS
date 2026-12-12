@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+import { currentBudget, materialCache } from '../verificationBudget.ts';
+import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import {
     CoseAlgorithms,
     CoseCurves,
@@ -38,28 +40,22 @@ import { decodePoint } from '../crypto/ecc.ts';
 import { hash } from '../crypto/hash.ts';
 import { compositePublicKeyOf, publicKeyOf, subjectPublicKeyInfo } from '../crypto/publicKeys.ts';
 import { bytesEqual, fromBase64, toBase64, toHex } from '../encoding/text.ts';
-import { POIError, required } from '../errors.ts';
+import { measurementKeyReasons, POIError, required } from '../errors.ts';
 import { etagToText } from '../etags.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { TrustContext } from '../proofs/trustContext.ts';
-import { verifyChargingStation } from './chargingStation.ts';
+import type { ChargingStationProof, VerifiedProof } from '../proofs/stationProof.ts';
+import { verifyStationWithProof, type VerifiedChargingStation } from './chargingStation.ts';
 
 
 export type MeasurementKeyFormat = 'spki-der' | 'cose-key';
 export type MeasurementKeySource = 'evse-meter' | 'station-meter' | 'charging-station';
 export type MeasurementCertificateTrust = 'none' | 'chain-verified' | 'ca-anchored';
-export type MeasurementKeyProblem =
-    | 'missing-meter'
-    | 'identity-mismatch'
-    | 'ambiguous-key'
-    | 'unsupported-key'
-    | 'invalid-key'
-    | 'unsupported-signature-method'
-    | 'untrusted-certificate';
+export type MeasurementKeyProblem = keyof typeof measurementKeyReasons;
 
 export class MeasurementKeyError extends POIError {
-    public constructor(public readonly code: MeasurementKeyProblem, message: string) {
-        super(message);
+    public constructor(public override readonly code: MeasurementKeyProblem, message: string) {
+        super(message, { code: measurementKeyReasons[code] });
     }
 }
 
@@ -360,7 +356,14 @@ interface ParsedSPKIMaterial {
     readonly algorithm: string;
 }
 
+const cachedSPKI = materialCache<ParsedSPKIMaterial>();
+
 function parseSPKIMaterial(bytes: Uint8Array): ParsedSPKIMaterial {
+    if (currentBudget() === undefined || bytes.length > 12_288) return decodeSPKIMaterial(bytes);
+    return cachedSPKI(toBase64(bytes), () => decodeSPKIMaterial(bytes));
+}
+
+function decodeSPKIMaterial(bytes: Uint8Array): ParsedSPKIMaterial {
 
     let spki: ReturnType<typeof subjectPublicKeyInfo>;
     try {
@@ -486,7 +489,14 @@ interface CertificateRefusals {
     readonly notDER:  string;
 }
 
-function inspectX509Certificate(raw: Uint8Array, base64: string, problem: MeasurementKeyProblem, label: string, refusals: CertificateRefusals): InspectedX509Certificate {
+const cachedCertificate = materialCache<InspectedX509Certificate>();
+
+function inspectX509Certificate(raw: Uint8Array, base64: string, problem: MeasurementKeyProblem,
+                                label: string, refusals: CertificateRefusals): InspectedX509Certificate {
+    return cachedCertificate(base64, () => decodeCertificate(raw, base64, problem, label, refusals));
+}
+
+function decodeCertificate(raw: Uint8Array, base64: string, problem: MeasurementKeyProblem, label: string, refusals: CertificateRefusals): InspectedX509Certificate {
 
     let parsed: ReturnType<typeof certificateOf>;
     try {
@@ -1132,19 +1142,31 @@ export function parseMeasurementPublicKey(value: JSONValue,
 /** Re-verifies the original proof against an authorized context. Never searches other EVSEs, falls back across sources, or tries unrelated keys. */
 export function verifyMeterKey(context: TrustContext,
                                proof: JSONValue,
-                               request: VerifyMeterKeyRequest): VerifiedMeterKeyBinding {
+                               request: VerifyMeterKeyRequest,
+                               trace?: VerificationTrace): VerifiedMeterKeyBinding {
+    return verifyMeterAssignment(context, proof, request, trace).binding;
+}
 
-    if (!(context instanceof TrustContext))
-        throw new POIError('Meter-key authorization requires a TrustContext');
+interface MeterAssignment {
+    readonly binding: VerifiedMeterKeyBinding;
+    readonly verified: VerifiedProof;
+}
 
-    const meterSource: MeasurementKeySource = request.meterSource ?? 'evse-meter';
-    if (!([ 'evse-meter', 'station-meter', 'charging-station' ] as readonly string[]).includes(meterSource))
-        throw new POIError(`Unsupported measurement-key source '${meterSource}'`);
+/** Internal. Reuse this single verification only for revocation checks of this candidate. */
+export function verifyMeterAssignment(context: TrustContext, proof: JSONValue | ChargingStationProof,
+                                      request: VerifyMeterKeyRequest, trace?: VerificationTrace): MeterAssignment {
+    return traced(trace, 'meter.binding', () => bindMeter(context, proof, request, trace), ({ binding }) => ({
+        evaluatedAt: context.evaluatedAt, keyId: binding.key.canonicalId, commitId: binding.evidence.commitId,
+        inputDigest: binding.evidence.treeRoot,
+    }));
+}
 
-    const station = verifyChargingStation(context, proof, { evseId: request.evseId });
-    if (station.verification.validUntil < context.evaluatedAt)
-        throw new POIError('The certified-key observation is no longer current');
 
+// §14.1. Resolve the requested source before considering any keys or signature methods.
+function selectMeasurementSigner(station: VerifiedChargingStation, meterSource: MeasurementKeySource,
+                                 request: VerifyMeterKeyRequest): {
+    chargingStationId: string; signerEntity: JSONObject; boundMeterId: string; boundSerial: string;
+} {
     const chargingStationId = requireString(station.chargingStation, '@id');
     let signerEntity: JSONObject;
     let boundMeterId: string;
@@ -1200,6 +1222,12 @@ export function verifyMeterKey(context: TrustContext,
         signerEntity = stationJSON;
     }
 
+    return { chargingStationId, signerEntity, boundMeterId, boundSerial };
+}
+
+function selectSignatureMethod(signerEntity: JSONObject, request: VerifyMeterKeyRequest): {
+    declaredMethods: readonly string[]; matchedSignatureMethod: string | undefined;
+} {
     const declaredMethods = canonicalSignatureMethodsOf(signerEntity['signatureMethods']);
     let matchedSignatureMethod: string | undefined;
 
@@ -1213,6 +1241,12 @@ export function verifyMeterKey(context: TrustContext,
         matchedSignatureMethod = matched;
     }
 
+    return { declaredMethods, matchedSignatureMethod };
+}
+
+// Resolve exactly one key before checking its algorithm and certificate policy.
+function selectMeasurementKey(signerEntity: JSONObject, request: VerifyMeterKeyRequest,
+                              context: TrustContext): MeasurementPublicKey {
     const all = signerEntity['publicKeys'];
     const keys = isArray(all)
                      ? all.filter(item => request.keyId === undefined || (isObject(item) && item['@id'] === request.keyId))
@@ -1230,6 +1264,26 @@ export function verifyMeterKey(context: TrustContext,
     if (request.keyAlgorithm !== undefined && request.keyAlgorithm !== key.algorithm)
         throw new MeasurementKeyError('identity-mismatch', 'The selected meter key does not match the required algorithm!');
 
+    return key;
+}
+
+function bindMeter(context: TrustContext, proof: JSONValue | ChargingStationProof, request: VerifyMeterKeyRequest,
+                   trace?: VerificationTrace): MeterAssignment {
+
+    if (!(context instanceof TrustContext))
+        throw new POIError('Meter-key authorization requires a TrustContext', { code: 'TRUST_REQUIRED' });
+
+    const meterSource: MeasurementKeySource = request.meterSource ?? 'evse-meter';
+    if (!([ 'evse-meter', 'station-meter', 'charging-station' ] as readonly string[]).includes(meterSource))
+        throw new POIError(`Unsupported measurement-key source '${meterSource}'`);
+
+    const { station, verified } = verifyStationWithProof(context, proof, { evseId: request.evseId }, trace);
+    if (station.verification.validUntil < context.evaluatedAt)
+        throw new POIError('The certified-key observation is no longer current', { code: 'INVALID_TIME' });
+
+    const { chargingStationId, signerEntity, boundMeterId, boundSerial } = selectMeasurementSigner(station, meterSource, request);
+    const { declaredMethods, matchedSignatureMethod } = selectSignatureMethod(signerEntity, request);
+    const key = selectMeasurementKey(signerEntity, request, context);
     const validUntil = key.certificateNotAfter !== undefined && key.certificateNotAfter < station.verification.validUntil
                            ? key.certificateNotAfter
                            : station.verification.validUntil;
@@ -1240,7 +1294,7 @@ export function verifyMeterKey(context: TrustContext,
                                                                     ? 'ca-anchored'
                                                                     : 'chain-verified';
 
-    return Object.freeze({
+    const binding: VerifiedMeterKeyBinding = Object.freeze({
         evseId:            request.evseId,
         chargingStationId,
         meterSource,
@@ -1262,5 +1316,6 @@ export function verifyMeterKey(context: TrustContext,
             association:              'current-snapshot',
         }),
     });
+    return { binding, verified };
 
 }

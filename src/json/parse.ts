@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
 import { Decimal }                                         from './decimal.ts';
 import { normalizeNumber, set, type JSONObject, type JSONValue } from './value.ts';
 import { POIError }                                        from '../errors.ts';
@@ -32,6 +33,13 @@ const MAX_DEPTH = 256;
  */
 export function parseJSON(text: string): JSONValue {
 
+    const budget = currentBudget();
+    if (budget !== undefined) {
+        // UTF-8 needs at least one and at most three bytes per UTF-16 code unit.
+        budget.ensure('maxDocumentBytes', text.length);
+        if (text.length * 3 > budget.limits.maxDocumentBytes)
+            budget.ensure('maxDocumentBytes', new TextEncoder().encode(text).length);
+    }
     const parser  = new Parser(text);
     parser.skipWhitespace();
 
@@ -51,7 +59,7 @@ export function parseJSONObject(text: string): JSONObject {
     const value = parseJSON(text);
 
     if (typeof value !== 'object' || value === null || Array.isArray(value) || value instanceof Decimal)
-        throw new POIError('The JSON text is no JSON object!');
+        throw new POIError('The JSON text is no JSON object!', { code: 'INVALID_JSON' });
 
     return value;
 
@@ -59,6 +67,7 @@ export function parseJSONObject(text: string): JSONObject {
 
 /** Parses UTF-8 encoded JSON, e.g. the body of an HTTP response. A byte order mark is refused. */
 export function parseJSONBytes(bytes: Uint8Array): JSONValue {
+    currentBudget()?.ensure('maxDocumentBytes', bytes.length);
     return parseJSON(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
 }
 
@@ -109,7 +118,7 @@ class Parser {
     }
 
     public fail(what: string): never {
-        throw new POIError(`Invalid JSON at position ${this.position}: ${what}!`);
+        throw new POIError(`Invalid JSON at position ${this.position}: ${what}!`, { code: 'INVALID_JSON' });
     }
 
     public skipWhitespace(): void {
@@ -124,6 +133,7 @@ class Parser {
 
     public parseValue(depth: number): JSONValue {
 
+        currentBudget()?.ensure('maxNestingDepth', depth);
         if (depth > MAX_DEPTH)
             this.fail(`nested deeper than ${MAX_DEPTH}`);
 

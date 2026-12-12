@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { currentBudget } from './verificationBudget.ts';
 import { concat, fromHex, isLowerHex, toHex } from './encoding/text.ts';
 import { DIGEST_LENGTH, hash, type HashAlgorithm } from './crypto/hash.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from './json/value.ts';
@@ -97,6 +98,7 @@ export function rootFromAuditPath(algorithm: HashAlgorithm,
     if (!Number.isSafeInteger(index) || !Number.isSafeInteger(size) || index < 0 || index >= size)
         throw new POIError(`The index ${index} of a proof must be below its size ${size}!`);
 
+    currentBudget()?.ensure('maxMerkleProofDepth', path.length);
     let fn = BigInt(index);
     let sn = BigInt(size - 1);
     let r  = leaf;
@@ -176,6 +178,7 @@ export function parseAuditPath(value: JSONValue | undefined, algorithm: HashAlgo
     if (!isArray(value))
         throw new POIError(`The @auditPath of ${what} must be a JSON array!`);
 
+    currentBudget()?.ensure('maxMerkleProofDepth', value.length);
     return value.map(item => {
         if (!isLowerHex(item, DIGEST_LENGTH[algorithm]))
             throw new POIError(`A hash of the @auditPath of ${what} must be ${2 * DIGEST_LENGTH[algorithm]} lowercase hexadecimal digits!`);

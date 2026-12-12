@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
 import { mandatoryText, nonemptyText, onlyProperties, requireObject, timestampAt, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { canonicalJSONBytes }    from '../json/canonical.ts';
 import { get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
@@ -104,6 +105,7 @@ export class KeyStatement {
         if (!isArray(signaturesJSON) || signaturesJSON.length === 0)
             throw new POIError('A key statement requires its signatures!');
 
+        currentBudget()?.ensure('maxSignatures', signaturesJSON.length);
         const signatures = signaturesJSON.map(item => {
             const algorithm  = isObject(item) ? nonemptyText(item, 'algorithm') : undefined;
             const keyId      = isObject(item) ? nonemptyText(item, 'keyId')     : undefined;
@@ -333,7 +335,7 @@ export class KeyStatement {
         trustedHolders.forEach((keys, holder) => {
             for (const id of keys) {
                 if (trusted.has(id))
-                    throw new POIError(`The identity key '${id}' is trusted as one of two holders!`);
+                    throw new POIError(`The identity key '${id}' is trusted as one of two holders!`, { code: 'TRUST_MISMATCH' });
                 trusted.set(id, holder);
             }
         });
@@ -354,7 +356,7 @@ export class KeyStatement {
             const other  = holderOf.get(name);
 
             if ((named !== undefined && named !== name) || (other !== undefined && other !== holder))
-                throw new POIError(`The key statement names the holder of the trusted identity key '${identityKey.id}' otherwise than it is trusted!`);
+                throw new POIError(`The key statement names the holder of the trusted identity key '${identityKey.id}' otherwise than it is trusted!`, { code: 'TRUST_MISMATCH' });
 
             nameOf.set(holder, name);
             holderOf.set(name, holder);
@@ -370,8 +372,9 @@ export class KeyStatement {
         const [ only ] = this.signatures;
 
         if (only !== undefined && this.signatures.length === 1 && required === 1 && !trusted.has(only.keyId))
-            throw new POIError(`The key statement is signed by the key '${only.keyId}', which is not trusted!`);
+            throw new POIError(`The key statement is signed by the key '${only.keyId}', which is not trusted!`, { code: 'TRUST_QUORUM_NOT_REACHED' });
 
+        currentBudget()?.ensure('maxSignatures', this.signatures.length);
         for (const signature of this.signatures) {
 
             // By a key neither the statement names nor the verifier was given, e.g. one of the statement before that
@@ -383,7 +386,7 @@ export class KeyStatement {
                 continue;
 
             if (!identityKey.isValidAt(this.signedAt))
-                throw new POIError(`The identity key '${signature.keyId}' was not valid when the key statement was signed!`);
+                throw new POIError(`The identity key '${signature.keyId}' was not valid when the key statement was signed!`, { code: 'IDENTITY_KEY_INVALID' });
 
             this.verifySignature(signature, identityKey);
 
@@ -395,10 +398,10 @@ export class KeyStatement {
         }
 
         if (holders.size < required)
-            throw new POIError(`The key statement is signed by trusted identity keys of ${holders.size} holder${holders.size === 1 ? '' : 's'}, not of ${required}!`);
+            throw new POIError(`The key statement is signed by trusted identity keys of ${holders.size} holder${holders.size === 1 ? '' : 's'}, not of ${required}!`, { code: 'TRUST_QUORUM_NOT_REACHED' });
 
         if (at !== undefined && !this.isValidAt(at))
-            throw new POIError(`The key statement is not valid at ${toTimestamp(at)}: it was signed at ${toTimestamp(this.signedAt)} and is valid until ${toTimestamp(this.validUntil)}!`);
+            throw new POIError(`The key statement is not valid at ${toTimestamp(at)}: it was signed at ${toTimestamp(this.signedAt)} and is valid until ${toTimestamp(this.validUntil)}!`, { code: at > this.validUntil ? 'KEY_STATEMENT_EXPIRED' : 'KEY_STATEMENT_NOT_YET_VALID' });
 
         const trustedThen = new Map(this.identityKeys.map(key => [ key.id, key.holderOrUnnamed ] as const));
 

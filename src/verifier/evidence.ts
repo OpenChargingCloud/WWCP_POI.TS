@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
+import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import { onlyProperties, parseTimestamp, requireArray, requireObject, requireString, toTimestamp } from '../common.ts';
 import { asText, get, type JSONValue }              from '../json/value.ts';
 import { Checkpoint, CheckpointProof }      from '../history/checkpoint.ts';
@@ -101,18 +103,29 @@ export interface VerifiedEvidence {
  * d) each price statement was made after the checkpoint it names and before the checkpoint naming it, which follows it.
  */
 export function verifyEvidence(evidence: Evidence,
-                               options:  { witnesses?: readonly TrustedWitness[], requiredWitnesses?: number } = {}): VerifiedEvidence {
+                               options:  { witnesses?: readonly TrustedWitness[], requiredWitnesses?: number } = {},
+                               trace?: VerificationTrace): VerifiedEvidence {
+    return traced(trace, 'session.evidence', () => checkEvidence(evidence, options, trace),
+                  result => ({ commitId: result.station.commitId, evaluatedAt: result.station.verification.at }));
+}
 
+function checkEvidence(evidence: Evidence, options: { witnesses?: readonly TrustedWitness[], requiredWitnesses?: number },
+                       trace?: VerificationTrace): VerifiedEvidence {
+
+    const budget = currentBudget();
+    budget?.ensure('maxCheckpoints', evidence.checkpoints?.length ?? 0);
+    budget?.ensure('maxPriceStatements', evidence.priceStatements.length);
+    budget?.ensure('maxPriceStatements', evidence.priceStatementProofs?.length ?? 0);
     const anchor   = TrustAnchor.parse(evidence.trustAnchor);
     const started  = parseTimestamp(evidence.chargingStarted, 'The start of charging');
     const proof    = ChargingStationProof.parse(evidence.chargingStationProof);
 
     // b) As charging began.
-    const station  = verifyChargingStation(anchor, proof, { at: started, evseId: evidence.evseId });
+    const station  = verifyChargingStation(anchor, proof, { at: started, evseId: evidence.evseId }, trace);
     const prices   = verifyPriceStatements(station, [ ...evidence.priceStatements ], { at: started });
 
     if (!prices.has(`EVSE:${evidence.evseId}`))
-        throw new POIError(`No price statement of the EVSE '${evidence.evseId}' is valid at ${toTimestamp(started)}, when charging began!`);
+        throw new POIError(`No price statement of the EVSE '${evidence.evseId}' is valid at ${toTimestamp(started)}, when charging began!`, { code: 'PRICE_MISSING' });
 
     // a) The checkpoints, with the keys of the roaming network operator as the station proof gives them.
     const trust        = OperatorTrust.fromOperatorJSON(anchor, get(proof.roamingNetwork, 'operator'), started);
@@ -122,11 +135,20 @@ export function verifyEvidence(evidence: Evidence,
 
     const signed = checkpoints.map(checkpoint => ({
         checkpoint,
-        signatures: verifyCheckpointSignatures(checkpoint, trust, options),
+        signatures: verifyCheckpointSignatures(checkpoint, trust, options, trace),
     }));
 
     const byId = new Map(checkpoints.map(checkpoint => [ checkpoint.id, checkpoint ]));
 
+    const versionCheckpoint = verifyVersionInclusion(evidence, proof, byId, trace);
+    const statementCheckpoints = verifyPriceInclusions(evidence, station, byId, trace);
+
+    return { station, prices, checkpoints: signed, versionCheckpoint, statementCheckpoints };
+
+}
+
+function verifyVersionInclusion(evidence: Evidence, proof: ChargingStationProof,
+                                byId: ReadonlyMap<string, Checkpoint>, trace?: VerificationTrace): Checkpoint | undefined {
     // c) The version of the station proof in a witnessed checkpoint.
     let versionCheckpoint: Checkpoint | undefined;
 
@@ -136,13 +158,19 @@ export function verifyEvidence(evidence: Evidence,
         versionCheckpoint = byId.get(commitProof.checkpointId);
 
         if (versionCheckpoint === undefined)
-            throw new POIError(`The checkpoint '${commitProof.checkpointId}' of the proof of the commit is not part of the evidence!`);
+            throw new POIError(`The checkpoint '${commitProof.checkpointId}' of the proof of the commit is not part of the evidence!`, { code: 'CHECKPOINT_MISSING' });
 
         commitProof.verify(versionCheckpoint);
         proof.verifyAgainstCommitProof(commitProof);
+        trace?.record('checkpoint.inclusion', 'valid', { commitId: proof.commitId, checkpointId: versionCheckpoint.id });
 
     }
 
+    return versionCheckpoint;
+}
+
+function verifyPriceInclusions(evidence: Evidence, station: VerifiedChargingStation,
+                               byId: ReadonlyMap<string, Checkpoint>, trace?: VerificationTrace): VerifiedEvidence['statementCheckpoints'] {
     // d) The price statements between two checkpoints.
     const statementCheckpoints = new Map<string, { after: Checkpoint | undefined, namedBy: Checkpoint }>();
 
@@ -152,7 +180,7 @@ export function verifyEvidence(evidence: Evidence,
         const namedBy         = byId.get(statementProof.checkpointId);
 
         if (namedBy === undefined)
-            throw new POIError(`The checkpoint '${statementProof.checkpointId}' of the proof of a price statement is not part of the evidence!`);
+            throw new POIError(`The checkpoint '${statementProof.checkpointId}' of the proof of a price statement is not part of the evidence!`, { code: 'CHECKPOINT_MISSING' });
 
         statementProof.verify(namedBy);
         statementProof.priceStatement.verify(station.roamingNetwork.id, asText(station.operator['@id']), station.operatorSigningKeys);
@@ -160,20 +188,20 @@ export function verifyEvidence(evidence: Evidence,
         const kept = evidence.priceStatements.map(item => PriceStatement.parse(item)).find(item => item.digestHex() === statementProof.priceStatement.digestHex());
 
         if (kept === undefined)
-            throw new POIError('The proof of a price statement is one of a statement the evidence does not keep!');
+            throw new POIError('The proof of a price statement is one of a statement the evidence does not keep!', { code: 'PRICE_INVALID' });
 
         const after = statementProof.priceStatement.after === undefined ? undefined : byId.get(statementProof.priceStatement.after);
 
         if (statementProof.priceStatement.after !== undefined && after === undefined)
-            throw new POIError(`The checkpoint '${statementProof.priceStatement.after}' the price statement was made after is not part of the evidence!`);
+            throw new POIError(`The checkpoint '${statementProof.priceStatement.after}' the price statement was made after is not part of the evidence!`, { code: 'CHECKPOINT_MISSING' });
 
         if (after !== undefined && after.sequence >= namedBy.sequence)
-            throw new POIError('The checkpoint naming the price statement does not follow the one it was made after!');
+            throw new POIError('The checkpoint naming the price statement does not follow the one it was made after!', { code: 'CHECKPOINT_LINE_INVALID' });
 
+        trace?.record('price.publication', 'valid', { inputDigest: statementProof.priceStatement.digestHex(), checkpointId: namedBy.id });
         statementCheckpoints.set(statementProof.priceStatement.digestHex(), { after, namedBy });
 
     }
 
-    return { station, prices, checkpoints: signed, versionCheckpoint, statementCheckpoints };
-
+    return statementCheckpoints;
 }

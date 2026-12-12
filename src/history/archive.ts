@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { limitedList } from '../verificationBudget.ts';
 import { checkContext, onlyProperties, requireArray, requireInteger, requireObject, requireString, requireTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { get, type JSONObject, type JSONValue } from '../json/value.ts';
 import { History, type HistoryOptions } from './history.ts';
@@ -53,7 +54,7 @@ export function parseArchiveSegmentInfo(value: JSONValue | undefined): ArchiveSe
         toRevision:    requireInteger  (json, 'toRevision'),
         size:          requireInteger  (json, 'size'),
         archivedAt:    requireTimestamp(json, 'archivedAt'),
-        commitIds:     requireArray(get(json, 'commitIds'), 'The commits of an archive segment').map(id => {
+        commitIds:     limitedList('maxArchiveCommits', requireArray(get(json, 'commitIds'), 'The commits of an archive segment')).map(id => {
                            if (typeof id !== 'string')
                                throw new POIError('The commits of an archive segment are their identifications!');
                            return id;

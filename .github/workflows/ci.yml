@@ -94,6 +94,17 @@ jobs:
       - name: Test (browser)
         run: npm run test:browser -- --reporter=default --reporter=junit --outputFile.junit=artifacts/browser-${{ matrix.leg }}.xml
 
+      - name: Check verifier branch coverage
+        if: matrix.node == '26'
+        run: npm run test:coverage:verifier
+
+      - name: Upload verifier coverage
+        if: "!cancelled() && matrix.node == '26'"
+        uses: actions/upload-artifact@v7
+        with:
+          name: verifier-coverage
+          path: artifacts/verifier-coverage
+
       # The script that checks a run of the C# examples, against the run the test vectors keep: it must say
       # "Everything checked." and exit 0.
       - name: Examples

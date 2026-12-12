@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
 import { CoseCurves, eddsaVerify, mldsaVerify } from '@vanaheimr/cose';
 
 import { BERError, CONTEXT, integerOf, isBitString, isNull, isSequence, oidOf, octetsOf, readBER, readFirstBER, sequenceOf, TAG, type BER } from './ber.ts';
@@ -302,6 +303,7 @@ function pssParameters(parameters: BER | undefined): { digest: Digest, mask: Dig
 
 /** Whether the signature of the certificate is of its content by the given key. */
 function signedWith(certificate: Certificate, key: PublicKey): boolean {
+    currentBudget()?.consume('signatureVerifications');
 
     const [ oidRecord, parameters ] = certificate.signatureAlgorithm.children;
     const oid       = oidOf(oidRecord ?? certificate.signatureAlgorithm);
@@ -354,6 +356,7 @@ export function issuedBy(certificate: Certificate, issuer: Certificate): boolean
                signedWith(certificate, publicKeyOf(issuer.subjectPublicKeyInfo));
     }
     catch {
+        currentBudget()?.poll();
         return false;
     }
 }

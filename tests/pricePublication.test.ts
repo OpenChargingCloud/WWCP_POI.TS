@@ -7,7 +7,7 @@ const vectors=():JSONObject=>parseJSON(readFileSync(new URL('./vectors/price-pub
 function example(name='session-before-start.chargy'): {raw:JSONObject;context:HistoricalTrustContext;evidence:JSONObject;policy:ReturnType<typeof parseWitnessPublicationPolicy>;request:SessionPriceRequest}{
     const raw=vectors(),session=raw['session'] as JSONObject,poi=session['poiEvidence'] as JSONObject,bootstrap=poi['bootstrap'] as JSONObject;
     const anchor=TrustAnchor.parse(bootstrap['trustAnchor'] as string),statement=(bootstrap['keyStatement'] as JSONObject)['keyStatement'];
-    const context=HistoricalTrustContext.create(anchor,KeyStatement.parse(statement),{trustedIdentityKeyIds:anchor.keys,now:Date.parse(raw['now'] as string)});
+    const context=HistoricalTrustContext.create(anchor,KeyStatement.parse(statement),{trustedIdentityKeyIds:anchor.keys,clock:()=>Date.parse(raw['now'] as string)});
     const evidence=(raw['variants'] as JSONObject)[name] as JSONObject,policy=parseWitnessPublicationPolicy(raw['policy'] as JSONObject),request=raw['request'] as unknown as SessionPriceRequest;
     return {raw,context,evidence,policy,request};
 }

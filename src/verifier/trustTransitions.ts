@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { limitedList } from '../verificationBudget.ts';
 import { onlyProperties, requireObject, requireString, requireInteger, requireTimestamp, requireArray } from '../common.ts';
 import { canonicalJSONBytes, prettyJSON }       from '../json/canonical.ts';
 import { parseJSON }                            from '../json/parse.ts';
@@ -204,7 +205,7 @@ export class VerifiedTrustTransition {
         const old       = new Set<number>();
         const target    = new Set<number>();
 
-        for (const raw of requireArray(transition.json['signatures'], 'Transition signatures')) {
+        for (const raw of limitedList('maxSignatures', requireArray(transition.json['signatures'], 'Transition signatures'))) {
 
             const signature = requireObject(raw, 'A transition signature');
 

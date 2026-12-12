@@ -11,7 +11,7 @@ export default defineConfig({
         // of GitHub are slower than a desktop by far.
         testTimeout:  60_000,
         coverage: {
-            reporter:  ['text', 'html'],
+            reporter:  ['text', 'html', 'json-summary'],
             include:   ['src/**/*.ts'],
             exclude:   ['src/index.ts'],
         },

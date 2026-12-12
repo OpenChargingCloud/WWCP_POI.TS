@@ -15,11 +15,13 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
+import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import { firstText, timeOf }                from '../common.ts';
 import { asText, get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import type { ETag }                        from '../etags.ts';
 import { POIPublicKey }                     from '../keys.ts';
-import { ChargingStationProof }             from '../proofs/stationProof.ts';
+import { ChargingStationProof, type VerifiedProof }             from '../proofs/stationProof.ts';
 import { PriceStatement, priceStatementChainOf, verifyPriceStatementChain } from '../proofs/priceStatement.ts';
 import { StatusStatement, statusStatementChainOf, verifyStatusStatementChain } from '../proofs/statusStatement.ts';
 import { TrustContext }                     from '../proofs/trustContext.ts';
@@ -282,10 +284,30 @@ function transparencySoftwareOf(attested: JSONObject, station: JSONObject, energ
  */
 export function verifyChargingStation(anchor:   TrustAnchor | TrustContext,
                                       proof:    JSONValue | ChargingStationProof,
-                                      options:  { at?: number | Date | string, chargingStationId?: string, evseId?: string } = {}): VerifiedChargingStation {
+                                      options:  { at?: number | Date | string, chargingStationId?: string, evseId?: string } = {},
+                                      trace?: VerificationTrace): VerifiedChargingStation {
+    return verifyStationWithProof(anchor, proof, options, trace).station;
+}
+
+interface StationWithProof {
+    readonly station: VerifiedChargingStation;
+    readonly verified: VerifiedProof;
+}
+
+/** Internal. Keep the exact attestations counted for this station and evaluation time. */
+export function verifyStationWithProof(anchor: TrustAnchor | TrustContext, proof: JSONValue | ChargingStationProof,
+                                       options: { at?: number | Date | string, chargingStationId?: string, evseId?: string },
+                                       trace?: VerificationTrace): StationWithProof {
+    return traced(trace, 'station.verify', () => selectStation(anchor, proof, options, trace),
+                  ({ station }) => ({ commitId: station.commitId, evaluatedAt: station.verification.at }));
+}
+
+function selectStation(anchor: TrustAnchor | TrustContext, proof: JSONValue | ChargingStationProof,
+                       options: { at?: number | Date | string, chargingStationId?: string, evseId?: string },
+                       trace?: VerificationTrace): StationWithProof {
 
     const parsed    = proof instanceof ChargingStationProof ? proof : ChargingStationProof.parse(proof);
-    const verified  = parsed.verify(anchor, options.at);
+    const verified  = parsed.verify(anchor, options.at, trace);
     const attested  = verified.attested;
     const warnings: string[] = [];
     const shownAnchor = anchor instanceof TrustContext ? anchor.anchor : anchor;
@@ -308,7 +330,7 @@ export function verifyChargingStation(anchor:   TrustAnchor | TrustContext,
     if (only === undefined || match.length !== 1)
         throw new POIError(match.length === 0
                                ? `The proof gives no charging station${options.chargingStationId !== undefined ? ` '${options.chargingStationId}'` : ''}${options.evseId !== undefined ? ` of the EVSE '${options.evseId}'` : ''} completely!`
-                               : 'The proof gives more than one charging station: name the one to show!');
+                               : 'The proof gives more than one charging station: name the one to show!', { code: 'STATION_SELECTION_INVALID' });
 
     const { operator, pool, station } = only;
     const evses   = objects(get(station, 'EVSEs'));
@@ -382,7 +404,7 @@ export function verifyChargingStation(anchor:   TrustAnchor | TrustContext,
 
     STATION_BASIS.set(resultStation, anchor);
 
-    return resultStation;
+    return { station: resultStation, verified };
 
 }
 
@@ -417,6 +439,7 @@ export function verifyPriceStatements(station:     VerifiedChargingStation,
 
     const time       = timeOf(options.at);
     const operatorId = asText(station.operator['@id']);
+    currentBudget()?.ensure('maxPriceStatements', list.length);
     // By the chains of their price statements: an entity in any spelling (12.1).
     const entities   = new Map([
         { type: 'ChargingPool',    id: asText(station.chargingPool['@id']),    tariffs: undefined },
@@ -425,6 +448,7 @@ export function verifyPriceStatements(station:     VerifiedChargingStation,
     ].map((entity): [ string, { type: string, id: string, tariffs: Set<string> | undefined } ] => [ priceStatementChainOf(entity.type, entity.id), entity ]));
 
     const byEntity   = new Map<string, PriceStatement[]>();
+    const seen = new Map<string, Set<string>>();
     const signedWith = new Map<string, POIPublicKey>();
 
     for (const item of list) {
@@ -440,7 +464,8 @@ export function verifyPriceStatements(station:     VerifiedChargingStation,
         if (entity.id !== statement.entityId)
             throw new POIError(`The price statement names the ${statement.entityType} '${entity.id}' as '${statement.entityId}': it has to name it as the roaming network does!`);
 
-        signedWith.set(statement.digestHex(), statement.verify(station.roamingNetwork.id, operatorId, station.operatorSigningKeys));
+        const digest = statement.digestHex();
+        signedWith.set(digest, statement.verify(station.roamingNetwork.id, operatorId, station.operatorSigningKeys));
 
         // The prices of an EVSE apply to the charging tariffs the proof gives, those of the EVSE (12.4).
         if (entity.tariffs !== undefined)
@@ -449,9 +474,13 @@ export function verifyPriceStatements(station:     VerifiedChargingStation,
                     throw new POIError(`The price statement of the EVSE '${statement.entityId}' names the charging tariff '${asText(price['chargingTariffId'])}', which is not one of its own!`);
 
         // A statement given again, also as its ECDSA twin, is that statement, not a second one of its sequence.
-        const known = byEntity.get(key) ?? [];
-        if (!known.some(other => other.digestHex() === statement.digestHex()))
-            byEntity.set(key, [ ...known, statement ]);
+        const digests = seen.get(key) ?? new Set<string>();
+        if (digests.has(digest)) continue;
+        digests.add(digest);
+        seen.set(key, digests);
+        const chain = byEntity.get(key) ?? [];
+        chain.push(statement);
+        byEntity.set(key, chain);
 
     }
 

@@ -11,6 +11,7 @@ import { buildCheckpointEvidenceContent, checkpointEvidenceSigningBytes } from '
 import { epochRecoverySurvivingHolderSigningBytes, epochRecoveryWitnessSigningBytes } from '../src/verifier/epochRecovery.ts';
 
 import {
+    check,
     ARCHIVE_SEGMENT_CONTEXT,
     ARCHIVE_SEGMENT_INFO_CONTEXT,
     CHECKPOINT_CONTEXT,
@@ -40,6 +41,7 @@ import {
     TrustContext,
     canonicalJSON,
     canonicalJSONBytes,
+    changeSetIdentification,
     clone,
     etagToJSON,
     leafHash,
@@ -52,6 +54,9 @@ import {
     verifyAbsenceProof,
     verifyAbsenceProofAgainstETag,
     verifyArchiveSegment,
+    verifyTrustedArchiveSegment,
+    VerificationBudget,
+    VerificationTrace,
     verifyCheckpointEvidenceRecord,
     verifyEpochRecovery,
     type ETag,
@@ -491,27 +496,22 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         const firstPool = poolArr[0];
         if (firstPool === undefined)
             throw new Error('Missing pool');
-        firstPool['chargingStations'] = (firstPool['chargingStations'] as JSONObject[]).filter(s => s['@id'] !== 'DE*GEF*S2');
+        const stations = firstPool['chargingStations'] as JSONObject[];
+        const removedStation = stations.find(s => s['@id'] === 'DE*GEF*S2');
+        if (removedStation === undefined) throw new Error('Missing station S2');
+        firstPool['chargingStations'] = stations.filter(s => s !== removedStation);
         const net1   = RoamingNetwork.parse(net1Raw);
         const etags1 = net1.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
 
         const cs1: JSONObject = {
-            '@context':         'https://open.charging.cloud/contexts/wwcp/roamingNetwork/changeSet/v3',
-            '@id':              'cs-remove-s2',
-            roamingNetworkId:   'rn1',
-            timestamp:          '2026-08-01T12:02:00.000Z',
-            before:             etags0,
-            after:              etags1,
-            changes: [
-                {
-                    type:       'removeElement',
-                    entityType: 'ChargingPool',
-                    entityId:   'DE*GEF*P1',
-                    property:   'chargingStations',
-                    oldValue:   { '@id': 'DE*GEF*S2' },
-                },
-            ],
+            roamingNetworkId: 'rn1',
+            createdAt:        '2026-08-01T12:02:00.000Z',
+            beforeETags:      etags0,
+            afterETags:       etags1,
+            changes: [{ kind: 'Remove', entityType: 'ChargingStation', entityId: 'DE*GEF*S2' }],
         };
+        const changeId = changeSetIdentification(cs1);
+        cs1['@id'] = changeId;
         const c1Unsigned: JSONObject = {
             '@context':       COMMIT_CONTEXT,
             roamingNetworkId: 'rn1',
@@ -576,36 +576,40 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             createdAt:          '2026-08-01T12:05:00.000Z',
         };
 
-        const cp0Id = shaHex('sha256', canonicalJSONBytes(cp0Unsigned));
-        const signCp = (role: string, signer: string, keyId: string, seed: string): JSONObject => {
-            const sigInput: JSONObject = {
-                '@context': CHECKPOINT_SIGNATURE_CONTEXT,
-                algorithm:  'Ed25519',
-                keyId,
-                role,
-                signedAt:   '2026-08-01T12:05:00.000Z',
-                signer,
-                checkpoint: { '@id': cp0Id, ...cp0Unsigned },
+        const signedCheckpoint = (unsigned: JSONObject): JSONObject => {
+            const id = shaHex('sha256', canonicalJSONBytes(unsigned));
+            const signCp = (role: string, signer: string, keyId: string, seed: string): JSONObject => {
+                const sigInput: JSONObject = {
+                    '@context': CHECKPOINT_SIGNATURE_CONTEXT,
+                    algorithm:  'Ed25519',
+                    keyId,
+                    role,
+                    signedAt:   '2026-08-01T12:05:00.000Z',
+                    signer,
+                    checkpoint: { '@id': id, ...unsigned },
+                };
+                return {
+                    role,
+                    signer,
+                    signedAt:  '2026-08-01T12:05:00.000Z',
+                    algorithm: 'Ed25519',
+                    keyId,
+                    value:     signEd25519(seed, canonicalJSONBytes(sigInput)),
+                };
             };
             return {
-                role,
-                signer,
-                signedAt:  '2026-08-01T12:05:00.000Z',
-                algorithm: 'Ed25519',
-                keyId,
-                value:     signEd25519(seed, canonicalJSONBytes(sigInput)),
+                '@id': id,
+                ...unsigned,
+                signatures: [
+                    signCp(SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   alphaSg.id, ALPHA_SIG.seed),
+                    signCp(SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   betaSg.id,  BETA_SIG.seed),
+                    signCp(SignatureRoles.Witness,                'WITNESS-1', wit1Key.id, WIT_1.seed),
+                    signCp(SignatureRoles.Witness,                'WITNESS-2', wit2Key.id, WIT_2.seed),
+                ],
             };
         };
-        const cp0Json: JSONObject = {
-            '@id': cp0Id,
-            ...cp0Unsigned,
-            signatures: [
-                signCp(SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   alphaSg.id, ALPHA_SIG.seed),
-                signCp(SignatureRoles.RoamingNetworkOperator, 'rn1-RNO',   betaSg.id,  BETA_SIG.seed),
-                signCp(SignatureRoles.Witness,                'WITNESS-1', wit1Key.id, WIT_1.seed),
-                signCp(SignatureRoles.Witness,                'WITNESS-2', wit2Key.id, WIT_2.seed),
-            ],
-        };
+        const cp0Json = signedCheckpoint(cp0Unsigned);
+        const cp0Id = cp0Json['@id'] as string;
 
         // 1. Archive Segment with archived price/status statements + GDPR redaction of DE*GEF*S2!
         const segmentJson: JSONObject = {
@@ -638,8 +642,20 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         );
         expect(canonicalJSON(redactedSeg['base'] ?? null).includes('DE*GEF*S2')).toBe(false);
         expect(canonicalJSON(redactedSeg).includes('DE*GEF*E2*1')).toBe(false);
-        expect(canonicalJSON(redactedSeg).includes('cs-remove-s2')).toBe(false);
+        expect(canonicalJSON(redactedSeg).includes(changeId)).toBe(false);
 
+        for (const malformed of [
+            { ...segmentJson, '@context': 'foreign' },
+            { ...segmentJson, commits: [] },
+            { ...segmentJson, commits: [null] },
+        ]) {
+            const outcome = check(() => new VerificationBudget().run(() => verifyArchiveSegment(malformed)));
+            expect(outcome).toMatchObject({ ok: false, reasonCode: 'ARCHIVE_INVALID' });
+            expect(outcome).not.toHaveProperty('incomplete');
+        }
+        const limited = new VerificationBudget({ limits: { maxArchiveCommits: 0 } });
+        expect(check(() => limited.run(() => verifyArchiveSegment(redactedSeg, [cp0Json]))))
+            .toMatchObject({ ok: false, reasonCode: 'RESOURCE_LIMIT_EXCEEDED', incomplete: true });
         const verifiedSeg = verifyArchiveSegment(redactedSeg, [ cp0Json ]);
         expect(verifiedSeg.baseRedacted).toBe(true);
         expect(verifiedSeg.redactedCommitIds).toEqual([ c1Id ]);
@@ -661,6 +677,112 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             trustedIdentityKeyIds: oldAnchor.keys,
             at:                    Date.parse('2026-08-01T12:15:00.000Z'),
         });
+
+        const emptyBatches: JSONObject[] = [
+            { checkpointPriceStatements: [{ checkpointId: cp0Id, priceStatements: [] }] },
+            { checkpointStatusStatements: [{ checkpointId: cp0Id, statusStatements: [] }] },
+        ];
+        for (const empty of emptyBatches) {
+            const result = check(() => verifyArchiveSegment({ ...segmentJson, ...empty }));
+            expect(result).toMatchObject({ ok: false, reasonCode: 'ARCHIVE_INVALID' });
+            if (!result.ok) expect(result.error).toContain('non-empty');
+        }
+
+        // Counts inherited from WWCP_POI3 include parsed batches even when no root was supplied.
+        const incompleteTrace = new VerificationTrace();
+        const unchecked = verifyArchiveSegment(segmentJson, [], incompleteTrace);
+        expect(incompleteTrace.steps[0]?.children?.filter(step => step.id === 'archive.batch')).toEqual([
+            expect.objectContaining({ result: 'missing', disposition: 'price', reasonCode: 'CHECKPOINT_MISSING' }),
+            expect.objectContaining({ result: 'missing', disposition: 'status', reasonCode: 'CHECKPOINT_MISSING' }),
+        ]);
+
+        expect(unchecked.uncoveredCommitIds).toEqual([genId, c1Id]);
+        expect(unchecked.archivedPriceCheckpointCount).toBe(1);
+        expect(unchecked.priceCoverage).toEqual({
+            supplied: 1, parsed: 1, integrityVerified: 0, authorityVerified: 0, missingCheckpointIds: [cp0Id],
+        });
+        expect(unchecked.statusCoverage).toEqual(unchecked.priceCoverage);
+        expect(verifiedSeg.uncoveredCommitIds).toEqual([]);
+        expect(verifiedSeg.priceCoverage).toEqual({
+            supplied: 1, parsed: 1, integrityVerified: 1, authorityVerified: 0, missingCheckpointIds: [],
+        });
+        expect(verifiedSeg.statusCoverage).toEqual(verifiedSeg.priceCoverage);
+
+        const archiveEvidence = [{ checkpoint: cp0Json, operator: operatorJson }];
+        const archivePolicy = {
+            requiredWitnesses: 2,
+            witnesses: [{ witness: 'WITNESS-1', key: wit1Key }, { witness: 'WITNESS-2', key: wit2Key }],
+        };
+        for (const segment of [segmentJson, redactedSeg]) {
+            const trace = new VerificationTrace();
+            const trusted = verifyTrustedArchiveSegment(trustCtx, segment, archiveEvidence, archivePolicy, trace);
+            expect(trace.steps[0]?.children).toEqual(expect.arrayContaining([
+                expect.objectContaining({ id: 'checkpoint.verify', checkpointId: cp0Id, result: 'valid' }),
+                expect.objectContaining({ id: 'archive.commits', counted: 2, required: 2 }),
+                expect.objectContaining({ id: 'archive.batch', disposition: 'price', checkpointId: cp0Id }),
+                expect.objectContaining({ id: 'archive.batch', disposition: 'status', checkpointId: cp0Id }),
+            ]));
+            expect(trusted.priceCoverage).toEqual({ ...verifiedSeg.priceCoverage, authorityVerified: 1 });
+            expect(trusted.statusCoverage).toEqual(trusted.priceCoverage);
+            expect(trusted.authorities[0]?.checkpointId).toBe(cp0Id);
+            expect(trusted.authorities[0]?.signedBy).toHaveLength(2);
+            expect(trusted.authorities[0]?.witnessedBy).toEqual(['WITNESS-1', 'WITNESS-2']);
+        }
+        expect(() => verifyTrustedArchiveSegment(trustCtx, segmentJson, [])).toThrow(/authenticated checkpoints/);
+        expect(() => verifyTrustedArchiveSegment(trustCtx, segmentJson, archiveEvidence, { requiredWitnesses: 1 })).toThrow(/quorum/);
+        expect(() => verifyTrustedArchiveSegment(trustCtx, segmentJson, archiveEvidence, {
+            revocations: [{ keyId: alphaSg.id, invalidFrom: 0 }],
+        })).toThrow(/quorum/);
+        expect(() => verifyTrustedArchiveSegment(trustCtx, segmentJson, [...archiveEvidence, ...archiveEvidence])).toThrow(/does not follow/);
+        const missing = { ...segmentJson, checkpointStatusStatements: [{ checkpointId: genId, statusStatements: [ssJson] }] };
+        expect(verifyArchiveSegment(missing, [cp0Json]).statusCoverage.missingCheckpointIds).toEqual([genId]);
+        expect(() => verifyTrustedArchiveSegment(trustCtx, missing, archiveEvidence)).toThrow(/batch lacks/);
+
+        // Two separate signed boundaries for the same archive, supplied out of order.
+        const firstHead = signedCheckpoint({
+            ...cp0Unsigned, commitId: genId, revision: 0, eTags: etags0,
+            commits: merkleTreeHeadToJSON({ root: merkleRootOfLeafHashes('sha256', cp0Commits.slice(0, 1)), size: 1 }),
+        });
+        const lastHead = signedCheckpoint({
+            ...cp0Unsigned, sequence: 1, previousId: firstHead['@id'] as string,
+            commits: merkleTreeHeadToJSON({ root: merkleRootOfLeafHashes('sha256', cp0Commits.slice(1)), size: 1 }),
+        });
+        const split = without(segmentJson, 'checkpointPriceStatements', 'checkpointStatusStatements');
+        const line = [lastHead, firstHead].map(checkpoint => ({ checkpoint, operator: operatorJson }));
+        expect(verifyTrustedArchiveSegment(trustCtx, split, line, archivePolicy).verifiedCheckpointIds)
+            .toEqual([firstHead['@id'], lastHead['@id']]);
+        for (const boundary of line)
+            expect(() => verifyTrustedArchiveSegment(trustCtx, split, [boundary])).toThrow(/cover every archive commit/);
+
+        // A later segment starts at the signed head of cp0. Its first tree alone cannot cover the base.
+        const cs2: JSONObject = {
+            roamingNetworkId: 'rn1', createdAt: '2026-08-01T12:04:00.000Z',
+            beforeETags: etags1, afterETags: etags0,
+            changes: [{ kind: 'Add', entityType: 'ChargingStation', entityId: 'DE*GEF*S2', newValue: removedStation,
+                        parentEntityType: 'ChargingPool', parentEntityId: firstPool['@id'] as string }],
+        };
+        cs2['@id'] = changeSetIdentification(cs2);
+        const c2 = { ...c1Unsigned, revision: 2, parentIds: [c1Id], eTags: etags0, changeSet: cs2 };
+        const c2Id = shaHex('sha256', canonicalJSONBytes(c2));
+        const nextSegment = {
+            info: { ...segmentJson['info'] as JSONObject, number: 2, rootId: c1Id, endId: c2Id,
+                    fromRevision: 1, toRevision: 2, commitIds: [c2Id] },
+            base: { commit: c1Json, roamingNetwork: net1.content },
+            commits: [{ '@id': c2Id, ...c2 }],
+        };
+        const nextHead = signedCheckpoint({
+            ...without(cp0Unsigned, 'priceStatements', 'statusStatements'),
+            sequence: 1, previousId: cp0Id, commitId: c2Id, revision: 2, eTags: etags0,
+            commits: merkleTreeHeadToJSON({
+                root: leafHash('sha256', canonicalJSONBytes({ commitId: c2Id, eTags: etags0, revision: 2 })), size: 1,
+            }),
+        });
+        const nextEvidence = [{ checkpoint: nextHead, operator: operatorJson }];
+        expect(() => verifyTrustedArchiveSegment(trustCtx, nextSegment, nextEvidence)).toThrow(/cover every archive commit/);
+        const nextReport = verifyTrustedArchiveSegment(trustCtx, nextSegment, [...archiveEvidence, ...nextEvidence]);
+        expect(nextReport.uncoveredCommitIds).toEqual([]);
+        expect(nextReport.authorities).toHaveLength(2);
+        expect(nextReport.verifiedCheckpointIds).toEqual([nextHead['@id']]);
 
         const er0Unsigned = buildCheckpointEvidenceContent({
             roamingNetworkId:    'rn1',

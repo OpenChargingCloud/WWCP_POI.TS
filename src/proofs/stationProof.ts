@@ -15,6 +15,9 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
+import { limitedList } from '../verificationBudget.ts';
+import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import { checkContext, onlyProperties, requireArray, requireInteger, requireObject, requireString, toTimestamp, timeOf, CONTEXT_PREFIX } from '../common.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
@@ -93,27 +96,28 @@ export class ChargingStationProof {
         const hashAlgorithm = get(json, 'hashAlgorithm');
 
         if (!isHashAlgorithm(hashAlgorithm))
-            throw new POIError('The hash algorithm of a proof is sha256, sha384 or sha512!');
+            throw new POIError('The hash algorithm of a proof is sha256, sha384 or sha512!', { code: 'STATION_PROOF_INVALID' });
 
         const commitId = requireString(json, 'commitId', 'The commit of a proof');
 
         if (!isLowerHex(commitId) || ![ 64, 96, 128 ].includes(commitId.length))
-            throw new POIError('The commit of a proof is the identification of a commit!');
+            throw new POIError('The commit of a proof is the identification of a commit!', { code: 'STATION_PROOF_INVALID' });
 
         return new ChargingStationProof(
                    hashAlgorithm,
                    commitId,
                    requireInteger(json, 'revision', 0, Number.MAX_SAFE_INTEGER, 'The revision of a proof'),
                    requireObject(get(json, 'roamingNetwork'), 'The roaming network of a proof'),
-                   get(json, 'attestations') === undefined ? [] : requireArray(get(json, 'attestations'), 'The attestations').map((attestation, index) => {
+                   get(json, 'attestations') === undefined ? [] : limitedList('maxSignatures', requireArray(get(json, 'attestations'), 'The attestations')).map((attestation, index) => {
                        // In the words of WWCP_POI3 (RoamingNetworkProof.TryParse).
                        if (!isObject(attestation))
-                           throw new POIError(`Invalid attestation ${String(index)}: it must be a JSON object!`);
+                           throw new POIError(`Invalid attestation ${String(index)}: it must be a JSON object!`, { code: 'STATION_PROOF_INVALID' });
                        try {
                            return Attestation.parse(attestation);
                        }
                        catch (e) {
-                           throw new POIError(`Invalid attestation ${String(index)}: ${e instanceof Error ? e.message : String(e)}`);
+                           currentBudget()?.poll();
+                           throw new POIError(`Invalid attestation ${String(index)}: ${e instanceof Error ? e.message : String(e)}`, { code: 'STATION_PROOF_INVALID' });
                        }
                    }),
                    json
@@ -160,14 +164,20 @@ export class ChargingStationProof {
      *
      * Attestations of a subject (8.5) attest one entity, not the root: they do not count here.
      */
-    public verify(basis: TrustAnchor | TrustContext, at?: number | Date | string): VerifiedProof {
+    public verify(basis: TrustAnchor | TrustContext, at?: number | Date | string, trace?: VerificationTrace): VerifiedProof {
+        return traced(trace, 'station.proof', () => this.verifyRoot(basis, at, trace), proof => ({
+            commitId: this.commitId, inputDigest: etagToText(proof.eTag),
+        }));
+    }
+
+    private verifyRoot(basis: TrustAnchor | TrustContext, at?: number | Date | string, trace?: VerificationTrace): VerifiedProof {
 
         const anchor      = anchorOf(basis);
         const time        = basis instanceof TrustContext ? basis.evaluationTime(at) : timeOf(at);
         const networkId   = this.roamingNetwork['@id'];
 
         if (networkId !== anchor.id)
-            throw new POIError(`The trust anchor is one of the roaming network '${anchor.id}'!`);
+            throw new POIError(`The trust anchor is one of the roaming network '${anchor.id}'!`, { code: 'TRUST_MISMATCH' });
 
         const { eTag, attested } = this.calculate();
 
@@ -182,27 +192,39 @@ export class ChargingStationProof {
         const holders   = new Set<string>();
         const refused:  string[] = [];
 
-        if(basis instanceof TrustContext&&basis.epoch.number>1&&this.commitId.length!==({sha256:64,sha384:96,sha512:128}[basis.epoch.profiles.identificationHash]))throw new POIError('The station commit identification does not match its verified epoch profile');
+        if(basis instanceof TrustContext&&basis.epoch.number>1&&this.commitId.length!==({sha256:64,sha384:96,sha512:128}[basis.epoch.profiles.identificationHash]))throw new POIError('The station commit identification does not match its verified epoch profile', { code: 'STATION_PROOF_INVALID' });
+        currentBudget()?.ensure('maxSignatures', this.attestations.length);
         for (const attestation of this.attestations) {
-            if(basis instanceof TrustContext&&(!basis.epoch.profiles.allowsSignatureAlgorithm(attestation.algorithm)||attestation.signedAt<(basis.epoch.startedAt??-Infinity)))continue;
+            const keyId = attestation.keyId;
+            const signedAt = attestation.signedAt;
+            if (basis instanceof TrustContext && (!basis.epoch.profiles.allowsSignatureAlgorithm(attestation.algorithm) ||
+                signedAt < (basis.epoch.startedAt ?? -Infinity))) {
+                trace?.record('station.attestation', 'ignored', { keyId, signedAt, disposition: 'profile' });
+                continue;
+            }
 
             if (attestation.roamingNetworkId !== networkId     ||
                 attestation.commitId         !== this.commitId ||
                 attestation.revision         !== this.revision ||
-                attestation.eTag.algorithm   !== this.hashAlgorithm)
+                attestation.eTag.algorithm   !== this.hashAlgorithm) {
+                trace?.record('station.attestation', 'ignored', { keyId, signedAt, disposition: 'subject' });
                 continue;
+            }
 
             if (attestation.subject !== undefined || !bytesEqual(attestation.eTag.digest, eTag.digest)) {
+                trace?.record('station.attestation', 'ignored', { keyId, signedAt, disposition: 'subject' });
                 refused.push(`an attestation by '${attestation.keyId}' attests ${attestation.subject !== undefined ? 'a subject' : 'another root'}`);
                 continue;
             }
 
             if (!attestation.isValidAt(time)) {
+                trace?.record('station.attestation', 'ignored', { keyId, signedAt, disposition: 'time' });
                 refused.push(`the attestation by '${attestation.keyId}' is not valid at ${toTimestamp(time)}`);
                 continue;
             }
 
             if (attestation.role !== 'roamingNetworkOperator') {
+                trace?.record('station.attestation', 'ignored', { keyId, signedAt, disposition: 'role' });
                 refused.push(`the attestation by '${attestation.keyId}' is in the role '${attestation.role}'`);
                 continue;
             }
@@ -210,6 +232,7 @@ export class ChargingStationProof {
             const certified = certifiedSigningKeyOf(attestation);
 
             if (certified === undefined) {
+                trace?.record('station.attestation', 'ignored', { keyId, signedAt, disposition: 'unauthorized' });
                 refused.push(`the key '${attestation.keyId}' is no signing key a trusted identity key of its holder certifies, valid at ${toTimestamp(attestation.signedAt)}, when it attested, and at ${toTimestamp(time)}, that may sign for the party`);
                 continue;
             }
@@ -218,19 +241,27 @@ export class ChargingStationProof {
                 attestation.verifySignature(certified.key);
             }
             catch (e) {
+                currentBudget()?.poll();
+                trace?.record('station.attestation', 'ignored', { keyId, signedAt, disposition: 'signature' });
                 refused.push(`the attestation by '${attestation.keyId}' is invalid: ${e instanceof Error ? e.message : String(e)}`);
                 continue;
             }
 
+            trace?.record('station.attestation', 'valid', {
+                keyId, signedAt, holderId: certified.holder, disposition: holders.has(certified.holder) ? 'duplicate' : 'counted',
+            });
             counted.push(attestation);
             validUntil = Math.min(validUntil, attestation.validUntil, certified.validUntil);
             holders.add(certified.holder);
 
         }
 
+        trace?.record('station.quorum', holders.size < required ? 'invalid' : 'valid', {
+            required, counted: holders.size, evaluatedAt: time, commitId: this.commitId,
+        });
         if (holders.size < required)
             throw new POIError(`Valid attestations of trusted keys of ${holders.size} holder${holders.size === 1 ? '' : 's'} attest the root ${etagToText(eTag)} of the proof, not of ${required}!` +
-                               (refused.length > 0 ? ` (${refused.join('; ')})` : ''));
+                               (refused.length > 0 ? ` (${refused.join('; ')})` : ''), { code: 'ATTESTATION_QUORUM_NOT_REACHED' });
 
         return { eTag, attested, attestations: counted, attestedBy: [ ...holders ].sort(), keyStatement, validUntil };
 
@@ -252,20 +283,20 @@ export class ChargingStationProof {
         const time   = basis instanceof TrustContext ? basis.evaluationTime(at) : timeOf(at);
 
         if (this.roamingNetwork['@id'] !== anchor.id || checkpoint.roamingNetworkId !== anchor.id)
-            throw new POIError(`The trust anchor is one of the roaming network '${anchor.id}'!`);
+            throw new POIError(`The trust anchor is one of the roaming network '${anchor.id}'!`, { code: 'TRUST_MISMATCH' });
 
         if (checkpoint.commitId !== this.commitId)
-            throw new POIError(`The checkpoint '${checkpoint.id}' is one of the commit '${checkpoint.commitId}', not of '${this.commitId}'!`);
+            throw new POIError(`The checkpoint '${checkpoint.id}' is one of the commit '${checkpoint.commitId}', not of '${this.commitId}'!`, { code: 'CHECKPOINT_INVALID' });
 
         const named = checkpoint.eTags.find(eTag => eTag.format === 'effectiveTree' && eTag.algorithm === this.hashAlgorithm);
 
         if (named === undefined)
-            throw new POIError(`The checkpoint '${checkpoint.id}' names no effectiveTree ETag of ${this.hashAlgorithm}!`);
+            throw new POIError(`The checkpoint '${checkpoint.id}' names no effectiveTree ETag of ${this.hashAlgorithm}!`, { code: 'CHECKPOINT_INVALID' });
 
         const { eTag } = this.calculate();
 
         if (!bytesEqual(eTag.digest, named.digest))
-            throw new POIError(`The proof leads to ${etagToText(eTag)}, not to ${etagToText(named)}!`);
+            throw new POIError(`The proof leads to ${etagToText(eTag)}, not to ${etagToText(named)}!`, { code: 'STATION_PROOF_INVALID' });
 
         const { required, signingKeyOf } = this.certifiedSigningKeys(basis, time);
         const holders = new Set<string>();
@@ -282,13 +313,14 @@ export class ChargingStationProof {
                 holders.add(certified.holder);
             }
             catch {
+                currentBudget()?.poll();
                 continue;
             }
 
         }
 
         if (holders.size < required)
-            throw new POIError(`Valid signatures of trusted keys of ${holders.size} holder${holders.size === 1 ? '' : 's'} sign the checkpoint '${checkpoint.id}' as its roaming network operator, not of ${required}!`);
+            throw new POIError(`Valid signatures of trusted keys of ${holders.size} holder${holders.size === 1 ? '' : 's'} sign the checkpoint '${checkpoint.id}' as its roaming network operator, not of ${required}!`, { code: 'CHECKPOINT_QUORUM_NOT_REACHED' });
 
         return [ ...holders ].sort();
 
@@ -309,12 +341,12 @@ export class ChargingStationProof {
         const operator  = get(this.roamingNetwork, 'operator');
 
         if (!isObject(operator))
-            throw new POIError('The proof gives no roaming network operator!');
+            throw new POIError('The proof gives no roaming network operator!', { code: 'TRUST_REQUIRED' });
 
         const operatorId = requireString(operator, '@id', 'The identification of the roaming network operator');
 
         if (get(operator, 'keyStatement') === undefined)
-            throw new POIError('The proof gives no key statement of the roaming network operator!');
+            throw new POIError('The proof gives no key statement of the roaming network operator!', { code: 'TRUST_REQUIRED' });
 
         const keyStatement          = KeyStatement.parse(get(operator, 'keyStatement'));
         const operatorIdentityKeys  = POIPublicKey.parseAll(get(operator, 'identityKeys'), 'identity keys of the roaming network operator');
@@ -323,10 +355,10 @@ export class ChargingStationProof {
                                           : [];
 
         if (keyStatement.roamingNetworkId !== networkId)
-            throw new POIError(`The key statement is one of the roaming network '${keyStatement.roamingNetworkId}'!`);
+            throw new POIError(`The key statement is one of the roaming network '${keyStatement.roamingNetworkId}'!`, { code: 'TRUST_MISMATCH' });
 
         if (keyStatement.roamingNetworkOperatorId !== operatorId)
-            throw new POIError(`The key statement is one of the roaming network operator '${keyStatement.roamingNetworkOperatorId}', not of '${operatorId}'!`);
+            throw new POIError(`The key statement is one of the roaming network operator '${keyStatement.roamingNetworkOperatorId}', not of '${operatorId}'!`, { code: 'TRUST_MISMATCH' });
 
         // A key statement trusted names identity keys to trust, e.g. those replacing pinned ones, with their holders, which
         // it must name as the trust anchor does.
@@ -353,6 +385,7 @@ export class ChargingStationProof {
                         validUntil: Math.min(certificate.signingKey.notAfter ?? Infinity, identity.notAfter ?? Infinity) };
                 }
                 catch {
+                    currentBudget()?.poll();
                     continue;
                 }
 
@@ -377,7 +410,7 @@ export class ChargingStationProof {
         const calculated = this.calculate();
 
         if (commitProof.commitId !== this.commitId || commitProof.revision !== this.revision)
-            throw new POIError(`The proof of the commit is one of '${commitProof.commitId}', not of '${this.commitId}'!`);
+            throw new POIError(`The proof of the commit is one of '${commitProof.commitId}', not of '${this.commitId}'!`, { code: 'CHECKPOINT_INVALID' });
 
         const leafETag = commitProof.eTags.find(eTag => eTag.format === 'effectiveTree' && eTag.algorithm === this.hashAlgorithm);
 

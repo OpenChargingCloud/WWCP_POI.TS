@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
 import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js';
 
 import { POIError } from '../errors.ts';
@@ -39,6 +40,7 @@ export const isHashAlgorithm = (value: unknown): value is HashAlgorithm =>
 /** The digest of the given bytes. */
 export function hash(algorithm: HashAlgorithm, data: Uint8Array): Uint8Array {
 
+    currentBudget()?.consume('hashes');
     switch (algorithm) {
         case 'sha256': return sha256(data);
         case 'sha384': return sha384(data);

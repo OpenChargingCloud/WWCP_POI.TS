@@ -300,14 +300,51 @@ list. Revocation and verified succession need policies of their own. Unknown imp
 never give an authorized context.
 
 
+## Structured diagnostics and verification traces
+
+Every `POIError` exposes a stable `reasonCode`. The original error text and the existing lower-case
+`MeasurementKeyError.code` remain available. Pass a fresh `VerificationTrace` as the final argument to
+collect nested decisions, including rejected candidates and the identities counted toward quorum.
+
+```ts
+import { check, VerificationTrace, verifyHistoricalMeterEvidence } from '@open-charging-cloud/wwcp-poi';
+
+const trace = new VerificationTrace();
+const result = check(() => verifyHistoricalMeterEvidence(context, evidence, request, policy, trace));
+if (!result.ok) console.error(result.reasonCode);
+const diagnostics = JSON.stringify(trace);
+```
+
+See the [trace reference and offline example](docs/verification-trace.md) for the supported functions,
+decision semantics, privacy considerations and two reproducible runs with different revocation policies.
+
+## Resource limits and performance
+
+Use one `VerificationBudget` around synchronous parsing and verification. Place `check` outside
+the budget so a nested diagnostic cannot conceal an interruption.
+
+```ts
+import { check, parseJSONBytes, VerificationBudget, verifyHistoricalMeterEvidence } from '@open-charging-cloud/wwcp-poi';
+
+const budget = new VerificationBudget({ limits: { maxHistoricalVersions: 8, maxMeasurementTimes: 100 } });
+const result = check(() => budget.run(() =>
+    verifyHistoricalMeterEvidence(context, parseJSONBytes(bytes), request, policy)
+));
+if (!result.ok && result.incomplete) console.error(result.reasonCode, budget.usage);
+```
+
+The [resource review guide](docs/resource-limits.md) lists the optional limits, scope, cancellation
+semantics and cache boundaries. Run `npm run benchmark` for the offline composite fixture benchmark.
+
 ## Tests
 
 ```bash
 npm run verify
 ```
 
-`verify` runs what CI runs: the type checks (as Node and as a browser sees `src/`), ESLint with the rules of
-ChargyCore.TS, and `npm test`, which is
+`verify` reproduces the composite vectors, runs the type checks for Node and browser consumers,
+checks ESLint rules shared with ChargyCore.TS, then runs `npm test` and rebuilds the package.
+The test command runs the following steps.
 
 - `npm run test:node`: the tests below, in Node;
 - `npm run build` and `npm run test:bundle`: what `dist/` holds, as an app gets it: the bundle imports only the
@@ -317,7 +354,12 @@ ChargyCore.TS, and `npm test`, which is
 - `npm run test:browser`: a trust anchor, a commit, a station proof of ML-DSA attestations, a price and the evidence of
   a session, checked in Chromium (Vitest browser mode with Playwright; once: `npx playwright install chromium`).
 
-GitHub Actions run it on every push and pull request (`.github/workflows/ci.yml`): Ubuntu on Node 22.18, the minimum
+For a focused review, run `npm run test:coverage:verifier`. The Node 26 CI job checks a separate
+branch coverage minimum for the resource budget and each of six verification modules and publishes the HTML and JSON reports.
+The [verification review guide](docs/verification-trace.md#reviewing-branches-and-refusals) maps each
+module to its decisions and negative tests. Use `npm run test:coverage` for the full Node test suite.
+
+GitHub Actions run the verification steps on every push and pull request (`.github/workflows/ci.yml`): Ubuntu on Node 22.18, the minimum
 `package.json` names, and on Node 26, Windows on Node 24. Every night (`.github/workflows/nightly.yml`) the same suite
 runs again, and, informational, with the dependencies the lockfile does not pin, with the newest releases of
 `@vanaheimr/cose` and `@vanaheimr/metrological-cbor`, and as `npm audit`. The C# implementation as it is today is checked
@@ -490,12 +532,16 @@ inferred. A checkpoint obtained later does not prove it was public before chargi
 downloaded. See the app's illustrated historical-session guide for integration.
 
 
-`HistoricalTrustContext.create(anchor, savedReferenceStatement, {trustedIdentityKeyIds, otherIdentityKeys?, now?})`
+`HistoricalTrustContext.create(anchor, savedReferenceStatement, {trustedIdentityKeyIds, otherIdentityKeys?, now?, clock?})`
 authorizes historical checks from fresh caller-supplied local decisions. It verifies the saved reference at its own
-signed time; expiry today does not require a server or a newly issued statement. Its one-minute validity bound is an
-operation deadline, not historical document validity. Recreate it for each check and reread local authorization after
-async work. Current `TrustContext` remains the separate path for fresh/current station checks. Unknown identity
-succession still fails.
+signed time. Expiry today does not require a server or a newly issued statement. Historical operations check the
+local clock on entry and before releasing a result. The interval includes `evaluatedAt` and excludes
+`validUntil = evaluatedAt + 60_000` (milliseconds). A non-finite reading or a time before evaluation is rejected.
+`now` sets the evaluation timestamp only. The operation clock defaults to `Date.now` and also supplies the evaluation
+timestamp when `now` is omitted. For deterministic offline tests use `clock: () => fixtureTimeMs`, or pass the
+clock as the fourth argument of `fromVerifiedAuthorities`. Production callers must control the clock independently
+of submitted evidence. Recreate the context for each check and reread local authorization after async work.
+A context cannot observe a local key withdrawal. Current `TrustContext` retains its existing evaluation semantics.
 
 
 ### Session-bound prices
@@ -511,6 +557,17 @@ time in a step size of at least one, a flat fee in none, as a FLAT price compone
 through an e-mobility provider (`contract`): the price the CPO charges the provider. A charging mode of the other
 profile is not established. What the provider charges its customer, variable bindings and unsupported restrictions stay
 unproven.
+
+For both `verifyHistoricalMeterEvidence` and `verifySessionPriceEvidence`, `requirePublication: true` or
+`requiredWitnesses > 0` requires checkpoint inclusion for every selected version or the selected price.
+Both throw `POIError` when this requirement cannot be established. For a diagnostic price report use
+`assessSessionPriceEvidence` with the same arguments. It retains price selection and diagnostics when the
+publication check fails. Malformed input, missing local authority and expired contexts can still throw.
+
+Both meter and price results expose `checkpointPolicy` with `required`, `requiredWitnesses` and `satisfied`.
+Optional missing publication satisfies this policy. Invalid or incomplete publication does not. This flag covers
+checkpoint inclusion and its witness threshold only. Evaluate price applicability, agreement, independent
+pre-start receipts (`publicationPolicy`) and customer consent separately.
 
 Checkpoint authority is shared with historical meter verification. Price inclusion, `after` links/continuity, selected
 statement identity and related checkpoint forks are checked separately. A later checkpoint never proves pre-start
@@ -602,9 +659,20 @@ signature encodings nor changed tariff definitions reuse another original's rece
 
 `History.keyStatements`, `verifyAbsenceProof`, `redactArchiveSegment`, `verifyArchiveSegment`, `CheckpointEvidenceRecord`, `verifyCheckpointEvidenceRecord`, `EpochRecovery` and `verifyEpochRecovery` implement sections 8.4, 8.6, 10.6 and 14.12–14.14 of `SPECIFICATION.md`: retaining RNO `keyStatements` across compactions and epoch handoffs, proving entity absence via bounding leaves in any sorted `effectiveTree` child array, verifying archived `priceStatements`/`statusStatements` and GDPR-redacted archive segments (`prunedRoamingNetwork` + `redacted` commit stubs), re-attesting historical checkpoints under `sha384`/`sha512` and post-quantum `ML-DSA` signatures (`checkpointEvidenceRecord/v1`), and validating witness-anchored emergency epoch recovery ceremonies (`epochRecovery/v1`) without silent auto-trust.
 
-`verifyArchiveSegment` reads the checkpoints it is given but does not verify them: verify their signatures and signers
-first (`verifyCheckpointLine`, `verifyCheckpointSignatures`). It checks an archived batch of statements only against a
-checkpoint it is given, yet counts every batch, as WWCP_POI3 does.
+`verifyArchiveSegment(segment, checkpoints)` checks integrity relative to supplied checkpoints. It retains the C#
+batch counts even when a checkpoint is absent. `priceCoverage` and `statusCoverage` count supplied, parsed and
+integrity-verified batches. `authorityVerified` is always zero in this low-level API. `missingCheckpointIds` lists
+distinct missing roots and `uncoveredCommitIds` identifies commits without coverage, including the base.
+
+Use `verifyTrustedArchiveSegment(context, segment, [{ checkpoint, operator }], { witnesses, requiredWitnesses, revocations })`
+for a mandatory authenticated checkpoint line. Supply every checkpoint with its operator evidence. Local trust,
+witnesses and revocations come from the caller. The verifier checks the RNO quorum, witness threshold, network,
+epoch, checkpoint links and heads, commit coverage and the roots of all supplied price and status batches.
+For segments starting after revision zero, include the preceding checkpoint whose signed head authenticates the
+base. Its earlier tree falls outside the segment and is excluded from `verifiedCheckpointIds`.
+`authorities` reports the counted holders and witnesses for each checkpoint. Here `authorityVerified` counts batches
+covered by those checkpoints. Individual CPO signatures, completeness of the supplied batch set, price applicability
+and replay of owner-authorized changes remain separate checks.
 
 
 ## Publishing

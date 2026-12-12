@@ -1,15 +1,95 @@
 import {readFileSync} from 'node:fs';
 import {createHash,createPrivateKey,sign} from 'node:crypto';
 import {describe,expect,test} from 'vitest';
-import {parseJSON,prettyJSON,TrustAnchor,KeyStatement,HistoricalTrustContext,verifySessionPriceEvidence,parseTrustedWitnesses,verifyAuthorizedCheckpoint,Checkpoint,SessionPriceAgreement,type JSONObject} from '../src/index.ts';
+import {check,VerificationBudget,VerificationTrace,parseJSON,prettyJSON,TrustAnchor,KeyStatement,HistoricalTrustContext,assessSessionPriceEvidence,verifySessionPriceEvidence,parseTrustedWitnesses,verifyAuthorizedCheckpoint,Checkpoint,SessionPriceAgreement,type JSONObject} from '../src/index.ts';
 import {grossRates,type GrossRates} from '../src/verifier/grossRates.ts';
 const input=(name:string):JSONObject=>parseJSON(readFileSync(new URL(`./vectors/session-price-${name}.json`,import.meta.url),'utf8')) as JSONObject;
-function example(name:string='ed'): {context:HistoricalTrustContext;evidence:JSONObject;request:{evseId:string;meterSerialNumber:string;chargingStarted:number;startDocumentSHA256:string}} {
+function example(name:string='ed', clock: () => number = () => Date.parse('2026-11-01T00:16:21Z')): {context:HistoricalTrustContext;evidence:JSONObject;request:{evseId:string;meterSerialNumber:string;chargingStarted:number;startDocumentSHA256:string}} {
     const raw=input(name),poi=raw['poiEvidence'] as JSONObject,bootstrap=poi['bootstrap'] as JSONObject,anchor=TrustAnchor.parse(bootstrap['trustAnchor'] as string);
-    const context=HistoricalTrustContext.create(anchor,KeyStatement.parse((bootstrap['keyStatement'] as JSONObject)['keyStatement']),{trustedIdentityKeyIds:anchor.keys,now:Date.parse('2026-11-01T00:16:21Z')});
+    const context=HistoricalTrustContext.create(anchor,KeyStatement.parse((bootstrap['keyStatement'] as JSONObject)['keyStatement']),{trustedIdentityKeyIds:anchor.keys,clock});
     return {context,evidence:poi['priceEvidence'] as JSONObject,request:{evseId:'DE*POI*E1*1',meterSerialNumber:'CHARGY-POI-METER-001',chargingStarted:Date.parse('2026-06-01T10:00:00Z'),startDocumentSHA256:createHash('sha256').update(raw['ocmfBegin'] as string).digest('hex')}};
 }
 describe('CPO price assignment and separate publication evidence',()=>{
+
+    test.each([
+        { consentPolicy: { expectedEphemeralKeyThumbprint: 'A'.repeat(64) } },
+        { consentPolicy: { expectedReceiptSHA256: '00'.repeat(31) } },
+        { revocations: [{ keyId: 'irrelevant', invalidFrom: Infinity }] },
+    ])('refuses malformed local constraints before price selection %o', policy => {
+        const { context, request, evidence } = example();
+        const trace = new VerificationTrace();
+        expect(check(() => assessSessionPriceEvidence(context, evidence, request, policy, trace)))
+            .toMatchObject({ ok: false, reasonCode: 'INVALID_POLICY' });
+        expect(trace.steps[0]?.children).toBeUndefined();
+    });
+
+    test.each([
+        ['role', 'customer'], ['startDocumentSHA256', '01'], ['priceStatementDigest', 'A'.repeat(64)],
+        ['signer', 'foreign'], ['keyId', '00'.repeat(32)],
+    ])('reports an invalid assignment for a changed %s without rejecting the original statement signature', (field, value) => {
+        const { context, request, evidence } = example();
+        (evidence['agreement'] as JSONObject)[field] = value;
+        const trace = new VerificationTrace();
+        const result = assessSessionPriceEvidence(context, evidence, request, {}, trace);
+        expect(result.signatures).toBe('valid');
+        expect(result.agreement).toBe('invalid');
+        expect(result.selected).toBeUndefined();
+        expect(result.reasonCodes).toContain('PRICE_AGREEMENT_INVALID');
+        expect(trace.steps[0]?.children).toContainEqual(expect.objectContaining({ id: 'price.agreement', result: 'invalid' }));
+    });
+
+    test.each([
+        ['publicationReceipts', 65],
+        ['witnessCandidates', 33],
+    ] as const)('limits untrusted %s lists', (field, count) => {
+        const { context, request, evidence } = example();
+        evidence[field] = Array.from({ length: count }, () => null);
+        expect(() => verifySessionPriceEvidence(context, evidence, request))
+            .toThrow('Too many publication receipts or recommendations');
+    });
+
+    test('a supplied price proof without its checkpoint is invalid even with an optional publication policy', () => {
+        const { context, request, evidence } = example();
+        delete evidence['checkpoints'];
+        const result = assessSessionPriceEvidence(context, evidence, request);
+        expect(result.publication).toBe('invalid');
+        expect(result.diagnostics).toContain('Missing price checkpoint');
+        expect(result.reasonCodes).toContain('CHECKPOINT_INVALID');
+    });
+
+    test('a price limit interrupts both assessment and strict verification before selecting a tariff', () => {
+        const { context, request, evidence } = example();
+        for (const verify of [assessSessionPriceEvidence, verifySessionPriceEvidence]) {
+            const budget = new VerificationBudget({ limits: { maxPriceStatements: 0 } });
+            expect(check(() => budget.run(() => verify(context, evidence, request))))
+                .toMatchObject({ ok: false, incomplete: true, reasonCode: 'RESOURCE_LIMIT_EXCEEDED' });
+            expect(budget.usage.signatureVerifications).toBe(0);
+        }
+    });
+
+    test('a shared budget covers related checkpoints and preserves an unbound price decision', () => {
+        const { context, request, evidence } = example();
+        delete evidence['agreement'];
+        const trace = new VerificationTrace();
+        const budget = new VerificationBudget({ limits: { maxCheckpoints: 1 } });
+        const report = budget.run(() => verifySessionPriceEvidence(context, evidence, request, {}, trace));
+        expect(report.applicability).toBe('unbound');
+        expect(trace.steps[0]?.result).toBe('not-proven');
+        expect(budget.usage.signatureCacheHits).toBeGreaterThan(0);
+        const overflow = new VerificationBudget({ limits: { maxCheckpoints: 1 } });
+        const relatedCheckpoints = [{ checkpoint: null, operator: null }];
+        expect(check(() => overflow.run(() => assessSessionPriceEvidence(context, evidence, request, { relatedCheckpoints }))))
+            .toMatchObject({ ok: false, incomplete: true, reasonCode: 'RESOURCE_LIMIT_EXCEEDED' });
+    });
+
+    test('rejects a future start and an unknown session context independently of resource limits', () => {
+        const { context, request, evidence } = example();
+        expect(() => verifySessionPriceEvidence(context, evidence, { ...request, chargingStarted: context.evaluatedAt + 1 }))
+            .toThrow('Invalid original price context');
+        expect(() => verifySessionPriceEvidence(context, { ...evidence, '@context': 'foreign' }, request))
+            .toThrow('Unsupported session price evidence');
+    });
+
     test.each(['ed','pqc'])('%s uses the existing generic signature algorithms and a fixed price at the original start',name=>{
         const e=example(name),result=verifySessionPriceEvidence(e.context,e.evidence,e.request);
         expect(result.signatures).toBe('valid');expect(result.agreement).toBe('valid');expect(result.applicability).toBe('bound');expect(result.publication).toBe('valid');
@@ -29,7 +109,12 @@ describe('CPO price assignment and separate publication evidence',()=>{
     test('publication is separate and requires supplied inclusion and explicit witness authority',()=>{
         const e=example();delete e.evidence['priceStatementProofs'];delete e.evidence['checkpoints'];
         const pending=verifySessionPriceEvidence(e.context,e.evidence,e.request);expect(pending.applicability).toBe('bound');expect(pending.publication).toBe('missing');
-        const complete=example();expect(verifySessionPriceEvidence(complete.context,complete.evidence,complete.request,{requiredWitnesses:1}).publication).toBe('invalid');
+        const complete = example();
+        const report = assessSessionPriceEvidence(complete.context, complete.evidence, complete.request, { requiredWitnesses: 1 });
+        expect(report.publication).toBe('invalid');
+        expect(report.checkpointPolicy.satisfied).toBe(false);
+        expect(() => verifySessionPriceEvidence(complete.context, complete.evidence, complete.request, { requiredWitnesses: 1 }))
+            .toThrow(/Required price publication evidence is invalid/);
         const witnesses=parseTrustedWitnesses(parseJSON(readFileSync(new URL('./vectors/history-witnesses.json',import.meta.url),'utf8')));
         expect(verifySessionPriceEvidence(complete.context,complete.evidence,complete.request,{witnesses,requiredWitnesses:1}).publication).toBe('valid');
     });
@@ -65,5 +150,64 @@ describe('CPO price assignment and separate publication evidence',()=>{
         agreement['value']=sign(null,SessionPriceAgreement.parse(agreement).signingBytes(),key).toString('base64');
         const result=verifySessionPriceEvidence(e.context,e.evidence,e.request);
         expect(result.agreement).toBe('valid');expect(result.applicability).toBe(applicability);expect(result.selected?.rates?.energyPerKWh).toBe('0.35');
+    });
+});
+
+describe('Mandatory price publication', () => {
+    test('retains the selection for diagnostics but refuses a mandatory missing checkpoint', () => {
+        const e = example();
+        delete e.evidence['priceStatementProofs'];
+        delete e.evidence['checkpoints'];
+        for (const policy of [{ requirePublication: true }, { requiredWitnesses: 1 }]) {
+            const trace = new VerificationTrace();
+            const report = assessSessionPriceEvidence(e.context, e.evidence, e.request, policy, trace);
+            expect(report.reasonCodes).toEqual(['CHECKPOINT_MISSING']);
+            expect(trace.steps[0]?.children).toEqual(expect.arrayContaining([
+                expect.objectContaining({ id: 'price.applicability', result: 'valid' }),
+                expect.objectContaining({ id: 'price.publication', result: 'missing' }),
+            ]));
+            expect(report.applicability).toBe('bound');
+            expect(report.selected).toBeDefined();
+            expect(report.publication).toBe('missing');
+            expect(report.checkpointPolicy).toMatchObject({ required: true, satisfied: false });
+            expect(() => verifySessionPriceEvidence(e.context, e.evidence, e.request, policy)).toThrow(/publication evidence is missing/);
+        }
+        expect(() => verifySessionPriceEvidence(e.context, e.evidence, e.request, { requiredWitnesses: -1 })).toThrow(/witness policy/);
+    });
+
+    test('enforces publication even on early returns and reports success for verified inclusion', () => {
+        const e = example();
+        const policy = { requirePublication: true };
+        expect(verifySessionPriceEvidence(e.context, e.evidence, e.request, policy).checkpointPolicy)
+            .toEqual({ required: true, requiredWitnesses: 0, satisfied: true });
+        e.evidence['priceStatements'] = [];
+        expect(assessSessionPriceEvidence(e.context, e.evidence, e.request, policy).checkpointPolicy.satisfied).toBe(false);
+        expect(() => verifySessionPriceEvidence(e.context, e.evidence, e.request, policy)).toThrow(/publication evidence is missing/);
+    });
+
+    test('does not release an early price result when authorization expires during evaluation', () => {
+        let now = Date.parse('2026-11-01T00:16:21Z');
+        const e = example('ed', () => now);
+        e.evidence['priceStatements'] = [];
+        const request = {
+            ...e.request,
+            get evseId(): string {
+                now += 60000;
+                return e.request.evseId;
+            },
+        };
+        expect(() => assessSessionPriceEvidence(e.context, e.evidence, request)).toThrow(/operation deadline/);
+    });
+
+    test('checks the operation deadline for reports and direct checkpoint verification', () => {
+        let now = Date.parse('2026-11-01T00:16:21Z');
+        const e = example('ed', () => now);
+        const entry = (e.evidence['checkpoints'] as JSONObject[])[0];
+        if (entry === undefined) throw new Error('Missing checkpoint');
+        const cp = Checkpoint.parse(entry['checkpoint']);
+        now += 60000;
+        expect(() => assessSessionPriceEvidence(e.context, e.evidence, e.request)).toThrow(/operation deadline/);
+        expect(() => verifySessionPriceEvidence(e.context, e.evidence, e.request)).toThrow(/operation deadline/);
+        expect(() => verifyAuthorizedCheckpoint(e.context, cp, entry['operator'] ?? null)).toThrow(/operation deadline/);
     });
 });

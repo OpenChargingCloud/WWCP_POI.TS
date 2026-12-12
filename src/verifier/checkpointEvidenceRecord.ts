@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import type { CoseKey }                                   from '@vanaheimr/cose';
 import { onlyProperties, timeOf, timestampAt, toTimestamp } from '../common.ts';
 import { canonicalJSONBytes, ordinal }                    from '../json/canonical.ts';
@@ -434,8 +435,19 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
                                                    readonly operator?:       JSONValue;
                                                    readonly policy?:         CheckpointEvidencePolicy;
                                                    readonly previousRecord?: CheckpointEvidenceRecord | JSONValue;
-                                               } = {}): VerifiedCheckpointEvidenceRecord {
+                                               } = {},
+                                               trace?: VerificationTrace): VerifiedCheckpointEvidenceRecord {
+    return traced(trace, 'checkpoint.record', () => verifyRecord(authority, recordInput, checkpointsToVerify, options, trace),
+                  result => ({ inputDigest: result.recordDigest, counted: result.verifiedCheckpointIds.length }));
+}
 
+function verifyRecord(authority: TrustAnchor | TrustContext | HistoricalTrustContext, recordInput: CheckpointEvidenceRecord | JSONValue,
+                      checkpointsToVerify: readonly (Checkpoint | JSONValue)[],
+                      options: { readonly operator?: JSONValue; readonly policy?: CheckpointEvidencePolicy;
+                                 readonly previousRecord?: CheckpointEvidenceRecord | JSONValue },
+                      trace?: VerificationTrace): VerifiedCheckpointEvidenceRecord {
+
+    if (authority instanceof HistoricalTrustContext) authority.assertActive();
     const record = recordInput instanceof CheckpointEvidenceRecord ? recordInput : CheckpointEvidenceRecord.parse(recordInput);
     const policy = options.policy ?? {};
 
@@ -483,7 +495,7 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
 
     const parsedTargets = checkpointsToVerify.map(cp => cp instanceof Checkpoint ? cp : Checkpoint.parse(cp));
     if (parsedTargets.length === 0)
-        throw new POIError('At least one checkpoint must be supplied to verify against the evidence record!');
+        throw new POIError('At least one checkpoint must be supplied to verify against the evidence record!', { code: 'CHECKPOINT_MISSING' });
 
     const entryByCpId = new Map(record.checkpoints.map(e => [ e.checkpointId, e ] as const));
     const verifiedIds: string[] = [];
@@ -491,7 +503,7 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
     for (const cp of parsedTargets) {
         const entry = entryByCpId.get(cp.id);
         if (entry === undefined)
-            throw new POIError(`Checkpoint '${cp.id}' is not bound in this checkpoint evidence record!`);
+            throw new POIError(`Checkpoint '${cp.id}' is not bound in this checkpoint evidence record!`, { code: 'CHECKPOINT_INVALID' });
 
         if (cp.roamingNetworkId !== record.roamingNetworkId ||
             cp.epoch            !== record.sourceEpoch      ||
@@ -499,7 +511,7 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
             cp.commitId         !== entry.commitId          ||
             !sameETags(entry.eTags, cp.eTags)               ||
             toHex(hash(record.hashAlgorithm, canonicalJSONBytes(cp.json))) !== entry.fullCheckpointDigest)
-            throw new POIError(`Checkpoint '${cp.id}' fullCheckpointDigest mismatch in checkpoint evidence record!`);
+            throw new POIError(`Checkpoint '${cp.id}' fullCheckpointDigest mismatch in checkpoint evidence record!`, { code: 'CHECKPOINT_INVALID' });
 
         verifiedIds.push(cp.id);
     }
@@ -547,7 +559,7 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
             let trust: OperatorTrust;
             try {
                 trust = authority instanceof TrustContext || authority instanceof HistoricalTrustContext
-                            ? OperatorTrust.fromOperatorJSON(historicalOperatorContext(authority, options.operator, sig.signedAt), options.operator, sig.signedAt)
+                            ? OperatorTrust.fromOperatorJSON(historicalOperatorContext(authority, options.operator, sig.signedAt, trace), options.operator, sig.signedAt)
                             : OperatorTrust.fromOperatorJSON(authority, options.operator, sig.signedAt);
             }
             catch {
@@ -577,16 +589,21 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
 
     }
 
+    trace?.record('checkpoint.quorum', !requireOpQuorum ? 'not-applicable' :
+        signedHolders.size < requiredHolders ? 'invalid' : 'valid', { required: requiredHolders, counted: signedHolders.size });
     if (requireOpQuorum && signedHolders.size < requiredHolders)
-        throw new POIError(`Checkpoint evidence record carries ${String(signedHolders.size)} RNO holder signature(s), requiring ${String(requiredHolders)}!`);
+        throw new POIError(`Checkpoint evidence record carries ${String(signedHolders.size)} RNO holder signature(s), requiring ${String(requiredHolders)}!`, { code: 'CHECKPOINT_QUORUM_NOT_REACHED' });
 
     const reqWitnesses = policy.requiredWitnesses ?? 0;
+    trace?.record('checkpoint.witnesses', witnessedBy.size < reqWitnesses ? 'invalid' : 'valid',
+                  { required: reqWitnesses, counted: witnessedBy.size });
     // A record neither a holder of the operator nor a trusted witness signed is refused, also where neither is required,
     // in the words of WWCP_POI3.
     if (witnessedBy.size < reqWitnesses ||
         (!requireOpQuorum && reqWitnesses === 0 && signedHolders.size === 0 && witnessedBy.size === 0))
-        throw new POIError(`Checkpoint evidence record is witnessed by ${String(witnessedBy.size)} trusted witness(es), requiring ${String(reqWitnesses)}!`);
+        throw new POIError(`Checkpoint evidence record is witnessed by ${String(witnessedBy.size)} trusted witness(es), requiring ${String(reqWitnesses)}!`, { code: 'WITNESS_QUORUM_NOT_REACHED' });
 
+    if (authority instanceof HistoricalTrustContext) authority.assertActive();
     return {
         record,
         recordDigest:          record.digest,

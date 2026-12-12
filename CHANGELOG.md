@@ -2,6 +2,30 @@
 
 ## 0.8.0 (unreleased)
 
+- Add opt-in synchronous `VerificationBudget` limits, cancellation, operation counters and bounded reuse
+  of signature checks and decoded key material. Interrupted checks expose `incomplete: true`.
+  Trace consumers should handle the additional `incomplete` result.
+- Reuse the counted station attestations within a historical candidate and index price links and archive
+  boundaries. Add `npm run benchmark` for reproducible offline workloads on all five composite profiles.
+
+- Separate signer selection, historical revocation checks, price assignment, inclusion proofs,
+  archive batch verification and QI-Digital policy checks into smaller reviewable functions.
+- Extend negative tests for the six verification modules. Add `npm run test:coverage:verifier`
+  with per-module branch thresholds and publish HTML and JSON coverage on the Node 26 CI job.
+
+- Add `POIError.reasonCode`, `POIErrorCode`, structured failures from `check()`, local trust refusal codes
+  and `SessionPriceVerification.reasonCodes`. Preserve existing exception messages and measurement key codes.
+- Add an optional caller-owned `VerificationTrace` and an offline example for successful and revoked
+  historical assignments. Diagnostic fields are local to the verifier. Wire documents and signing bytes stay unchanged.
+
+- **Migration for price verification.** `verifySessionPriceEvidence` now throws on missing, incomplete or invalid
+  required publication, including a positive witness threshold. Use `assessSessionPriceEvidence` to retain the
+  diagnostic report in that case. Meter and price results expose the checkpoint-only `checkpointPolicy` verdict.
+- **Migration for historical replay.** Historical authorization expires after 60 seconds of operation time.
+  An explicit `now` no longer suffices to replay a past evaluation. Supply a controlled `clock` for offline tests.
+- Report price, status and commit coverage in `verifyArchiveSegment` while preserving the original batch counters.
+  Add `verifyTrustedArchiveSegment` for full coverage under a locally authorized, continuous checkpoint line.
+
 - Verify five RFC 10073 composite measurement key profiles in DER SPKI, including EVSE meters,
   station meters, station signers and historical assignments. The complete SPKI determines both
   identifiers. Existing single-key and COSE identifiers are unchanged.

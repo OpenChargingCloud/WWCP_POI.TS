@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+import { currentBudget } from '../verificationBudget.ts';
+import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import { requireArray, requireObject, requireString } from '../common.ts';
 import { get, type JSONValue }             from '../json/value.ts';
 import { POIPublicKey }                    from '../keys.ts';
@@ -63,17 +65,27 @@ export interface CheckpointSignatures {
  */
 export function verifyCheckpointSignatures(checkpoint:  Checkpoint,
                                            trust:       OperatorTrust,
-                                           options:     { witnesses?: readonly TrustedWitness[], requiredWitnesses?: number } = {}): CheckpointSignatures {
+                                           options:     { witnesses?: readonly TrustedWitness[], requiredWitnesses?: number } = {},
+                                           trace?: VerificationTrace): CheckpointSignatures {
+    return traced(trace, 'checkpoint.verify', () => checkSignatures(checkpoint, trust, options, trace),
+                  undefined, trace && { checkpointId: checkpoint.id });
+}
+
+function checkSignatures(checkpoint: Checkpoint, trust: OperatorTrust,
+                         options: { witnesses?: readonly TrustedWitness[], requiredWitnesses?: number },
+                         trace?: VerificationTrace): CheckpointSignatures {
 
     if (checkpoint.roamingNetworkId !== trust.anchor.id)
-        throw new POIError(`the checkpoint is one of '${checkpoint.roamingNetworkId}'`);
+        throw new POIError(`the checkpoint is one of '${checkpoint.roamingNetworkId}'`, { code: 'TRUST_MISMATCH' });
 
     const signedBy     = new Set<string>();
     const witnessedBy  = new Set<string>();
     const ignored:     string[] = [];
     const verified:    RoleSignature[] = [];
 
+    currentBudget()?.ensure('maxSignatures', checkpoint.signatures.length);
     for (const signature of checkpoint.signatures) {
+        currentBudget()?.poll();
 
         if (signature.role === SignatureRoles.RoamingNetworkOperator) {
 
@@ -82,16 +94,23 @@ export function verifyCheckpointSignatures(checkpoint:  Checkpoint,
             const holder  = trust.holderOf(signature);
 
             if (key === undefined || holder === undefined) {
+                trace?.record('checkpoint.signature', 'ignored', { keyId: signature.keyId, disposition: 'unauthorized' });
                 ignored.push(`the key '${signature.keyId}' is no signing key a trusted identity key of its holder certifies`);
                 continue;
             }
 
             try {
                 checkpoint.verifySignature(signature, key);
+                trace?.record('checkpoint.signature', 'valid', {
+                    keyId: signature.keyId, signedAt: signature.signedAt, holderId: holder,
+                    disposition: signedBy.has(holder) ? 'duplicate' : 'counted',
+                });
                 signedBy.add(holder);
                 verified.push(signature);
             }
             catch (e) {
+                currentBudget()?.poll();
+                trace?.record('checkpoint.signature', 'ignored', { keyId: signature.keyId, disposition: 'signature' });
                 ignored.push(`the signature by '${signature.keyId}' is invalid: ${e instanceof Error ? e.message : String(e)}`);
             }
 
@@ -104,16 +123,23 @@ export function verifyCheckpointSignatures(checkpoint:  Checkpoint,
             const witness = (options.witnesses ?? []).find(item => item.witness === signature.signer && item.key.id === signature.keyId);
 
             if (witness === undefined) {
+                trace?.record('checkpoint.signature', 'ignored', { keyId: signature.keyId, disposition: 'unauthorized' });
                 ignored.push(`the witness '${signature.signer ?? ''}' with the key '${signature.keyId}' is not trusted here`);
                 continue;
             }
 
             try {
                 checkpoint.verifySignature(signature, witness.key);
+                trace?.record('checkpoint.signature', 'valid', {
+                    keyId: signature.keyId, signedAt: signature.signedAt, witnessId: witness.witness,
+                    disposition: witnessedBy.has(witness.witness) ? 'duplicate' : 'counted',
+                });
                 witnessedBy.add(witness.witness);
                 verified.push(signature);
             }
             catch (e) {
+                currentBudget()?.poll();
+                trace?.record('checkpoint.signature', 'ignored', { keyId: signature.keyId, disposition: 'signature' });
                 ignored.push(`the signature of the witness '${witness.witness}' is invalid: ${e instanceof Error ? e.message : String(e)}`);
             }
 
@@ -121,15 +147,20 @@ export function verifyCheckpointSignatures(checkpoint:  Checkpoint,
 
         }
 
+        trace?.record('checkpoint.signature', 'ignored', { keyId: signature.keyId, disposition: 'role' });
         ignored.push(`a signature in the role '${signature.role}'`);
 
     }
 
+    trace?.record('checkpoint.quorum', signedBy.size < trust.requiredConsensus ? 'invalid' : 'valid',
+                  { required: trust.requiredConsensus, counted: signedBy.size });
+    trace?.record('checkpoint.witnesses', witnessedBy.size < (options.requiredWitnesses ?? 0) ? 'invalid' : 'valid',
+                  { required: options.requiredWitnesses ?? 0, counted: witnessedBy.size });
     if (signedBy.size < trust.requiredConsensus)
-        throw new POIError(`the checkpoint is signed by ${signedBy.size} holder(s) of the roaming network operator only`);
+        throw new POIError(`the checkpoint is signed by ${signedBy.size} holder(s) of the roaming network operator only`, { code: 'CHECKPOINT_QUORUM_NOT_REACHED' });
 
     if (witnessedBy.size < (options.requiredWitnesses ?? 0))
-        throw new POIError(`The checkpoint '${checkpoint.id}' is signed by ${witnessedBy.size} of the trusted witnesses, not by ${options.requiredWitnesses}!`);
+        throw new POIError(`The checkpoint '${checkpoint.id}' is signed by ${witnessedBy.size} of the trusted witnesses, not by ${options.requiredWitnesses}!`, { code: 'WITNESS_QUORUM_NOT_REACHED' });
 
     return { signedBy: [ ...signedBy ].sort(), witnessedBy: [ ...witnessedBy ], ignored, verified };
 
@@ -138,6 +169,7 @@ export function verifyCheckpointSignatures(checkpoint:  Checkpoint,
 
 /** Verifies a line of checkpoints (10.1): each of the same roaming network and epoch, one sequence more, naming the one before. */
 export function verifyCheckpointLine(checkpoints: readonly Checkpoint[]): void {
+    currentBudget()?.ensure('maxCheckpoints', checkpoints.length);
 
     checkpoints.forEach((checkpoint, index) => {
 
@@ -147,13 +179,13 @@ export function verifyCheckpointLine(checkpoints: readonly Checkpoint[]): void {
             return;
 
         if (checkpoint.roamingNetworkId !== before.roamingNetworkId || checkpoint.epoch !== before.epoch)
-            throw new POIError(`The checkpoint '${checkpoint.id}' is one of another roaming network or epoch!`);
+            throw new POIError(`The checkpoint '${checkpoint.id}' is one of another roaming network or epoch!`, { code: 'CHECKPOINT_LINE_INVALID' });
 
         if (checkpoint.sequence !== before.sequence + 1 || checkpoint.previousId !== before.id)
-            throw new POIError(`The checkpoint '${checkpoint.id}' does not follow the checkpoint '${before.id}'!`);
+            throw new POIError(`The checkpoint '${checkpoint.id}' does not follow the checkpoint '${before.id}'!`, { code: 'CHECKPOINT_LINE_INVALID' });
 
         if (checkpoint.revision <= before.revision)
-            throw new POIError(`The checkpoint '${checkpoint.id}' is of an earlier revision than the one before!`);
+            throw new POIError(`The checkpoint '${checkpoint.id}' is of an earlier revision than the one before!`, { code: 'CHECKPOINT_LINE_INVALID' });
 
     });
 

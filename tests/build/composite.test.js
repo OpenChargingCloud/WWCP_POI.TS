@@ -1,7 +1,7 @@
 import { createHash, createPrivateKey, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { Attestation, ChargingStationProof, KeyStatement, TrustAnchor, TrustContext, etagToJSON,
+import { VerificationBudget, VerificationTrace, Attestation, ChargingStationProof, KeyStatement, TrustAnchor, TrustContext, etagToJSON,
     parseJSON, parseMeasurementPublicKey, parseTrustedWitnesses, verifyHistoricalMeterEvidence, verifyMeterKey } from '../../dist/index.js';
 
 const read = file => readFileSync(new URL('../vectors/composite/' + file, import.meta.url), 'utf8');
@@ -51,7 +51,11 @@ describe.each(vectors)('$algorithm meter evidence through the published API', ve
         expect(key).toMatchObject({ algorithm: vector.algorithm, id: vector.canonicalId, canonicalId: vector.canonicalId,
             value: publicKey, encodings: ['SubjectPublicKeyInfo', 'DER', 'base64'] });
         expect(() => verifyMeterKey(snapshot, proof, { ...selection, keyAlgorithm: 'EdDSA-Ed25519' })).toThrow(/algorithm/);
-        const result = verifyHistoricalMeterEvidence(current, history, selection, options);
+        const budget = new VerificationBudget();
+        const result = budget.run(() => verifyHistoricalMeterEvidence(current, history, selection, options));
+        expect(budget.usage.meterCandidates).toBe(2);
+        expect(budget.usage.signatureCacheHits).toBeGreaterThan(0);
+        expect(budget.usage.materialCacheHits).toBeGreaterThan(0);
         expect(result.versions).toEqual([{ commitId: proof.commitId, checkpointId: history.versions[0].commitProof.checkpointId,
             publication: 'witnessed-checkpoint', witnessedBy: ['CHARGY-DEMO-WITNESS'] }]);
         expect(result.bindings.map(b => b.key)).toEqual([key, key]);
@@ -122,7 +126,14 @@ test('rotation follows signed intervals, overlap conflicts even with a profile p
     expect(() => check({ ...request, keyAlgorithm: vectors[0].algorithm })).toThrow(/Conflicting/);
     attest(first, { validUntil: '2026-06-01T10:14:59.999Z' });
     attest(second, { signedAt: '2026-06-01T10:15:00.000Z' });
-    expect(check(request).bindings.map(b => b.key.id)).toEqual(vectors.slice(0, 2).map(v => v.canonicalId));
+    const trace = new VerificationTrace();
+    const result = verifyHistoricalMeterEvidence(first.current, first.history, request, {}, trace);
+    expect(result.bindings.map(b => b.key.id)).toEqual(vectors.slice(0, 2).map(v => v.canonicalId));
+    expect(result).toEqual(check(request));
+    expect(trace.steps[0].result).toBe('valid');
+    const attempts = trace.steps[0].children.filter(step => step.id === 'meter.candidate');
+    expect(attempts.map(step => step.result)).toEqual(['valid', 'invalid', 'invalid', 'valid']);
+    expect(attempts[1].commitId).toBe(second.proof.commitId);
     expect(() => check({ ...request, keyId: vectors[0].canonicalId })).toThrow(/coverage/);
 });
 

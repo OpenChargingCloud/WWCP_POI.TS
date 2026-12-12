@@ -30,7 +30,10 @@
  * @packageDocumentation
  */
 
-export { POIError, check, type Checked }                     from './errors.ts';
+export { POIError, check, type Checked, type POIErrorCode } from './errors.ts';
+export { VerificationBudget, DEFAULT_VERIFICATION_LIMITS, type VerificationLimits,
+         type VerificationBudgetOptions, type VerificationUsage } from './verificationBudget.ts';
+export { VerificationTrace, type VerificationStep, type VerificationStepId, type VerificationResult } from './verificationTrace.ts';
 
 // JSON, CBOR and encodings
 export { Decimal, MAX_DECIMAL_SCALE }                        from './json/decimal.ts';
@@ -126,9 +129,9 @@ export {
 } from './verifier/measurementKeys.ts';
 
 export { HISTORICAL_METER_EVIDENCE_CONTEXT, HistoricalTrustContext, historicalOperatorContext, parseHistoricalMeterEvidence, verifyAuthorizedCheckpoint, verifyHistoricalMeterEvidence,
-         type HistoricalMeterEvidence, type HistoricalMeterKeyBinding, type HistoricalMeterPolicy, type HistoricalMeterVerification } from './verifier/historicalMeasurements.ts';
-export { CONTRACT_GROSS_PRICE_PROFILE, SESSION_PRICE_AGREEMENT_CONTEXT, SESSION_PRICE_EVIDENCE_CONTEXT, SIMPLE_GROSS_PRICE_PROFILE, SessionPriceAgreement, parseSessionPriceEvidence, verifySessionPriceEvidence,
-         type SessionPriceEvidence, type SessionPriceRequest, type SessionPriceVerification } from './verifier/sessionPrices.ts';
+         type CheckpointPolicyResult, type HistoricalMeterEvidence, type HistoricalMeterKeyBinding, type HistoricalMeterPolicy, type HistoricalMeterVerification } from './verifier/historicalMeasurements.ts';
+export { CONTRACT_GROSS_PRICE_PROFILE, SESSION_PRICE_AGREEMENT_CONTEXT, SESSION_PRICE_EVIDENCE_CONTEXT, SIMPLE_GROSS_PRICE_PROFILE, SessionPriceAgreement, assessSessionPriceEvidence, parseSessionPriceEvidence, verifySessionPriceEvidence,
+         type SessionPriceEvidence, type SessionPricePolicy, type SessionPriceRequest, type SessionPriceVerification } from './verifier/sessionPrices.ts';
 export { checkpointRootVersionObservation, checkpointVersionObservation, compareObservedVersions, emptyObservedVersions, observedVersionsChecksum, priceVersionObservation, stationVersionObservation,
          type ObservedVersions, type VersionComparison, type VersionConflict, type VersionIssue, type VersionObservation } from './verifier/observedVersions.ts';
 export { CHARGING_DOCUMENT_USAGE, verifyChargingDocumentKeys, type AuthorizedChargingDocumentKeys } from './verifier/documentKeys.ts';
@@ -154,7 +157,9 @@ export { MAX_TRUST_LIST_SEQUENCE, MAX_TRUST_LIST_SIZE, TRUST_LIST_CONTEXT, TRUST
 // archive segment is, as a holder of an archive may have to (10.6).
 export { verifyAbsenceProof, verifyAbsenceProofAgainstETag,
          type AbsencePathStep, type AbsenceProofForm, type AbsenceProofQuery, type ProvenAncestorAbsence, type TargetAbsenceResolution, type VerifiedAbsenceProof } from './verifier/absenceProof.ts';
-export { redactArchiveSegment, verifyArchiveSegment, type ArchiveRedactionTarget, type VerifiedArchiveSegment } from './verifier/archiveRedaction.ts';
+export { redactArchiveSegment, verifyArchiveSegment, verifyTrustedArchiveSegment,
+         type ArchiveCheckpointEvidence, type ArchiveRedactionTarget, type ArchiveVerificationCoverage,
+         type TrustedArchiveSegment, type VerifiedArchiveSegment } from './verifier/archiveRedaction.ts';
 export { CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS, CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS, CHECKPOINT_EVIDENCE_RECORD_CONTEXT,
          CHECKPOINT_EVIDENCE_RECORD_SIGNATURE_CONTEXT, CheckpointEvidenceRecord, verifyCheckpointEvidenceRecord,
          type CheckpointEvidenceEntry, type CheckpointEvidencePolicy, type CheckpointEvidenceSignature, type EvidenceHashAlgorithm, type VerifiedCheckpointEvidenceRecord } from './verifier/checkpointEvidenceRecord.ts';

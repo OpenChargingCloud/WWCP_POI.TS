@@ -14,7 +14,8 @@ import { DigitalCalibrationCertificate } from '../src/qidigital/calibrationCerti
 import { DigitalCertificateOfConformity, approvesQualitySystem } from '../src/qidigital/certificateOfConformity.ts';
 import { DigitalDeclarationOfConformity } from '../src/qidigital/declarationOfConformity.ts';
 import { QIDigitalItem, QIDigitalManufacturer, QIDigitalModel, QIDigitalQuantity } from '../src/qidigital/parts.ts';
-import { POIClient, parseQIDigitalDocument, qiDigitalBodyIds, verifyQIDigitalBundle } from '../src/index.ts';
+import type { Checked, VerifiedQIDigitalBundle } from '../src/index.ts';
+import { check, VerificationTrace, POIClient, parseQIDigitalDocument, qiDigitalBodyIds, verifyQIDigitalBundle } from '../src/index.ts';
 import { etagToJSON } from '../src/etags.ts';
 import { auditPath, leafHash } from '../src/merkle.ts';
 import { skeleton, type TreeNodeKind } from '../src/network/tree.ts';
@@ -888,6 +889,63 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
         };
     };
 
+
+    it.each([0, 1, 2, 3])('rejects duplicate document %i and retains the preceding checks', index => {
+        const documents = docs();
+        const trace = new VerificationTrace();
+        const result = check(() => verifyQIDigitalBundle({
+            network: published, at: AT, documents: [...documents, defined(documents[index])],
+        }, trace));
+        expect(result).toMatchObject({ ok: false, reasonCode: 'QI_DOCUMENT_INVALID' });
+        if (!result.ok) expect(result.error).toContain('Duplicate');
+        expect(trace.steps[0]?.children?.filter(step => step.id === 'qi.document')).toHaveLength(4);
+    });
+
+    it.each([0, 2, 3])('applies local issuer revocation at the evaluation boundary to document %i', index => {
+        const documents = docs();
+        const keyId = defined(parseQIDigitalDocument(defined(documents[index])).document.signature).keyId;
+        const run = (invalidFrom: number): Checked<VerifiedQIDigitalBundle> => check(() => verifyQIDigitalBundle({
+            network: published, at: AT, documents, policy: { revocations: [{ keyId, invalidFrom }] },
+        }));
+        expect(run(Date.parse(AT) + 1).ok).toBe(true);
+        expect(run(Date.parse(AT))).toMatchObject({ ok: false, reasonCode: 'KEY_REVOKED' });
+    });
+
+    it.each([
+        ['requireTypeExamination', 3],
+        ['requireQualitySystemApproval', 0],
+        ['requireDeclarationOfConformity', 0],
+        ['requireCalibrationCertificate', 0],
+    ] as const)('enforces %s even for a valid partial bundle', (requirement, index) => {
+        const base = { network: published, documents: [defined(docs()[index])], at: AT };
+        expect(verifyQIDigitalBundle(base).complianceLevel).toBe(index === 3 ? 'calibrated' : 'partial');
+        expect(check(() => verifyQIDigitalBundle({ ...base, policy: { [requirement]: true } })))
+            .toMatchObject({ ok: false, reasonCode: 'QI_DOCUMENT_MISSING' });
+    });
+
+    it('requires referenced certificates by default and honours explicit partial review', () => {
+        const base = { network: published, documents: [defined(docs()[2])], at: AT };
+        expect(check(() => verifyQIDigitalBundle(base))).toMatchObject({ ok: false, reasonCode: 'QI_DOCUMENT_MISSING' });
+        const policy = { requireCompleteDeclarationCertificates: false };
+        expect(verifyQIDigitalBundle({ ...base, policy }).complianceLevel).toBe('partial');
+    });
+
+    it.each([
+        { evseId: 'DE*GEF*E9999' },
+        { evseId: 'DE*GEF*E2*1', chargingStationOperatorId: 'DE*BAD' },
+        { evseId: 'DE*GEF*E2*1', chargingStationId: 'DE*GEF*S1' },
+        { evseId: 'DE*GEF*E2*1', meterId: 'DE*GEF*M1*1' },
+        { evseId: ' ', meterSource: 'evse-meter' },
+        { chargingStationId: 'invalid' },
+        { chargingStationId: 'DE*GEF*S9999' },
+        { chargingStationId: 'DE*GEF*S2', meterSource: 'charging-station', meterId: 'DE*GEF*M2*1' },
+        { chargingStationId: 'DE*GEF*S2', meterSource: 'station-meter', meterId: 'DE*GEF*M9999' },
+        { meterId: 'DE*GEF*M2*1' },
+    ] as const)('refuses inconsistent equipment selection %o', selector => {
+        expect(check(() => verifyQIDigitalBundle({ network: published, at: AT, documents: docs(), ...selector })))
+            .toMatchObject({ ok: false, reasonCode: 'QI_TARGET_MISMATCH' });
+    });
+
     it('extracts body IDs, parses polymorphically, and verifies full bundles against QA and station proofs', async () => {
 
         const allDocs = docs();
@@ -926,13 +984,17 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
         })).toThrow("The conformity assessment body 'PTB'");
 
         const withBodies  = makeS2StationProof([ 'EM-LAB', 'PTB' ]);
+        const trace = new VerificationTrace();
         const proofBundle = verifyQIDigitalBundle({
             trust: withBodies.anchor,
             stationProof: withBodies.proof,
             documents: allDocs,
             at: AT,
             evseId: 'DE*GEF*E2*1',
-        });
+        }, trace);
+        expect(trace.steps[0]).toMatchObject({ id: 'qi.bundle', result: 'valid', counted: 4 });
+        expect(trace.steps[0]?.children?.filter(step => step.id === 'qi.document').map(step => step.inputDigest))
+            .toEqual(proofBundle.documents.map(doc => doc.digest));
         expect(proofBundle.trustSource).toBe('station-proof');
         expect(proofBundle.complianceLevel).toBe('full-metrological-chain');
         expect(proofBundle.validUntil).toBe(Date.parse('2026-11-27T01:35:00.000Z'));

@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { limitedList } from '../verificationBudget.ts';
 import { onlyProperties, requireArray, requireObject, requireString, requireTimestamp, timeOf, toTimestamp } from '../common.ts';
 import { canonicalJSON, canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { parseJSON }                         from '../json/parse.ts';
@@ -600,7 +601,7 @@ export class TrustList {
         }
 
         // 5. Signatures
-        const rawSigs = requireArray(get(json, 'signatures'), 'The signatures of a trust list');
+        const rawSigs = limitedList('maxSignatures', requireArray(get(json, 'signatures'), 'The signatures of a trust list'));
         if (rawSigs.length < 1 || rawSigs.length > 32)
             throw new POIError('A trust list requires 1 to 32 signatures!');
 
