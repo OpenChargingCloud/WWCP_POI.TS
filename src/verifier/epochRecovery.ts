@@ -128,12 +128,13 @@ function isKeyId(text: string | undefined): text is string {
     return text?.length === 64 && isLowerHex(text);
 }
 
-function stripOperatorAndMeta(networkJSON: JSONObject): JSONObject {
-    let stripped = without(networkJSON, 'operator');
-    stripped = without(stripped, 'eTags');
-    stripped = without(stripped, 'revision');
-    stripped = without(stripped, 'lastChange');
-    return stripped;
+/** Section 14.14 permits rotation of credentials, not replacement of the operator identity. */
+export function recoveryInvariant(network: JSONObject): JSONObject {
+    const invariant = without(network, 'lastChange');
+    const operator = network['operator'];
+    if (isObject(operator))
+        invariant['operator'] = without(operator, 'identityKeys', 'keyStatement', 'signingKeyCertificates', 'minConsensus', 'lastChange');
+    return invariant;
 }
 
 
@@ -286,11 +287,15 @@ export class EpochRecovery {
         if (parsedOp.keyStatement === undefined)
             throw new POIError('Epoch recovery newOperator keyStatement does not satisfy newAnchor quorum!');
 
-        // At the signedAt of the recovery, or now where it names none as POI writes it, as WWCP_POI3 asks.
+        const signedAt   = timestampAt(json, 'signedAt');
+        const validUntil = timestampAt(json, 'validUntil');
+        if (signedAt === undefined || validUntil === undefined || validUntil <= signedAt)
+            throw new POIError('Invalid signedAt / validUntil window on epoch recovery document!');
+
         TrustContext.create(newAnchor, parsedOp.keyStatement, {
             trustedIdentityKeyIds: newAnchor.keys,
             otherIdentityKeys:     parsedOp.identityKeys,
-            at:                    timestampAt(json, 'signedAt') ?? Date.now(),
+            at:                    signedAt,
         });
 
         // newOperator is the operator of the recovery genesis, so as with every version a commit of newEpoch carries, its
@@ -306,11 +311,6 @@ export class EpochRecovery {
         const reason = textOf(json, 'reason');
         if (!isValidPublicationId(reason, 1024))
             throw new POIError('Epoch recovery reason must be a non-empty trimmed string!');
-
-        const signedAt   = timestampAt(json, 'signedAt');
-        const validUntil = timestampAt(json, 'validUntil');
-        if (signedAt === undefined || validUntil === undefined || validUntil <= signedAt)
-            throw new POIError('Invalid signedAt / validUntil window on epoch recovery document!');
 
         const surviving: SurvivingHolderSignature[] = [];
         const shArr = get(json, 'survivingHolderSignatures');
@@ -493,16 +493,19 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
     if (oldAnchor.id !== recovery.roamingNetworkId)
         throw new POIError('Epoch recovery roamingNetworkId does not match the local pre-loss trust anchor!');
 
-    const reqSurviving = policy.requiredSurvivingHolders ?? 1;
+    const { requiredSurvivingHolders: reqSurviving = 1, requiredAnchorWitnesses: reqAnchorWit = 2,
+            requiredRecoveryWitnesses: reqRecoveryWit = 2 } = policy;
+    if (![reqSurviving, reqAnchorWit, reqRecoveryWit].every(Number.isSafeInteger))
+        throw new POIError('Recovery quorum thresholds must be integers', { code: 'INVALID_POLICY' });
     const allowZero    = policy.allowZeroSurvivingHolders === true;
     if (reqSurviving < 0 || (reqSurviving === 0 && !allowZero))
         throw new POIError('Zero surviving holders require explicit AllowZeroSurvivingHolders policy override!');
 
-    const reqAnchorWit   = policy.requiredAnchorWitnesses   ?? 2;
-    const reqRecoveryWit = policy.requiredRecoveryWitnesses ?? 2;
     if (reqAnchorWit < 1 || reqRecoveryWit < 1)
         throw new POIError('Epoch recovery requires at least 1 anchor witness and 1 recovery witness!');
 
+    if (typeof policy.at !== 'number' && typeof policy.at !== 'string' && !(policy.at instanceof Date))
+        throw new POIError('An explicit recovery evaluation time is required', { code: 'INVALID_TIME' });
     const evalAt = timeOf(policy.at);
     if (!(recovery.signedAt <= evalAt && evalAt <= recovery.validUntil))
         throw new POIError('Epoch recovery ceremony is not valid at the evaluation timestamp!');
@@ -558,8 +561,8 @@ export function verifyEpochRecovery(oldAnchor:        TrustAnchor,
         canonicalJSON(recoveryVersion.operator.json) !== canonicalJSON(recovery.newOperator))
         throw new POIError('RecoveryVersion operator does not match epoch recovery newOperator!');
 
-    const strippedAnchor   = stripOperatorAndMeta(anchorVersion.content);
-    const strippedRecovery = stripOperatorAndMeta(recoveryVersion.content);
+    const strippedAnchor   = recoveryInvariant(anchorVersion.content);
+    const strippedRecovery = recoveryInvariant(recoveryVersion.content);
     if (canonicalJSON(strippedAnchor) !== canonicalJSON(strippedRecovery))
         throw new POIError('RecoveryVersion alters non-operator network infrastructure relative to AnchorVersion!');
 

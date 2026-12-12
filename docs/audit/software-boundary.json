@@ -167,6 +167,7 @@
       "file": "src/etags.ts",
       "role": "verification",
       "dependencies": [
+        "src/common.ts",
         "src/crypto/hash.ts",
         "src/encoding/cbor.ts",
         "src/encoding/text.ts",
@@ -281,7 +282,8 @@
         "src/network/references.ts",
         "src/network/roamingNetwork.ts",
         "src/network/versionTexts.ts",
-        "src/network/writtenForm.ts"
+        "src/network/writtenForm.ts",
+        "src/proofs/signingKeyCertificate.ts"
       ],
       "ambient": []
     },
@@ -461,10 +463,8 @@
       "role": "verification",
       "dependencies": [
         "src/common.ts",
-        "src/crypto/hash.ts",
         "src/errors.ts",
         "src/etags.ts",
-        "src/json/canonical.ts",
         "src/json/value.ts",
         "src/network/poiJSON.ts",
         "src/network/versionTexts.ts"
@@ -1288,9 +1288,7 @@
         "src/verifier/pricePublication.ts",
         "src/verifier/trustTransitions.ts"
       ],
-      "ambient": [
-        "Date.now"
-      ]
+      "ambient": []
     },
     {
       "file": "src/verifier/evTaler.ts",
@@ -1341,6 +1339,7 @@
         "src/crypto/signature.ts",
         "src/errors.ts",
         "src/history/checkpoint.ts",
+        "src/json/canonical.ts",
         "src/json/value.ts",
         "src/keys.ts",
         "src/proofs/keyStatement.ts",

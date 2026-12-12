@@ -3,6 +3,7 @@ import {createHash,createPrivateKey,sign} from 'node:crypto';
 import {describe,expect,test} from 'vitest';
 import {check,VerificationBudget,VerificationTrace,parseJSON,prettyJSON,TrustAnchor,KeyStatement,HistoricalTrustContext,assessSessionPriceEvidence,verifySessionPriceEvidence,parseTrustedWitnesses,verifyAuthorizedCheckpoint,Checkpoint,SessionPriceAgreement,type JSONObject} from '../src/index.ts';
 import {grossRates,type GrossRates} from '../src/verifier/grossRates.ts';
+import { canonicalJSONBytes, parseSessionPriceEvidence } from '../src/index.ts';
 const input=(name:string):JSONObject=>parseJSON(readFileSync(new URL(`./vectors/session-price-${name}.json`,import.meta.url),'utf8')) as JSONObject;
 function example(name:string='ed', clock: () => number = () => Date.parse('2026-11-01T00:16:21Z')): {context:HistoricalTrustContext;evidence:JSONObject;request:{evseId:string;meterSerialNumber:string;chargingStarted:number;startDocumentSHA256:string}} {
     const raw=input(name),poi=raw['poiEvidence'] as JSONObject,bootstrap=poi['bootstrap'] as JSONObject,anchor=TrustAnchor.parse(bootstrap['trustAnchor'] as string);
@@ -210,4 +211,73 @@ describe('Mandatory price publication', () => {
         expect(() => verifySessionPriceEvidence(e.context, e.evidence, e.request)).toThrow(/operation deadline/);
         expect(() => verifyAuthorizedCheckpoint(e.context, cp, entry['operator'] ?? null)).toThrow(/operation deadline/);
     });
+});
+
+test('binds the signed agreement to every declared field except its signature', () => {
+    const { evidence } = example();
+    const raw = evidence['agreement'] as JSONObject;
+    const unsigned = { ...raw };
+    delete unsigned['value'];
+    expect(SessionPriceAgreement.parse(raw).signingBytes()).toEqual(canonicalJSONBytes(unsigned));
+    for (const key of Object.keys(raw)) {
+        const missing = { ...raw };
+        Reflect.deleteProperty(missing, key);
+        expect(() => SessionPriceAgreement.parse(missing)).toThrow();
+        expect(() => SessionPriceAgreement.parse({ ...raw, [key]: 42 })).toThrow();
+    }
+});
+
+test('rejects unknown agreement properties, roles, contexts, malformed timestamps and digests', () => {
+    const raw = example().evidence['agreement'] as JSONObject;
+    const patches: JSONObject[] = [{ extra: true }, { role: 'eMobilityProvider' }, { '@context': 'foreign' },
+        { startDocumentSHA256: 'A'.repeat(64) }, { priceStatementDigest: 'a'.repeat(63) },
+        { chargingStarted: '2026-06-01' }, { signedAt: '2026-06-01' }];
+    for (const patch of patches) expect(() => SessionPriceAgreement.parse({ ...raw, ...patch })).toThrow();
+});
+
+test('keeps publication receipts and untrusted witness suggestions separately bounded', () => {
+    const { evidence } = example();
+    const publicationReceipts = Array.from({ length: 64 }, () => ({}));
+    const witnessCandidates = Array.from({ length: 32 }, () => ({}));
+    const full = { ...evidence, publicationReceipts, witnessCandidates };
+    const result = parseSessionPriceEvidence(full);
+    expect(result.publicationReceipts).toHaveLength(64);
+    expect(result.witnessCandidates).toHaveLength(32);
+    expect(() => parseSessionPriceEvidence({ ...full, publicationReceipts: [...publicationReceipts, {}] })).toThrow(/Too many/);
+    expect(() => parseSessionPriceEvidence({ ...full, witnessCandidates: [...witnessCandidates, {}] })).toThrow(/Too many/);
+    expect(() => parseSessionPriceEvidence({ ...full, extra: true })).toThrow();
+});
+
+test('rejects duplicate dimensions, conditional prices, VAT and invalid step sizes in gross rates', () => {
+    const energy = { type: 'ENERGY', price: 1, stepSize: 1 };
+    const time = { ...energy, type: 'TIME' };
+    const flat = { type: 'FLAT', price: 0 };
+    const rates = (...priceComponents: JSONObject[]): GrossRates | undefined =>
+        grossRates('EUR', [{ priceComponents, restrictions: {} }]);
+    expect(rates(energy, time, flat)).toEqual({ currency: 'EUR', energyPerKWh: '1', timePerHour: '1', flatFee: '0' });
+    for (const component of [energy, time, flat]) {
+        expect(rates(component, component)).toBeUndefined();
+        expect(rates({ ...component, vat: 19 })).toBeUndefined();
+        expect(rates({ ...component, price: -1 })).toBeUndefined();
+    }
+    for (const stepSize of [0, -1, 1.5])
+        for (const component of [energy, time]) expect(rates({ ...component, stepSize })).toBeUndefined();
+    expect(rates({ ...flat, stepSize: 1 })).toBeUndefined();
+    expect(grossRates('EUR', [{ priceComponents: [time], restrictions: { minDuration: 1 } }])).toBeUndefined();
+});
+
+test('rejects conflicting authenticated station and price heads even when the price proof alone verifies', () => {
+    const { context, request } = example();
+    const path = new URL('./vectors/chargy/POIPrices/checkpoint-fork.chargy', import.meta.url);
+    const poi = (parseJSON(readFileSync(path, 'utf8')) as JSONObject)['poiEvidence'] as JSONObject;
+    const evidence = poi['priceEvidence'] as JSONObject;
+    const agreement = evidence['agreement'] as JSONObject;
+    const bound = { ...request, startDocumentSHA256: agreement['startDocumentSHA256'] as string };
+    const history = poi['historicalEvidence'] as JSONObject;
+    const [version] = history['versions'] as JSONObject[];
+    const relatedCheckpoints = version?.['checkpoints'] as { checkpoint: JSONObject; operator: JSONObject }[];
+    expect(verifySessionPriceEvidence(context, evidence, bound).publication).toBe('valid');
+    const result = verifySessionPriceEvidence(context, evidence, bound, { relatedCheckpoints });
+    expect(result.publication).toBe('invalid');
+    expect(result.diagnostics.join(' ')).toContain('Conflicting');
 });

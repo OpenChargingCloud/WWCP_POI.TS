@@ -32,7 +32,7 @@ before interpreting a result. Run `npm run audit:check` for consistency and `npm
 to check the mappings against a fresh Node test report.
 On Node 26, use `npm run audit:package` to prepare a [revision-bound audit package](docs/audit/package.md)
 with the source snapshot, bundle, test evidence, coverage, dependency inventories and integrity manifest.
-The [specification review](docs/audit/specification-review.md) lists remaining evidence gaps.
+The [specification review](docs/audit/specification-review.md) links tested rules and identifies responsibilities outside the verifier.
 Check the [software boundary](docs/audit/software-separation.md) and
 [reproduce the distribution](docs/audit/reproducibility.md) before signing a clean audit archive.
 
@@ -253,6 +253,28 @@ yet ported: the library takes no other version the C# implementation refuses.
 And whatever it calculated otherwise than the C# implementation would end in other ETags or identifications, and be
 refused as well.
 
+
+## Checking an entity received on its own
+
+Pass the expected JSON-LD context from the consuming application. For example, for a charging pool
+
+```ts
+const [jsonTag, cborTag] = entityETags(
+    parseJSON(poolText),
+    'https://open.charging.cloud/contexts/wwcp/chargingPool',
+);
+```
+
+`entityETags` hashes the embedded representation using SHA-256, excluding the outer
+`@context` and `eTags`. Both fields are optional. A supplied context must match and supplied
+tags must match the JSON and CBOR digests in that order. The function checks representation
+integrity. The caller still verifies the entity schema and its inclusion in an authorized version.
+Use `RoamingNetwork.parse` for the network itself, whose tags include the effective tree.
+
+**Compatibility note for section 8.3.** Entity preconditions in change sets accept only
+`json` and `cbor`. The legacy WWCP_POI3 reader also treated `effectiveTree` as a JSON
+digest here. A producer using that spelling must regenerate and sign its change set with
+the correct format. Network changes can still carry optional effective roots before and after.
 
 ## Local authorization and shared trust contexts
 
@@ -489,12 +511,18 @@ example A10. See [Migration](CHANGELOG.md#migration) before upgrading a consumer
 
 ### Meter-key association
 
-`verifyMeterKey(context, proof, { evseId, meterSerialNumber, keyFormat: 'spki-der', meterSource?, signatureMethod?, trustedCertificates?, requireCertificateChain? })`
+`verifyMeterKey(context, proof, { evseId, meterSerialNumber, keyFormat: 'spki-der', meterSource?, signatureMethod?, trustedCertificates?, allowEmptyTrustedCertificates?, requireCertificateChain? })`
 re-verifies the original proof with a locally authorized `TrustContext`, deterministically selects the requested
 measurement signer (`'evse-meter'` by default, `'station-meter'` for `chargingStation.energyMeters`, or
 `'charging-station'` when the station signs measurements itself) and requires an exact serial match (plus optional
 `signatureMethod` match, e.g. `'OCMF'` or `'EDL40'`). Multiple keys require an explicit `keyId`; it never searches
 unrelated meters, falls back across sources or CPO/RNO party keys, or tries keys until one verifies.
+
+An explicit `trustedCertificates: []` fails by default to catch accidental loss of configured pins.
+Set `allowEmptyTrustedCertificates: true` to interpret an empty list like omitted pins under section 14.1.
+This can yield `none` or `chain-verified`. Only a matching nonempty CA pin set can yield `ca-anchored`.
+The opt-in preserves `requireCertificateChain` and all checks on nonempty pins. The same rules apply to
+historical meter verification and `parseMeasurementPublicKey`.
 
 `parseMeasurementPublicKey(value, 'spki-der' | 'cose-key', options?)` requires an explicit format: it supports COSE
 `EC2` curves (`P-256`, `P-384`, `P-521`, `secp256k1`, `brainpoolP256r1`/`P320r1`/`P384r1`/`P512r1`), non-COSE metrology

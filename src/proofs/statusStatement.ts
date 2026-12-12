@@ -140,7 +140,8 @@ export class StatusReservation {
         const expiresAt = optionalTimestamp(json, 'expiresAt', 'The expiresAt of a status reservation');
 
         const rawProvider = optionalString(json, 'eMobilityProviderId', 'The eMobilityProviderId of a status reservation');
-        if (rawProvider !== undefined && providerId(rawProvider)?.text !== rawProvider)
+        // General party IDs retain their separator. A signed reservation requires DE-EMP form (12.6).
+        if (rawProvider !== undefined && providerId(rawProvider)?.key.replace('*', '-') !== rawProvider)
             throw new POIError('The eMobilityProviderId of a status reservation must be a canonical e-mobility provider identification!');
 
         const holderCommitment = optionalString(json, 'holderCommitment', 'The holderCommitment of a status reservation');
@@ -418,7 +419,10 @@ const inOrder = (statements: readonly StatusStatement[]): StatusStatement[] => {
  */
 export function statusStatementsRoot(statements: readonly StatusStatement[], algorithm: HashAlgorithm = 'sha256'): { root: Uint8Array, size: number } {
 
-    const ordered = inOrder(statements);
+    return rootOfOrdered(inOrder(statements), algorithm);
+}
+
+function rootOfOrdered(ordered: readonly StatusStatement[], algorithm: HashAlgorithm): { root: Uint8Array, size: number } {
 
     return {
         root: merkleRootOfLeafHashes(algorithm, ordered.map(statement => leafHash(algorithm, statement.digest()))),
@@ -437,7 +441,7 @@ export function verifyCheckpointStatusStatements(checkpoint: Checkpoint, stateme
         throw new POIError(`The checkpoint '${checkpoint.id}' names no status statements!`);
 
     const ordered = inOrder(statements);
-    const { root, size } = statusStatementsRoot(ordered, checkpoint.identificationHash);
+    const { root, size } = rootOfOrdered(ordered, checkpoint.identificationHash);
 
     if (size !== checkpoint.statusStatements.size || !bytesEqual(root, checkpoint.statusStatements.root))
         throw new POIError(`The status statements are not those the checkpoint '${checkpoint.id}' names!`);
@@ -445,6 +449,9 @@ export function verifyCheckpointStatusStatements(checkpoint: Checkpoint, stateme
     const ofChains = new Map<string, string>();
 
     for (const statement of ordered) {
+
+        if (statement.roamingNetworkId !== checkpoint.roamingNetworkId)
+            throw new POIError('The status statement is one of another roaming network!');
 
         const chain = `${statement.chain}#${statement.sequence}`;
         const other = ofChains.get(chain);

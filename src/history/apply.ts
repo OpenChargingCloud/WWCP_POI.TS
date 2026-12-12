@@ -20,6 +20,7 @@ import { asText, clone, get, isArray, isObject, sameValue, set, unset, without, 
 import { toTimestamp, withArticle }       from '../common.ts';
 import { cborETag, etagToJSON, etagToText, jsonETag, sameETag, type ETag } from '../etags.ts';
 import { KeyUsages, POIPublicKey, type KeyUsage } from '../keys.ts';
+import { SigningKeyCertificate } from '../proofs/signingKeyCertificate.ts';
 import { invalidRoamingNetworkOperator, RoamingNetwork } from '../network/roamingNetwork.ts';
 import { invalidNetworkURLs, invalidParty, invalidTreeHashAlgorithms } from '../network/reading.ts';
 import { dataLicenses }                   from '../network/poiValues.ts';
@@ -1966,7 +1967,8 @@ function checkPartyChange(change: Change, index: number): void {
  * Checks the signatures of a change set against the version it is applied to (4.1): every signature valid, by a key of a
  * party of the version valid at `createdAt` or by a new identity key of one of its changes (proof of possession); for every
  * owner of one of its changes a signature by a key that owner names that may sign the usage of what it changes; where the
- * roaming network operator owns a change, signatures of `minConsensus` of its holders.
+ * roaming network operator owns a change, signatures of `minConsensus` of its holders, except for a holder
+ * renewing only its own signing key certificates with its identity key.
  */
 export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): void {
 
@@ -2058,6 +2060,38 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
                     .filter(signedValid)
                     .map(key => key.holderOrUnnamed));
 
+    // Section 4.1 permits one identity holder to renew only its own certificates.
+    // Compare both sides with the authenticated version, never with a caller-provided oldValue.
+    function renewsOwnCertificates(change: Change): boolean {
+        if (rno === undefined || change.entityType !== 'RoamingNetworkOperator' || !sameId(change.entityId, rno.id) ||
+            change.kind !== 'UpdateProperty' || change.propertyName !== 'signingKeyCertificates' ||
+            !isArray(change.newValue) || change.newValue.length === 0)
+            return false;
+
+        const signers = rnoHolders('identity');
+        if (signers.size === 0)
+            return false;
+
+        const changed = new Set<string>();
+        const previous = new Map(rno.signingKeyCertificates.map(cert => [cert.signingKey.id + '/' + cert.keyId, cert]));
+        for (const raw of change.newValue) {
+            const cert = SigningKeyCertificate.parse(raw);
+            const id = cert.signingKey.id + '/' + cert.keyId;
+            const old = previous.get(id);
+            previous.delete(id);
+            if (old !== undefined && sameValue(old.json, cert.json))
+                continue;
+            if (old !== undefined)
+                changed.add(old.signingKey.holderOrUnnamed);
+            if (!sameId(cert.roamingNetworkOperatorId, rno.id))
+                return false;
+            changed.add(cert.verify(rnoIdentity).holderOrUnnamed);
+        }
+        for (const removed of previous.values())
+            changed.add(removed.signingKey.holderOrUnnamed);
+        return changed.size === 1 && [...changed].every(holder => signers.has(holder));
+    }
+
     // Whether an owner signed a change: by as many holders of its keys of the kinds named as its quorum needs, its signing
     // keys naming all usages of the change.
     const signs = (owner: Owner, change: Change): boolean => {
@@ -2139,7 +2173,7 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
 
             const kind = owner.keys === 'identity' ? 'identity keys' : owner.keys === 'signing' ? 'signing keys' : 'signing or identity keys';
 
-            if (rnoHolders(owner.keys).size < minConsensus)
+            if (rnoHolders(owner.keys).size < minConsensus && !renewsOwnCertificates(change))
                 throw new POIError(minConsensus > 1
                                        ? `${describeChange(change, index)} needs signatures by ${kind} of ${minConsensus} holders of the roaming network operator '${rno.id}'!`
                                        : `${describeChange(change, index)} needs a signature by one of the ${kind} of the roaming network operator '${rno.id}'!`);

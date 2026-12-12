@@ -232,6 +232,17 @@ export function verifyStatusAvailability(request: VerifyStatusAvailabilityReques
 
     const policy = request.policy ?? {};
 
+    // Missing JS inputs must never fall back to the current clock via timeOf(undefined).
+    const requiredTime = (value: number | Date | string | undefined): number =>
+        value === undefined ? NaN : timeOf(value);
+
+    for (const flag of [policy.requireCompleteCoverage, policy.requireCheckpoints])
+        if (flag !== undefined && typeof flag !== 'boolean')
+            throw new POIError('Invalid status availability policy flag', { code: 'INVALID_POLICY' });
+    for (const entry of policy.revocations ?? [])
+        if (!Number.isFinite(requiredTime(entry.invalidFrom)))
+            throw new POIError('Invalid status compromise time', { code: 'INVALID_POLICY' });
+
     if (policy.minimumAvailabilityBasisPoints !== undefined &&
         (!Number.isInteger(policy.minimumAvailabilityBasisPoints) ||
          policy.minimumAvailabilityBasisPoints < 0 ||
@@ -242,9 +253,11 @@ export function verifyStatusAvailability(request: VerifyStatusAvailabilityReques
         (!Number.isInteger(policy.requiredWitnesses) || policy.requiredWitnesses < 0))
         throw new POIError('requiredWitnesses must be a non-negative integer!');
 
-    const wStartMs = timeOf(request.windowStart);
-    const wEndMs   = timeOf(request.windowEnd);
+    const wStartMs = requiredTime(request.windowStart);
+    const wEndMs   = requiredTime(request.windowEnd);
 
+    if (!Number.isSafeInteger(wStartMs) || !Number.isSafeInteger(wEndMs) || !Number.isSafeInteger(wEndMs - wStartMs))
+        throw new POIError('Availability requires exact integer milliseconds', { code: 'INVALID_TIME' });
     if (wEndMs <= wStartMs)
         throw new POIError('The availability audit windowEnd must be strictly after windowStart!');
 

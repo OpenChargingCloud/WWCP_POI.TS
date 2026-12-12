@@ -34,7 +34,7 @@ adds SHA-256 digests of the individual source modules to the graph in
 
 | Input | Effect on replay |
 | --- | --- |
-| Wall clock | Check `Date.now` uses in common code, the client, checkpoint evidence, epoch recovery and historical verification. Record the evaluation time and supply explicit time inputs where available. |
+| Wall clock | Check `Date.now` uses in common code, the client, checkpoint evidence and historical verification. Record the evaluation time. Epoch recovery requires an explicit evaluation time and checks the new operator at the signed ceremony time. |
 | Monotonic clock | `verificationBudget.ts` uses `performance.now` for elapsed time. Record resource limits and distinguish budget exhaustion from invalid evidence. |
 | Time zones | `network/timeZones.ts` consults host Temporal support. Record the runtime and time zone data used for calendar decisions. |
 | Randomness | `crypto/rsa.ts` uses `crypto.getRandomValues` for probabilistic primality checks. Random samples can differ across runs. |

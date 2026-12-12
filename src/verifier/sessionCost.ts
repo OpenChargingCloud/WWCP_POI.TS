@@ -743,8 +743,10 @@ export function calculateChargingSessionCost(options: CalculateChargingSessionCo
                                                : ((get(offerPriceObj, 'elements') as JSONValue[]).filter(isObject)).map(parseElementModel);
 
     const parsedOffer: Offer | undefined = options.offer === undefined ? undefined : offerOf(options.offer);
-    const tariffValidFromTicks           = options.tariff !== undefined && typeof get(options.tariff, 'validFrom')  === 'string' ? parseStrictTimestampTicks(get(options.tariff, 'validFrom'),  'validFrom')  : undefined;
-    const tariffValidUntilTicks          = options.tariff !== undefined && typeof get(options.tariff, 'validUntil') === 'string' ? parseStrictTimestampTicks(get(options.tariff, 'validUntil'), 'validUntil') : undefined;
+    const validFrom = options.tariff === undefined ? undefined : get(options.tariff, 'validFrom');
+    const validUntil = options.tariff === undefined ? undefined : get(options.tariff, 'validUntil');
+    const tariffValidFromTicks = validFrom === undefined ? undefined : parseStrictTimestampTicks(validFrom, 'validFrom');
+    const tariffValidUntilTicks = validUntil === undefined ? undefined : parseStrictTimestampTicks(validUntil, 'validUntil');
 
     let discountPercent: NetDecimal | undefined;
     const discountDimensions = new Set<string>();

@@ -54,3 +54,31 @@ test('the report must contain each expected execution exactly once with a passin
     assert.throws(() => validate(original, report), /unsuccessful test/);
     assert.throws(() => validate(original, { success: false }), /Unsuccessful Node suite/);
 });
+
+test('session report evidence must match the individual verdict and case polarity', () => {
+    for (const change of [
+        row => { row.negative.vector.verdict.field = 'unknown'; },
+        row => { row.negative.vector.verdict.value = 'missing'; },
+        row => { row.positive = row.negative; },
+        row => { delete row.negative.vector.verdict; },
+    ]) {
+        const data = structuredClone(original);
+        const row = data.matrix.find(r => r.negative.vector?.verdict?.value === 'invalid');
+        change(row);
+        assert.throws(() => validate(data), /wrong (session price verdict|vector outcome)/);
+    }
+});
+
+test('head selection evidence distinguishes quorum backing from a successful selection', () => {
+    for (const change of [
+        row => { row.positive.vector.verdict.value++; },
+        row => { row.negative.vector.verdict.field = 'headRevision'; },
+        row => { delete row.negative.vector.verdict; },
+        row => { row.negative = row.positive; },
+    ]) {
+        const data = structuredClone(original);
+        const row = data.matrix.find(r => r.negative.vector?.group === 'headSelections');
+        change(row);
+        assert.throws(() => validate(data), /wrong head quorum verdict/);
+    }
+});

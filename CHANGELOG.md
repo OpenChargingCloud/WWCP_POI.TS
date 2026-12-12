@@ -2,6 +2,34 @@
 
 ## 0.8.0 (unreleased)
 
+- Add `entityETags` for standalone representations and reject `effectiveTree` in
+  entity preconditions in accordance with section 8.3. This tightens legacy reader behavior.
+- Enforce genesis revision zero, distinct merge parents, nonempty checkpoint intervals,
+  coherent proof identifier widths and exact Merkle leaf hash lengths.
+- Allow an operator identity holder to renew its own signing certificates under section 4.1.
+  Changes to another holder's certificates and member key recovery retain quorum checks.
+- Add six coverage floors for tree, history and ETag modules. Check all 17 change signature
+  algorithms and distinguish a selected head from its quorum-backed revision.
+- Count equivalent signatures once in price trees. Reject foreign networks in full price and
+  status checkpoint sets, advances above 1,000,000 between supplied prices of one entity and
+  noncanonical reservation provider IDs. A single price observation needs no earlier history.
+- Add branch coverage floors for effective members, price statements and operational status.
+  Link template precedence, strong and weak groups, offer schedules and signed statement
+  checks to the specification. Compare price trees of sizes zero through nine with Node SHA-256.
+- Expand the audit catalogue to 571 criteria covering serialization, replay, authority, meter and document
+  keys, absence proofs, checkpoint evidence, recovery, prices, consent, QI-Digital
+  and status. Validate individual session price verdicts against frozen vectors.
+- Test re-signed epoch handoffs and add branch coverage floors for eleven more modules.
+  Add explicit `allowEmptyTrustedCertificates` for unanchored verification with an empty
+  pin set. Keep the default rejection of empty pins and enforce configured nonempty pins.
+- Reject malformed tariff validity bounds, invalid QI-Digital and status policy flags,
+  invalid compromise times and missing or inexact availability window bounds.
+- Compare historical commit IDs ordinally. Reject malformed meter sources and
+  publication policies. Include the external issuing CA in both certificate validity bounds.
+- Apply the two MiB indented UTF-8 limit to trust transitions supplied as text or objects.
+  Require an explicit recovery time, integer quorum thresholds and preservation of the
+  operator identity and unrelated network metadata during credential rotation.
+
 - Add opt-in long-term checkpoint evidence verification with independently pinned
   observations, historical authority coverage, algorithm lifetimes and per-algorithm
   public key lengths. Include a runnable renewal example and ten more audit requirements.
@@ -9,7 +37,7 @@
   limits with reproducible generated tests. Reject fractional Merkle indices and report
   malformed UTF-8 as `INVALID_JSON`. Report broken renewal links as `EVIDENCE_CHAIN_INVALID`.
 
-- Pin the WWCP/POI specification for offline review and expand the catalogue to 100 criteria.
+- Pin the WWCP/POI specification for offline review.
   Link frozen acceptance and refusal vectors to requirements and list partial evidence separately.
 - Check the source dependency boundary and compare two offline builds, their npm archives
   and the tested distribution. Include both reports in audit packages. Support detached

@@ -2,8 +2,10 @@ import { createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { CoseAlgorithms, CoseCurves, CoseKey } from '@vanaheimr/cose';
-import { check, parseJSON, isObject, KeyStatement, TrustAnchor, TrustContext, verifyMeterKey, parseMeasurementPublicKey, MeasurementKeyError, toBase64, toHex, clone, Attestation, SigningKeyCertificate, ChargingStationProof, etagToJSON, hash } from '../src/index.ts';
+import { HISTORICAL_METER_EVIDENCE_CONTEXT, verifyHistoricalMeterEvidence, check, parseJSON, isObject, KeyStatement, TrustAnchor, TrustContext, verifyMeterKey, parseMeasurementPublicKey, MeasurementKeyError, toBase64, toHex, clone, Attestation, SigningKeyCertificate, ChargingStationProof, etagToJSON, hash } from '../src/index.ts';
 import type { JSONObject } from '../src/index.ts';
+import { CHECKPOINT_CONTEXT, CHECKPOINT_PROOF_CONTEXT, CHECKPOINT_SIGNATURE_CONTEXT,
+    canonicalJSONBytes, leafHash, SignatureRoles } from '../src/index.ts';
 
 const raw = parseJSON(readFileSync(new URL('./vectors/meter-session.json', import.meta.url), 'utf8')) as JSONObject;
 const metadata = JSON.parse(readFileSync(new URL('./vectors/meter-session-meta.json', import.meta.url), 'utf8')) as { generatedAt: string };
@@ -16,7 +18,144 @@ const context = TrustContext.create(anchor, statement, { trustedIdentityKeyIds: 
 const request = { evseId: 'DE*POI*E1*1', meterSerialNumber: 'CHARGY-POI-METER-001', keyFormat: 'spki-der' as const };
 const proof = evidence['chargingStationProof'] ?? null;
 
+const fixtureKey = (seed: number): ReturnType<typeof createPrivateKey> => createPrivateKey({
+        key: Buffer.concat([ Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, seed) ]),
+        type: 'pkcs8',
+        format: 'der',
+    });
+function reattest(changedProof: JSONObject, commitId?: string): JSONObject {
+    const root = ChargingStationProof.parse(changedProof).calculate().eTag;
+    const commit = commitId ?? toHex(hash('sha256', root.digest));
+    changedProof['commitId'] = commit;
+    changedProof['revision'] = 2;
+    const attestations = changedProof['attestations'] as JSONObject[];
+    for (const [ index, attestation ] of attestations.entries()) {
+        attestation['eTag'] = etagToJSON(root);
+        attestation['commitId'] = commit;
+        attestation['revision'] = 2;
+        attestation['value'] = sign(null, Attestation.parse(attestation).signingBytes(), fixtureKey(index === 0 ? 42 : 44)).toString('base64');
+    }
+    return changedProof;
+}
+
+function signerFixture(): { changed: JSONObject; station: JSONObject; meter: JSONObject } {
+    const changed = clone(proof) as JSONObject;
+    const operators = (changed['roamingNetwork'] as JSONObject)['chargingStationOperators'] as JSONObject[];
+    const pools = operators[0]?.['chargingPools'] as JSONObject[];
+    const leaves = (pools[0]?.['chargingStations'] as JSONObject)['@leaves'] as JSONObject[];
+    const station = leaves[0]?.['@entity'] as JSONObject;
+    const meter = (station['EVSEs'] as JSONObject[])[0]?.['energyMeter'] as JSONObject;
+    return { changed, station, meter };
+}
+
+function publishedVersion(commitId: string, instant: string): JSONObject {
+    const changed = clone(proof) as JSONObject;
+    const attestations = changed['attestations'] as JSONObject[];
+    for (const attestation of attestations) {
+        attestation['signedAt'] = instant;
+        attestation['validUntil'] = new Date(Date.parse(instant) + 1000).toISOString();
+    }
+    reattest(changed, commitId);
+    const network = changed['roamingNetwork'] as JSONObject;
+    const rno = network['operator'] as JSONObject;
+    const root = ChargingStationProof.parse(changed).calculate().eTag;
+    const leaf = { commitId, revision: 2, eTags: [etagToJSON(root, 'hex')] };
+    const content = {
+        '@context': CHECKPOINT_CONTEXT, ...leaf, epoch: 1, sequence: 0,
+        roamingNetworkId: anchor.id, createdAt: metadata.generatedAt,
+        commits: { '@merkleRoot': toHex(leafHash('sha256', canonicalJSONBytes(leaf))), '@size': 1 },
+    };
+    const checkpointId = toHex(hash('sha256', canonicalJSONBytes(content)));
+    const checkpoint = { '@id': checkpointId, ...content };
+    const signatures = attestations.map((att, index) => {
+        const fields = { role: SignatureRoles.RoamingNetworkOperator, signer: rno['@id'] as string,
+            signedAt: metadata.generatedAt, algorithm: 'Ed25519', keyId: att['keyId'] as string };
+        const bytes = canonicalJSONBytes({ '@context': CHECKPOINT_SIGNATURE_CONTEXT, ...fields, checkpoint });
+        return { ...fields, value: sign(null, bytes, fixtureKey(index === 0 ? 42 : 44)).toString('base64') };
+    });
+    return {
+        chargingStationProof: changed, checkpoints: [{ checkpoint: { ...checkpoint, signatures }, operator: rno }],
+        commitProof: { '@context': CHECKPOINT_PROOF_CONTEXT, checkpointId, leaf, '@index': 0, '@size': 1, '@auditPath': [] },
+    };
+}
+
 describe('Measurement keys from a locally authorized EVSE proof', () => {
+
+    test('requires deterministic public COSE material and exact EC2, OKP and AKP widths', () => {
+        const seed = new Uint8Array(32).fill(1);
+        const keys = [CoseKey.fromPrivateScalar(CoseCurves.P256, seed),
+            CoseKey.fromOkpPrivateKey(CoseCurves.Ed25519, seed), CoseKey.fromAkpSeed(CoseAlgorithms.MLDSA65, seed)];
+        for (const privateKey of keys) {
+            const key = privateKey.publicKey();
+            const id = toHex(key.thumbprint());
+            const parse = (bytes: Uint8Array): ReturnType<typeof parseMeasurementPublicKey> =>
+                parseMeasurementPublicKey({ '@id': id, key: toBase64(bytes) }, 'cose-key');
+            const bytes = key.toBytes();
+            expect(parse(bytes).canonicalId).toBe(id);
+            expect(() => parse(privateKey.toBytes())).toThrow(/private parts/);
+            // Encode the first label (1) with a redundant integer byte, retaining the original key.
+            expect(bytes[1]).toBe(1);
+            expect(() => parse(Uint8Array.of(bytes[0] ?? 0, 0x18, ...bytes.slice(1)))).toThrow(MeasurementKeyError);
+            // Shorten the final byte string (EC2 y, OKP x or AKP pub) while preserving valid CBOR.
+            const width = key.y?.length ?? key.x?.length ?? key.pub?.length;
+            if (width === undefined || width === 0) throw new Error('Missing fixture key material');
+            const short = bytes.slice(0, -1);
+            const lastLengthByte = bytes.length - width - 1;
+            expect(bytes[lastLengthByte]).toBe(width & 255);
+            short[lastLengthByte] = (width - 1) & 255;
+            expect(() => parse(short)).toThrow(MeasurementKeyError);
+        }
+    });
+
+    test('resolves an explicit station meter ID when serial numbers coincide', () => {
+        const { changed, station, meter } = signerFixture();
+        station['energyMeters'] = ['A', 'B'].map(id => ({ ...meter, '@id': 'DE*POI*' + id }));
+        const signed = reattest(changed);
+        const selection = { ...request, meterSource: 'station-meter' as const };
+        expect(verifyMeterKey(context, signed, { ...selection, meterId: 'DE*POI*B' }).meterId).toBe('DE*POI*B');
+        expect(check(() => verifyMeterKey(context, signed, selection))).toMatchObject({ reasonCode: 'METER_KEY_AMBIGUOUS' });
+        expect(check(() => verifyMeterKey(context, signed, { ...selection, meterId: 'C' }))).toMatchObject({ reasonCode: 'METER_IDENTITY_MISMATCH' });
+    });
+
+    test('refuses undeclared meter sources instead of defaulting to the EVSE', () => {
+        for (const meterSource of [null, 'elsewhere', '']) {
+            const invalid = { ...request, meterSource } as unknown as typeof request;
+            expect(() => verifyMeterKey(context, proof, invalid)).toThrow(/Unsupported measurement-key source/);
+        }
+    });
+
+    test('normalizes all predefined measurement methods and trimmed extensions', () => {
+        const { changed, meter } = signerFixture();
+        const methods = ['OCMF', 'EDL40', 'AlfenCrypt01', 'AlfenCrypt03', 'ChargePointCrypt01', 'EMHCrypt01', 'MennekesCrypt01', 'PCDF', 'Vendor'];
+        meter['signatureMethods'] = methods.map(name => name === 'Vendor' ? ' Vendor ' : name.toLowerCase());
+        const signed = reattest(changed);
+        for (const method of methods)
+            expect(verifyMeterKey(context, signed, { ...request, signatureMethod: method.toUpperCase() }).signatureMethod).toBe(method);
+        for (const signatureMethod of [' ', 'unknown'])
+            expect(check(() => verifyMeterKey(context, signed, { ...request, signatureMethod })))
+                .toMatchObject({ reasonCode: 'METER_SIGNATURE_METHOD_UNSUPPORTED' });
+    });
+
+    test('selects the ordinally lowest commit for equal keys regardless of input order', () => {
+        const versions = ['f', '1', 'a'].map(c => ({ chargingStationProof: reattest(clone(proof) as JSONObject, c.repeat(64)) }));
+        for (const order of [versions, [...versions].reverse(), versions.slice(1)]) {
+            const result = verifyHistoricalMeterEvidence(context, {
+                '@context': HISTORICAL_METER_EVIDENCE_CONTEXT, EVSEId: request.evseId, versions: order,
+            }, { ...request, measurementTimes: [context.evaluatedAt, context.evaluatedAt] });
+            expect(result.bindings.map(b => b.evidence.commitId)).toEqual(['1'.repeat(64)]);
+        }
+    });
+
+    test('rejects conflicting checkpoint coordinates across independently valid selected versions', () => {
+        const times = [context.evaluatedAt - 4000, context.evaluatedAt - 2000];
+        const versions = times.map((time, i) => publishedVersion(String(i + 1).repeat(64), new Date(time).toISOString()));
+        const history = { '@context': HISTORICAL_METER_EVIDENCE_CONTEXT, EVSEId: request.evseId, versions };
+        for (const time of times)
+            expect(verifyHistoricalMeterEvidence(context, history, { ...request, measurementTimes: [time] }).versions[0]?.publication)
+                .toBe('rno-checkpoint');
+        expect(check(() => verifyHistoricalMeterEvidence(context, history, { ...request, measurementTimes: times })))
+            .toMatchObject({ reasonCode: 'CHECKPOINT_CONFLICT' });
+    });
 
     test.each([
         [{ meterSerialNumber: '  ' }, 'METER_IDENTITY_MISMATCH'],
@@ -151,26 +290,6 @@ describe('Measurement keys from a locally authorized EVSE proof', () => {
     });
 
     test('binds station-meter, charging-station signers, signatureMethods and X.509 certificate chains deterministically', () => {
-        const reattest = (changedProof: JSONObject): JSONObject => {
-            const privateKey = (seed: number): ReturnType<typeof createPrivateKey> => createPrivateKey({
-                key: Buffer.concat([ Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, seed) ]),
-                type: 'pkcs8',
-                format: 'der',
-            });
-            const root = ChargingStationProof.parse(changedProof).calculate().eTag;
-            const commit = toHex(hash('sha256', root.digest));
-            changedProof['commitId'] = commit;
-            changedProof['revision'] = 2;
-            const attestations = changedProof['attestations'] as JSONObject[];
-            for (const [ index, attestation ] of attestations.entries()) {
-                attestation['eTag'] = etagToJSON(root);
-                attestation['commitId'] = commit;
-                attestation['revision'] = 2;
-                attestation['value'] = sign(null, Attestation.parse(attestation).signingBytes(), privateKey(index === 0 ? 42 : 44)).toString('base64');
-            }
-            return changedProof;
-        };
-
         const meterCertKey = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEg6ro/u9xb4/gjYr7/C2UYyJGq41tJLNNZwBkRF4dNJYioh6GCHFgl7N8kRkTalPircRJ53dn2G94kUnDzaLN3w==';
         const leafCert = 'MIIBNDCBu6ADAgECAgMBwv0wCgYIKoZIzj0EAwMwFDESMBAGA1UEAwwJQXV0aG9yaXR5MB4XDTI2MTEwMjAwMDAwMFoXDTMxMTEwMzAwMDAwMFowEjEQMA4GA1UEAwwHbWV0ZXItMTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABIOq6P7vcW+P4I2K+/wtlGMiRquNbSSzTWcAZEReHTSWIqIehghxYJezfJEZE2pT4q3ESed3Z9hveJFJw82izd8wCgYIKoZIzj0EAwMDaAAwZQIwRayE1ArFO1XjIkXbGlWt8XoZFm4yeE1djLDxMJ+qWyf6pnjCgj16uSLpmFkh8FV1AjEA4qhgtAWHB8bsZ+mSKEYKcvNqbrV6CBUzV9B/BXYEKwAQblblmmk/gO3CG44Eknp+';
         const caCert = 'MIIBaTCB76ADAgECAgMHif8wCgYIKoZIzj0EAwMwFDESMBAGA1UEAwwJQXV0aG9yaXR5MB4XDTI2MTEwMjAwMDAwMFoXDTMxMTEwMzAwMDAwMFowFDESMBAGA1UEAwwJQXV0aG9yaXR5MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAErUe8U7o8VAfguQLI6SKb4yM9ZsFI6nfgpaUh3EiCUuPnYO0nxiSGWNey5yPycxHC78fPauLIh9MXwtlv3aJFg/a9DCO326dHEOLgX2RiMn/ckygkR/3sti3Jp8ZvRnBpoxMwETAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMDA2kAMGYCMQCN+WzAHTqV5iSkLydyxBlsn0hruh2VY7gfsdeFj57d5oLIrOkAolBvD9qJsKAtpqoCMQDYMQYa7Bb/DKFyNgrQFFOghaXJGBqoL0Ek5gQfYFWlx1B+6hsvL1rYkmeYGzYDHDk=';
@@ -230,6 +349,26 @@ describe('Measurement keys from a locally authorized EVSE proof', () => {
         expect(chainBound.certificateTrust).toBe('chain-verified');
         expect(chainBound.signatureMethod).toBe('OCMF');
 
+        const history = { '@context': HISTORICAL_METER_EVIDENCE_CONTEXT, EVSEId: request.evseId,
+            versions: [{ chargingStationProof: reattested }] };
+        const at = validCertContext.evaluatedAt;
+        const historical = { ...request, measurementTimes: [at], requireCertificateChain: true };
+        const noPins = { trustedCertificates: [], allowEmptyTrustedCertificates: true };
+        expect(verifyMeterKey(validCertContext, reattested, { ...request, ...noPins }).certificateTrust).toBe('chain-verified');
+        expect(verifyHistoricalMeterEvidence(validCertContext, history, { ...historical, ...noPins })
+            .bindings[0]?.certificateTrust).toBe('chain-verified');
+        expect(() => verifyMeterKey(validCertContext, reattested, { ...request, trustedCertificates: [] })).toThrow(/must not be empty/);
+        expect(() => verifyMeterKey(validCertContext, reattested, {
+            ...request, ...noPins, trustedCertificates: [otherCACert],
+        })).toThrow(/caller-trusted CA/);
+        expect(chainBound.key.certificateThumbprints).toHaveLength(2);
+        for (const keyId of chainBound.key.certificateThumbprints) {
+            const verify = (invalidFrom: number): ReturnType<typeof verifyHistoricalMeterEvidence> =>
+                verifyHistoricalMeterEvidence(validCertContext, history, historical, { revocations: [{ keyId, invalidFrom }] });
+            expect(verify(at + 1).bindings).toHaveLength(1);
+            expect(check(() => verify(at))).toMatchObject({ reasonCode: 'METER_KEY_REVOKED' });
+        }
+
         // A 1-certificate leaf-only chain without trustedCertificates is refused as untrusted-certificate (14.1),
         // while supplying the issuing CA in trustedCertificates succeeds as ca-anchored.
         const leafOnlyProof = clone(reattested);
@@ -238,6 +377,7 @@ describe('Measurement keys from a locally authorized EVSE proof', () => {
         const leafOnlyMeter = (((leafOnlyLeaves[0]?.['@entity'] as JSONObject)['EVSEs'] as JSONObject[])[0] as JSONObject)['energyMeter'] as JSONObject;
         ((leafOnlyMeter['publicKeys'] as JSONObject[])[0] as JSONObject)['certificateChain'] = [ leafCert ];
         reattest(leafOnlyProof);
+        expect(() => verifyMeterKey(validCertContext, leafOnlyProof, { ...request, ...noPins })).toThrow(/no issuing CA certificate/);
 
         expect(() => verifyMeterKey(validCertContext, leafOnlyProof, {
             ...request,
@@ -303,4 +443,11 @@ describe('Measurement keys from a locally authorized EVSE proof', () => {
         expect(stationSignerBound.meterSource).toBe('charging-station');
         expect(stationSignerBound.key.algorithm).toBe('EdDSA-Ed25519');
     });
+});
+
+test('keeps certificate-chain requirements independent of the empty-pin option', () => {
+    const options = { ...request, trustedCertificates: [], allowEmptyTrustedCertificates: true };
+    expect(verifyMeterKey(context, proof, options).certificateTrust).toBe('none');
+    expect(() => verifyMeterKey(context, proof, { ...options, requireCertificateChain: true })).toThrow();
+    expect(() => verifyMeterKey(context, proof, { ...options, allowEmptyTrustedCertificates: false })).toThrow();
 });

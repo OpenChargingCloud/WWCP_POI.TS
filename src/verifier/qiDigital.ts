@@ -569,10 +569,22 @@ function verifyBundle(request: VerifyQIDigitalBundleRequest, trace?: Verificatio
     if (request.documents.length === 0)
         throw new POIError('A QI-Digital bundle requires at least one document!', { code: 'QI_DOCUMENT_MISSING' });
 
+    const policy = request.policy;
+    for (const field of ['requireTypeExamination', 'requireQualitySystemApproval', 'requireDeclarationOfConformity',
+        'requireCalibrationCertificate', 'requireCompleteDeclarationCertificates', 'requirePassingCalibration',
+        'requireNotDueForRecalibration'] as const) {
+        if (policy?.[field] !== undefined && typeof policy[field] !== 'boolean')
+            throw new POIError(`Invalid QI-Digital policy flag '${field}'`, { code: 'INVALID_POLICY' });
+    }
+    for (const entry of policy?.revocations ?? [])
+        if (!Number.isFinite(entry.invalidFrom))
+            throw new POIError('Invalid QI-Digital compromise time', { code: 'INVALID_POLICY' });
+
     const authority = resolveBundleSource(request, trace);
     const { source, trustSource, at } = authority;
+    if (!Number.isFinite(at))
+        throw new POIError('Invalid QI-Digital evaluation time', { code: 'INVALID_TIME' });
     let validUntil = authority.validUntil;
-    const policy = request.policy;
     const seenIds       = new Set<string>();
     const certificates: DigitalCertificateOfConformity[] = [];
     const declarations: DigitalDeclarationOfConformity[] = [];

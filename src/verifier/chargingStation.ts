@@ -422,7 +422,8 @@ export interface VerifiedPrice {
  * station or one of its EVSEs, signed by a signing key of the operator that may sign `priceStatements` and was valid when
  * it signed, naming only charging tariffs of that entity, the statements of one entity a chain. Returns the statement of
  * each entity valid at `at`, now by default, where there is one, and its key valid then as well: a statement is valid
- * no longer than its key, whatever its `signedAt` says (12.1).
+ * no longer than its key, whatever its `signedAt` says (12.1). Between supplied observations of the same entity
+ * the sequence may advance by at most 1,000,000 (12.2). A lone observation has no known predecessor to compare.
  */
 export function verifyPriceStatements(station:     VerifiedChargingStation,
                                       statements:  JSONValue,
@@ -493,10 +494,14 @@ export function verifyPriceStatements(station:     VerifiedChargingStation,
         if (new Set(chain.map(statement => statement.sequence)).size !== chain.length)
             throw new POIError(`Two price statements of one sequence of '${chain[0]?.chain ?? key}': a split view!`);
 
-        // Of what is given, each statement directly after another one names its digest; gaps did not reach the caller.
+        // Compare supplied observations only. Missing intermediate statements do not prove continuity.
         chain.forEach((statement, index) => {
             const before = chain[index - 1];
-            if (before !== undefined && statement.sequence === before.sequence + 1)
+            if (before === undefined) return;
+            const advance = statement.sequence - before.sequence;
+            if (advance > 1_000_000)
+                throw new POIError(`The price statement sequence of '${key}' advances by more than 1,000,000!`);
+            if (advance === 1)
                 verifyPriceStatementChain([ before, statement ]);
         });
 

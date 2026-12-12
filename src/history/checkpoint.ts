@@ -177,6 +177,10 @@ export class Checkpoint {
             json
         );
 
+        // Even a final checkpoint repeating the last head commits to that single leaf (11.2).
+        if (checkpoint.commits.size === 0)
+            throw new POIError('A checkpoint must include its head commit!', { code: 'CHECKPOINT_INVALID' });
+
         const computed = toHex(hash(identificationHash, canonicalJSONBytes(checkpoint.identificationContent())));
 
         if (computed !== id)
@@ -293,10 +297,14 @@ export class CheckpointProof {
 
         onlyProperties(leaf, [ 'commitId', 'eTags', 'revision' ], 'The leaf of a proof of a commit');
 
+        const commitId = requireString(leaf, 'commitId', 'The commit of a proof');
+        if (!isLowerHex(checkpointId) || !isLowerHex(commitId) || commitId.length !== checkpointId.length)
+            throw new POIError('The checkpoint and commit identifiers must use the same epoch hash!', { code: 'CHECKPOINT_INVALID' });
+
         return new CheckpointProof(
                    checkpointId,
                    leaf,
-                   requireString (leaf, 'commitId', 'The commit of a proof'),
+                   commitId,
                    requireInteger(leaf, 'revision', 0, Number.MAX_SAFE_INTEGER, 'The revision of a proof'),
                    parseETags(get(leaf, 'eTags'), true, 'The ETags of the leaf of a proof'),
                    requireInteger(json, '@index', 0, Number.MAX_SAFE_INTEGER, 'The @index of a proof'),

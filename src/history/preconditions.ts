@@ -16,10 +16,8 @@
  */
 
 import { CONTEXT_PREFIX }     from '../common.ts';
-import { canonicalJSONBytes } from '../json/canonical.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
-import { hash }               from '../crypto/hash.ts';
-import { cborETag, etagToText, parseETag, sameETag, type ETag } from '../etags.ts';
+import { cborETag, etagToText, jsonETag, parseETag, sameETag, type ETag } from '../etags.ts';
 import { caseId, evseGroupId, evseId, evseTemplateId, freeId, gridOperatorId, operatorId, poolGroupId, poolId, poolTemplateId, providerId,
          stationGroupId, stationId, stationTemplateId, tariffGroupId, tariffId, tariffTemplateId, type Id } from '../network/poiJSON.ts';
 import { trimmed }            from '../network/versionTexts.ts';
@@ -73,7 +71,11 @@ export function parsePreconditions(value: JSONValue | undefined): Precondition[]
             throw invalid;
 
         try {
-            return { entityType: trimmed(entityType), entityId: trimmed(entityId), eTag: parseETag(get(item, 'eTag'), true) };
+            const eTag = parseETag(get(item, 'eTag'), true);
+            // Section 8.3 reserves effectiveTree for the version. An entity has only JSON and CBOR tags.
+            if (eTag.format === 'effectiveTree')
+                throw invalid;
+            return { entityType: trimmed(entityType), entityId: trimmed(entityId), eTag };
         }
         catch {
             throw invalid;
@@ -183,7 +185,7 @@ export function entitiesOf(content: JSONObject): Map<string, JSONObject> {
 const entityETag = (json: JSONObject, like: ETag): ETag =>
     like.format === 'cbor'
         ? cborETag(json, like.algorithm)
-        : { format: like.format, algorithm: like.algorithm, digest: hash(like.algorithm, canonicalJSONBytes(json)) };
+        : jsonETag(json, like.algorithm);
 
 
 /**

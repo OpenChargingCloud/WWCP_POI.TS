@@ -890,6 +890,34 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
     };
 
 
+    it('applies each issuer revocation at signing and at evaluation across all four document types', () => {
+        const documents = docs();
+        const at = Date.parse(AT);
+        for (const raw of documents) {
+            const signature = defined(parseQIDigitalDocument(raw).document.signature);
+            const run = (invalidFrom: number): Checked<VerifiedQIDigitalBundle> => check(() => verifyQIDigitalBundle({
+                network: published, at, documents, policy: { revocations: [{ keyId: signature.keyId, invalidFrom }] },
+            }));
+            expect(run(Math.max(at, signature.signedAt) + 1).ok).toBe(true);
+            for (const time of [signature.signedAt, at])
+                expect(run(time)).toMatchObject({ ok: false, reasonCode: 'KEY_REVOKED' });
+        }
+    });
+
+    it('rejects malformed calibration policies and non-finite times instead of weakening bundle checks', () => {
+        const base = { network: published, at: AT, documents: docs() };
+        for (const field of ['requirePassingCalibration', 'requireNotDueForRecalibration',
+            'requireCompleteDeclarationCertificates', 'requireTypeExamination', 'requireCalibrationCertificate',
+            'requireQualitySystemApproval', 'requireDeclarationOfConformity'])
+            expect(check(() => verifyQIDigitalBundle({ ...base, policy: { [field]: 'false' } })))
+                .toMatchObject({ reasonCode: 'INVALID_POLICY' });
+        for (const invalidFrom of [NaN, Infinity]) {
+            expect(check(() => verifyQIDigitalBundle({ ...base, policy: { revocations: [{ keyId: 'issuer', invalidFrom }] } })))
+                .toMatchObject({ reasonCode: 'INVALID_POLICY' });
+            expect(check(() => verifyQIDigitalBundle({ ...base, at: invalidFrom }))).toMatchObject({ reasonCode: 'INVALID_TIME' });
+        }
+    });
+
     it.each([0, 1, 2, 3])('rejects duplicate document %i and retains the preceding checks', index => {
         const documents = docs();
         const trace = new VerificationTrace();

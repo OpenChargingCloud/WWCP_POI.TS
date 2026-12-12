@@ -266,6 +266,9 @@ export class Commit {
         if (parentIdsJSON !== undefined && (parentIds.length === 0 || parentIds.length > 2))
             throw new POIError('A commit has one parent, or two for a merge!');
 
+        if (parentIds.length === 2 && parentIds[0] === parentIds[1])
+            throw new POIError('A merge commit requires two distinct parents!');
+
         const changeSet = get(json, 'changeSet');
 
         if (changeSet !== undefined && !isObject(changeSet))
@@ -344,6 +347,9 @@ export class Commit {
 
         if (revision === 0 && parentIds.length > 0)
             throw new POIError(`The commit '${id}' of revision 0 has parents!`);
+
+        if (revision !== 0 && parentIds.length === 0)
+            throw new POIError('A genesis commit must have revision 0!');
 
         return commit;
 

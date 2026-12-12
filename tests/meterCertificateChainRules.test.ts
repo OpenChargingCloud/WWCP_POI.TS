@@ -18,7 +18,7 @@
 // The X.509 rules of a certificateChain of a measurement public key (SPECIFICATION.md 14.1), as WWCP_POI bab34e7 checks
 // them in MeterCertificateChainRuleTests: the certificates built here in DER, signed by keys of node:crypto.
 
-import { constants, generateKeyPairSync, randomBytes, sign, type KeyObject } from 'node:crypto';
+import { constants, createECDH, generateKeyPairSync, randomBytes, sign, type KeyObject } from 'node:crypto';
 import { compositePublicKeyFor, mldsaPublicKeyFor, mldsaSign } from '@vanaheimr/cose';
 import { describe, expect, it } from 'vitest';
 
@@ -84,7 +84,7 @@ const utcTime = (value: string): Uint8Array => tlv(0x17, text(value));
 
 // ---- Keys, algorithms and certificates ----------------------------------------------------------------------------------
 
-type KeyKind = 'p256' | 'k1' | 'ed25519' | 'rsa1024' | 'rsa2048' | 'mldsa65';
+type KeyKind = 'p256' | 'k1' | 'ed25519' | 'ed448' | 'rsa1024' | 'rsa2048' | 'mldsa65';
 
 interface TestKey {
     readonly kind:       KeyKind;
@@ -108,6 +108,7 @@ function keyOf(kind: KeyKind, n = 0): TestKey {
         const pair = kind === 'p256'    ? generateKeyPairSync('ec', { namedCurve: 'P-256' })
                    : kind === 'k1'      ? generateKeyPairSync('ec', { namedCurve: 'secp256k1' })
                    : kind === 'ed25519' ? generateKeyPairSync('ed25519')
+                   : kind === 'ed448'   ? generateKeyPairSync('ed448')
                    : kind === 'rsa1024' ? generateKeyPairSync('rsa', { modulusLength: 1024 })
                    :                      generateKeyPairSync('rsa', { modulusLength: 2048 });
         made.push({ kind, privateKey: pair.privateKey, spki: Uint8Array.from(pair.publicKey.export({ type: 'spki', format: 'der' })) });
@@ -115,9 +116,9 @@ function keyOf(kind: KeyKind, n = 0): TestKey {
     return made[n] as TestKey;
 }
 
-type Hash = 'sha1' | 'sha256' | 'sha384';
+type Hash = 'sha1' | 'sha256' | 'sha384' | 'sha512';
 
-const HASH_OID: Record<Hash, string> = { sha1: '1.3.14.3.2.26', sha256: '2.16.840.1.101.3.4.2.1', sha384: '2.16.840.1.101.3.4.2.2' };
+const HASH_OID: Record<Hash, string> = { sha1: '1.3.14.3.2.26', sha256: '2.16.840.1.101.3.4.2.1', sha384: '2.16.840.1.101.3.4.2.2', sha512: '2.16.840.1.101.3.4.2.3' };
 
 /** The PSS parameters of the given hash, its MGF1 of the given one. */
 const pssParameters = (h: Hash, mgf: Hash = h): Uint8Array =>
@@ -130,15 +131,17 @@ function signatureAlgorithmOf(key: TestKey, h: Hash, pss?: { readonly hash: Hash
     switch (key.kind) {
         case 'p256':
         case 'k1':
-            return seq(oid({ sha1: '1.2.840.10045.4.1', sha256: '1.2.840.10045.4.3.2', sha384: '1.2.840.10045.4.3.3' }[h]));
+            return seq(oid({ sha1: '1.2.840.10045.4.1', sha256: '1.2.840.10045.4.3.2', sha384: '1.2.840.10045.4.3.3', sha512: '1.2.840.10045.4.3.4' }[h]));
         case 'ed25519':
             return seq(oid('1.3.101.112'));
+        case 'ed448':
+            return seq(oid('1.3.101.113'));
         case 'mldsa65':
             return seq(oid('2.16.840.1.101.3.4.3.18'));
         default:
             return pss !== undefined
                        ? seq(oid('1.2.840.113549.1.1.10'), pssParameters(pss.hash, pss.mgf))
-                       : seq(oid({ sha1: '1.2.840.113549.1.1.5', sha256: '1.2.840.113549.1.1.11', sha384: '1.2.840.113549.1.1.12' }[h]), NULL);
+                       : seq(oid({ sha1: '1.2.840.113549.1.1.5', sha256: '1.2.840.113549.1.1.11', sha384: '1.2.840.113549.1.1.12', sha512: '1.2.840.113549.1.1.13' }[h]), NULL);
     }
 }
 
@@ -147,6 +150,7 @@ function signatureOf(key: TestKey, data: Uint8Array, h: Hash, pss?: { readonly h
         return mldsaSign('ML-DSA-65', data, key.privateKey);
     switch (key.kind) {
         case 'ed25519':
+        case 'ed448':
             return Uint8Array.from(sign(null, data, key.privateKey));
         case 'rsa1024':
         case 'rsa2048':
@@ -174,6 +178,8 @@ const subjectAltName = (dns: string): Uint8Array =>
     extension('2.5.29.17', seq(tlv(0x82, text(dns))));
 
 interface CertificateOptions {
+    readonly notBefore?:   string;
+    readonly notAfter?:    string;
     readonly subject:     string;
     readonly issuer:      string;
     readonly key:         TestKey;
@@ -200,7 +206,7 @@ function certificate(options: CertificateOptions): Uint8Array {
                     int(serial++),
                     tbsAlg,
                     nameOf(options.issuer),
-                    seq(utcTime('260101000000Z'), utcTime('361231235959Z')),
+                    seq(utcTime(options.notBefore ?? '260101000000Z'), utcTime(options.notAfter ?? '361231235959Z')),
                     nameOf(options.subject),
                     options.key.spki,
                     ...(extensions.length > 0 ? [ ctx(3, seq(...extensions)) ] : []));
@@ -208,6 +214,87 @@ function certificate(options: CertificateOptions): Uint8Array {
     return seq(tbs, outerAlg, bitString(signatureOf(options.issuerKey, tbs, h, options.pss)));
 
 }
+
+// Independent SPKIs for all prime curves in section 14.1. OpenSSL supplies the generator points.
+const curves: [string, string, boolean][] = [
+    ['secp256r1', '1.2.840.10045.3.1.7', true], ['secp384r1', '1.3.132.0.34', true],
+    ['secp521r1', '1.3.132.0.35', true], ['secp256k1', '1.3.132.0.10', true],
+    ['secp192r1', '1.2.840.10045.3.1.1', false], ['secp192k1', '1.3.132.0.31', false],
+    ['secp224r1', '1.3.132.0.33', false], ['secp224k1', '1.3.132.0.32', false],
+    ...[256, 320, 384, 512].flatMap((bits, i): [string, string, boolean][] => [
+        ['brainpoolP' + String(bits) + 'r1', '1.3.36.3.3.2.8.1.1.' + String(7 + 2 * i), true],
+        ['brainpoolP' + String(bits) + 't1', '1.3.36.3.3.2.8.1.1.' + String(8 + 2 * i), false],
+    ]),
+];
+
+function primePoint(name: string, compressed: boolean): Buffer {
+    const key = createECDH(name === 'secp256r1' ? 'prime256v1' : name === 'secp192r1' ? 'prime192v1' : name);
+    key.setPrivateKey(Buffer.from([1]));
+    return key.getPublicKey(undefined, compressed ? 'compressed' : 'uncompressed');
+}
+
+function parsePoint(id: string, point: Uint8Array): ReturnType<typeof parseMeasurementPublicKey> {
+    const spki = seq(seq(oid('1.2.840.10045.2.1'), oid(id)), bitString(point));
+    return parseMeasurementPublicKey({ '@id': toHex(hash('sha256', spki)), key: toBase64(spki) }, 'spki-der');
+}
+
+it('matches compressed and uncompressed SPKIs on all sixteen prime curves and round trips COSE curves', () => {
+    for (const [name, id, cose] of curves) {
+        const plain = parsePoint(id, primePoint(name, false));
+        const compact = parsePoint(id, primePoint(name, true));
+        expect(plain.algorithm).toBe('ECDSA-' + name);
+        expect(compact.canonicalId).toBe(plain.canonicalId);
+        if (cose) {
+            const decoded = parseMeasurementPublicKey({ '@id': plain.canonicalId, key: plain.value }, 'cose-key');
+            expect(decoded.algorithm).toBe(plain.algorithm);
+            expect(decoded.canonicalId).toBe(plain.canonicalId);
+        }
+    }
+});
+
+it('rejects invalid prime curve points even with a matching SPKI digest', () => {
+    for (const [name, id] of curves) {
+        const point = primePoint(name, false);
+        point[0] = 6;
+        expect(() => parsePoint(id, point)).toThrow(MeasurementKeyError);
+        point[0] = 4;
+        point.fill(0, 1);
+        expect(() => parsePoint(id, point)).toThrow(MeasurementKeyError);
+    }
+    expect(() => parsePoint('1.3.132.0.999', primePoint('secp256r1', false))).toThrow(MeasurementKeyError);
+});
+
+const modernProfiles: [string, string, Uint8Array][] = [
+    ['EdDSA-Ed25519', '1.3.101.112', generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' }).subarray(-32)],
+    ['EdDSA-Ed448', '1.3.101.113', generateKeyPairSync('ed448').publicKey.export({ format: 'der', type: 'spki' }).subarray(-57)],
+    ['ML-DSA-44', '2.16.840.1.101.3.4.3.17', mldsaPublicKeyFor('ML-DSA-44', new Uint8Array(32))],
+    ['ML-DSA-65', '2.16.840.1.101.3.4.3.18', mldsaPublicKeyFor('ML-DSA-65', new Uint8Array(32))],
+    ['ML-DSA-87', '2.16.840.1.101.3.4.3.19', mldsaPublicKeyFor('ML-DSA-87', new Uint8Array(32))],
+];
+
+function parseModernSPKI(id: string, key: Uint8Array, parameters = false): ReturnType<typeof parseMeasurementPublicKey> {
+    const spki = seq(parameters ? seq(oid(id), NULL) : seq(oid(id)), bitString(key));
+    return parseMeasurementPublicKey({ '@id': toHex(hash('sha256', spki)), key: toBase64(spki) }, 'spki-der');
+}
+
+it('round trips both Edwards curves and all three ML-DSA profiles through SPKI and COSE', () => {
+    for (const [algorithm, id, key] of modernProfiles) {
+        const parsed = parseModernSPKI(id, key);
+        expect(parsed.algorithm).toBe(algorithm);
+        const cose = parseMeasurementPublicKey({ '@id': parsed.canonicalId, key: parsed.value }, 'cose-key');
+        expect(cose.algorithm).toBe(algorithm);
+        expect(cose.canonicalId).toBe(parsed.canonicalId);
+    }
+});
+
+it('refuses truncated Edwards and ML-DSA keys, explicit NULL parameters and small-order Edwards keys', () => {
+    for (const [algorithm, id, key] of modernProfiles) {
+        expect(() => parseModernSPKI(id, key.subarray(1))).toThrow(MeasurementKeyError);
+        expect(() => parseModernSPKI(id, key, true)).toThrow(MeasurementKeyError);
+        if (algorithm.startsWith('EdDSA'))
+            expect(() => parseModernSPKI(id, new Uint8Array(key.length))).toThrow(MeasurementKeyError);
+    }
+});
 
 const LEAF = keyOf('p256', 0);
 const ROOT = keyOf('p256', 1);
@@ -225,6 +312,23 @@ function keyJSON(...chain: readonly Uint8Array[]): JSONObject {
         certificateChain: chain.map(cert => toBase64(cert)),
     };
 }
+
+function externalIssuer(at: number): ReturnType<typeof parseMeasurementPublicKey> {
+    const issuer = root({ notBefore: '270101000000Z', notAfter: '280101000000Z' });
+    return parseMeasurementPublicKey(keyJSON(leaf()), 'spki-der', { at, trustedCertificates: [toBase64(issuer)] });
+}
+
+it('includes both external CA validity bounds in the verified certificate interval', () => {
+    const start = Date.UTC(2027, 0, 1);
+    const end = Date.UTC(2028, 0, 1);
+    for (const at of [start, end])
+        expect(externalIssuer(at)).toMatchObject({ certificateNotBefore: start, certificateNotAfter: end });
+});
+
+it('refuses an external CA one millisecond outside its validity even with a valid leaf', () => {
+    for (const at of [Date.UTC(2027, 0, 1) - 1, Date.UTC(2028, 0, 1) + 1])
+        expect(() => externalIssuer(at)).toThrow(/caller-trusted CA/);
+});
 
 interface Checks {
     readonly trusted?:  readonly Uint8Array[];
@@ -377,11 +481,17 @@ describe('X.509 rules of a meter certificate chain (SPECIFICATION.md 14.1, WWCP_
             certificate({ subject: 'Root CA', issuer: 'Root CA', key: rsa, issuerKey: rsa, ca: true, ...options });
 
         accepted(keyJSON(leaf({ issuerKey: rsa }), rsaRoot()));
-        accepted(keyJSON(leaf({ issuerKey: rsa, pss: { hash: 'sha256', mgf: 'sha256' } }), rsaRoot()));
+        const hashes = ['sha256', 'sha384', 'sha512'] as const;
+        for (const hash of hashes) {
+            accepted(keyJSON(leaf({ issuerKey: rsa, hash }), rsaRoot()));
+            accepted(keyJSON(leaf({ issuerKey: rsa, pss: { hash, mgf: hash } }), rsaRoot()));
+            for (const mgf of hashes)
+                if (mgf !== hash)
+                    refused(keyJSON(leaf({ issuerKey: rsa, pss: { hash, mgf } }), rsaRoot()), 'untrusted-certificate',
+                        'The certificate 1 of the measurement public key is signed with RSASSA-PSS of a hash other than SHA-256, SHA-384 or SHA-512!');
+        }
 
         refused(keyJSON(leaf({ issuerKey: rsa, pss: { hash: 'sha1', mgf: 'sha1' } }), rsaRoot()), 'untrusted-certificate',
-                'The certificate 1 of the measurement public key is signed with RSASSA-PSS of a hash other than SHA-256, SHA-384 or SHA-512!');
-        refused(keyJSON(leaf({ issuerKey: rsa, pss: { hash: 'sha256', mgf: 'sha384' } }), rsaRoot()), 'untrusted-certificate',
                 'The certificate 1 of the measurement public key is signed with RSASSA-PSS of a hash other than SHA-256, SHA-384 or SHA-512!');
 
         const weak = keyOf('rsa1024');
@@ -442,4 +552,17 @@ describe('X.509 rules of a meter certificate chain (SPECIFICATION.md 14.1, WWCP_
 
     });
 
+});
+
+it('checks Ed448 issuers against the local certificate algorithm policy', () => {
+    const issuer = keyOf('ed448');
+    const chain = keyJSON(leaf({ issuerKey: issuer }), root({ key: issuer, issuerKey: issuer }));
+    accepted(chain);
+    expect(() => { parse(chain, { accepted: ['EdDSA-Ed25519'] }); }).toThrow(/EdDSA-Ed448/);
+});
+
+it('distinguishes omitted certificate pins from an explicitly empty local pin set', () => {
+    const chain = keyJSON(leaf(), root());
+    accepted(chain);
+    expect(() => { parse(chain, { trusted: [] }); }).toThrow(/must not be empty/);
 });

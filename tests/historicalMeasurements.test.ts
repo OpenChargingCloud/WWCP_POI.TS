@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { Checkpoint, verifyAuthorizedCheckpoint } from '../src/index.ts';
 import { describe, expect, test, vi } from 'vitest';
 import { check, VerificationTrace, parseJSON, isObject, TrustAnchor, TrustContext, KeyStatement, verifyHistoricalMeterEvidence, parseTrustedWitnesses, HistoricalTrustContext } from '../src/index.ts';
-import type { Checked, JSONObject, HistoricalMeterVerification } from '../src/index.ts';
+import type { Checked, JSONObject, HistoricalMeterPolicy, HistoricalMeterVerification } from '../src/index.ts';
 const input = parseJSON(readFileSync(new URL('./vectors/history-session.json', import.meta.url),'utf8')) as JSONObject;
 const poi = input['poiEvidence'] as JSONObject;
 const bootstrap = poi['bootstrap'] as JSONObject;
@@ -14,6 +15,119 @@ const request = { evseId: 'DE*POI*E1*1', meterSerialNumber: 'CHARGY-POI-METER-00
 const witnesses = parseTrustedWitnesses(parseJSON(readFileSync(new URL('./vectors/history-witnesses.json',import.meta.url),'utf8')));
 const copy = (): JSONObject => parseJSON(readFileSync(new URL('./vectors/history-session.json',import.meta.url),'utf8')) as JSONObject;
 describe('Historical meter evidence under current local authority', () => {
+    function checkpointEntry(): { checkpoint: JSONObject, signer: JSONObject, first: JSONObject, second: JSONObject, witness: JSONObject } {
+        const history = (copy()['poiEvidence'] as JSONObject)['historicalEvidence'] as JSONObject;
+        const version = (history['versions'] as JSONObject[])[0];
+        const entry = (version?.['checkpoints'] as JSONObject[])[0];
+        if (!entry) throw new Error('Missing checkpoint fixture');
+        const checkpoint = entry['checkpoint'] as JSONObject;
+        const signatures = checkpoint['signatures'] as JSONObject[];
+        const [first, second, witness] = signatures;
+        if (!first || !second || !witness) throw new Error('Missing checkpoint signatures');
+        return { checkpoint, signer: entry['operator'] as JSONObject, first, second, witness };
+    }
+
+    test('counts each checkpoint holder and witness once and traces ignored extra signatures', () => {
+        const { checkpoint, signer, first, second, witness } = checkpointEntry();
+        const trace = new VerificationTrace();
+        const parsed = Checkpoint.parse({ ...checkpoint, signatures: [
+            first, second, witness, first, witness, { ...first, role: 'other' },
+            { ...witness, signer: 'foreign' }, { ...first, keyId: 'e'.repeat(64) },
+        ] });
+        const result = verifyAuthorizedCheckpoint(context, parsed, signer, { witnesses, requiredWitnesses: 1 }, trace);
+        expect(result.signedBy).toHaveLength(2);
+        expect(result.witnessedBy).toHaveLength(1);
+        expect(trace.steps[0]?.children?.filter(s => s.id === 'checkpoint.signature').map(s => s.disposition))
+            .toEqual(['counted', 'counted', 'counted', 'duplicate', 'duplicate', 'role', 'unauthorized', 'unauthorized']);
+    });
+
+    test('excludes out-of-window, invalid and policy-rejected signatures from the checkpoint quorum', () => {
+        const { checkpoint, signer, first, second, witness } = checkpointEntry();
+        const created = Date.parse(checkpoint['createdAt'] as string);
+        const cases: [JSONObject, string][] = [
+            [{ signedAt: new Date(created - 1).toISOString() }, 'time'],
+            [{ signedAt: new Date(context.evaluatedAt + 1).toISOString() }, 'time'],
+            [{ value: second['value'] as string }, 'signature'],
+            [{}, 'profile'],
+        ];
+        for (const [patch, disposition] of cases) {
+            const trace = new VerificationTrace();
+            const parsed = Checkpoint.parse({ ...checkpoint, signatures: [{ ...first, ...patch }, second, witness] });
+            expect(check(() => verifyAuthorizedCheckpoint(context, parsed, signer, { witnesses }, trace,
+                signature => disposition !== 'profile' || signature.keyId !== first['keyId'])))
+                .toMatchObject({ reasonCode: 'CHECKPOINT_QUORUM_NOT_REACHED' });
+            expect(trace.steps[0]?.children).toContainEqual(expect.objectContaining({
+                id: 'checkpoint.signature', result: 'ignored', keyId: first['keyId'] as string, disposition,
+            }));
+        }
+    });
+
+    test('checks witness key validity and algorithm constraints independently of the checkpoint holders', () => {
+        const { checkpoint, signer, witness } = checkpointEntry();
+        const parsed = Checkpoint.parse(checkpoint);
+        const signedAt = Date.parse(witness['signedAt'] as string);
+        const current = witnesses[0];
+        if (!current) throw new Error('Missing trusted witness');
+        for (const offset of [0, -1]) {
+            const trusted = parseTrustedWitnesses([{ witness: current.witness, key: { ...current.key.json,
+                notAfter: new Date(signedAt + offset).toISOString() } }]);
+            const policy = { witnesses: trusted, requiredWitnesses: 1 };
+            if (offset === 0)
+                expect(verifyAuthorizedCheckpoint(context, parsed, signer, policy).witnessedBy).toEqual([current.witness]);
+            const trace = new VerificationTrace();
+            expect(check(() => verifyAuthorizedCheckpoint(context, parsed, signer, policy, trace,
+                signature => offset !== 0 || signature.keyId !== current.key.id)))
+                .toMatchObject({ reasonCode: 'WITNESS_QUORUM_NOT_REACHED' });
+            expect(trace.steps[0]?.children).toContainEqual(expect.objectContaining({
+                id: 'checkpoint.signature', witnessId: current.witness, disposition: offset === 0 ? 'profile' : 'time',
+            }));
+        }
+    });
+
+    test('rejects unknown fields at all three historical envelope levels', () => {
+        for (const level of ['envelope', 'version', 'checkpoint']) {
+            const history = (copy()['poiEvidence'] as JSONObject)['historicalEvidence'] as JSONObject;
+            const version = (history['versions'] as JSONObject[])[0];
+            const entry = (version?.['checkpoints'] as JSONObject[])[0];
+            if (!version || !entry) throw new Error('Missing fixture entry');
+            const selected = level === 'envelope' ? history : level === 'version' ? version : entry;
+            selected['callerPolicy'] = {};
+            expect(check(() => verifyHistoricalMeterEvidence(context, history, request)))
+                .toMatchObject({ ok: false, reasonCode: 'INVALID_DATA' });
+        }
+    });
+
+    test('refuses malformed publication and witness requirements before historical selection', () => {
+        for (const policy of [{ requiredWitnesses: null }, { requiredWitnesses: 0.5 }, { requirePublication: 'false' }]) {
+            expect(check(() => verifyHistoricalMeterEvidence(context, evidence, request, policy as unknown as HistoricalMeterPolicy)))
+                .toMatchObject({ ok: false, reasonCode: 'INVALID_POLICY' });
+        }
+    });
+
+    test('selects exactly one historical authority in half-open intervals', () => {
+        const now = context.evaluatedAt;
+        const make = (offset: number): HistoricalTrustContext => HistoricalTrustContext.fromVerifiedAuthorities(context, [
+            { context, from: now - 100, until: now - 50 },
+            { context, from: now - 50 + offset, until: now },
+        ], now, () => now);
+        const timeline = make(0);
+        for (const instant of [now - 100, now - 51, now - 50, now - 1])
+            expect(timeline.authorityAt(instant)).toBe(context);
+        for (const instant of [now - 101, now])
+            expect(check(() => timeline.authorityAt(instant))).toMatchObject({ reasonCode: 'AUTHORITY_LINEAGE_INVALID' });
+    });
+
+    test('rejects gaps and multiple matches at the historical lookup instant', () => {
+        const now = context.evaluatedAt;
+        for (const offset of [-1, 1]) {
+            const history = HistoricalTrustContext.fromVerifiedAuthorities(context, [
+                { context, from: 0, until: now - 100 + offset },
+                { context, from: now - 100, until: now },
+            ], now, () => now);
+            expect(check(() => history.authorityAt(now - 100 + Math.min(0, offset))))
+                .toMatchObject({ reasonCode: 'AUTHORITY_LINEAGE_INVALID' });
+        }
+    });
 
     test.each([[], [NaN], [Infinity], [context.evaluatedAt + 1]].map(measurementTimes => ({ measurementTimes })))(
         'rejects missing or invalid signed times $measurementTimes', ({ measurementTimes }) => {
@@ -41,15 +155,23 @@ describe('Historical meter evidence under current local authority', () => {
     test('a signing key compromise applies at the exact attestation timestamp', () => {
         const history = (copy()['poiEvidence'] as JSONObject)['historicalEvidence'] as JSONObject;
         const proof = (history['versions'] as JSONObject[])[0]?.['chargingStationProof'] as JSONObject;
+        // The later checkpoint uses the same certifying identity. Isolate the earlier
+        // attestation so that the two signing times cannot mask each other.
+        history['versions'] = [{ chargingStationProof: proof }];
         const signer = (proof['attestations'] as JSONObject[])[0];
         if (signer === undefined) throw new Error('Missing fixture attestation');
-        const keyId = signer['keyId'] as string;
+        const certs = ((proof['roamingNetwork'] as JSONObject)['operator'] as JSONObject)['signingKeyCertificates'] as JSONObject[];
+        const cert = certs.find(item => (item['signingKey'] as JSONObject)['@id'] === signer['keyId']);
+        if (!cert) throw new Error('Missing attestation certificate');
         const signedAt = Date.parse(signer['signedAt'] as string);
-        const run = (invalidFrom: number): Checked<HistoricalMeterVerification> => check(() => verifyHistoricalMeterEvidence(context, history, request, {
-            revocations: [{ keyId, invalidFrom }],
-        }));
-        expect(run(signedAt + 1).ok).toBe(true);
-        expect(run(signedAt)).toMatchObject({ ok: false, reasonCode: 'KEY_REVOKED' });
+        for (const keyId of [signer['keyId'], cert['keyId']]) {
+            if (typeof keyId !== 'string') throw new Error('Missing signing or identity key ID');
+            const run = (invalidFrom: number): Checked<HistoricalMeterVerification> => check(() => verifyHistoricalMeterEvidence(context, history, request, {
+                revocations: [{ keyId, invalidFrom }],
+            }));
+            expect(run(signedAt + 1).ok).toBe(true);
+            expect(run(signedAt)).toMatchObject({ ok: false, reasonCode: 'KEY_REVOKED' });
+        }
     });
 
     test('a compromise at the second reading preserves the first selection in the refusal trace', () => {

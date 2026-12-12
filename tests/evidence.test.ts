@@ -1,4 +1,6 @@
 import { VerificationBudget } from '../src/verificationBudget.ts';
+import { verifyCheckpointLine } from '../src/verifier/checkpoints.ts';
+import type { Checkpoint } from '../src/history/checkpoint.ts';
 import { check } from '../src/errors.ts';
 import { VerificationTrace } from '../src/verificationTrace.ts';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +11,7 @@ import { anchor, witnesses } from './qa.ts';
 import { parseEvidence, verifyEvidence } from '../src/verifier/evidence.ts';
 import { verifyChargingStation, verifyPriceStatements } from '../src/verifier/chargingStation.ts';
 import { ChargingStationProof }   from '../src/proofs/stationProof.ts';
-import { PriceStatement }         from '../src/proofs/priceStatement.ts';
+import { PriceStatement, priceStatementsRoot } from '../src/proofs/priceStatement.ts';
 import { CheckpointProof }        from '../src/history/checkpoint.ts';
 import { POIPublicKey }           from '../src/keys.ts';
 import { RoamingNetwork }         from '../src/network/roamingNetwork.ts';
@@ -295,6 +297,7 @@ describe('ECDSA twins of price statements', () => {
         // The digest leaves the signature value out (12.1).
         expect(twin.value).not.toBe(original.value);
         expect(twin.digestHex()).toBe(original.digestHex());
+        expect(priceStatementsRoot([ original, twin ])).toEqual(priceStatementsRoot([ original ]));
 
         // Given both, the app takes them as one statement, not as two of one sequence, a split view.
         const station  = verifyChargingStation(anchor, evidence.chargingStationProof, { at: started });
@@ -303,4 +306,20 @@ describe('ECDSA twins of price statements', () => {
 
     });
 
+});
+
+it('checks every predecessor condition between the price after-link and the including checkpoint', () => {
+    const verified = verifyEvidence(evidence, { witnesses, requiredWitnesses: 2 });
+    const first = defined(verified.checkpoints[0]).checkpoint;
+    const last = defined(verified.checkpoints[1]).checkpoint;
+    expect(() => { verifyCheckpointLine([first, last]); }).not.toThrow();
+    // Isolate the ordering predicate after authentication. These variants have no signature claim.
+    for (const [field, value] of [
+        ['epoch', 'different'], ['roamingNetworkId', 'foreign'], ['previousId', last.id],
+        ['sequence', first.sequence + 2], ['revision', first.revision], ['revision', first.revision - 1],
+    ] as const) {
+        const changed = Object.create(last, { [field]: { value } }) as Checkpoint;
+        expect(check(() => { verifyCheckpointLine([first, changed]); }))
+            .toMatchObject({ ok: false, reasonCode: 'CHECKPOINT_LINE_INVALID' });
+    }
 });

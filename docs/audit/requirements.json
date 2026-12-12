@@ -1019,5 +1019,4404 @@
       "THR-001",
       "THR-009"
     ]
+  },
+  {
+    "id": "REQ-TRUST-010",
+    "status": "implemented",
+    "source": "WWCP/POI 13.1",
+    "rule": "Ignore unknown signers without granting a vote and reject a bad signature from a known key even after quorum.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-011",
+    "status": "implemented",
+    "source": "WWCP/POI 13.1",
+    "rule": "Recheck the signed statement against the exact operator and evaluation instant.",
+    "threats": [
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-METER-010",
+    "status": "implemented",
+    "source": "WWCP/POI 13.2",
+    "rule": "Reauthorize the saved reference at its signing time for historical use only.",
+    "threats": [
+      "THR-001",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-METER-011",
+    "status": "implemented",
+    "source": "WWCP/POI 13.2",
+    "rule": "Require exactly one historical authority in the half-open interval containing the requested instant.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-METER-012",
+    "status": "implemented",
+    "source": "WWCP/POI 13.2",
+    "rule": "Bind both operator identifiers and the historical statement network to the authorized context.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-METER-013",
+    "status": "implemented",
+    "source": "WWCP/POI 13.2",
+    "rule": "Keep the current effective quorum when checking historical operators without an authority timeline.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-012",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Reject unknown transition fields and enforce sequences 0 through 31 with a lowercase predecessor only after sequence zero.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-013",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Limit indented transition JSON to two MiB in UTF-8 for both object and text inputs.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-014",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Require acceptance within the signed transition interval including both endpoints.",
+    "threats": [
+      "THR-004",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-015",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Match the caller supplied sequence and predecessor for the exact authorized policy.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-016",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Reject a reduction of the effective holder quorum even when the pinned minima agree.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-017",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Preserve known holder groups across transition keys.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-018",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Validate operational certificates at the target independently of consent to the transition.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-019",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Bind the first checkpoint to the deterministic genesis during an epoch change.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-020",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Bound discovery text to two MiB and require witness clock error from zero through 300000 milliseconds.",
+    "threats": [
+      "THR-007",
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-021",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Require HTTPS for publication endpoints.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-022",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Reject local discovery endpoints.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-023",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Reject embedded contexts in network entries.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-024",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Require explicit witness clock error.",
+    "threats": [
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-025",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Require networks in canonical order.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-026",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Keep curator keys independent of restricted usage profiles.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-027",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Separate network and witness keys.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-028",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Enforce the greater of pinned and declared curator quorum.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-029",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Match the pinned curator identity.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-030",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Verify known curator signatures before materializing results.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-031",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Check discovery validity at the supplied time.",
+    "threats": [
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-032",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Require the immediate successor of the accepted list.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-033",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Reject rollback of discovery signing time.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-034",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Import only explicitly selected known networks.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-035",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Import only explicitly selected known witnesses.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-036",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Require explicit review of witness organization conflicts.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-METER-014",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Bind the requested EVSE exactly.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-015",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Compare the EVSE meter serial with the proven device.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-016",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Check the optional device identifier.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-017",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Select a unique key by identifier when multiple public keys are present.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-018",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Refuse an unknown requested key even with a valid proof.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-019",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require a meter collection for station meter selection.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-020",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require station signing material for direct station measurements.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-021",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Keep direct station and embedded meter sources separate.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-022",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Select exactly one station meter when multiple devices share a serial number.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-023",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Default to the EVSE meter only for an omitted source.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-024",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Normalize the eight predefined signature methods and trim extensions before checking the declared method.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-025",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Decode compressed and uncompressed prime curve SPKIs and preserve canonical identity for the eight COSE EC2 profiles.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-026",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Validate both Edwards curves and the three ML-DSA parameter sets without SPKI parameters.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-027",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Use the declared public key encoding without format guessing.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-028",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Reject RSA as a measurement key independently of CA signature policy.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-029",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Refuse duplicate certificates within the supplied chain.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-030",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require digital signature usage when leaf key usage is present.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-031",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require an issuing CA for each certificate below the root.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-032",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Check certificate validity at the requested instant.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-033",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require X.509 version 3.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-034",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require matching inner and outer signature algorithms.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-035",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Reject repeated extensions.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-036",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Reject unsupported critical extensions on the leaf.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-037",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Reject unsupported critical extensions on the issuer.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-038",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Enforce CA path length while excluding self-issued certificates from the count.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-039",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Exclude CA certificates from the measurement leaf role.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-040",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Reject negative path length constraints.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-041",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Allow a path length only for a CA.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-042",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require anyExtendedKeyUsage in a critical measurement leaf EKU.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-043",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Reject malformed critical extended key usage.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-044",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Exclude SHA-1 from ECDSA certificate signatures.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-METER-045",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require SHA-2 for RSASSA-PSS certificate signatures.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-METER-046",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require at least 2048 bits for RSA issuers.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-METER-047",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Honor local restrictions on elliptic curve CA keys.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-METER-048",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Honor local restrictions on ML-DSA CA keys.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-METER-049",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require certificate evidence when requested.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-050",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Terminate the chain at an authorized CA when anchors are configured.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-051",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require an issuer for an unpinned leaf.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-052",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Check critical extensions on the external issuing CA.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-053",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Reject duplicate extensions on the external issuing CA.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-054",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Intersect the certificate interval with the external issuing CA validity including both endpoints.",
+    "threats": [
+      "THR-002",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-METER-055",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Reject unknown fields in the historical envelope, versions and checkpoint entries.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-056",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Require a boolean publication flag and a nonnegative integer witness count when supplied.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-006",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Count checkpoint holders and authorized witnesses once and ignore invalid, foreign, late or ineligible signatures.",
+    "threats": [
+      "THR-006",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Establish witness quorum exclusively from locally trusted witnesses.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-METER-057",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Select the ordinally lowest commit for equal assignments and reject conflicting assignments.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-058",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Exclude compromised attestation keys from their exact invalidation instant.",
+    "threats": [
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-METER-059",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Match the historical EVSE.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-060",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Match the historical meter serial.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-061",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Check the historical statement at each measurement instant.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-062",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Require historical coverage for every requested period.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-063",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Reject different checkpoints for one epoch and sequence across used versions.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-METER-064",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Verify the exact commit leaf against the supplied checkpoint.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-METER-065",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Keep missing publication explicit and prohibit missing evidence under required publication.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-DOCUMENT-002",
+    "status": "implemented",
+    "source": "WWCP/POI 14.3",
+    "rule": "Exclude price-only keys from charging document authorization.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-DOCUMENT-003",
+    "status": "implemented",
+    "source": "WWCP/POI 14.3",
+    "rule": "Reject document evaluation after the authority evaluation instant.",
+    "threats": [
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-DOCUMENT-004",
+    "status": "implemented",
+    "source": "WWCP/POI 14.3",
+    "rule": "Map the six document curves explicitly and require an algorithm name for keys without a curve.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-003",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Accept equivalent authenticated roots from an anchor or context and reject expired attestations.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-004",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Match an externally authorized effective tree ETag before returning absence.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-005",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Accept one through sixteen nonempty target spellings.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-006",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Distinguish an empty array from an array represented only by its hash.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Require absence of the requested target in a fully revealed array.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Prove the low boundary with the first element and reject gaps lacking adjacent elements.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-009",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Prove the high boundary with the last element and refuse a hidden array.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-010",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Restrict queries to known child arrays.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-003",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Bind the checkpoint signatures as well as the checkpoint content with the full digest.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-004",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Recompute the evidence archive tree from its entries.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-005",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Require a post-quantum algorithm declaration even with an explicit classical exception.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-006",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Require enough distinct operator holders when operator quorum is enabled.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Reach the independent witness threshold when configured.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Retain at least one trusted signature even with optional operator and witness quorums.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-009",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Skip invalid extra signatures and decide on the remaining valid quorum.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-010",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Exclude witness signatures preceding evidence creation.",
+    "threats": [
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-011",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Check signing key revocation at signature time.",
+    "threats": [
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Check the certifying identity key for revocation as well.",
+    "threats": [
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-013",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Require an operator when operator quorum is requested.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-014",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Permit explicitly authorized classical signatures but exclude them by default.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-015",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Require an intersection with local accepted algorithms and count a hybrid signer only once.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-016",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Apply algorithm policy to witnesses as well as RNO signatures.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-005",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require explicit evaluation within the closed recovery window.",
+    "threats": [
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-006",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Check new operator statement signatures against the new epoch profile.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Check operator signing certificates against the new epoch profile.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require pre-loss operator quorum in addition to witnesses.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-009",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require the anchor checkpoint witness threshold independently of operator votes.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-010",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require the authenticated pre-loss network version.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-011",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require the recovered network version for comparison.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Identify the genesis from canonical epoch profiles even with an omitted algorithm list.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-013",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require enough new holders to sign the recovery genesis.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-014",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Reject unsigned recovery genesis commits.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-015",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Verify each recovery genesis operator signature.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-016",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require certified operational signing keys for recovery genesis.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-017",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Apply the new epoch signature profile to the genesis operator.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-018",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require an explicit local override to authorize zero surviving holders.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-019",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require a surviving holder by default.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-020",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Count independent witness organizations rather than their individual keys.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-021",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Count only recovery witnesses signing inside the ceremony window.",
+    "threats": [
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-022",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Apply the new epoch profile to each counted surviving holder.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-023",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Allow credential rotation while preserving operator identity and unrelated network metadata.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-024",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require safe integer thresholds for surviving holders, anchor witnesses and recovery witnesses.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-025",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Return a verified proposal without automatically replacing the old trust anchor.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-017",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Accept one through 1024 strictly ordered checkpoint entries with a matching archive tree size and root.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-RECORD-018",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Bind checkpoint identifier, sequence, commit, ETags and full digest independently of the archive root.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-026",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Require an embedded public HTTPS anchor and a strictly increasing signed recovery window.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-027",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Verify the new operator statement against the proposed anchor before accepting the ceremony.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-028",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Match the pre-loss reference to the supplied checkpoint before counting witnesses.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-037",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Limit each witness to 64 ordered explicit networks and four distinct public receipt endpoints.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-038",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Enforce discovery collection, predecessor and lifetime bounds before accepting signatures.",
+    "threats": [
+      "THR-004",
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Require a locally trusted witness key valid at signing and allowed by the active algorithm constraint.",
+    "threats": [
+      "THR-006",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-METER-066",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Apply compromise times to every certificate thumbprint of the selected meter chain.",
+    "threats": [
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-029",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Count a certified pre-loss signing key only while valid at checkpoint signing.",
+    "threats": [
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-RECOVERY-030",
+    "status": "implemented",
+    "source": "WWCP/POI 14.14",
+    "rule": "Reject a recovery genesis signed outside the certified operational key lifetime.",
+    "threats": [
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-039",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Bound jurisdiction code lists and enforce the public HTTPS address profile.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-METER-067",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require deterministic public EC2, OKP and AKP material with fixed-width coordinates or public bytes.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-068",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require matching SHA-2 and MGF1 hashes on RSASSA-PSS certificate signatures.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-METER-069",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Apply the configured signature algorithm policy to Ed448 certificate issuers.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-METER-070",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "By default reject an explicitly empty list of certificate pins to prevent accidental trust downgrade.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-METER-071",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "With explicit allowEmptyTrustedCertificates, treat empty pins as absent without bypassing nonempty pins or claiming CA anchoring.",
+    "threats": [
+      "THR-001",
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-040",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Require final time ≤ first checkpoint time ≤ transition time, with exact activation on authority change.",
+    "threats": [
+      "THR-003",
+      "THR-004",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-041",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Bind the first checkpoint to the previous final ETags even when both transition quorums sign.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Bind the canonical agreement to all mandatory fields and omit only the signature value from signing bytes.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Enforce the closed agreement schema, CPO role and supported context.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-009",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Require the signed assignment to match the requested session.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-010",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Require the signed assignment to match the requested meter.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-011",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Require the signed assignment to match the requested start document digest.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Recognize a flat fee without a step and require unique unconditional supported dimensions.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-013",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Keep the ad hoc profile separate from contract mode.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-014",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Require contract mode for the contract profile.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-015",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Do not infer a subscription price from a supported contract.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-016",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Decline conditional elements outside the simple price profile.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-017",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Decline variable terms outside the fixed price profile.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-018",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Limit supplied publication receipts to 64 and untrusted witness candidates to 32.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-019",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Withhold price binding for an EVSE mismatch.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-020",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Withhold price binding for an expired price.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-021",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Withhold price binding for a split statement chain.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-022",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Withhold price binding for a broken statement chain.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-023",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Withhold price binding for ambiguous offers.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-024",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Withhold price binding for a tariff scoped to a different EVSE.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-025",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Verify the authorized price key independently of agreement validity.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-026",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Compare authorized station and price heads at each epoch and sequence.",
+    "threats": [
+      "THR-005",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-027",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Require a supplied authentic checkpoint and Merkle path for a reported publication.",
+    "threats": [
+      "THR-004",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-028",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Keep missing publication evidence distinct from the signed session assignment.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-029",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Enforce publication identifiers, receipt timestamp order and bounded retrieval sources.",
+    "threats": [
+      "THR-007",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-030",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Validate local endpoint, clock and distinct witness constraints before counting receipts.",
+    "threats": [
+      "THR-006",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-031",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Check the receipt price digest against the verified publication and witness policy.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-032",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Check the receipt signed price bytes against the verified publication and witness policy.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-033",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Check the receipt tariff bytes against the verified publication and witness policy.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-034",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Check the receipt checkpoint reference against the verified publication and witness policy.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-035",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Check the receipt witness signature against the verified publication and witness policy.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-036",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Check the receipt observation time against the verified publication and witness policy.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-037",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Check the receipt retrieval source against the verified publication and witness policy.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-038",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Require the observation upper bound to be strictly before signed start.",
+    "threats": [
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-039",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Count distinct independent witness identities and organizations only once.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-040",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Use local trust to qualify witnesses independently of supplied candidates.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-041",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Deduplicate aliases and exclude a CPO key from independent witnessing.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-042",
+    "status": "implemented",
+    "source": "WWCP/POI 12.4, 14.5",
+    "rule": "Within one network and epoch require consecutive sequence numbers, matching previous IDs and strictly increasing revisions.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-METER-072",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Require a certificate chain independently of the empty-pin interpretation when requireCertificateChain is true.",
+    "threats": [
+      "THR-001",
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-005",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4, 14.7",
+    "rule": "Default an absent pool zone to UTC and reject an unresolvable region.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-006",
+    "status": "implemented",
+    "source": "WWCP/POI 14.7",
+    "rule": "Require the covering operator group to be visible in the proof.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.7",
+    "rule": "Ignore a weak reference only after proving the group absent.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.7",
+    "rule": "Distinguish a proven provider gap from an unbounded absence claim.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-009",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4, 14.7",
+    "rule": "Resolve provider and operator groups against the complete provider offer set.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-010",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4, 14.7",
+    "rule": "Select the later applicable provider start and verify the referenced regular tariff.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-011",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4, 14.7",
+    "rule": "Break provider ties by ordinal identifier over authenticated offer terms.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.7",
+    "rule": "Evaluate local opening hours and refuse overlapping operator offers.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Require one to 1024 contiguous session periods and default to charging in UTC.",
+    "threats": [
+      "THR-009",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Apply the IANA pool zone across a DST fold and reject unknown zones.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-009",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Keep charging energy separate from non-charging periods.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-010",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Price a stand-alone offer and require matching currencies when a base is supplied.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-011",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Validate both tariff timestamps and apply half-open bounds even to zero-duration periods.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Require a base tariff on slices outside the offer window.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-013",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Require intermediate readings when time boundaries make energy allocation ambiguous.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-014",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Refuse ambiguous time pricing across an energy boundary.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-015",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Require power measurements for power-dependent slices.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-016",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Require current observations for current-based dimensions.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-017",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Aggregate a bucket before step rounding and reject discontinuous periods.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-018",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Apply overnight restrictions using the opening weekday and require a recognized zone.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-019",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Keep reservation expiry charges distinct from energy billed during charging.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-020",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Use verified statement elements with the base tariff validity.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-021",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Clamp net and gross separately and suppress VAT totals when a binding limit has no gross amount.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-022",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Scale whole-session minimum prices only with the applicable discount and its base.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-023",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Apply maximum prices in the settlement currency and refuse cross-currency limits.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-024",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Use the currency minor unit for three-place settlement and reject mixed currencies.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Constrain the nonce, ephemeral key and fifteen minute consent window.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Disallow persistent holder metadata on the ephemeral key.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-009",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Reject provider identity in ad hoc consent.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-010",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Do not count operator keys reused as ephemeral customer keys.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-011",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Exclude roaming authority keys from independent customer consent.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Require paired commercial identifiers and hashes and a tariff for statement consent.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-013",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Bind the customer signature to the exact selected price statement.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-014",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Bind consent to the same charging mode as the agreement.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-015",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Verify the customer signature over its canonical unsigned input.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-016",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Require the EMP countersigner to match the named provider.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-017",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Constrain countersigning to the signed consent interval.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-018",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Check the countersignature over signed consent and hash the complete receipt.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-019",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Require a valid provider key at use and reject compromise effective at countersigning.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-020",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Require countersigning no later than charging start.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-021",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Require consent to remain valid at charging start.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-022",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Verify driver pins against the specific receipt or ephemeral key.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-QI-002",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Bind the calibration to the exact meter firmware.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-003",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Reject replacement of a calibrated station even by the same model.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-004",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require a model for type examination and the appropriate module content.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-005",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require manufacturer scope for quality system approval.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-006",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require the referenced type examination to cover all declared firmware versions.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Bind the quality approval to the declared manufacturer.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require a nonempty bundle.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-009",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require distinct kind and identifier pairs.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-010",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require all declared certificates by default.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-011",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require passing calibration by default.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require calibration still in date by default.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-013",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require the intended EVSE.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-014",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require a non-revoked issuer.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-015",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require a calibration document when required.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-016",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Enforce issuer revocation at signature and evaluation time across all four document roles.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-017",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Check policy booleans and finite evaluation and revocation times.",
+    "threats": [
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-018",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Check the canonical signed calibration content.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-019",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Check issuer validity when signing.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-020",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Check issuer validity when checking.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-004",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Constrain the reservation commitment and its expiry to the EVSE status.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-005",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Separate station and EVSE status vocabularies.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-006",
+    "status": "implemented",
+    "source": "WWCP/POI 12.6, 14.11",
+    "rule": "Check the status signing usage independently of price signing usage.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-007",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Reject a foreign EVSE in a point-in-time status proof.",
+    "threats": [
+      "THR-004",
+      "THR-005",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-008",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Reject noncanonical ordering in a point-in-time status proof.",
+    "threats": [
+      "THR-004",
+      "THR-005",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-009",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Reject two views of a sequence in a point-in-time status proof.",
+    "threats": [
+      "THR-004",
+      "THR-005",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-010",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Reject a sequence gap in a point-in-time status proof.",
+    "threats": [
+      "THR-004",
+      "THR-005",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-011",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Reject backward time in a point-in-time status proof.",
+    "threats": [
+      "THR-004",
+      "THR-005",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Require checkpoint evidence when requested.",
+    "threats": [
+      "THR-003",
+      "THR-006",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-013",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Require valid status inclusion proofs.",
+    "threats": [
+      "THR-003",
+      "THR-006",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-014",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Require the configured independent witness quorum.",
+    "threats": [
+      "THR-003",
+      "THR-006",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-015",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Require a statement signed no later than its checkpoint.",
+    "threats": [
+      "THR-003",
+      "THR-006",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-016",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Require a non-revoked status key.",
+    "threats": [
+      "THR-003",
+      "THR-006",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-017",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Require an ordered availability window with safe integer millisecond arithmetic.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-018",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Account separately for up, down and unknown durations and compare the unrounded target.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-019",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Stop crediting availability at signer expiry and enforce typed policy flags.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-TREE-003",
+    "status": "implemented",
+    "source": "WWCP/POI 8.1",
+    "rule": "Resolve referenced templates before committing effective member data.",
+    "threats": [
+      "THR-001",
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-TREE-004",
+    "status": "implemented",
+    "source": "WWCP/POI 8.1",
+    "rule": "Require resolvable model references for effective meter templates.",
+    "threats": [
+      "THR-001",
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-TREE-005",
+    "status": "implemented",
+    "source": "WWCP/POI 8.1",
+    "rule": "Require a consistent tariff after template inheritance.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-TREE-006",
+    "status": "implemented",
+    "source": "WWCP/POI 8.2",
+    "rule": "Use domain-separated leaf and node hashes for all tree shapes.",
+    "threats": [
+      "THR-001",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-TREE-007",
+    "status": "implemented",
+    "source": "WWCP/POI 8.2",
+    "rule": "Replace only child arrays with their size and root and preserve omitted properties.",
+    "threats": [
+      "THR-001",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-TREE-008",
+    "status": "implemented",
+    "source": "WWCP/POI 8.3",
+    "rule": "Compare effective roots in the declared hash algorithm order.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-TREE-009",
+    "status": "implemented",
+    "source": "WWCP/POI 8.3",
+    "rule": "Check optional effective roots on both sides of a change in addition to JSON and CBOR.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-TREE-010",
+    "status": "implemented",
+    "source": "WWCP/POI 8.3",
+    "rule": "Allow only JSON or CBOR entity preconditions.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-TREE-011",
+    "status": "implemented",
+    "source": "WWCP/POI 8.4",
+    "rule": "Require ordered unique partial leaves proving the same root.",
+    "threats": [
+      "THR-001",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-TREE-012",
+    "status": "implemented",
+    "source": "WWCP/POI 8.4",
+    "rule": "Enforce hash width and exact proof depth including singleton paths.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-003",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Reject station evidence in the case of an expired attestation.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-004",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Reject station evidence in the case of a future attestation.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-005",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Reject station evidence in the case of a missing validity end.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-006",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Reject station evidence in the case of an expired attestation key.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-007",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Reject station evidence in the case of a key ending before evaluation.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-008",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Bind the attested commit to the proof revision.",
+    "threats": [
+      "THR-001",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-009",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Count a holder only once even with two signing keys.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-010",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Keep entity attestations out of root quorum.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-011",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Count only the network operator role for the root.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-012",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Require signing usage for the attesting party.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-013",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Require certification by the proper identity holder.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-ATTEST-014",
+    "status": "implemented",
+    "source": "WWCP/POI 8.5",
+    "rule": "Require an independently trusted identity key set.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-042",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Keep signing key certifications unique within the operator.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-043",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Require each identity signature once with exactly the algorithm, key and value.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-044",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Bind statement content to the named authority even when an extra signer is present.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-045",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Check statement succession in chronological order.",
+    "threats": [
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-046",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Require the previous holder quorum for succession.",
+    "threats": [
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-047",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Require the new holder quorum independently.",
+    "threats": [
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-048",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Require the last statement to remain valid.",
+    "threats": [
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-049",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Require signing during the predecessor validity interval.",
+    "threats": [
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-050",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Preserve original holder groups across key succession.",
+    "threats": [
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-051",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Preserve identity grouping and consensus during QR, URL and JSON import.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-052",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Check the QR profile prefix.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-053",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Require complete trust anchor payloads.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-054",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Reject malformed Base45 before anchor use.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-009",
+    "status": "implemented",
+    "source": "WWCP/POI 10.1",
+    "rule": "Include at least the head commit even in a repeated interval.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-010",
+    "status": "implemented",
+    "source": "WWCP/POI 10.1",
+    "rule": "Bind the sequence to the predecessor link.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-011",
+    "status": "implemented",
+    "source": "WWCP/POI 10.1",
+    "rule": "Check the preceding checkpoint identifier.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-012",
+    "status": "implemented",
+    "source": "WWCP/POI 10.1",
+    "rule": "Bind the commits root into the checkpoint ID.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-013",
+    "status": "implemented",
+    "source": "WWCP/POI 10.1",
+    "rule": "Require an explicit epoch on every checkpoint.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-014",
+    "status": "implemented",
+    "source": "WWCP/POI 10.2",
+    "rule": "Require the operator role for the checkpoint quorum.",
+    "threats": [
+      "THR-001",
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-015",
+    "status": "implemented",
+    "source": "WWCP/POI 10.2",
+    "rule": "Require certification for counted signing keys.",
+    "threats": [
+      "THR-001",
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-016",
+    "status": "implemented",
+    "source": "WWCP/POI 10.2",
+    "rule": "Require distinct operator holders.",
+    "threats": [
+      "THR-001",
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-017",
+    "status": "implemented",
+    "source": "WWCP/POI 10.2",
+    "rule": "Apply key expiration to counted signatures.",
+    "threats": [
+      "THR-001",
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-018",
+    "status": "implemented",
+    "source": "WWCP/POI 10.2",
+    "rule": "Count a repeated signing key once.",
+    "threats": [
+      "THR-001",
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-019",
+    "status": "implemented",
+    "source": "WWCP/POI 10.2",
+    "rule": "Check the closed checkpoint signature property set.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-020",
+    "status": "implemented",
+    "source": "WWCP/POI 10.4",
+    "rule": "Require lowercase checkpoint and commit identifiers of the same epoch hash width.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-021",
+    "status": "implemented",
+    "source": "WWCP/POI 10.4",
+    "rule": "Bind the JSON, CBOR and effective tree tags of the included commit.",
+    "threats": [
+      "THR-001",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-022",
+    "status": "implemented",
+    "source": "WWCP/POI 10.4",
+    "rule": "Check the leaf index against tree size.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-023",
+    "status": "implemented",
+    "source": "WWCP/POI 10.4",
+    "rule": "Authenticate the complete inclusion path.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-024",
+    "status": "implemented",
+    "source": "WWCP/POI 10.4",
+    "rule": "Authenticate the revision in the leaf.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-025",
+    "status": "implemented",
+    "source": "WWCP/POI 10.4",
+    "rule": "Require the checkpoint named in the proof.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-026",
+    "status": "implemented",
+    "source": "WWCP/POI 10.5",
+    "rule": "Require an external trust anchor unless the caller explicitly requests unanchored import.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-027",
+    "status": "implemented",
+    "source": "WWCP/POI 10.5",
+    "rule": "Check that attestations name the imported head.",
+    "threats": [
+      "THR-001",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-028",
+    "status": "implemented",
+    "source": "WWCP/POI 10.5",
+    "rule": "Require the imported version root.",
+    "threats": [
+      "THR-001",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-029",
+    "status": "implemented",
+    "source": "WWCP/POI 10.5",
+    "rule": "Check head attestation expiry.",
+    "threats": [
+      "THR-001",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-030",
+    "status": "implemented",
+    "source": "WWCP/POI 10.5",
+    "rule": "Exclude subject-only attestations from snapshot authorization.",
+    "threats": [
+      "THR-001",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-031",
+    "status": "implemented",
+    "source": "WWCP/POI 10.5",
+    "rule": "Bind head attestations to the intended network.",
+    "threats": [
+      "THR-001",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-003",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Require trusted checkpoint coverage for each part of the archive segment.",
+    "threats": [
+      "THR-004",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-004",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Verify archive witness policy independently of segment integrity.",
+    "threats": [
+      "THR-006",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-003",
+    "status": "implemented",
+    "source": "WWCP/POI 11.1",
+    "rule": "Allow only implemented canonicalization, hash, contexts and signature names.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-004",
+    "status": "implemented",
+    "source": "WWCP/POI 11.1",
+    "rule": "Write omitted signature algorithm lists explicitly when identifying the epoch.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-005",
+    "status": "implemented",
+    "source": "WWCP/POI 11.2",
+    "rule": "Pair final true with exactly the next epoch number.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-006",
+    "status": "implemented",
+    "source": "WWCP/POI 11.2",
+    "rule": "Check that final checkpoint time does not exceed signed activation.",
+    "threats": [
+      "THR-004",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-007",
+    "status": "implemented",
+    "source": "WWCP/POI 11.3",
+    "rule": "Reconstruct genesis over the canonical next profiles.",
+    "threats": [
+      "THR-004",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-008",
+    "status": "implemented",
+    "source": "WWCP/POI 11.3",
+    "rule": "Check signatures of the first checkpoint under the two applicable algorithm sets.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-009",
+    "status": "implemented",
+    "source": "WWCP/POI 11.3",
+    "rule": "Bind the new epoch to the exact previous ETags.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-010",
+    "status": "implemented",
+    "source": "WWCP/POI 11.4",
+    "rule": "Retire prior algorithms after the first checkpoint.",
+    "threats": [
+      "THR-004",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-011",
+    "status": "implemented",
+    "source": "WWCP/POI 11.4",
+    "rule": "Restrict the first checkpoint to known profiles when resuming from a snapshot.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-012",
+    "status": "implemented",
+    "source": "WWCP/POI 11.4",
+    "rule": "Carry the version through the deterministic handoff.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-HISTORY-002",
+    "status": "implemented",
+    "source": "WWCP/POI 11.5",
+    "rule": "Preserve observations across epoch changes and quarantine known conflicts.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-HISTORY-003",
+    "status": "implemented",
+    "source": "WWCP/POI 11.5",
+    "rule": "Retain the original verification evidence through timely renewal.",
+    "threats": [
+      "THR-003",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-INPUT-003",
+    "status": "implemented",
+    "source": "WWCP/POI 1",
+    "rule": "Preserve decimal precision and reject non-JSON lexical forms and duplicate property names.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-INPUT-004",
+    "status": "implemented",
+    "source": "WWCP/POI 1",
+    "rule": "Encode scaled decimals with tag four and distinguish integers, null and empty strings.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-INPUT-005",
+    "status": "implemented",
+    "source": "WWCP/POI 1",
+    "rule": "Distinguish canonical byte round trips from malformed input.",
+    "threats": [
+      "THR-001",
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-INPUT-006",
+    "status": "implemented",
+    "source": "WWCP/POI 1.1",
+    "rule": "Require the expected context when present and preserve identifiers when omitted.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-INPUT-007",
+    "status": "implemented",
+    "source": "WWCP/POI 1.1",
+    "rule": "Keep embedded POI contexts separate from application-defined custom data.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-003",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Omit absent description fields instead of writing null.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-004",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Omit optional empty signing key lists.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-005",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Require the entity change timestamp.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-006",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Require the party name.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-007",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Retain mandatory lists even when empty.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-008",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Require native Boolean values.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-009",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Require canonical UTC millisecond timestamps.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-010",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Reject unknown entity properties.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-011",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Keep party collections in identifier order.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-012",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Order signing keys by key ID.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-013",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Order identity keys by key ID.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-014",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Use ordinal ordering for payment options.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-015",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Reject duplicate network URLs.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-016",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Require HTTPS network endpoints.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-017",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Exclude user information from network endpoints.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-018",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Exclude query parameters from network URLs.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-019",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Bind the network URL to its identifier.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-ETAG-003",
+    "status": "implemented",
+    "source": "WWCP/POI 3.1",
+    "rule": "Check optional standalone entity ETags over embedded content excluding only the outer context and tags.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-ETAG-004",
+    "status": "implemented",
+    "source": "WWCP/POI 3.1",
+    "rule": "Check digest width, lower-case hexadecimal and encoding policy for each supported hash.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-ETAG-005",
+    "status": "implemented",
+    "source": "WWCP/POI 3.1",
+    "rule": "Read commit ETags in hexadecimal only.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-006",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Reconstruct each prior change identifier from the ordered rebase entries.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-007",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Keep complete old values on rebased changes.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-008",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Bind nonempty changes and canonical creation time to their identifier.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-009",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Reject fields outside the signed change set representation.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-010",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Require the named entity to exist with its original tag.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-011",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Retain preconditions against the version actually modified.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-006",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Check preconditions on the opposite branch before merging.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-012",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Bind both parent fields and all element path segments.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-013",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Resolve typed array operations against the addressed element.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-014",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Replace network URLs as a whole instead of editing array elements.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-015",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Distinguish absent properties from mismatched old values.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-016",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Compare old decimal values as canonical JSON including scale.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-017",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Apply omission rules for empty lists and property deletion.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-018",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Keep embedded POI values free of standalone context metadata.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-019",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Propagate lastChange to containing entities after a change.",
+    "threats": [
+      "THR-004",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-020",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Check canonical names, signature encoding, signature length and key identity for all 17 COSE algorithms.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-021",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Require nonempty algorithm, key and signature value.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-008",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Verify all supplied signatures with keys held by the previous version.",
+    "threats": [
+      "THR-001",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-009",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Derive the key identification from the canonical public COSE key for each profile.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-010",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Constrain each named usage to its own signing purpose.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-011",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Separate signing and identity keys within each party.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-012",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Bind a release to its manufacturer.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-013",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Bind a certificate to its body.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-014",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require the certificate usage when the operator states a certificate.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-015",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Respect the party that originally stated a certificate.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-016",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require the named maintainer for a grid handover.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-017",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require the parking data owner.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-018",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require the provider to sign its offers.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-019",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require payment authority for web payment changes.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-020",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Remove a manufacturer only with all remaining dependants resolved.",
+    "threats": [
+      "THR-001",
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-021",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Resolve model references after simultaneous changes.",
+    "threats": [
+      "THR-001",
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-022",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require joint withdrawal of a referenced QR code and its use.",
+    "threats": [
+      "THR-001",
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-023",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Preserve merchant references until the related pool is removed.",
+    "threats": [
+      "THR-001",
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-024",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Enforce the explicitly required operator signature role.",
+    "threats": [
+      "THR-001",
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-025",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require possession of the joining holder key.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-026",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require the original quorum before adding a holder.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-027",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Distinguish identity approval from signing authority.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-028",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Enforce the resulting holder threshold after departure.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-029",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Authorize departure under the previous holder set.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-030",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require a majority after adding a second holder.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-031",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Count holders independently of the number of keys.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-032",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Allow an identity holder to renew only its own operator certificates without the other holders.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-033",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require the original identity quorum when the operator recovers signing keys for a member party.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-007",
+    "status": "implemented",
+    "source": "WWCP/POI 5.2",
+    "rule": "Require genesis revision zero and one parent or two distinct parents on subsequent commits.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-008",
+    "status": "implemented",
+    "source": "WWCP/POI 5.2",
+    "rule": "Require the epoch-specific digest representation and tree commitment.",
+    "threats": [
+      "THR-004",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-009",
+    "status": "implemented",
+    "source": "WWCP/POI 5.2",
+    "rule": "Require a nonempty ordinary change set.",
+    "threats": [
+      "THR-004"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-010",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Keep deterministic parent ordering across different arrival orders.",
+    "threats": [
+      "THR-003",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-011",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Require the derived merge change set to be unsigned.",
+    "threats": [
+      "THR-003",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-012",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Reject a forged merge derivation.",
+    "threats": [
+      "THR-003",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-013",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Merge disjoint identified elements and refuse unresolved property conflicts.",
+    "threats": [
+      "THR-003",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-014",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Recheck removed keys against the other branch.",
+    "threats": [
+      "THR-003",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-015",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Recheck key expiry against concurrent changes.",
+    "threats": [
+      "THR-003",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-016",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Retain a conflicting virtual merge base for criss-cross history.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-017",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Break revision ties by ordinal commit ID within a connected history.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-HISTORY-004",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Preserve fork observations and prevent gaps from advancing the accepted state.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-018",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Require each named signature to be held.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-019",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Retain the given signature order and reject duplicate keys.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-020",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Require named signatures to be an array.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-021",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Require nonempty key identifiers.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-022",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Keep legacy and named signature inputs distinct and preserve the signed order.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-023",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Enforce the closed commit signature schema.",
+    "threats": [
+      "THR-001",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-024",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Require textual signer identity.",
+    "threats": [
+      "THR-001",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-025",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Require a nonblank role.",
+    "threats": [
+      "THR-001",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-026",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Require canonical UTC millisecond signing time.",
+    "threats": [
+      "THR-001",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-027",
+    "status": "implemented",
+    "source": "WWCP/POI 5.4",
+    "rule": "Exclude named change signatures from genesis.",
+    "threats": [
+      "THR-001",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-028",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Prefer quorum-backed history over a higher unsupported revision.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-029",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Count two keys of one holder only once.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-030",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Require the correct usage to establish permanent quorum backing.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-031",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Exclude witness signatures from operator approval.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-032",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Drop expired attestations from the head decision.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-033",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Require a currently valid attestation key.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-034",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Exclude forged attestations from quorum backing.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-035",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Exclude forged commit signatures from quorum backing.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-036",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Exclude forged checkpoint signatures from quorum backing.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-COMMIT-037",
+    "status": "implemented",
+    "source": "WWCP/POI 7",
+    "rule": "Inherit a verified quorum on descendants without inventing one for other branches.",
+    "threats": [
+      "THR-001",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TEMPLATE-002",
+    "status": "implemented",
+    "source": "WWCP/POI 9.1",
+    "rule": "Keep template references in member order and reject repeated or removed templates.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-TEMPLATE-003",
+    "status": "implemented",
+    "source": "WWCP/POI 9.2",
+    "rule": "Prefer explicit tariff fields and inherit the first complete elements array without merging tariffs.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-TEMPLATE-004",
+    "status": "implemented",
+    "source": "WWCP/POI 9.2",
+    "rule": "Validate the combined price limits of a tariff and its templates.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-GROUP-001",
+    "status": "implemented",
+    "source": "WWCP/POI 9.3",
+    "rule": "Require every operator group member to exist with its owner, including grid meters and parking spaces.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-GROUP-002",
+    "status": "implemented",
+    "source": "WWCP/POI 9.3",
+    "rule": "Permit weak provider references without allowing a foreign group identity or changing effective members.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-013",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4",
+    "rule": "Test overlap for the same session categories and provider scope.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-014",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4",
+    "rule": "Use inclusive validity endpoints for operator offers.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-015",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4",
+    "rule": "Resolve skipped and repeated local times when comparing operator offers.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-016",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4",
+    "rule": "Account for exceptional openings and closings in the overlap check.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-OFFER-017",
+    "status": "implemented",
+    "source": "WWCP/POI 9.4",
+    "rule": "Distinguish provider-created overlaps from coverage changes made by others.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-043",
+    "status": "implemented",
+    "source": "WWCP/POI 12.1",
+    "rule": "Read empty price arrays and contextual multi-tariff layouts with precise decimals and unique tariff identities.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-044",
+    "status": "implemented",
+    "source": "WWCP/POI 12.1",
+    "rule": "Enforce the written form of nested tariff elements and restrictions before signature verification.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-045",
+    "status": "implemented",
+    "source": "WWCP/POI 12.1",
+    "rule": "Identify a price by its signed input across equivalent signatures and preserve distinct signed contents.",
+    "threats": [
+      "THR-005",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-046",
+    "status": "implemented",
+    "source": "WWCP/POI 12.2",
+    "rule": "Order observations by sequence per entity, coalesce replays and validate direct predecessor digests.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-047",
+    "status": "implemented",
+    "source": "WWCP/POI 12.2",
+    "rule": "Limit advances between supplied price observations to one million and keep contiguous chain verification strict.",
+    "threats": [
+      "THR-004",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-048",
+    "status": "implemented",
+    "source": "WWCP/POI 12.2",
+    "rule": "Apply the latest started price through its inclusive end without fallback after expiry.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-049",
+    "status": "implemented",
+    "source": "WWCP/POI 12.3",
+    "rule": "Check ordinal statement order and full checkpoint membership against independently computed RFC 9162 roots.",
+    "threats": [
+      "THR-005",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-050",
+    "status": "implemented",
+    "source": "WWCP/POI 12.3",
+    "rule": "Consume the exact price audit path for each leaf including singleton and uneven trees.",
+    "threats": [
+      "THR-005",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-051",
+    "status": "implemented",
+    "source": "WWCP/POI 12.3",
+    "rule": "Require every price in a committed set to name the checkpoint network.",
+    "threats": [
+      "THR-001",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-052",
+    "status": "implemented",
+    "source": "WWCP/POI 12.4",
+    "rule": "Check the signed EVSE prices against the tariff identities in the station proof.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-053",
+    "status": "implemented",
+    "source": "WWCP/POI 12.4",
+    "rule": "Require a price signing key valid at the session time even for a statement valid longer.",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-SESSION-002",
+    "status": "implemented",
+    "source": "WWCP/POI 12.4",
+    "rule": "Require trusted witness signatures on the including checkpoint when replaying retained evidence offline.",
+    "threats": [
+      "THR-006",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-020",
+    "status": "implemented",
+    "source": "WWCP/POI 12.6",
+    "rule": "Check the operational and administrative vocabularies independently for EVSE, station and pool.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-021",
+    "status": "implemented",
+    "source": "WWCP/POI 12.6",
+    "rule": "Permit reservation expiry only within the closed validity interval and restrict reservation data to canonical fields.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-022",
+    "status": "implemented",
+    "source": "WWCP/POI 12.6",
+    "rule": "Bind the full operational statement set to its checkpoint network.",
+    "threats": [
+      "THR-001",
+      "THR-005"
+    ]
   }
 ]

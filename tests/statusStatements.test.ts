@@ -15,6 +15,9 @@ import {
     KeyUsages,
     POIClient,
     POIPublicKey,
+    PRICE_STATEMENT_CONTEXT,
+    PriceStatement,
+    PriceStatementProof,
     PROOF_CONTEXT,
     RoamingNetwork,
     SIGNING_KEY_CERTIFICATE_CONTEXT,
@@ -34,10 +37,14 @@ import {
     leafHash,
     merkleRootOfLeafHashes,
     parseJSON,
+    priceStatementsRoot,
     skeleton,
     statusStatementsRoot,
     toHex,
     verifyChargingStation,
+    verifyCheckpointPriceStatements,
+    verifyPriceStatementChain,
+    verifyPriceStatements,
     verifyCheckpointStatusStatements,
     verifyStatusAvailability,
     verifyStatusStatementChain,
@@ -215,6 +222,7 @@ function buildStationFixture(cpoStatusNotAfter?: string): {
     };
 
     const opSkel = skeleton(op0, 'chargingStationOperator', 'sha256');
+    opSkel['chargingTariffs'] = defined(op0['chargingTariffs']);
     opSkel['chargingPools'] = {
         '@size':   pools.length,
         '@leaves': [ {
@@ -294,6 +302,23 @@ function buildCheckpointWithStatusStatements(statements: readonly StatusStatemen
         (a.sequence - b.sequence));
 
     const { root, size } = statusStatementsRoot(ordered, 'sha256');
+    const checkpoint = signedCheckpoint({ statusStatements: { '@merkleRoot': toHex(root), '@size': size } },
+                                        rnoSignKey, createdAt, witnessSigner);
+    const leafHashes = ordered.map(s => leafHash('sha256', s.digest()));
+    const proofs     = ordered.map((s, idx) => StatusStatementProof.parse({
+        '@context':      STATUS_STATEMENT_PROOF_CONTEXT,
+        checkpointId:    checkpoint.id,
+        statusStatement: s.json,
+        '@index':        idx,
+        '@size':         ordered.length,
+        '@auditPath':    auditPath('sha256', leafHashes, idx).map(b => toHex(b)),
+    }));
+
+    return { checkpoint, proofs };
+}
+
+function signedCheckpoint(trees: JSONObject, rnoSignKey: SpecKey, createdAt: string,
+                          witnessSigner?: { name: string, key: SpecKey }): Checkpoint {
     const commitLeaf     = leafHash('sha256', canonicalJSONBytes({ commitId: 'a'.repeat(64), eTags: [ [ 'effectiveTree', 'sha256', 'b'.repeat(64) ] ], revision: 1 }));
     const commitsMerkle  = toHex(merkleRootOfLeafHashes('sha256', [ commitLeaf ]));
 
@@ -306,7 +331,7 @@ function buildCheckpointWithStatusStatements(statements: readonly StatusStatemen
         revision:         1,
         eTags:            [ [ 'effectiveTree', 'sha256', 'hex', 'b'.repeat(64) ] ],
         commits:          { '@merkleRoot': commitsMerkle, '@size': 1 },
-        statusStatements: { '@merkleRoot': toHex(root),   '@size': size },
+        ...trees,
         createdAt,
     };
 
@@ -337,18 +362,7 @@ function buildCheckpointWithStatusStatements(statements: readonly StatusStatemen
     if (witnessSigner !== undefined)
         signatures.push(makeCpSig('witness', witnessSigner.name, witnessSigner.key));
 
-    const checkpoint = Checkpoint.parse({ ...cpWithId, signatures });
-    const leafHashes = ordered.map(s => leafHash('sha256', s.digest()));
-    const proofs     = ordered.map((s, idx) => StatusStatementProof.parse({
-        '@context':      STATUS_STATEMENT_PROOF_CONTEXT,
-        checkpointId:    cpId,
-        statusStatement: s.json,
-        '@index':        idx,
-        '@size':         ordered.length,
-        '@auditPath':    auditPath('sha256', leafHashes, idx).map(b => toHex(b)),
-    }));
-
-    return { checkpoint, proofs };
+    return Checkpoint.parse({ ...cpWithId, signatures });
 
 }
 
@@ -507,6 +521,28 @@ describe('Operational status statements, reservation commitments and AFIR availa
         expect(audit.witnessedBy).toEqual([ 'witness-de-1' ]);
         expect(audit.timeline).toHaveLength(6);
 
+        const window = { station, entityType: 'EVSE' as const, entityId: 'DE*GEF*E2*1',
+            windowStart: Date.parse('2026-10-20T10:00:00.000Z'), windowEnd: Date.parse('2026-10-20T11:00:00.000Z'),
+            statements: [s0, s1, s2, s3] };
+        for (const [minimumAvailabilityBasisPoints, requireCompleteCoverage, expected] of [
+            [6666, false, true], [6667, false, false], [0, true, false], [10000, false, false],
+        ] as const) {
+            const result = verifyStatusAvailability({ ...window, policy: { minimumAvailabilityBasisPoints, requireCompleteCoverage } });
+            expect(result.upMs + result.downMs + result.unknownMs).toBe(result.totalMs);
+            expect(result.meetsTarget).toBe(expected);
+        }
+        for (const windowEnd of [NaN, Infinity, window.windowStart + 0.5])
+            expect(() => verifyStatusAvailability({ ...window, windowEnd })).toThrow(/integer milliseconds/);
+        for (const field of ['windowStart', 'windowEnd'])
+            expect(() => verifyStatusAvailability({ ...window, [field]: undefined })).toThrow(/integer milliseconds/);
+        expect(() => verifyStatusAvailability({ ...window, policy: { revocations: [
+            { keyId: s0.keyId, invalidFrom: undefined as unknown as number },
+        ] } })).toThrow(/compromise time/);
+        for (const field of ['requireCheckpoints', 'requireCompleteCoverage'])
+            expect(() => verifyStatusAvailability({ ...window, policy: { [field]: 'true' } })).toThrow(/policy flag/);
+        expect(() => verifyStatusAvailability({ ...window, policy: { revocations: [{ keyId: s0.keyId, invalidFrom: NaN }] } }))
+            .toThrow(/compromise time/);
+
         // Sequence gap is refused!
         expect(() => verifyStatusAvailability({
             station,
@@ -542,4 +578,189 @@ describe('Operational status statements, reservation commitments and AFIR availa
 
     });
 
+});
+
+const start = '2026-10-20T10:00:00.000Z';
+const end   = '2026-10-20T10:30:00.000Z';
+
+function price(fields: JSONObject = {}): PriceStatement {
+    const unsigned: JSONObject = {
+        '@context': PRICE_STATEMENT_CONTEXT, roamingNetworkId: 'QA',
+        entityType: 'EVSE', entityId: 'DE*GEF*E2*1', priceStatus: { prices: [] },
+        validFrom: start, sequence: 0, role: 'chargingStationOperator', signer: 'DE*GEF',
+        signedAt: start, algorithm: 'Ed25519', keyId: CPO_PRICE_KEY.id, ...fields,
+    };
+    return PriceStatement.parse({ ...unsigned, value: signEd25519(CPO_PRICE_KEY.seed, canonicalJSONBytes(unsigned)) });
+}
+
+function priceStation(): ReturnType<typeof verifyChargingStation> {
+    const { anchor, proofJSON } = buildStationFixture();
+    return verifyChargingStation(anchor, proofJSON, { evseId: 'DE*GEF*E2*1', at: start });
+}
+
+it('authenticates empty and contextual multi-tariff prices and binds EVSE prices to the proven tariffs', () => {
+    const station = priceStation();
+    const elements = parseJSON('[{"priceComponents":[{"type":"ENERGY","price":0.123456789012345678,"stepSize":1}]},{"priceComponents":[{"type":"FLAT","price":1}]}]');
+    const ac = { chargingTariffId: 'DE*GEF*T_AC', elements };
+    const dc = { ...ac, chargingTariffId: 'DE*GEF*T_DC',
+                 '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/chargingTariffPrices/v1' };
+    const priceStatus = { '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/chargingPrices/v1',
+                          prices: [ ac, dc ] };
+    const multi = price({ entityType: 'ChargingStation', entityId: 'DE*GEF*S2', priceStatus });
+    expect(canonicalJSON(multi.prices)).toContain('0.123456789012345678');
+    expect(verifyPriceStatements(station, [ multi.json, price().json ], { at: start }).size).toBe(2);
+    const single = price({ priceStatus: { prices: [ ac ] } });
+    expect(verifyPriceStatements(station, [ single.json ], { at: start }).size).toBe(1);
+    expect(() => verifyPriceStatements(station, [ price({ priceStatus }).json ], { at: start })).toThrow(/not one of its own/u);
+    expect(() => price({ priceStatus: { prices: [ ac, { ...ac, chargingTariffId: 'DE*GEF*T_ac' } ] } })).toThrow(/only once/u);
+});
+
+it('checks adjacent price digests and split views even for unordered or replayed input', () => {
+    const station = priceStation();
+    const first = price();
+    const next = price({ sequence: 1, previous: first.digestHex() });
+    const check = (...items: PriceStatement[]): string | undefined =>
+        verifyPriceStatements(station, items.map(item => item.json), { at: start }).get('EVSE:DE*GEF*E2*1')?.digest;
+    expect(check(next, first, first)).toBe(next.digestHex());
+    expect(() => check(first, price({ sequence: 1, previous: '0'.repeat(64) }))).toThrow(/does not follow/u);
+    expect(() => check(first, price({ validUntil: end }))).toThrow(/split view/u);
+});
+
+it('bounds price sequence advances per entity and distinguishes sparse observations from contiguous chains', () => {
+    const station = priceStation();
+    const at = (sequence: number): PriceStatement => price({ sequence, previous: 'a'.repeat(64) });
+    const first = at(7);
+    const last = at(1_000_007);
+    expect(verifyPriceStatements(station, [ first.json, last.json ], { at: start })
+        .get('EVSE:DE*GEF*E2*1')?.digest).toBe(last.digestHex());
+    expect(() => { verifyPriceStatementChain([ first, last ]); }).toThrow(/does not follow/u);
+    expect(() => verifyPriceStatements(station, [ at(1_000_008).json, first.json ], { at: start })).toThrow(/1,000,000/u);
+    expect(verifyPriceStatements(station, [ at(Number.MAX_SAFE_INTEGER).json ], { at: start }).size).toBe(1);
+    expect(() => PriceStatement.parse({ ...last.json, sequence: Number.MAX_SAFE_INTEGER + 1 })).toThrow(/sequence/u);
+});
+
+it('selects prices on both validity boundaries without reviving an older price after expiry', () => {
+    const station = priceStation();
+    const initial = price();
+    const replacement = price({ sequence: 1, previous: initial.digestHex(), validFrom: end,
+                                validUntil: '2026-10-20T11:00:00.000Z' });
+    const at = (time: number): number | undefined =>
+        verifyPriceStatements(station, [ replacement.json, initial.json ], { at: time })
+            .get('EVSE:DE*GEF*E2*1')?.statement.sequence;
+    const until = defined(replacement.validUntil);
+    expect(at(initial.validFrom - 1)).toBeUndefined();
+    expect(at(replacement.validFrom - 1)).toBe(0);
+    expect(at(replacement.validFrom)).toBe(1);
+    expect(at(until)).toBe(1);
+    expect(at(until + 1)).toBeUndefined();
+});
+
+// Independent RFC 9162 recursion, using Node SHA-256 and the explicit order below.
+function referenceRoot(leaves: readonly Uint8Array[]): Buffer {
+    const hashNode = createHash('sha256');
+    if (leaves.length === 0) return hashNode.digest();
+    if (leaves.length === 1) return hashNode.update(Buffer.of(0)).update(defined(leaves[0])).digest();
+    const split = 2 ** Math.floor(Math.log2(leaves.length - 1));
+    return hashNode.update(Buffer.of(1)).update(referenceRoot(leaves.slice(0, split)))
+        .update(referenceRoot(leaves.slice(split))).digest();
+}
+
+it('checks every price leaf and rejects extended paths across empty, perfect and uneven checkpoint trees', () => {
+    const ordered = [
+        price({ entityType: 'ChargingPool', entityId: 'DE*GEF*P1' }),
+        price({ entityType: 'ChargingStation', entityId: 'DE*GEF*S2' }),
+        price({ sequence: 5, previous: 'a'.repeat(64) }),
+    ];
+    // Include a two-digit sequence to distinguish numeric ordering from text ordering.
+    for (const sequence of [ 6, 7, 8, 9, 10 ])
+        ordered.push(price({ sequence, previous: defined(ordered.at(-1)).digestHex() }));
+    ordered.push(price({ entityId: 'DE*GEF*E2*2' }));
+    for (let size = 0; size <= ordered.length; size++) {
+        const items = ordered.slice(0, size);
+        const reversed = [ ...items ].reverse();
+        const digests = items.map(s => createHash('sha256').update(s.signingBytes()).digest());
+        const root = referenceRoot(digests).toString('hex');
+        expect(toHex(priceStatementsRoot(reversed).root)).toBe(root);
+        if (size === 0) {
+            const empty = signedCheckpoint({}, RNO_ALPHA_SIGN, start);
+            expect(empty.priceStatements).toBeUndefined();
+            expect(() => { verifyCheckpointPriceStatements(empty, []); }).toThrow(/names no price/u);
+            continue;
+        }
+        const cp = signedCheckpoint({ priceStatements: { '@merkleRoot': root, '@size': size } }, RNO_ALPHA_SIGN, start);
+        verifyCheckpointPriceStatements(cp, reversed);
+        expect(() => { verifyCheckpointPriceStatements(cp, items.slice(1)); }).toThrow(/not those/u);
+        const hashes = digests.map(digest => leafHash('sha256', digest));
+        items.forEach((item, index) => {
+            const path = auditPath('sha256', hashes, index).map(h => toHex(h));
+            const proof = { checkpointId: cp.id, priceStatement: item.json, '@index': index, '@size': size, '@auditPath': path };
+            PriceStatementProof.parse(proof).verify(cp);
+            expect(() => {
+                PriceStatementProof.parse({ ...proof, '@auditPath': [ ...path, root ] }).verify(cp);
+            }).toThrow(/path/u);
+        });
+    }
+});
+
+it('rejects foreign price and status statements even when their own digests match the checkpoint roots', () => {
+    for (const roamingNetworkId of [ 'QA', 'other' ]) {
+        const item = price({ roamingNetworkId });
+        const status = StatusStatement.parse(makeStatementJSON(CPO_STATUS_KEY, {
+            roamingNetworkId, status: 'available', signedAt: start, validFrom: start, sequence: 0,
+        }));
+        const cp = signedCheckpoint({
+            priceStatements: { '@merkleRoot': toHex(priceStatementsRoot([ item ]).root), '@size': 1 },
+            statusStatements: { '@merkleRoot': toHex(statusStatementsRoot([ status ]).root), '@size': 1 },
+        }, RNO_ALPHA_SIGN, start);
+        if (roamingNetworkId === 'QA') {
+            verifyCheckpointPriceStatements(cp, [ item ]);
+            verifyCheckpointStatusStatements(cp, [ status ]);
+        } else {
+            expect(() => { verifyCheckpointPriceStatements(cp, [ item ]); }).toThrow(/another roaming network/u);
+            expect(() => { verifyCheckpointStatusStatements(cp, [ status ]); }).toThrow(/another roaming network/u);
+        }
+    }
+});
+
+it('checks the complete operational and administrative vocabulary separately for each entity type', () => {
+    const common = [ 'available', 'charging', 'error', 'inDeployment', 'offline', 'outOfService',
+                     'removed', 'reserved', 'unknown', 'unspecified' ];
+    const evseOnly = [ 'blocked', 'doorNotClosed', 'inoperative', 'occupied', 'outOfOrder',
+                       'pluggedIn', 'unavailable', 'waitingForPlugin' ];
+    const larger = [ 'partialAvailable', 'planned' ];
+    const admin = [ 'inDeployment', 'internalUse', 'operational', 'outOfService', 'planned', 'unknown', 'unspecified' ];
+    for (const [ entityType, entityId ] of [
+        [ 'EVSE', 'DE*GEF*E2*1' ], [ 'ChargingStation', 'DE*GEF*S2' ], [ 'ChargingPool', 'DE*GEF*P1' ],
+    ] as const) {
+        const base = makeStatementJSON(CPO_STATUS_KEY, {
+            entityType, entityId, status: 'available', sequence: 0, validFrom: start, signedAt: start,
+        });
+        const evse = entityType === 'EVSE';
+        for (const status of [ ...common, ...(evse ? evseOnly : larger) ])
+            expect(StatusStatement.parse({ ...base, status }).status).toBe(status);
+        for (const status of [ 'Available', 'operational', ...(evse ? larger : evseOnly) ])
+            expect(() => StatusStatement.parse({ ...base, status })).toThrow(/operational status/u);
+        for (const adminStatus of [ ...admin, ...(evse ? [ 'blocked' ] : []) ])
+            expect(StatusStatement.parse({ ...base, adminStatus }).adminStatus).toBe(adminStatus);
+        for (const adminStatus of [ 'Operational', 'charging', ...(evse ? [] : [ 'blocked' ]) ])
+            expect(() => StatusStatement.parse({ ...base, adminStatus })).toThrow(/administrative status/u);
+    }
+});
+
+it('allows reservation expiry at either endpoint and rejects out-of-window or noncanonical reservation data', () => {
+    const base = makeStatementJSON(CPO_STATUS_KEY, {
+        status: 'reserved', sequence: 0, signedAt: start, validFrom: start, validUntil: end,
+    });
+    const parse = (data: JSONObject): StatusStatement => StatusStatement.parse({
+        ...base, reservation: { reservationId: 'r1', ...data },
+    });
+    for (const expiresAt of [ start, end ])
+        expect(parse({ expiresAt }).reservation?.expiresAt).toBe(Date.parse(expiresAt));
+    for (const expiresAt of [ '2026-10-20T09:59:59.999Z', '2026-10-20T10:30:00.001Z' ])
+        expect(() => parse({ expiresAt })).toThrow(/expiresAt/u);
+    expect(() => parse({ reservationId: ' r1' })).toThrow(/reservation/u);
+    for (const eMobilityProviderId of [ 'DE*EMP', 'DEEMP', 'de-emp', ' DE-EMP' ])
+        expect(() => parse({ eMobilityProviderId })).toThrow(/eMobilityProviderId/u);
+    expect(() => parse({ holderCommitment: 'A'.repeat(64) })).toThrow(/holderCommitment/u);
+    expect(() => parse({ contractId: 'private' })).toThrow(/contractId/u);
 });

@@ -5,6 +5,8 @@ import { CoseCurves, CoseKey } from '@vanaheimr/cose';
 import { ChargingStationProof, KeyStatement, OperatorTrust, POIPublicKey, RoamingNetworkOperator, TrustAnchor, TrustContext,
          parseJSON, toBase64, toHex, verifyChargingStation } from '../src/index.ts';
 import type { JSONObject, JSONValue } from '../src/index.ts';
+import { historicalOperatorContext } from '../src/verifier/historicalMeasurements.ts';
+import { checkHolderSuccession } from '../src/verifier/trustTransitions.ts';
 
 const at = Date.parse('2026-10-31T12:00:00.000Z');
 
@@ -42,6 +44,43 @@ const signed = statement();
 const context = (): TrustContext => TrustContext.create(anchor, signed, { trustedIdentityKeyIds: [ids[0] ?? '', ids[2] ?? ''], at });
 
 describe('Locally authorized TrustContext', () => {
+    const local = TrustAnchor.create(anchor.id, anchor.urls, anchor.holders, 1);
+    const strong = TrustContext.create(local, signed, { trustedIdentityKeyIds: ids, at });
+    const weakStatement = statement({ minConsensus: 1 });
+    const weak = TrustContext.create(local, weakStatement, { trustedIdentityKeyIds: ids, at });
+    const historical = (value: KeyStatement, id = 'RNO'): JSONObject => ({
+        '@id': id, keyStatement: value.json, identityKeys: value.json['identityKeys'] ?? [],
+    });
+
+    test('permits preserved or raised effective quorum on verified contexts', () => {
+        expect(() => { checkHolderSuccession(weak, strong); }).not.toThrow();
+        expect(() => { checkHolderSuccession(strong, strong); }).not.toThrow();
+        expect(historicalOperatorContext(strong, historical(signed), at).requiredConsensus).toBe(2);
+    });
+
+    test('refuses a lower effective quorum in succession and historical lookup without a timeline', () => {
+        expect(() => { checkHolderSuccession(strong, weak); }).toThrow(/reduce/);
+        expect(() => historicalOperatorContext(strong, historical(weakStatement), at)).toThrow(/weaken/);
+    });
+
+    test('binds historical operator, statement operator and network independently', () => {
+        for (const value of [historical(signed, 'OTHER'), historical(statement({ roamingNetworkOperatorId: 'OTHER' })),
+            historical(statement({ roamingNetworkId: 'OTHER' }))])
+            expect(() => historicalOperatorContext(strong, value, at)).toThrow(/another authorized network/);
+    });
+
+    test('ignores a signer absent from the key pool without granting a holder vote', () => {
+        const signatures = signed.signatures.map(s => ({ ...s }));
+        const extra = { algorithm: 'Ed25519', keyId: 'f'.repeat(64), value: 'AA==' };
+        const value = KeyStatement.parse({ ...signed.content(), signatures: [...signatures, extra] });
+        const result = TrustContext.create(anchor, value, { trustedIdentityKeyIds: ids, at });
+        expect(result.verifyStatement(value).signedBy.size).toBe(2);
+    });
+    test('rejects a bad known signature even when other holders reach quorum', () => {
+        const signatures = signed.signatures.map((s, i) => ({ ...s, value: i === 1 ? 'AA==' : s.value }));
+        const value = KeyStatement.parse({ ...signed.content(), signatures });
+        expect(() => TrustContext.create(anchor, value, { trustedIdentityKeyIds: ids, at })).toThrow();
+    });
     test('importing valid, self-signed data cannot establish authorization', () => {
         expect(() => TrustContext.create(anchor, signed, { trustedIdentityKeyIds: [], at })).toThrow();
         expect(() => TrustContext.create(anchor, signed, { trustedIdentityKeyIds: ids.slice(0, 2), at })).toThrow();

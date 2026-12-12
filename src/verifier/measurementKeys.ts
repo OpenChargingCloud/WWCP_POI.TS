@@ -64,6 +64,8 @@ export interface ParseMeasurementPublicKeyOptions {
     readonly at?: number;
     /** Caller-pinned trusted root/CA certificates (canonical Base64 of strict DER X.509 certificates). */
     readonly trustedCertificates?: readonly string[];
+    /** Opt in to section 14.1 empty-set semantics. An explicit [] otherwise fails closed. */
+    readonly allowEmptyTrustedCertificates?: boolean;
     /** Require a verified X.509 certificateChain even when no external trustedCertificates are supplied. */
     readonly requireCertificateChain?: boolean;
     /**
@@ -148,6 +150,8 @@ export interface VerifyMeterKeyRequest {
     readonly meterSource?: MeasurementKeySource;
     readonly signatureMethod?: string;
     readonly trustedCertificates?: readonly string[];
+    /** Interpret [] like omitted pins. Non-empty pins and requireCertificateChain still apply. */
+    readonly allowEmptyTrustedCertificates?: boolean;
     readonly requireCertificateChain?: boolean;
     /** The algorithms of the keys that may sign a certificate of the certificateChain (`ParseMeasurementPublicKeyOptions`). */
     readonly acceptedCertificateAlgorithms?: readonly string[];
@@ -826,10 +830,11 @@ function verifyCertificateChain(chainValue: JSONValue | undefined,
 
     let anchors: InspectedX509Certificate[] | undefined;
 
-    if (options.trustedCertificates !== undefined) {
-        if (options.trustedCertificates.length === 0)
-            throw new MeasurementKeyError('untrusted-certificate', 'Caller-trusted CA certificates must not be empty when supplied!');
-        anchors = options.trustedCertificates.map((anchorText, index) => {
+    const pins = options.trustedCertificates;
+    if (pins !== undefined && (!Array.isArray(pins) || (pins.length === 0 && options.allowEmptyTrustedCertificates !== true)))
+        throw new MeasurementKeyError('untrusted-certificate', 'Caller-trusted CA certificates must not be empty when supplied!');
+    if (pins !== undefined && pins.length > 0) {
+        anchors = pins.map((anchorText: string, index) => {
             const raw = decodeCanonicalBase64(anchorText, 'untrusted-certificate', 'A caller-trusted CA certificate');
             // Read before the parser, which would refuse a repeated extension in words of its own.
             const repeated = readExtensions(raw, 'A caller-trusted CA certificate');
@@ -966,6 +971,8 @@ function verifyCertificateChain(chainValue: JSONValue | undefined,
             if (anchorError !== undefined)
                 throw new MeasurementKeyError('untrusted-certificate', anchorError);
 
+            if (issuingAnchor.notBefore > maxNotBefore)
+                maxNotBefore = issuingAnchor.notBefore;
             if (issuingAnchor.notAfter < minNotAfter)
                 minNotAfter = issuingAnchor.notAfter;
         }
@@ -1257,6 +1264,7 @@ function selectMeasurementKey(signerEntity: JSONObject, request: VerifyMeterKeyR
     const key = parseMeasurementPublicKey(keys[0] ?? null, request.keyFormat, {
         at: context.evaluatedAt,
         ...(request.trustedCertificates     === undefined ? {} : { trustedCertificates: request.trustedCertificates }),
+        ...(request.allowEmptyTrustedCertificates === true ? { allowEmptyTrustedCertificates: true } : {}),
         ...(request.requireCertificateChain === undefined ? {} : { requireCertificateChain: request.requireCertificateChain }),
         ...(request.acceptedCertificateAlgorithms === undefined ? {} : { acceptedCertificateAlgorithms: request.acceptedCertificateAlgorithms }),
     });
@@ -1273,7 +1281,7 @@ function bindMeter(context: TrustContext, proof: JSONValue | ChargingStationProo
     if (!(context instanceof TrustContext))
         throw new POIError('Meter-key authorization requires a TrustContext', { code: 'TRUST_REQUIRED' });
 
-    const meterSource: MeasurementKeySource = request.meterSource ?? 'evse-meter';
+    const { meterSource = 'evse-meter' } = request;
     if (!([ 'evse-meter', 'station-meter', 'charging-station' ] as readonly string[]).includes(meterSource))
         throw new POIError(`Unsupported measurement-key source '${meterSource}'`);
 
@@ -1290,7 +1298,7 @@ function bindMeter(context: TrustContext, proof: JSONValue | ChargingStationProo
 
     const certificateTrust: MeasurementCertificateTrust = key.certificateChain.length === 0
                                                               ? 'none'
-                                                              : request.trustedCertificates !== undefined
+                                                              : (request.trustedCertificates?.length ?? 0) > 0
                                                                     ? 'ca-anchored'
                                                                     : 'chain-verified';
 

@@ -48,7 +48,7 @@ export { CONTEXT_PREFIX, parseTimestamp, toTimestamp }       from './common.ts';
 export { hash, isHashAlgorithm, type HashAlgorithm }         from './crypto/hash.ts';
 export { SIGNATURE_ALGORITHMS, verifySignature, type SignatureAlgorithm } from './crypto/signature.ts';
 export { KeyUsages, POIPublicKey, type KeyUsage }            from './keys.ts';
-export { cborETag, etagToJSON, etagToText, jsonETag, parseETag, parseETags, sameETag, sameETags, type ETag, type ETagFormat } from './etags.ts';
+export { cborETag, entityETags, etagToJSON, etagToText, jsonETag, parseETag, parseETags, sameETag, sameETags, type ETag, type ETagFormat } from './etags.ts';
 export { auditPath, leafHash, merkleRoot, merkleRootOfLeafHashes, merkleTreeHeadToJSON, nodeHash, rootFromAuditPath, type MerkleTreeHead } from './merkle.ts';
 
 // Roaming networks

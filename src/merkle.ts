@@ -99,6 +99,8 @@ export function rootFromAuditPath(algorithm: HashAlgorithm,
         throw new POIError(`The index ${index} of a proof must be below its size ${size}!`);
 
     currentBudget()?.ensure('maxMerkleProofDepth', path.length);
+    if (leaf.length !== DIGEST_LENGTH[algorithm])
+        throw new POIError(`A leaf hash must have ${DIGEST_LENGTH[algorithm]} bytes!`);
     let fn = BigInt(index);
     let sn = BigInt(size - 1);
     let r  = leaf;

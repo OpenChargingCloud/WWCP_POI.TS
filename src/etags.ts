@@ -19,7 +19,8 @@ import { canonicalJSONBytes }                    from './json/canonical.ts';
 import { deterministicCbor }                     from './encoding/cbor.ts';
 import { bytesEqual, fromBase64, fromHex, toBase64, toHex } from './encoding/text.ts';
 import { DIGEST_LENGTH, hash, isHashAlgorithm, type HashAlgorithm } from './crypto/hash.ts';
-import { isArray, type JSONValue }               from './json/value.ts';
+import { get, isArray, isObject, without, type JSONValue } from './json/value.ts';
+import { checkContext, CONTEXT_PREFIX } from './common.ts';
 import { POIError }                              from './errors.ts';
 
 
@@ -122,4 +123,22 @@ export function jsonETag(content: JSONValue, algorithm: HashAlgorithm = 'sha256'
 /** The `cbor` ETag of a content: the digest of its deterministic CBOR. */
 export function cborETag(content: JSONValue, algorithm: HashAlgorithm = 'sha256'): ETag {
     return { format: 'cbor', algorithm, digest: hash(algorithm, deterministicCbor(content)) };
+}
+
+/**
+ * Compute the two SHA-256 tags of a standalone entity (3.1), checking its optional envelope.
+ * The expected context comes from the caller. This checks representation integrity only.
+ * Use RoamingNetwork.parse for versions, which include their context and effective tree roots.
+ */
+export function entityETags(value: JSONValue, expectedContext: string): readonly [ETag, ETag] {
+    if (!isObject(value) || typeof expectedContext !== 'string' || !expectedContext.startsWith(CONTEXT_PREFIX) ||
+        expectedContext.length === CONTEXT_PREFIX.length || expectedContext === CONTEXT_PREFIX + 'roamingNetwork/v1')
+        throw new POIError('Expected a standalone POI entity and its entity context!');
+    checkContext(value, expectedContext, 'a standalone POI entity');
+    const embedded = without(value, '@context', 'eTags');
+    const tags = [jsonETag(embedded), cborETag(embedded)] as const;
+    const given = get(value, 'eTags');
+    if (given !== undefined && !sameETags(parseETags(given), tags))
+        throw new POIError('The ETags of the entity do not match its embedded content!');
+    return tags;
 }

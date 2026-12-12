@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { defined } from './helpers.ts';
 import { specification } from './conformance.ts';
 
-import { checkOwnership } from '../src/history/apply.ts';
+import { applyChangeSet, checkOwnership } from '../src/history/apply.ts';
 import { ChangeSet, CHANGE_SET_CONTEXT, changeSetIdentification, type ChangeSetSignature } from '../src/history/changeSet.ts';
 import { etagToJSON } from '../src/etags.ts';
 import type { JSONObject } from '../src/json/value.ts';
@@ -84,7 +84,8 @@ function network(usage: string, ...others: Certified[]): RoamingNetwork {
 }
 
 /** A change set of the given changes, created at T0, signed by the given keys of section 6. */
-function changeSetOf(before: RoamingNetwork, changes: JSONObject[], signers: ReadonlyArray<{ readonly id: string, readonly seed: string }>): ChangeSet {
+function changeSetOf(before: RoamingNetwork, changes: JSONObject[], signers: ReadonlyArray<{ readonly id: string, readonly seed: string }>,
+                     after = before): ChangeSet {
 
     const eTags = before.changeSetETags().map(eTag => etagToJSON(eTag));
     const json: JSONObject = {
@@ -93,7 +94,7 @@ function changeSetOf(before: RoamingNetwork, changes: JSONObject[], signers: Rea
         createdAt:         T0,
         changes,
         beforeETags:       eTags,
-        afterETags:        eTags,
+        afterETags:        after.changeSetETags().map(eTag => etagToJSON(eTag)),
     };
 
     json['@id'] = changeSetIdentification(json);
@@ -186,4 +187,72 @@ describe('Every signature by a key of a party valid at the createdAt of its chan
 
     });
 
+});
+
+describe('holder-scoped renewal and party recovery under a two-holder quorum', () => {
+    const beta = key('a287cebc');
+    const betaSigning = key('ea671729');
+    const replacement = key('8cb46c0f');
+    const identity = (holder: string, signer: typeof IDENTITY): JSONObject =>
+        ({ '@id': signer.id, key: signer.cose, holder });
+    function certify(holder: string, issuer: typeof IDENTITY, signer: typeof SIGNING, signedAt = CREATED): JSONObject {
+        const raw: JSONObject = {
+            roamingNetworkOperatorId: 'DE*RNO', signingKey: identity(holder, signer), signedAt,
+            algorithm: 'Ed25519', keyId: issuer.id, value: 'AA==',
+        };
+        return { ...raw, value: signedBy(issuer.seed, SigningKeyCertificate.parse(raw).signingBytes()) };
+    }
+    const alphaCert = certify('Alpha', IDENTITY, SIGNING);
+    const betaCert = certify('Beta', beta, betaSigning);
+    const renewed = certify('Alpha', IDENTITY, replacement, T0);
+    const before = RoamingNetwork.parse({
+        '@context': ROAMING_NETWORK_CONTEXT, '@id': 'rn1', created: CREATED, lastChange: CREATED,
+        operator: {
+            '@id': 'DE*RNO', minConsensus: 2, created: CREATED, lastChange: CREATED,
+            identityKeys: [identity('Alpha', IDENTITY), identity('Beta', beta)],
+            signingKeyCertificates: [alphaCert, betaCert],
+        },
+        conformityAssessmentBodies: [{ '@id': 'BSI', name: { en: 'BSI' }, created: CREATED, lastChange: CREATED }],
+    });
+    const rotation = (newValue: JSONObject[]): JSONObject => ({
+        kind: 'UpdateProperty', entityType: 'RoamingNetworkOperator', entityId: 'DE*RNO',
+        propertyName: 'signingKeyCertificates', newValue,
+    });
+
+    it('permits renewal by the affected holder identity and requires quorum for another holder', () => {
+        const own = rotation([renewed, betaCert]);
+        const both = rotation([renewed, certify('Beta', beta, betaSigning, T0)]);
+        const verify = (change: JSONObject, ...signers: (typeof IDENTITY)[]): void => {
+            checkOwnership(before, changeSetOf(before, [change], signers));
+        };
+        verify(own, IDENTITY);
+        const after = RoamingNetwork.parse({
+            ...before.content, lastChange: T0,
+            operator: { ...(before.content['operator'] as JSONObject), lastChange: T0,
+                signingKeyCertificates: [renewed, betaCert] },
+        });
+        const accepted = applyChangeSet(before, changeSetOf(before, [own], [IDENTITY], after));
+        expect(accepted.matchesCommitETags(after.eTags())).toBe(true);
+        verify(both, IDENTITY, beta);
+        expect(() => { verify(own, beta); }).toThrow(/2 holders/);
+        expect(() => { verify(own, SIGNING); }).toThrow(/2 holders/);
+        expect(() => { verify(both, IDENTITY); }).toThrow(/2 holders/);
+        expect(() => { verify(rotation([renewed]), IDENTITY); }).toThrow(/2 holders/);
+        expect(() => { verify(rotation([alphaCert, betaCert]), IDENTITY); }).toThrow(/2 holders/);
+        expect(() => { verify(rotation([{ ...renewed, value: 'AA==' }, betaCert]), IDENTITY); }).toThrow();
+        expect(() => { verify(rotation([certify('Beta', IDENTITY, replacement), betaCert]), IDENTITY); }).toThrow();
+    });
+
+    it('requires the prior identity quorum for signing key recovery on behalf of another party', () => {
+        const recovery: JSONObject = {
+            kind: 'UpdateProperty', entityType: 'ConformityAssessmentBody', entityId: 'BSI',
+            propertyName: 'signingKeys', newValue: [{ '@id': replacement.id, key: replacement.cose }],
+        };
+        checkOwnership(before, changeSetOf(before, [recovery], [IDENTITY, beta]));
+        for (const signers of [[IDENTITY], [beta], [SIGNING, betaSigning]])
+            expect(() => { checkOwnership(before, changeSetOf(before, [recovery], signers)); }).toThrow();
+        expect(() => {
+            checkOwnership(before, changeSetOf(before, [rotation([renewed, betaCert]), recovery], [IDENTITY]));
+        }).toThrow();
+    });
 });

@@ -121,7 +121,7 @@ function priceStatusError(json: JSONObject): string | undefined {
     if (contextError !== undefined)
         return contextError;
 
-    const named: Id[] = [];
+    const named = new Set<string>();
 
     for (const price of prices) {
 
@@ -130,10 +130,10 @@ function priceStatusError(json: JSONObject): string | undefined {
         if (typeof id === 'string')
             return id;
 
-        if (named.some(known => known.key === id.key))
+        if (named.has(id.key))
             return `A price status must name the charging tariff '${id.text}' only once!`;
 
-        named.push(id);
+        named.add(id.key);
 
     }
 
@@ -340,12 +340,18 @@ export function verifyPriceStatementChain(statements: readonly PriceStatement[])
 
 
 /** The statements in the order of the tree of a checkpoint (12.3, `RoamingNetworkPriceStatement.InOrder`). */
-const inOrder = (statements: readonly PriceStatement[]): PriceStatement[] =>
-    [ ...statements ].sort((left, right) =>
+function inOrder(statements: readonly PriceStatement[]): PriceStatement[] {
+    // A second signature over the same input is still one publication (12.1).
+    // Keep distinct digests at the same sequence so split views remain detectable.
+    const distinct = new Map<string, PriceStatement>();
+    for (const statement of statements)
+        distinct.set(statement.digestHex(), statement);
+    return [ ...distinct.values() ].sort((left, right) =>
         ordinal(left.entityType, right.entityType) ||
         ordinal(left.entityId,   right.entityId)   ||
         left.sequence - right.sequence             ||
         ordinal(left.digestHex(), right.digestHex()));
+}
 
 /**
  * The root of the tree of the price statements a checkpoint names (12.3): in the ordinal order of their entity types and
@@ -354,7 +360,10 @@ const inOrder = (statements: readonly PriceStatement[]): PriceStatement[] =>
  */
 export function priceStatementsRoot(statements: readonly PriceStatement[], algorithm: HashAlgorithm = 'sha256'): { root: Uint8Array, size: number } {
 
-    const ordered = inOrder(statements);
+    return rootOfOrdered(inOrder(statements), algorithm);
+}
+
+function rootOfOrdered(ordered: readonly PriceStatement[], algorithm: HashAlgorithm): { root: Uint8Array, size: number } {
 
     return {
         root: merkleRootOfLeafHashes(algorithm, ordered.map(statement => leafHash(algorithm, statement.digest()))),
@@ -373,7 +382,7 @@ export function verifyCheckpointPriceStatements(checkpoint: Checkpoint, statemen
         throw new POIError(`The checkpoint '${checkpoint.id}' names no price statements!`);
 
     const ordered = inOrder(statements);
-    const { root, size } = priceStatementsRoot(ordered, checkpoint.identificationHash);
+    const { root, size } = rootOfOrdered(ordered, checkpoint.identificationHash);
 
     if (size !== checkpoint.priceStatements.size || !bytesEqual(root, checkpoint.priceStatements.root))
         throw new POIError(`The price statements are not those the checkpoint '${checkpoint.id}' names!`);
@@ -381,6 +390,9 @@ export function verifyCheckpointPriceStatements(checkpoint: Checkpoint, statemen
     const ofChains = new Map<string, string>();
 
     for (const statement of ordered) {
+
+        if (statement.roamingNetworkId !== checkpoint.roamingNetworkId)
+            throw new POIError('The price statement is one of another roaming network!');
 
         // Two of one entity and sequence, in any spelling, are a split view a checkpoint does not name.
         const chain  = `${statement.chain}#${statement.sequence}`;

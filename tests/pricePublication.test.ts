@@ -71,3 +71,47 @@ describe('Independent public price retrieval before the signed start',()=>{
         expect(verifySessionPriceEvidence(bad.context,bad.evidence,bad.request,{publicationPolicy:bad.policy}).publicationBeforeStart).toBe('not-proven');
     });
 });
+
+test('requires a strictly positive margin between the witness upper time bound and the signed start', () => {
+    const e = example();
+    const raw = e.raw['policy'] as JSONObject;
+    const witness = defined((raw['witnesses'] as JSONObject[])[1]);
+    const receipt = defined((e.evidence['publicationReceipts'] as JSONObject[])[1]);
+    const margin = e.request.chargingStarted - Date.parse(receipt['signedAt'] as string);
+    for (const offset of [-1, 0, 1]) {
+        witness['clockErrorMs'] = margin + offset;
+        const result = verifySessionPriceEvidence(e.context, e.evidence, e.request, { publicationPolicy: parseWitnessPublicationPolicy(raw) });
+        expect(result.publicationWitnesses?.receipts[1]?.status).toBe(offset < 0 ? 'counted' : 'after-start');
+        expect(result.publicationBeforeStart).toBe(offset < 0 ? 'witnessed-before-signed-start' : 'not-proven');
+    }
+});
+
+test('bounds witness receipt time, publication identifiers and public source URLs at their exact limits', () => {
+    const e = example();
+    const receipt = defined((e.evidence['publicationReceipts'] as JSONObject[])[0]);
+    const observed = Date.parse(receipt['observedAt'] as string);
+    const publicSourceURL = 'https://poi.example/'.padEnd(2048, 'a');
+    for (const delta of [0, 60000])
+        expect(PricePublicationReceipt.parse({ ...receipt, witnessId: 'w'.repeat(512), publicSourceURL,
+            signedAt: new Date(observed + delta).toISOString() }).signedAt).toBe(observed + delta);
+    for (const delta of [-1, 60001])
+        expect(() => PricePublicationReceipt.parse({ ...receipt, signedAt: new Date(observed + delta).toISOString() })).toThrow();
+    for (const witnessId of [' ', 'a\u001fb', 'w'.repeat(513)])
+        expect(() => PricePublicationReceipt.parse({ ...receipt, witnessId })).toThrow();
+    expect(() => PricePublicationReceipt.parse({ ...receipt, publicSourceURL: publicSourceURL + 'x' })).toThrow();
+});
+
+test('enforces publication endpoint, clock and distinct organization policy limits', () => {
+    const raw = example().raw['policy'] as JSONObject;
+    const witness = defined((raw['witnesses'] as JSONObject[])[0]);
+    const endpoints = Array.from({ length: 4 }, (_, n) => 'https://w.example/' + String(n));
+    for (const clockErrorMs of [0, 300000]) {
+        const parsed = parseWitnessPublicationPolicy({ ...raw, witnesses: [{ ...witness, endpoints, clockErrorMs }] });
+        expect(parsed.witnesses[0]?.endpoints).toEqual(endpoints);
+    }
+    for (const clockErrorMs of [-1, 300001])
+        expect(() => parseWitnessPublicationPolicy({ ...raw, witnesses: [{ ...witness, clockErrorMs }] })).toThrow();
+    expect(() => parseWitnessPublicationPolicy({ ...raw, witnesses: [{ ...witness, endpoints: [...endpoints, 'https://w.example/4'] }] })).toThrow();
+    for (const requiredOrganizations of [0, 17])
+        expect(() => parseWitnessPublicationPolicy({ ...raw, requiredOrganizations })).toThrow();
+});

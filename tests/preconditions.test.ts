@@ -109,8 +109,8 @@ describe('Preconditions', () => {
         expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', '3d2c1cd6b73f214aa502be58cd15a3d9bb2c42c8b3bccbb1f1ad6b90f0d37a42dc55597f0ac19b5e1909ee0e974128ea0f82cca60bd2d2733f6175e4958c239b', 'cbor', 'sha512') ]))
             .toBe('taken');
 
-        // An entity has no effectiveTree ETag: WWCP_POI3 takes one over its canonical JSON.
-        expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', POOL, 'effectiveTree') ])).toBe('taken');
+        // Section 8.3 is stricter than the legacy WWCP_POI3 reader, which used the JSON digest here.
+        expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', POOL, 'effectiveTree') ])).toContain('Invalid precondition 0');
 
         expect(outcome([ pre('ChargingPool', 'DEGEFP1', POOL) ])).toBe('taken');
 

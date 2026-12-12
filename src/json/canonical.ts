@@ -212,3 +212,27 @@ export function prettyJSON(value: JSONValue, indent = '  ', prefix = ''): string
     return canonicalJSON(value);
 
 }
+
+/** Count the default prettyJSON UTF-8 bytes without expanding a deeply indented document in memory. */
+export function exceedsIndentedSize(value: JSONValue, limit: number): boolean {
+    const encoder = new TextEncoder();
+    let remaining = limit;
+    function fits(item: JSONValue, indent: number): boolean {
+        if (!Array.isArray(item) && !isObject(item)) {
+            remaining -= encoder.encode(prettyJSON(item)).length;
+            return remaining >= 0;
+        }
+        remaining -= 2; // Brackets or braces.
+        let empty = true;
+        for (const key of Object.keys(item)) {
+            remaining -= (empty ? 1 : 2) + indent + 2; // Optional comma, LF and child indentation.
+            empty = false;
+            const child = Array.isArray(item) ? item[Number(key)] : item[key];
+            if (!Array.isArray(item)) remaining -= encoder.encode(JSON.stringify(key)).length + 2;
+            if (remaining < 0 || child === undefined || !fits(child, indent + 2)) return false;
+        }
+        if (!empty) remaining -= 1 + indent;
+        return remaining >= 0;
+    }
+    return !fits(value, 0);
+}

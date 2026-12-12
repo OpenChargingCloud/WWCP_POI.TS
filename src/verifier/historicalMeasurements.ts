@@ -19,6 +19,7 @@ import type { SignatureConstraint } from '../crypto/signature.ts';
 import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import { onlyProperties, requireArray, requireObject, requireString } from '../common.ts';
 import type { JSONValue } from '../json/value.ts';
+import { ordinal } from '../json/canonical.ts';
 import type { TrustAnchor } from '../proofs/trustAnchor.ts';
 import { TrustContext } from '../proofs/trustContext.ts';
 import { KeyStatement } from '../proofs/keyStatement.ts';
@@ -82,7 +83,9 @@ export function checkpointPolicyResult(
     policy: HistoricalMeterPolicy,
     publication: 'valid' | 'missing' | 'invalid' | 'incomplete',
 ): CheckpointPolicyResult {
-    const requiredWitnesses = policy.requiredWitnesses ?? 0;
+    if (policy.requirePublication !== undefined && typeof policy.requirePublication !== 'boolean')
+        throw new POIError('Invalid historical publication policy', { code: 'INVALID_POLICY' });
+    const { requiredWitnesses = 0 } = policy;
     if (!Number.isSafeInteger(requiredWitnesses) || requiredWitnesses < 0)
         throw new POIError('Invalid historical witness policy', { code: 'INVALID_POLICY' });
     const required = policy.requirePublication === true || requiredWitnesses > 0;
@@ -447,7 +450,7 @@ function selectHistoricalBinding(
             code: 'METER_ASSIGNMENT_CONFLICT',
         });
     // Equal material in several attested versions is not a search for a key that happens to verify.
-    const selected = matches.sort((a, b) => a.binding.evidence.commitId.localeCompare(b.binding.evidence.commitId))[0];
+    const selected = matches.sort((a, b) => ordinal(a.binding.evidence.commitId, b.binding.evidence.commitId))[0];
     if (selected === undefined) throw new POIError('Missing historical selection', { code: 'METER_COVERAGE_MISSING' });
 
     return selected;
@@ -606,7 +609,7 @@ function authorizeCheckpoint(
     for (const item of policy.revocations ?? [])
         if (!Number.isFinite(item.invalidFrom))
             throw new POIError('Invalid checkpoint compromise time', { code: 'INVALID_POLICY' });
-    const requiredWitnesses = policy.requiredWitnesses ?? 0;
+    const { requiredWitnesses = 0 } = policy;
     if (!Number.isSafeInteger(requiredWitnesses) || requiredWitnesses < 0)
         throw new POIError('Invalid checkpoint witness policy', { code: 'INVALID_POLICY' });
     if (checkpoint.roamingNetworkId !== current.roamingNetworkId || checkpoint.createdAt > current.evaluatedAt)

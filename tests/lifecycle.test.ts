@@ -375,6 +375,11 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             targetIds:  [ 'DE*GEF*E1*0', 'DE*GEF*E1*2', 'DE*GEF*E1*9' ],
         }, { at: '2026-08-01T12:05:00.000Z' });
         expect(verifiedAbs.resolutions.map(r => r.proofForm)).toEqual([ 'before-first', 'between-adjacent', 'after-last' ]);
+        const authority = TrustContext.create(anchor2, KeyStatement.parse(ks2Json), {
+            trustedIdentityKeyIds: anchor2.keys, at: '2026-08-01T12:05:00.000Z',
+        });
+        const query = { path: pathS1, childArray: 'EVSEs', targetIds: [ 'DE*GEF*E1*0', 'DE*GEF*E1*2', 'DE*GEF*E1*9' ] };
+        expect(verifyAbsenceProof(authority, absProofSigned, query).resolutions).toEqual(verifiedAbs.resolutions);
 
         const verifiedByETag = verifyAbsenceProofAgainstETag('rn1', effTag, absProof, {
             path:       pathS1,
@@ -382,6 +387,19 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             targetIds:  [ 'DE*GEF*E1*0', 'DE*GEF*E1*2', 'DE*GEF*E1*9' ],
         });
         expect(verifiedByETag.trustSource).toBe('checkpoint-etag');
+        const targets = Array.from({ length: 16 }, (_, i) => 'DE*GEF*E1*9' + String(i));
+        const verifyTargets = (targetIds: string[]): ReturnType<typeof verifyAbsenceProofAgainstETag> =>
+            verifyAbsenceProofAgainstETag('rn1', effTag, absProof, { ...query, targetIds });
+        expect(verifyTargets(targets).resolutions).toHaveLength(16);
+        for (const invalid of [[], [''], [' target '], ['duplicate', 'duplicate'], [...targets, 'DE*GEF*E1*99']])
+            expect(() => verifyTargets(invalid)).toThrow();
+        expect(() => verifyAbsenceProofAgainstETag('rn2', effTag, absProof, query)).toThrow(/does not match/);
+        expect(() => verifyAbsenceProofAgainstETag('rn1', { ...effTag, format: 'json' }, absProof, query)).toThrow(/effectiveTree/);
+        expect(() => verifyAbsenceProofAgainstETag('rn1', effTag, absProof, { ...query, childArray: 'unknown' })).toThrow(/Unknown/);
+        for (const step of [{ childArray: '', id: 'x' }, { childArray: 'x', id: '' }, { childArray: 'unknown', id: 'x' }])
+            expect(() => verifyAbsenceProofAgainstETag('rn1', effTag, absProof, { ...query, path: [step] })).toThrow(/path|Unknown/);
+        expect(() => buildAbsenceProof(net, { id: genesisId, revision: 0 }, { ...query, childArray: 'unknown' })).toThrow(/Unknown/);
+        expect(() => buildAbsenceProof(net, { id: genesisId, revision: 0 }, { ...query, targetIds: ['DE*GEF*E1*1'] })).toThrow(/present/);
 
         // Empty array (gridOperators omitted on root)
         const emptyProof = buildAbsenceProof(net, { id: genesisId, revision: 0 }, {
@@ -445,7 +463,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         const alphaId = POIPublicKey.parse({ '@id': ALPHA_ID1.id, key: ALPHA_ID1.cose, holder: 'Alpha', notAfter: KEY_EXP });
         const betaId  = POIPublicKey.parse({ '@id': BETA_ID1.id,  key: BETA_ID1.cose,  holder: 'Beta',  notAfter: KEY_EXP });
         const alphaSg = POIPublicKey.parse({ '@id': ALPHA_SIG.id, key: ALPHA_SIG.cose, holder: 'Alpha', usages: [ KeyUsages.Party ], notAfter: KEY_EXP });
-        const betaSg  = POIPublicKey.parse({ '@id': BETA_SIG.id,  key: BETA_SIG.cose,  holder: 'Beta',  usages: [ KeyUsages.Party ], notAfter: KEY_EXP });
+        const betaSg  = POIPublicKey.parse({ '@id': BETA_SIG.id,  key: BETA_SIG.cose,  holder: 'Beta',  usages: [ KeyUsages.Party ], notAfter: '2026-08-01T12:13:00.000Z' });
         const gefSig  = POIPublicKey.parse({ '@id': GEF_SIG.id,   key: GEF_SIG.cose,   usages: [ KeyUsages.PriceStatements, KeyUsages.StatusStatements ], notAfter: KEY_EXP });
         const wit1Key = POIPublicKey.parse({ '@id': WIT_1.id,     key: WIT_1.cose,     notAfter: KEY_EXP });
         const wit2Key = POIPublicKey.parse({ '@id': WIT_2.id,     key: WIT_2.cose,     notAfter: KEY_EXP });
@@ -576,7 +594,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             createdAt:          '2026-08-01T12:05:00.000Z',
         };
 
-        const signedCheckpoint = (unsigned: JSONObject): JSONObject => {
+        const signedCheckpoint = (unsigned: JSONObject, betaAt = '2026-08-01T12:05:00.000Z'): JSONObject => {
             const id = shaHex('sha256', canonicalJSONBytes(unsigned));
             const signCp = (role: string, signer: string, keyId: string, seed: string): JSONObject => {
                 const sigInput: JSONObject = {
@@ -584,14 +602,14 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
                     algorithm:  'Ed25519',
                     keyId,
                     role,
-                    signedAt:   '2026-08-01T12:05:00.000Z',
+                    signedAt:   keyId === betaSg.id ? betaAt : '2026-08-01T12:05:00.000Z',
                     signer,
                     checkpoint: { '@id': id, ...unsigned },
                 };
                 return {
                     role,
                     signer,
-                    signedAt:  '2026-08-01T12:05:00.000Z',
+                    signedAt:  keyId === betaSg.id ? betaAt : '2026-08-01T12:05:00.000Z',
                     algorithm: 'Ed25519',
                     keyId,
                     value:     signEd25519(seed, canonicalJSONBytes(sigInput)),
@@ -1004,7 +1022,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
 
         // 3. Emergency EpochRecovery when Beta loses its HSM identity key!
         const gammaId  = POIPublicKey.parse({ '@id': GAMMA_ID1.id, key: GAMMA_ID1.cose, holder: 'Gamma', notAfter: KEY_EXP });
-        const gammaSg  = POIPublicKey.parse({ '@id': GAMMA_SIG.id, key: GAMMA_SIG.cose, holder: 'Gamma', usages: [ KeyUsages.Party ], notAfter: KEY_EXP });
+        const gammaSg  = POIPublicKey.parse({ '@id': GAMMA_SIG.id, key: GAMMA_SIG.cose, holder: 'Gamma', usages: [ KeyUsages.Party ], notAfter: '2026-08-01T12:14:30.000Z' });
         const newIds   = [ alphaId, gammaId ].sort((a, b) => a.id < b.id ? -1 : 1);
         const newKs    = signKeyStatement({
             rnId: 'rn1', rnoId: 'rn1-RNO', keys: newIds, minCons: 2,
@@ -1065,8 +1083,8 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         const newOperatorAsHeld = recNet.operator.json;
 
         // The genesis of the new epoch signed by holders of newAnchor with the signing keys newOperator certifies (14.14, invariant 3).
-        const genesisSignedBy = (signers: readonly { readonly key: POIPublicKey; readonly seed: string }[], value?: string): JSONObject => {
-            const unsigned = signers.map(s => ({ role: SignatureRoles.RoamingNetworkOperator, signer: 'rn1-RNO', signedAt: '2026-08-01T12:14:00.000Z', algorithm: 'Ed25519', keyId: s.key.id }));
+        const genesisSignedBy = (signers: readonly { readonly key: POIPublicKey; readonly seed: string }[], value?: string, signedAt = '2026-08-01T12:14:00.000Z'): JSONObject => {
+            const unsigned = signers.map(s => ({ role: SignatureRoles.RoamingNetworkOperator, signer: 'rn1-RNO', signedAt, algorithm: 'Ed25519', keyId: s.key.id }));
             const genesis  = Commit.parse({ ...recGenJson, signatures: unsigned.map(signature => ({ ...signature, value: 'AA==' })) });
             return {
                 ...recGenJson,
@@ -1205,6 +1223,15 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         const verifying = (recovery: JSONObject, anchorCheckpoint: JSONObject = cp0Json) => (): unknown =>
             verifyEpochRecovery(oldAnchor, recovery, anchorCheckpoint, policy, versions);
 
+
+        // Re-sign at the certified key expiry and one millisecond later. The pre-loss
+        // checkpoint loses a vote, while one invalid genesis signature invalidates recovery.
+        expect(verifying(recFull, signedCheckpoint(cp0Unsigned, '2026-08-01T12:13:00.000Z'))).not.toThrow();
+        expect(verifying(recFull, signedCheckpoint(cp0Unsigned, '2026-08-01T12:13:00.001Z')))
+            .toThrow(/1 holder.*pre-loss/);
+        expect(verifying(recoveryOf(genesisSignedBy(ALPHA_AND_GAMMA, undefined, '2026-08-01T12:14:30.000Z')).full)).not.toThrow();
+        expect(verifying(recoveryOf(genesisSignedBy(ALPHA_AND_GAMMA, undefined, '2026-08-01T12:14:30.001Z')).full))
+            .toThrow(/not valid at its signedAt/);
         // Both versions are required, so that the recovery is checked to change the operator only.
         expect(() => verifyEpochRecovery(oldAnchor, recFull, cp0Json, policy)).toThrow('Epoch recovery requires both anchorVersion and recoveryVersion!');
         expect(() => verifyEpochRecovery(oldAnchor, recFull, cp0Json, policy, { anchorVersion: net1 })).toThrow('Epoch recovery requires both anchorVersion and recoveryVersion!');

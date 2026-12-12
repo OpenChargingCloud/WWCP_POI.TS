@@ -17,7 +17,7 @@
 
 import { limitedList } from '../verificationBudget.ts';
 import { onlyProperties, requireObject, requireString, requireInteger, requireTimestamp, requireArray } from '../common.ts';
-import { canonicalJSONBytes, prettyJSON }       from '../json/canonical.ts';
+import { canonicalJSONBytes, prettyJSON, exceedsIndentedSize } from '../json/canonical.ts';
 import { parseJSON }                            from '../json/parse.ts';
 import { get, type JSONValue, type JSONObject } from '../json/value.ts';
 import { hash }                                 from '../crypto/hash.ts';
@@ -80,15 +80,11 @@ export class TrustTransition {
 
 
     public static parse(value: JSONValue | string): TrustTransition {
-        return TrustTransition.parseInternal(value, false);
-    }
-
-    private static parseInternal(value: JSONValue | string, sizeChecked: boolean): TrustTransition {
-
+        const limit = 2 * 1024 * 1024;
         if (typeof value === 'string') {
-            if (new TextEncoder().encode(value).length > 2 * 1024 * 1024)
+            if (new TextEncoder().encode(value).length > limit)
                 throw new POIError('Unsupported or excessive trust transition');
-            return TrustTransition.parseInternal(parseJSON(value), true);
+            value = parseJSON(value);
         }
 
         const json = requireObject(value, 'A trust transition');
@@ -96,7 +92,7 @@ export class TrustTransition {
         onlyProperties(json, [ '@context', 'sequence', 'previous', 'fromPolicyId', 'fromStatementDigest', 'toAnchor', 'toOperator',
                                'signedAt', 'validUntil', 'checkpoints', 'epochChange', 'signatures' ], 'A trust transition');
 
-        if (json['@context'] !== TRUST_TRANSITION_CONTEXT || (!sizeChecked && canonicalJSONBytes(json).length > 2 * 1024 * 1024))
+        if (json['@context'] !== TRUST_TRANSITION_CONTEXT || exceedsIndentedSize(json, limit))
             throw new POIError('Unsupported or excessive trust transition');
 
         const previous = get(json, 'previous');
@@ -142,6 +138,16 @@ export class TrustTransition {
 
 }
 
+
+/** Compare the effective thresholds and retain the grouping of locally authorized keys. */
+export function checkHolderSuccession(basis: TrustContext, next: TrustContext): void {
+    if (next.roamingNetworkOperatorId !== basis.roamingNetworkOperatorId || next.requiredConsensus < basis.requiredConsensus)
+        throw new POIError('A trust transition must not silently reduce the required holder quorum');
+
+    for (const holder of basis.authorizedAnchor.holders)
+        if (next.anchor.holders.filter(group => group.some(id => holder.includes(id))).length > 1)
+            throw new POIError('A transition splits a previously known holder');
+}
 
 export interface TransitionVerificationOptions {
     readonly acceptedAt:  number;
@@ -192,13 +198,7 @@ export class VerifiedTrustTransition {
 
         OperatorTrust.fromOperatorJSON(next, transition.operator);
 
-        if (next.roamingNetworkOperatorId !== basis.roamingNetworkOperatorId || next.requiredConsensus < basis.requiredConsensus)
-            throw new POIError('A trust transition must not silently reduce the required holder quorum');
-
-        // Existing holder groups cannot be split merely by relabeling the same previously trusted keys.
-        for (const holder of basis.authorizedAnchor.holders)
-            if (transition.anchor.holders.filter(group => group.some(id => holder.includes(id))).length > 1)
-                throw new POIError('A transition splits a previously known holder');
+        checkHolderSuccession(basis, next);
 
         const oldPool   = [ ...oldStatement.identityKeys,  ...POIPublicKey.parseAll(oldOperator['identityKeys'], 'Previous identity keys') ];
         const nextPool  = [ ...nextStatement.identityKeys, ...identities ];

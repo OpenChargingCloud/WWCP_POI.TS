@@ -34,6 +34,58 @@ including change replay, payment workflows, status and cost calculation. See the
 Review the release environment, consuming application and physical device separately.
 In particular, this guide does not establish a legally relevant software boundary or certify a device.
 
+## Review authority, measurement and recovery decisions
+
+The [specification review](specification-review.md) links the pinned text to testable rules.
+The following paths illustrate how to distinguish a parser decision from an authenticated result.
+
+| Scope | Start with | What to check |
+| --- | --- | --- |
+| Measurement and document keys, sections 14.1 to 14.3 | [Same-serial meters](traceability.md#req-meter-022), [historical selection](traceability.md#req-meter-057), [checkpoint conflict](traceability.md#req-meter-063) | Compare two independently signed versions separately and together. Equal assignments select the ordinal minimum. Different checkpoints in the same epoch and sequence fail even when each proof verifies in isolation. |
+| Authority, sections 13.1 to 13.4 | [Known and unknown signers](traceability.md#req-trust-010), [historical intervals](traceability.md#req-meter-011), [holder groups](traceability.md#req-trust-017) | Check the actual holder count. Repeat at a shared interval endpoint, in a gap and in an overlap. Persist the last accepted discovery state in the consuming application and reconstruct authorization from current decisions. |
+| Absence, archives and recovery, sections 14.12 to 14.14 | [Absence roots](traceability.md#req-absence-003), [archive binding](traceability.md#req-record-018), [operator identity](traceability.md#req-recovery-023), [recovery proposal](traceability.md#req-recovery-025) | Authenticate the expected ETag externally. Rebuilding an archive tree cannot replace a checkpoint. Verify that only authorized credentials and change times differ after recovery. Keep the old anchor until the caller explicitly approves the proposal. |
+
+## Review templates, offers and signed statements
+
+1. Reverse the [tariff template order](traceability.md#req-template-002). Compare the stored IDs,
+   resolved currency and effective tree. Check that the [elements](traceability.md#req-template-003)
+   come from one source. Remove an operator group member, then repeat with an absent
+   [provider target](traceability.md#req-group-002). Only the provider reference may dangle.
+2. Compare offers at the [shared endpoint](traceability.md#req-offer-014), a millisecond later
+   and across both [Berlin clock changes](traceability.md#req-offer-015). For a provider conflict
+   introduced by another party, check the later start and the [ordinal tie-break](traceability.md#req-offer-011).
+3. Check the [price sequence](traceability.md#req-price-047) against the previous supplied observation
+   of the same entity. The reader applies the section 12.2 advance limit to that pair. An isolated
+   observation establishes no prior history. Use `verifyPriceStatementChain` for a contiguous chain.
+4. Compare the [price roots](traceability.md#req-price-049) with the independent Node SHA-256 recursion.
+   The test covers sizes zero through nine and all 45 nonempty leaf positions. A matching root alone
+   authenticates neither the operator nor the checkpoint. Recheck the [retained session](traceability.md#req-session-002)
+   using separately trusted witnesses. Keep the original bytes with the application.
+5. Test [reservation expiry](traceability.md#req-status-021) at each endpoint and one millisecond outside.
+   The signed provider ID uses `DE-EMP` form. Check the [signing purpose](traceability.md#req-status-006)
+   separately from structural parsing. Server storage, live status updates and admission policy require
+   review of the deployment.
+
+## Reproduce boundary decisions
+
+- For [standalone entities](traceability.md#req-etag-003), compare both computed tags to a digest of the embedded content. A change to nested data must invalidate the tags. For [preconditions](traceability.md#req-tree-010), section 8.3 takes precedence over the legacy reader's treatment of a JSON digest labelled `effectiveTree`.
+- For [change signatures](traceability.md#req-change-020), the local tests generate keys for all 17 algorithm names from fixed test seeds. They exercise the same COSE provider used by the verifier. Use the frozen cross-implementation fixtures as separate interoperability evidence.
+- For [holder renewal](traceability.md#req-owner-032), inspect the certificates added and removed relative to the authenticated version. Repeat the change with the other holder's identity and with a signing key. Then try [member recovery](traceability.md#req-owner-033) together with renewal. Recovery still needs the required identities.
+- For [tree reconstruction](traceability.md#req-tree-006), compare the recursive implementation with the iterative Node reference in [protocolReview.test.ts](../../tests/protocolReview.test.ts). Check every leaf of the uneven trees, then remove and append siblings.
+- For [checkpoint intervals](traceability.md#req-checkpoint-009), the test recomputes the identifier after changing the fields. Compare with [snapshot import](traceability.md#req-checkpoint-005) to separate structural validity from trust.
+- For [competing branches](traceability.md#req-commit-028), compare the selected commit and the most recent quorum-backed revision. A null `headQuorumAnchoredRevision` means the selected branch has no demonstrated quorum. The client must decide whether to use that branch.
+
+- For [epoch changes](traceability.md#req-trust-040), compare the inclusive endpoints with the re-signed one millisecond violations. A policy change requires exact activation. The [ETag case](traceability.md#req-trust-041) changes the predecessor while retaining valid signatures.
+- For [meter trust](traceability.md#req-meter-071), empty pins fail under the [default policy](traceability.md#req-meter-070). With `allowEmptyTrustedCertificates: true` they behave like omitted pins. Require a nonempty pin set for CA anchoring. Independently test `requireCertificateChain` on a key without certificates.
+- For [session prices](traceability.md#req-price-007), compare agreement, applicability, publication, pre-start witnesses and [customer consent](traceability.md#req-consent-007) individually. A successfully returned report can contain an adverse verdict. Check the named field in each matrix observation against the frozen result.
+- For [offers](traceability.md#req-offer-005) and [costs](traceability.md#req-cost-007), inspect the time zone, each slice, billed quantities and limits before comparing currency totals. Missing gross amounts can leave VAT unknown.
+- For [QI-Digital](traceability.md#req-qi-002), compare serial and firmware changes, then check issuer validity at signing and evaluation. For [status](traceability.md#req-status-004), reconcile up, down and unknown durations against the supplied window and check the target before rounding.
+
+The independent SHA-512 tree test in [authorityReview.test.ts](../../tests/authorityReview.test.ts)
+checks record structure for one and 1024 entries. It does not authenticate the synthetic entries.
+The signed lifecycle vectors separately exercise operator and witness verification. The local
+[long-term replay policy](long-term-evidence.md) adds evidence requirements beyond section 14.13.
+
 ## Reproduce the decision
 
 Use the repository root and a clean working copy. Record the operating system, CPU architecture,
@@ -144,15 +196,19 @@ immediately before the next range. The last includes the final nonblank line. Ev
 starts a range. Every WWCP/POI source section must link back to its requirement. The packaged
 requirements report includes the section, interval and coordinates of explicit keywords.
 Without an uppercase keyword the same range review still applies. Read the source in context.
-The partial entries are a backlog for review of individual clauses, not a finding of implementation defects.
+Mark a range partial when a specific review question remains open. Linked ranges provide focused
+evidence. Review the stated exclusions and individual clauses before drawing a conformity conclusion.
 Keep requirement IDs stable across refactors. Each implemented rule needs a source, threat IDs,
 an exported implementation symbol, positive and negative test titles with distinct expected
 observations, and any relevant trace IDs and codes. Use literal Node `test` or `it` titles
 unique within a file. List the exact suite names for repeated profile tests. For generated
 conformance tests specify the frozen vector file, group and ID and the exact Vitest title.
+For accepted session price reports, `vector.verdict` can name a `field` and `value`.
+The checker verifies the value and its positive or negative meaning for that field.
+For head-selection vectors the same pair is mandatory and names `headQuorumAnchoredRevision`.
+The revision must match the frozen result, including an explicit null for absent quorum backing.
 The checker rejects inapplicable cases, known TypeScript deviations and wrong outcomes.
-An accepted price report can contain an invalid consent verdict. The consent rows check
-that field separately. The JSON vector remains the source of the expected result.
+The JSON vector remains the source of the expected result.
 Add new threat entries as level-two headings with a stable THR identifier.
 
 Run `npm run audit:generate` and review all generated Markdown diffs. Run `npm run audit:check` for

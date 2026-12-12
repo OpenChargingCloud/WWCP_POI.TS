@@ -72,6 +72,16 @@ const textField = value => typeof value === 'string' && value.trim().length > 0;
 const unique = values => Array.isArray(values) && new Set(values).size === values.length;
 
 // Conformance cases obtain their Vitest title from a frozen vector instead of a literal.
+// An accepted session report can contain an adverse decision on one axis.
+const priceVerdicts = {
+    signatures:             { positive: ['valid'], negative: ['invalid', 'missing'] },
+    agreement:              { positive: ['valid'], negative: ['invalid', 'missing'] },
+    applicability:          { positive: ['bound'], negative: ['missing', 'unbound', 'invalid', 'unsupported', 'ambiguous'] },
+    publication:            { positive: ['valid'], negative: ['missing', 'invalid', 'incomplete'] },
+    publicationBeforeStart: { positive: ['witnessed-before-signed-start'], negative: ['not-proven', 'invalid'] },
+    customerConsent:        { positive: ['bilateral-receipt-verified', 'driver-pinned-receipt-verified'], negative: ['invalid', 'not-proven'] },
+};
+
 function checkVector(sample, kind, check) {
     const { file, group, id } = sample.vector;
     check(sample.file === 'tests/conformance.test.ts' && /^tests\/vectors\/poi-[a-z-]+\.json$/.test(file),
@@ -80,15 +90,26 @@ function checkVector(sample, kind, check) {
     const cases = vectors.get(file)[group];
     check(Array.isArray(cases) && cases.filter(v => v.id === id).length === 1, 'missing or ambiguous vector ' + id);
     const vector = cases.find(v => v.id === id);
-    if (sample.vector.customerConsent) {
-        const verdict = kind === 'positive' ? 'bilateral-receipt-verified' : 'invalid';
-        check(vector.expected === 'accepted' && vector.result?.customerConsent === verdict &&
-            sample.vector.customerConsent === verdict, 'wrong consent verdict ' + id);
+    const selection = file === 'tests/vectors/poi-histories.json' && group === 'headSelections';
+    if (selection) {
+        // A successful selection can still leave the head without an authenticated quorum.
+        const { field, value } = sample.vector.verdict ?? {};
+        check(vector.expected === 'accepted' && field === 'headQuorumAnchoredRevision' &&
+            vector.result?.[field] === value &&
+            (kind === 'positive' ? Number.isSafeInteger(value) && value >= 0 : value === null),
+            'wrong head quorum verdict ' + id);
+    } else if (sample.vector.verdict !== undefined) {
+        const { field, value } = sample.vector.verdict ?? {};
+        check(file === 'tests/vectors/poi-verifier.json' && group === 'vectors' && vector.kind === 'sessionPrice' &&
+            vector.expected === 'accepted' &&
+            typeof field === 'string' && Object.hasOwn(priceVerdicts, field) &&
+            priceVerdicts[field][kind].includes(value) && vector.result?.[field] === value,
+            'wrong session price verdict ' + id);
     } else check(vector.expected === (kind === 'positive' ? 'accepted' : 'refused'), 'wrong vector outcome ' + id);
     check(!vector.knownDeviations?.includes('wwcp-poi.ts') && !vector.notApplicable?.includes('wwcp-poi.ts') &&
         !vector.requires?.length, 'vector is not passing evidence for TypeScript ' + id);
     const label = file.endsWith('/poi-refusals.json') ? vector.kind : vector.expected;
-    check(sample.test === id + ' (' + label + '): ' + vector.description, 'changed vector title ' + id);
+    check(sample.test === id + (selection ? '' : ' (' + label + ')') + ': ' + vector.description, 'changed vector title ' + id);
 }
 
 export function validate({ requirements, matrix, threats }, report) {
@@ -191,7 +212,10 @@ export function render(data, { entries, threatIds, caseCount, stepCount, specifi
             '| Case | Test | Expected observation |', '| --- | --- | --- |');
         for (const [label, sample] of [['Positive', positive], ['Negative', negative]]) {
             const title = sample.vector ? link(code(sample.vector.id), sample.vector.file) : sample.test.replaceAll('|', '\\|');
-            const observation = sample.vector ? sample.test.slice(sample.test.indexOf('): ') + 3) : sample.expected;
+            const verdict = sample.vector?.verdict;
+            const observation = sample.vector
+                ? sample.test.slice(sample.test.indexOf(': ') + 2) + (verdict ? ' (' + verdict.field + ' = ' + verdict.value + ')' : '')
+                : sample.expected;
             matrix.push('| ' + label + ' | ' + link(code(sample.file.slice(6)), sample.file) + ' — ' +
                 title + ' | ' + observation.replaceAll('|', '\\|') + ' |');
         }

@@ -54,6 +54,14 @@ const ALGORITHMS: Readonly<Record<number, string>> = {
     8: 'ECDSA-secp256k1',
 };
 
+/** Section 14.3 defines a smaller curve set for document signers than for meters. */
+export function documentKeyAlgorithm(curve: number | null, name?: string): string {
+    const algorithm = curve === null ? name : ALGORITHMS[curve];
+    if (algorithm === undefined || algorithm === '')
+        throw new POIError('Unsupported CPO charging-document key algorithm', { code: 'UNSUPPORTED_ALGORITHM' });
+    return algorithm;
+}
+
 /** Authentication and key normalization are shared by web, desktop and mobile callers. No envelope-supplied key is an authority input. */
 export function verifyChargingDocumentKeys(context:  TrustContext | HistoricalTrustContext,
                                            proof:    JSONValue,
@@ -80,10 +88,7 @@ function documentKeys(context: TrustContext | HistoricalTrustContext, proof: JSO
 
     const keys = station.operatorSigningKeys.filter(key => key.isValidAt(request.at) && key.maySign(CHARGING_DOCUMENT_USAGE)).map(key => {
 
-        const algorithm = key.key.curve === null ? key.key.algorithm?.name : ALGORITHMS[key.key.curve.id];
-
-        if (algorithm === undefined)
-            throw new POIError('Unsupported CPO charging-document key algorithm', { code: 'UNSUPPORTED_ALGORITHM' });
+        const algorithm = documentKeyAlgorithm(key.key.curve?.id ?? null, key.key.algorithm?.name);
 
         return { id: key.id, algorithm, encodings: [ 'COSE_Key', 'CBOR', 'base64' ], value: requireString(key.json, 'key'), keyUsage: [ 'signCTRs' ] };
 
