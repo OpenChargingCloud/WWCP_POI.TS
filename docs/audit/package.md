@@ -19,6 +19,23 @@ actual working bytes including line endings. Unmerged paths and unexpected untra
 are refused. Untracked audit Markdown and JSON, project scripts and TypeScript sources under
 src, tests and examples can enter a draft. Review the contents before transferring it.
 Ignored build products, dependency directories, Git metadata and previous reports are not source inputs.
+Keep the populated npm cache available for the two [offline rebuilds](reproducibility.md).
+
+## Sign a release archive
+
+Use GnuPG with an OpenPGP signing key and a clean, signed Git commit. Git's
+`user.signingkey` must be the full fingerprint of the exact key that signed HEAD
+(`git show -s --format=%GF HEAD`). For a signing subkey, use its fingerprint.
+The producer checks the commit signature and key before collecting evidence.
+
+```sh
+npm run audit:package -- --sign
+```
+
+The producer requests a detached ASCII-armored signature over the final compressed bytes
+using SHA-256, verifies it locally and writes the companion `.tar.gz.asc` file.
+Keep the private key under the producer's control. Signing and `--allow-dirty` are mutually
+exclusive. Without `--sign`, the result is unsigned even for a clean checkout.
 
 ## Inspect the result
 
@@ -33,7 +50,9 @@ as incomplete. Start a new run after correcting any failure.
 | source/, source.sha256 | Read the exact project files including the audit guide, matrix, threat and trust models, lockfile, examples, tests and vectors. File names in this list are relative to source. |
 | dist/ | Inspect the rebuilt distribution and declarations checked by the bundle tests. |
 | reports/node.json, bundle.json, browser.json | Inspect the three Vitest results. Suite paths are relative to the source root. |
-| reports/requirements.json | Follow each declared rule to the passing positive and negative test instances, including repeated profile suites. |
+| reports/requirements.json | Follow declared rules to passing test instances and inspect specification ranges, gaps and keyword positions. |
+| reports/reproducibility.json | Compare both npm archive hashes, the file inventories and the captured distribution. |
+| reports/software-boundary.json | Inspect the [module roles](software-separation.md), dependencies, host APIs and source digests. |
 | reports/coverage.json | Inspect the full Node run's statement, line, function and branch counts. The focused per-module CI thresholds are a separate check. |
 | reports/accepted.json, revoked.json, openssl.txt | Compare the local revocation decision and the independent composite signature checks. |
 | reports/vectors.sha256 | Compare the checked-in fixtures by path relative to source. |
@@ -48,8 +67,25 @@ details vary. Compare source inventories and decision outcomes separately.
 
 ## Check integrity before replay
 
-Obtain the archive digest or manifest digest through an authenticated channel independently
-of the package. Verify the archive before extraction. A checksum delivered next to it only
+For a signed release, obtain the expected signing key fingerprint through an independent
+authenticated channel. Provision the public key and current revocation material in a local
+GnuPG keyring. Use a trusted copy of the standalone script **before extraction**.
+
+```sh
+node scripts/audit-signature.mjs audit-example.tar.gz "$TRUSTED_SIGNING_FINGERPRINT"
+```
+
+The equivalent npm command is `npm run audit:signature -- <archive> <fingerprint>`.
+Keep the adjacent signature under its original name. The verifier disables automatic key
+retrieval and requires a single valid signature by the pinned key. Offline revocation
+checks depend on the supplied keyring and local clock. Stop if the signature is required
+and missing or invalid. After extraction, check the intended commit, `dirty: false` and
+`expectedSigningFingerprint` in revision.json. A fingerprint inside the archive cannot
+establish trust. The manifest verifier accepts legacy format 1 and requires the additional
+review and build evidence in format 2.
+
+For unsigned packages, authenticate the archive digest independently before extraction.
+A checksum delivered next to it only
 detects accidental corruption. For example, in the archive directory on a system with GNU
 coreutils, substitute the actual file name for `audit-example.tar.gz`.
 

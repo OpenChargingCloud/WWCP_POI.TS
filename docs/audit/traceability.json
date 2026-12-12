@@ -638,5 +638,1915 @@
       "test": "preserves legacy codes and messages and never infers a reason from a message",
       "expected": "The same wrapper without a cause falls back to INVALID_DATA."
     }
+  },
+  {
+    "id": "REQ-INPUT-002",
+    "implementation": {
+      "file": "src/network/roamingNetwork.ts",
+      "symbol": "RoamingNetwork.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/writtenForm.test.ts",
+      "test": "is every content of the frozen run, as WWCP_POI3 wrote it",
+      "expected": "Frozen embedded content reads without a standalone context."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "version-context"
+      },
+      "test": "version-context (version): Another JSON-LD context.",
+      "expected": "Refuse the input as specified by version-context."
+    }
+  },
+  {
+    "id": "REQ-CONTENT-001",
+    "implementation": {
+      "file": "src/network/roamingNetwork.ts",
+      "symbol": "RoamingNetwork.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/writtenForm.test.ts",
+      "test": "is every content of the frozen run, as WWCP_POI3 wrote it",
+      "expected": "The frozen run round-trips."
+    },
+    "negative": {
+      "file": "tests/writtenForm.test.ts",
+      "test": "refuses what WWCP_POI3 writes in another order",
+      "expected": "Reject a noncanonical ordered list."
+    }
+  },
+  {
+    "id": "REQ-CONTENT-002",
+    "implementation": {
+      "file": "src/network/roamingNetwork.ts",
+      "symbol": "RoamingNetwork.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/networkURLs.test.ts",
+      "test": "are read with the roaming network, in their order, none when it names none",
+      "expected": "Keep URL order and permit omission."
+    },
+    "negative": {
+      "file": "tests/networkURLs.test.ts",
+      "test": "are refused as WWCP_POI3 refuses them, in its words and its order",
+      "expected": "Reject the invalid URL lists."
+    }
+  },
+  {
+    "id": "REQ-ETAG-001",
+    "implementation": {
+      "file": "src/network/roamingNetwork.ts",
+      "symbol": "RoamingNetwork.eTags"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/specification.test.ts",
+      "test": "calculates the ETags of the content",
+      "expected": "Match both published digests."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "version-etag"
+      },
+      "test": "version-etag (version): One ETag it lists is another.",
+      "expected": "Refuse the input as specified by version-etag."
+    }
+  },
+  {
+    "id": "REQ-ETAG-002",
+    "implementation": {
+      "file": "src/history/commit.ts",
+      "symbol": "Commit.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/specification.test.ts",
+      "test": "identifies the genesis commit",
+      "expected": "The hexadecimal genesis identifier matches."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "commit-etag-base64"
+      },
+      "test": "commit-etag-base64 (commit): An ETag of a commit in base64: commits write ETags in hex, a reader refuses others.",
+      "expected": "Refuse the input as specified by commit-etag-base64."
+    }
+  },
+  {
+    "id": "REQ-CHANGE-001",
+    "implementation": {
+      "file": "src/history/changeSet.ts",
+      "symbol": "ChangeSet.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/changeSet.test.ts",
+      "test": "identifies every change set of the run by the SHA-256 of its content, without @id and signatures",
+      "expected": "Reproduce the content identifier without signatures."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "changeSet-without-changes"
+      },
+      "test": "changeSet-without-changes (commit): The change set of a commit with one parent without changes, identified anew by its content: it would change nothing.",
+      "expected": "Refuse the input as specified by changeSet-without-changes."
+    }
+  },
+  {
+    "id": "REQ-CHANGE-002",
+    "implementation": {
+      "file": "src/history/changeSet.ts",
+      "symbol": "ChangeSet.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "rebased-with-old-values"
+      },
+      "test": "rebased-with-old-values (accepted): A change set prepared for the version before, made again for the head and naming the one it was prepared from: its change gives the old value it finds. Created before the lastChange of the head, it is stamped with that one: no lastChange goes back (S5).",
+      "expected": "Accept and match the reference result for rebased-with-old-values."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "rebased-without-old-value"
+      },
+      "test": "rebased-without-old-value (refused): A change set prepared for the version before, made again for the head and naming the one it was prepared from: its change gives no old value, so a change committed meanwhile may have been overwritten. Created before the lastChange of the head, it is stamped with that one: no lastChange goes back (S5).",
+      "expected": "Refuse the input as specified by rebased-without-old-value."
+    }
+  },
+  {
+    "id": "REQ-CHANGE-003",
+    "implementation": {
+      "file": "src/history/preconditions.ts",
+      "symbol": "brokenPrecondition"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/preconditions.test.ts",
+      "test": "hold for an entity of every kind, as the roaming network embeds it, with everything it embeds",
+      "expected": "Every embedded entity matches its precondition."
+    },
+    "negative": {
+      "file": "tests/preconditions.test.ts",
+      "test": "refused in the words of WWCP_POI3 where they do not hold",
+      "expected": "A stale precondition prevents application."
+    }
+  },
+  {
+    "id": "REQ-CHANGE-004",
+    "implementation": {
+      "file": "src/history/apply.ts",
+      "symbol": "applyChangeSet"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/elementChanges.test.ts",
+      "test": "add, remove, replace and change an element as WWCP_POI3 does",
+      "expected": "All four element operations give the expected result."
+    },
+    "negative": {
+      "file": "tests/elementChanges.test.ts",
+      "test": "refused when read",
+      "expected": "Invalid element mutations fail."
+    }
+  },
+  {
+    "id": "REQ-CHANGE-005",
+    "implementation": {
+      "file": "src/history/apply.ts",
+      "symbol": "applyChangeSet"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/newValues.test.ts",
+      "test": "applies the new values of the run as they are given",
+      "expected": "The supplied new values are applied unchanged."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "old-value-decimal"
+      },
+      "test": "old-value-decimal (refused): A change whose old value is 150000.0 where it finds 150000: compared as canonical JSON, they are other values.",
+      "expected": "Refuse the input as specified by old-value-decimal."
+    }
+  },
+  {
+    "id": "REQ-OWNER-001",
+    "implementation": {
+      "file": "src/history/apply.ts",
+      "symbol": "checkOwnership"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/ownership.test.ts",
+      "test": "signs by a key that may sign 'party', as its keys usually do, or the usage of what it changes",
+      "expected": "Allow party or specific usage."
+    },
+    "negative": {
+      "file": "tests/ownership.test.ts",
+      "test": "not by a key naming neither",
+      "expected": "Insufficient signing usage fails."
+    }
+  },
+  {
+    "id": "REQ-OWNER-002",
+    "implementation": {
+      "file": "src/network/partyKeys.ts",
+      "symbol": "readPartyKeys"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/partyKeys.test.ts",
+      "test": "reads the identity keys of the roaming network operator in the same words",
+      "expected": "Read the operator identity keys in the defined order."
+    },
+    "negative": {
+      "file": "tests/partyKeys.test.ts",
+      "test": "refuses a key given twice, a key both a signing and an identity key, an identity key naming usages",
+      "expected": "Conflicting roles or duplicate keys fail."
+    }
+  },
+  {
+    "id": "REQ-OWNER-003",
+    "implementation": {
+      "file": "src/network/roamingNetwork.ts",
+      "symbol": "RoamingNetwork.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/releaseIdentifications.test.ts",
+      "test": "takes a release and a certificate identified under their owners",
+      "expected": "Accept names under the correct issuer."
+    },
+    "negative": {
+      "file": "tests/releaseIdentifications.test.ts",
+      "test": "refuses one identified otherwise, bare, before what it names",
+      "expected": "Reject foreign ownership."
+    }
+  },
+  {
+    "id": "REQ-OWNER-004",
+    "implementation": {
+      "file": "src/history/apply.ts",
+      "symbol": "applyChangeSet"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "withdrawn-with-what-names-it"
+      },
+      "test": "withdrawn-with-what-names-it (accepted): The roaming network operator removes a charging station manufacturer together with the charging station of another party naming its model, in one change set both sign.",
+      "expected": "Accept and match the reference result for withdrawn-with-what-names-it."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "withdrawn-while-named-model"
+      },
+      "test": "withdrawn-while-named-model (refused): A charging station manufacturer withdraws a model a charging station of another party names.",
+      "expected": "Refuse the input as specified by withdrawn-while-named-model."
+    }
+  },
+  {
+    "id": "REQ-OWNER-005",
+    "implementation": {
+      "file": "src/history/apply.ts",
+      "symbol": "applyChangeSet"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "parties-station-and-meter"
+      },
+      "test": "parties-station-and-meter (accepted): A charging station names its model, hardware revision, firmware version and certificate, its energy meter those of its own.",
+      "expected": "Accept and match the reference result for parties-station-and-meter."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "evse-above-its-model"
+      },
+      "test": "evse-above-its-model (refused): An EVSE raised above the maxPower of the model of its charging station.",
+      "expected": "Refuse the input as specified by evse-above-its-model."
+    }
+  },
+  {
+    "id": "REQ-OWNER-006",
+    "implementation": {
+      "file": "src/history/apply.ts",
+      "symbol": "checkOwnership"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "holder-joins-two"
+      },
+      "test": "holder-joins-two (accepted): A third holder joins the two of the operator, two of three deciding as before: signed by the identity keys of the two and by the one entered anew, and by the signing keys of the two.",
+      "expected": "Accept and match the reference result for holder-joins-two."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "holder-joins-without-its-key"
+      },
+      "test": "holder-joins-without-its-key (refused): A third holder joins the two of the operator, signed by the identity keys and the signing keys of the two: not by the identity key entered anew.",
+      "expected": "Refuse the input as specified by holder-joins-without-its-key."
+    }
+  },
+  {
+    "id": "REQ-OWNER-007",
+    "implementation": {
+      "file": "src/history/apply.ts",
+      "symbol": "applyChangeSet"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "holder-joins-two"
+      },
+      "test": "holder-joins-two (accepted): A third holder joins the two of the operator, two of three deciding as before: signed by the identity keys of the two and by the one entered anew, and by the signing keys of the two.",
+      "expected": "Accept and match the reference result for holder-joins-two."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "holder-leaves-quorum-kept"
+      },
+      "test": "holder-leaves-quorum-kept (refused): One of the two holders of the operator leaves, the quorum of two kept: the version after the change set has one holder.",
+      "expected": "Refuse the input as specified by holder-leaves-quorum-kept."
+    }
+  },
+  {
+    "id": "REQ-COMMIT-001",
+    "implementation": {
+      "file": "src/history/commit.ts",
+      "symbol": "Commit.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/specification.test.ts",
+      "test": "identifies the genesis commit",
+      "expected": "The calculated identifier matches the genesis vector."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "commit-id"
+      },
+      "test": "commit-id (commit): Another @id.",
+      "expected": "Refuse the input as specified by commit-id."
+    }
+  },
+  {
+    "id": "REQ-COMMIT-002",
+    "implementation": {
+      "file": "src/history/merge.ts",
+      "symbol": "tryMergeCommits"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "merge-concurrent-properties-reversed-arrival"
+      },
+      "test": "merge-concurrent-properties-reversed-arrival (accepted): Two concurrent revision-1 branches off genesis arriving in either order auto-merge to the exact same deterministic merge commit @id and ETags.",
+      "expected": "Accept and match the reference result for merge-concurrent-properties-reversed-arrival."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "merge-refused-forged-changeSet"
+      },
+      "test": "merge-refused-forged-changeSet (refused): A merge commit whose changeSet introduces an unmerged value instead of the deterministic three-way merge of its parents: refused.",
+      "expected": "Refuse the input as specified by merge-refused-forged-changeSet."
+    }
+  },
+  {
+    "id": "REQ-COMMIT-003",
+    "implementation": {
+      "file": "src/history/headSelection.ts",
+      "symbol": "selectCanonicalHead"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/headSelection.test.ts",
+      "test": "orders commits by revision descending, then commit @id ascending in isCanonicalCommitOrder",
+      "expected": "Equal revisions use ascending identifiers."
+    },
+    "negative": {
+      "file": "tests/headSelection.test.ts",
+      "test": "refuses a commit whose parent is not yet in the DAG",
+      "expected": "A missing parent prevents selection."
+    }
+  },
+  {
+    "id": "REQ-COMMIT-004",
+    "implementation": {
+      "file": "src/history/history.ts",
+      "symbol": "History.append"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/signatureRoles.test.ts",
+      "test": "takes commits signed in the role of the roaming network operator by keys certified for it, up to the head",
+      "expected": "Certified operator signatures meet the role policy."
+    },
+    "negative": {
+      "file": "tests/signatureRoles.test.ts",
+      "test": "refuses a commit not signed in a required role, before it is applied",
+      "expected": "Refuse before applying the commit."
+    }
+  },
+  {
+    "id": "REQ-COMMIT-005",
+    "implementation": {
+      "file": "src/history/commit.ts",
+      "symbol": "Commit.namedChangeSetSignatures"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "cosigning-names-two-of-three"
+      },
+      "test": "cosigning-names-two-of-three (accepted): A change set signed by the signing keys of the three holders of the operator, two of whom decide; its commit signed over the signatures of Alpha and Gamma alone, which suffice.",
+      "expected": "Accept and match the reference result for cosigning-names-two-of-three."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "cosigning-names-one-of-three"
+      },
+      "test": "cosigning-names-one-of-three (refused): A change set signed by the signing keys of the three holders of the operator, two of whom decide; its commit signed over the signature of Alpha alone, which does not suffice: the signature does not count, and the commit is refused.",
+      "expected": "Refuse the input as specified by cosigning-names-one-of-three."
+    }
+  },
+  {
+    "id": "REQ-TREE-001",
+    "implementation": {
+      "file": "src/history/commit.ts",
+      "symbol": "Commit.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/specification.test.ts",
+      "test": "identifies the genesis commit",
+      "expected": "The genesis commitment matches the published value."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "commit-without-tree"
+      },
+      "test": "commit-without-tree (commit): A commit without its effectiveTree ETag.",
+      "expected": "Refuse the input as specified by commit-without-tree."
+    }
+  },
+  {
+    "id": "REQ-TREE-002",
+    "implementation": {
+      "file": "src/proofs/stationProof.ts",
+      "symbol": "ChargingStationProof.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "stationProofs",
+        "id": "trust-valid"
+      },
+      "test": "trust-valid (accepted): Attested by the signing keys of both holders, each certified by the identity key of its holder, which the trust anchor pins; within the validity of the attestations.",
+      "expected": "Accept and match the reference result for trust-valid."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "stationProof-entity"
+      },
+      "test": "stationProof-entity (stationProof): An EVSE the proof gives completely changed: the proof leads to another root.",
+      "expected": "Refuse the input as specified by stationProof-entity."
+    }
+  },
+  {
+    "id": "REQ-ATTEST-001",
+    "implementation": {
+      "file": "src/proofs/attestation.ts",
+      "symbol": "Attestation.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "stationProofs",
+        "id": "trust-a-day"
+      },
+      "test": "trust-a-day (accepted): Attestations valid for 24 hours, the longest an attestation is valid, an hour before they end.",
+      "expected": "Accept and match the reference result for trust-a-day."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "stationProofs",
+        "id": "trust-too-long"
+      },
+      "test": "trust-too-long (refused): Attestations valid for 24 hours and a millisecond, checked within them: an attestation is valid for 24 hours at most.",
+      "expected": "Refuse the input as specified by trust-too-long."
+    }
+  },
+  {
+    "id": "REQ-ATTEST-002",
+    "implementation": {
+      "file": "src/proofs/stationProof.ts",
+      "symbol": "ChargingStationProof.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "stationProofs",
+        "id": "trust-valid"
+      },
+      "test": "trust-valid (accepted): Attested by the signing keys of both holders, each certified by the identity key of its holder, which the trust anchor pins; within the validity of the attestations.",
+      "expected": "Accept and match the reference result for trust-valid."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "stationProofs",
+        "id": "trust-one-holder-twice"
+      },
+      "test": "trust-one-holder-twice (refused): Attested twice by the signing key of Alpha: one holder.",
+      "expected": "Refuse the input as specified by trust-one-holder-twice."
+    }
+  },
+  {
+    "id": "REQ-TRUST-004",
+    "implementation": {
+      "file": "src/proofs/keyStatement.ts",
+      "symbol": "KeyStatement.verifyChain"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/keyStatementSuccession.test.ts",
+      "test": "the key the one before names leads to the new ones",
+      "expected": "The previous statement authorizes the successor."
+    },
+    "negative": {
+      "file": "tests/keyStatementSuccession.test.ts",
+      "test": "not without that signature, and not by somebody else's",
+      "expected": "Missing or unrelated signatures cannot bridge the chain."
+    }
+  },
+  {
+    "id": "REQ-TEMPLATE-001",
+    "implementation": {
+      "file": "src/network/roamingNetwork.ts",
+      "symbol": "RoamingNetwork.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "effective-parking-space-templates"
+      },
+      "test": "effective-parking-space-templates (accepted): A ParkingOperator defines parkingSpaceTemplates TPL-1 and TPL-2 and a ParkingSpace PS-1 referencing them: both C# and TypeScript derive the exact same effectiveTree ETag (single properties, case-insensitive parkingRestrictions union, image URL deduplication, and template removal).",
+      "expected": "Accept and match the reference result for effective-parking-space-templates."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "station-firmware-of-no-model"
+      },
+      "test": "station-firmware-of-no-model (refused): A charging station naming a firmware version its model does not have.",
+      "expected": "Refuse the input as specified by station-firmware-of-no-model."
+    }
+  },
+  {
+    "id": "REQ-OFFER-001",
+    "implementation": {
+      "file": "src/history/apply.ts",
+      "symbol": "applyChangeSet"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "offer-of-a-provider"
+      },
+      "test": "offer-of-a-provider (accepted): An e-mobility provider adds an EVSE group of its own and a charging tariff offer at it, signed by its signing key.",
+      "expected": "Accept and match the reference result for offer-of-a-provider."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "offer-of-a-provider-overlapping"
+      },
+      "test": "offer-of-a-provider-overlapping (refused): An e-mobility provider adds an EVSE group of its own and two charging tariff offers at it, five and ten off, signed by its signing key: both cover its EVSE for the same sessions at the same times.",
+      "expected": "Refuse the input as specified by offer-of-a-provider-overlapping."
+    }
+  },
+  {
+    "id": "REQ-CHECKPOINT-003",
+    "implementation": {
+      "file": "src/history/checkpoint.ts",
+      "symbol": "Checkpoint.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "anchoredSnapshots",
+        "id": "anchored-checkpoint"
+      },
+      "test": "anchored-checkpoint (accepted): A snapshot of the checkpoint of the head, signed in the role of the roaming network operator by the signing keys of Alpha and Beta, each certified by the identity key of its holder the trust anchor names.",
+      "expected": "Accept and match the reference result for anchored-checkpoint."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "checkpoint-commits-root"
+      },
+      "test": "checkpoint-commits-root (checkpoint): Another root of its commits.",
+      "expected": "Refuse the input as specified by checkpoint-commits-root."
+    }
+  },
+  {
+    "id": "REQ-CHECKPOINT-004",
+    "implementation": {
+      "file": "src/history/checkpoint.ts",
+      "symbol": "CheckpointProof.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/evidence.test.ts",
+      "test": "proves the station, its tariff and the price that applied as charging began, witnessed (a to e)",
+      "expected": "Reconstruct the witnessed session."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "checkpointProof-path"
+      },
+      "test": "checkpointProof-path (checkpointProof): Another node on the audit path.",
+      "expected": "Refuse the input as specified by checkpointProof-path."
+    }
+  },
+  {
+    "id": "REQ-CHECKPOINT-005",
+    "implementation": {
+      "file": "src/history/history.ts",
+      "symbol": "History.fromSnapshot"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "anchoredSnapshots",
+        "id": "anchored-checkpoint"
+      },
+      "test": "anchored-checkpoint (accepted): A snapshot of the checkpoint of the head, signed in the role of the roaming network operator by the signing keys of Alpha and Beta, each certified by the identity key of its holder the trust anchor names.",
+      "expected": "Accept and match the reference result for anchored-checkpoint."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "anchoredSnapshots",
+        "id": "anchored-checkpoint-one-holder"
+      },
+      "test": "anchored-checkpoint-one-holder (refused): The checkpoint signed by the two signing keys of Alpha: one holder, where the trust anchor and the key statement take two.",
+      "expected": "Refuse the input as specified by anchored-checkpoint-one-holder."
+    }
+  },
+  {
+    "id": "REQ-EPOCH-001",
+    "implementation": {
+      "file": "src/history/history.ts",
+      "symbol": "History.startNextEpoch"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "epoch-first-checkpoint-algorithms-of-either"
+      },
+      "test": "epoch-first-checkpoint-algorithms-of-either (accepted): The first checkpoint of the third epoch, signed with ES256, an algorithm of the second epoch only, and Ed25519.",
+      "expected": "Accept and match the reference result for epoch-first-checkpoint-algorithms-of-either."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "epoch-first-checkpoint-algorithm-of-neither"
+      },
+      "test": "epoch-first-checkpoint-algorithm-of-neither (refused): The first checkpoint of the third epoch, signed with Ed448, which neither the second nor the third epoch accepts, though the first one did.",
+      "expected": "Refuse the input as specified by epoch-first-checkpoint-algorithm-of-neither."
+    }
+  },
+  {
+    "id": "REQ-EPOCH-002",
+    "implementation": {
+      "file": "src/verifier/trustTransitions.ts",
+      "symbol": "VerifiedTrustTransition.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "a final checkpoint may close the same root; the exact deterministic genesis opens the next epoch without clearing old points",
+      "expected": "Preserve the old observations across the deterministic handoff."
+    },
+    "negative": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "an epoch jump does not erase a previously authenticated fork",
+      "expected": "A known fork remains visible."
+    }
+  },
+  {
+    "id": "REQ-PRICE-004",
+    "implementation": {
+      "file": "src/proofs/priceStatement.ts",
+      "symbol": "PriceStatement.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/chargingStation.test.ts",
+      "test": "verifies the price statement of an EVSE against the proof",
+      "expected": "The EVSE price at sequence three verifies."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "priceStatement-price"
+      },
+      "test": "priceStatement-price (priceStatement): Another price, the signature not.",
+      "expected": "Refuse the input as specified by priceStatement-price."
+    }
+  },
+  {
+    "id": "REQ-PRICE-005",
+    "implementation": {
+      "file": "src/proofs/priceStatement.ts",
+      "symbol": "verifyCheckpointPriceStatements"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/evidence.test.ts",
+      "test": "proves the station, its tariff and the price that applied as charging began, witnessed (a to e)",
+      "expected": "The witnessed price proof verifies."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-refusals.json",
+        "group": "vectors",
+        "id": "checkpoint-price-statements-other-price"
+      },
+      "test": "checkpoint-price-statements-other-price (checkpointPriceStatements): Checkpoint 4 naming, besides the first statement of DE*GEF*E1*1, another one of the same sequence at 0.49 €/kWh: two statements of one sequence.",
+      "expected": "Refuse the input as specified by checkpoint-price-statements-other-price."
+    }
+  },
+  {
+    "id": "REQ-STATUS-001",
+    "implementation": {
+      "file": "src/proofs/statusStatement.ts",
+      "symbol": "StatusStatement.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-status.json",
+        "group": "statements",
+        "id": "status-stmt-evse-reserved-es256"
+      },
+      "test": "status-stmt-evse-reserved-es256 (accepted): EVSE reserved status statement with privacy-preserving holderCommitment and expiresAt, signed with deterministic RFC 6979 ES256.",
+      "expected": "Accept and match the reference result for status-stmt-evse-reserved-es256."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-status.json",
+        "group": "statements",
+        "id": "status-stmt-refuse-reservation-when-not-reserved"
+      },
+      "test": "status-stmt-refuse-reservation-when-not-reserved (refused): Refuses a reservation object when status is available rather than reserved.",
+      "expected": "Refuse the input as specified by status-stmt-refuse-reservation-when-not-reserved."
+    }
+  },
+  {
+    "id": "REQ-TRUST-005",
+    "implementation": {
+      "file": "src/proofs/trustContext.ts",
+      "symbol": "TrustContext.evaluate"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustContext.test.ts",
+      "test": "the context accepts the same signed statement embedded or with its explicit context",
+      "expected": "Equivalent context representations validate."
+    },
+    "negative": {
+      "file": "tests/trustContext.test.ts",
+      "test": "binds to the RNO and exact signed statement, even if replacements have genuine signatures",
+      "expected": "A signed replacement does not inherit approval."
+    }
+  },
+  {
+    "id": "REQ-TRUST-006",
+    "implementation": {
+      "file": "src/verifier/trustList.ts",
+      "symbol": "verifyTrustList"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-discovery.json",
+        "group": "trustLists",
+        "id": "trustlist-accept-2of3-mixed-ed25519-es256"
+      },
+      "test": "trustlist-accept-2of3-mixed-ed25519-es256 (accepted): Accepts a 2-of-3 curator quorum (Ed25519 + ES256) while passing over an unpinned rotated curator signature without counting it toward quorum.",
+      "expected": "Accept and match the reference result for trustlist-accept-2of3-mixed-ed25519-es256."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-discovery.json",
+        "group": "trustLists",
+        "id": "trustlist-refuse-holder-regrouping"
+      },
+      "test": "trustlist-refuse-holder-regrouping (refused): Refuses a discovery list that merges two distinct pinned curator holders under one declared holder name.",
+      "expected": "Refuse the input as specified by trustlist-refuse-holder-regrouping."
+    }
+  },
+  {
+    "id": "REQ-TRUST-007",
+    "implementation": {
+      "file": "src/verifier/trustList.ts",
+      "symbol": "verifyTrustList"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-discovery.json",
+        "group": "trustLists",
+        "id": "trustlist-accept-sequence-1-succession"
+      },
+      "test": "trustlist-accept-sequence-1-succession (accepted): Accepts sequence 1 signed by holders 1 and 2 when chained to the verified sequence 0 digest and monotonic signedAt.",
+      "expected": "Accept and match the reference result for trustlist-accept-sequence-1-succession."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-discovery.json",
+        "group": "trustLists",
+        "id": "trustlist-refuse-wrong-previous-digest"
+      },
+      "test": "trustlist-refuse-wrong-previous-digest (refused): Refuses sequence 1 when its previous digest does not match the verified sequence 0 digest.",
+      "expected": "Refuse the input as specified by trustlist-refuse-wrong-previous-digest."
+    }
+  },
+  {
+    "id": "REQ-TRUST-008",
+    "implementation": {
+      "file": "src/verifier/trustList.ts",
+      "symbol": "verifyTrustList"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-discovery.json",
+        "group": "trustLists",
+        "id": "trustlist-accept-2of3-mixed-ed25519-es256"
+      },
+      "test": "trustlist-accept-2of3-mixed-ed25519-es256 (accepted): Accepts a 2-of-3 curator quorum (Ed25519 + ES256) while passing over an unpinned rotated curator signature without counting it toward quorum.",
+      "expected": "Accept and match the reference result for trustlist-accept-2of3-mixed-ed25519-es256."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-discovery.json",
+        "group": "trustLists",
+        "id": "trustlist-refuse-sybil-shared-witness-key"
+      },
+      "test": "trustlist-refuse-sybil-shared-witness-key (refused): Refuses a discovery list in which two witnesses claiming distinct organizations share a public key thumbprint (anti-Sybil).",
+      "expected": "Refuse the input as specified by trustlist-refuse-sybil-shared-witness-key."
+    }
+  },
+  {
+    "id": "REQ-TRUST-009",
+    "implementation": {
+      "file": "src/verifier/trustList.ts",
+      "symbol": "applyTrustListSelection"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-discovery.json",
+        "group": "reviews",
+        "id": "review-quorum-downgrade-warning-explicit-override"
+      },
+      "test": "review-quorum-downgrade-warning-explicit-override (accepted): Flags a candidate network lowering minConsensus below local trust as quorum-downgrade-warning and allows import only when allowWarnings is true.",
+      "expected": "Accept and match the reference result for review-quorum-downgrade-warning-explicit-override."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-discovery.json",
+        "group": "reviews",
+        "id": "review-refuse-quorum-downgrade-without-allow-warnings"
+      },
+      "test": "review-refuse-quorum-downgrade-without-allow-warnings (refused): Refuses to materialize a network with quorum-downgrade-warning unless allowWarnings is explicitly true.",
+      "expected": "Refuse the input as specified by review-refuse-quorum-downgrade-without-allow-warnings."
+    }
+  },
+  {
+    "id": "REQ-METER-005",
+    "implementation": {
+      "file": "src/verifier/measurementKeys.ts",
+      "symbol": "verifyMeterAssignment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-station-meter-brainpool-edl40"
+      },
+      "test": "meterKey-station-meter-brainpool-edl40 (accepted): Explicit station-meter selection from chargingStation.energyMeters binding a brainpoolP256r1 EDL40 meter with CA-anchored leaf certificate.",
+      "expected": "Accept and match the reference result for meterKey-station-meter-brainpool-edl40."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-no-cross-source-fallback"
+      },
+      "test": "meterKey-no-cross-source-fallback (refused): Station energyMeter serial number requested under default evse-meter source: refused without falling back to chargingStation.energyMeters.",
+      "expected": "Refuse the input as specified by meterKey-no-cross-source-fallback."
+    }
+  },
+  {
+    "id": "REQ-METER-006",
+    "implementation": {
+      "file": "src/verifier/measurementKeys.ts",
+      "symbol": "parseMeasurementPublicKey"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/measurementKeys.test.ts",
+      "test": "canonical identity agrees between SPKI and COSE without conflating declared ID schemes",
+      "expected": "Match the same canonical identity with separate ID schemes."
+    },
+    "negative": {
+      "file": "tests/measurementKeys.test.ts",
+      "test": "rejects substituted material, invalid fingerprints, trailing DER and wrong format",
+      "expected": "Reject substituted bytes or a wrong format."
+    }
+  },
+  {
+    "id": "REQ-METER-007",
+    "implementation": {
+      "file": "src/verifier/measurementKeys.ts",
+      "symbol": "verifyMeterAssignment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-cert-four-certificates"
+      },
+      "test": "meterKey-cert-four-certificates (accepted): A certificateChain of 4 certificates, the most it may hold: the meter certificate, two intermediate CAs and the root.",
+      "expected": "Accept and match the reference result for meterKey-cert-four-certificates."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-cert-five-certificates"
+      },
+      "test": "meterKey-cert-five-certificates (refused): A certificateChain of 5 certificates, one more than it may hold.",
+      "expected": "Refuse the input as specified by meterKey-cert-five-certificates."
+    }
+  },
+  {
+    "id": "REQ-METER-008",
+    "implementation": {
+      "file": "src/verifier/measurementKeys.ts",
+      "symbol": "verifyMeterAssignment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-cert-anchored-path-length"
+      },
+      "test": "meterKey-cert-anchored-path-length (accepted): A chain of the meter certificate and an intermediate CA, issued by a caller-trusted root of pathLenConstraint 1.",
+      "expected": "Accept and match the reference result for meterKey-cert-anchored-path-length."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-cert-anchor-path-length"
+      },
+      "test": "meterKey-cert-anchor-path-length (refused): A chain of the meter certificate and an intermediate CA, issued by a caller-trusted root of pathLenConstraint 0.",
+      "expected": "Refuse the input as specified by meterKey-cert-anchor-path-length."
+    }
+  },
+  {
+    "id": "REQ-METER-009",
+    "implementation": {
+      "file": "src/verifier/historicalMeasurements.ts",
+      "symbol": "verifyHistoricalMeterEvidence"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "historical-key-rotation"
+      },
+      "test": "historical-key-rotation (accepted): Two non-overlapping RNO-attested assignments validate both original signatures with different keys; the container's single key conflicts with the second key; inclusion/succession history deliberately absent.",
+      "expected": "Accept and match the reference result for historical-key-rotation."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "historical-conflicting-assignments"
+      },
+      "test": "historical-conflicting-assignments (refused): Different keys are genuinely attested for the same reading time; conflict fails: its second version gives another key at the same times.",
+      "expected": "Refuse the input as specified by historical-conflicting-assignments."
+    }
+  },
+  {
+    "id": "REQ-OFFER-002",
+    "implementation": {
+      "file": "src/verifier/offers.ts",
+      "symbol": "verifyChargingTariffOffers"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "offerProofs",
+        "id": "offer-operator-berlin-evening"
+      },
+      "test": "offer-operator-berlin-evening (accepted): Operator-only offer proof at 18:05 UTC (Saturday 20:05 in Europe/Berlin): gef-evening (Saturday 20:00-23:59) covers and applies, gef-summer-2026 covers but ended, gef-other-evse covers DE*GEF*E2*1 only.",
+      "expected": "Accept and match the reference result for offer-operator-berlin-evening."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "offerProofs",
+        "id": "offer-refused-operator-offers-pruned"
+      },
+      "test": "offer-refused-operator-offers-pruned (refused): DE*GEF.chargingTariffOffers is pruned to its Merkle root instead of given completely: a server could otherwise withhold higher-precedence or overlapping operator offers.",
+      "expected": "Refuse the input as specified by offer-refused-operator-offers-pruned."
+    }
+  },
+  {
+    "id": "REQ-OFFER-003",
+    "implementation": {
+      "file": "src/verifier/offers.ts",
+      "symbol": "verifyChargingTariffOffers"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "offerProofs",
+        "id": "offer-provider-absent-bounded"
+      },
+      "test": "offer-provider-absent-bounded (accepted): Requested provider DE-FFE is absent in a network of 4 providers, proven by partial neighbor leaves DE-ABC (0), DE-GDF (1) and DEZZZ (2) bounding DE*FFE, DE-FFE and DEFFE while NL-TNM (3) stays pruned.",
+      "expected": "Accept and match the reference result for offer-provider-absent-bounded."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "offerProofs",
+        "id": "offer-refused-provider-absence-unbounded"
+      },
+      "test": "offer-refused-provider-absence-unbounded (refused): Requested provider DE-FFE is omitted while eMobilityProviders (size 4) reveals DE-ABC (0) and DE-GDF (1) without DEZZZ (2): DE*FFE and DE-FFE are bounded, but the third spelling DEFFE is not!",
+      "expected": "Refuse the input as specified by offer-refused-provider-absence-unbounded."
+    }
+  },
+  {
+    "id": "REQ-COST-001",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-berlin-day-night-with-intermediate-reading"
+      },
+      "test": "tariff-berlin-day-night-with-intermediate-reading (accepted): Day/night ENERGY tariff in Europe/Berlin (20:00-06:00 local = 18:00Z CEST) with an intermediate meter reading at 18:00Z: 12 kWh at day rate (0.55) and 18 kWh at night rate (0.35).",
+      "expected": "Accept and match the reference result for tariff-berlin-day-night-with-intermediate-reading."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-refused-ambiguous-energy-across-time"
+      },
+      "test": "tariff-refused-ambiguous-energy-across-time (refused): Single 30 kWh period (17:30-19:00Z) crossing the 20:00 Europe/Berlin (18:00Z) day/night ENERGY rate change without an intermediate meter reading.",
+      "expected": "Refuse the input as specified by tariff-refused-ambiguous-energy-across-time."
+    }
+  },
+  {
+    "id": "REQ-COST-002",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-offer-own-charging-tariff-without-base"
+      },
+      "test": "tariff-offer-own-charging-tariff-without-base (accepted): EMSP offer carrying its own chargingTariff (0.39 EUR/kWh, 19% VAT) covering the entire session without a base tariff.",
+      "expected": "Accept and match the reference result for tariff-offer-own-charging-tariff-without-base."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-refused-offer-currency-mismatch"
+      },
+      "test": "tariff-refused-offer-currency-mismatch (refused): Base tariff currency is EUR while offer.chargingTariff currency is CHF.",
+      "expected": "Refuse the input as specified by tariff-refused-offer-currency-mismatch."
+    }
+  },
+  {
+    "id": "REQ-COST-003",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-max-and-min-current-dimensions"
+      },
+      "test": "tariff-max-and-min-current-dimensions (accepted): Two periods with currentA 16 A and 29 A: MAX_CURRENT bills peak 29 A (quantized to 30 A), MIN_CURRENT bills minimum 16 A (quantized to 20 A).",
+      "expected": "Accept and match the reference result for tariff-max-and-min-current-dimensions."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-refused-missing-current-for-dimension"
+      },
+      "test": "tariff-refused-missing-current-for-dimension (refused): Tariff element bills MAX_CURRENT while period omits currentA.",
+      "expected": "Refuse the input as specified by tariff-refused-missing-current-for-dimension."
+    }
+  },
+  {
+    "id": "REQ-CONSENT-002",
+    "implementation": {
+      "file": "src/verifier/customerConsent.ts",
+      "symbol": "CustomerConsentReceipt.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "customerConsentReceipt-cpo-digest"
+      },
+      "test": "customerConsentReceipt-cpo-digest (accepted): The CPO-countersigned customer consent receipt of consent-valid.chargy, read standalone with its canonical SHA-256 digest.",
+      "expected": "Accept and match the reference result for customerConsentReceipt-cpo-digest."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "customerConsentReceipt-countersigned-outside-window"
+      },
+      "test": "customerConsentReceipt-countersigned-outside-window (refused): Customer consent receipt countersigned 1 second before consent.consentedAt: refused as read.",
+      "expected": "Refuse the input as specified by customerConsentReceipt-countersigned-outside-window."
+    }
+  },
+  {
+    "id": "REQ-CONSENT-003",
+    "implementation": {
+      "file": "src/verifier/customerConsent.ts",
+      "symbol": "CustomerConsentReceipt.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "customerConsentReceipt-emp-digest"
+      },
+      "test": "customerConsentReceipt-emp-digest (accepted): The EMSP-countersigned customer consent receipt of consent-vectors.json (DE-GDF contract roaming offer), read standalone with its canonical SHA-256 digest.",
+      "expected": "Accept and match the reference result for customerConsentReceipt-emp-digest."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "customerConsentReceipt-emp-wrong-signer"
+      },
+      "test": "customerConsentReceipt-emp-wrong-signer (refused): Provider-countersigned consent receipt where signer (DE-GDF) differs from consent.eMobilityProviderId (NL-TNM): refused as read.",
+      "expected": "Refuse the input as specified by customerConsentReceipt-emp-wrong-signer."
+    }
+  },
+  {
+    "id": "REQ-STATUS-002",
+    "implementation": {
+      "file": "src/proofs/statusStatement.ts",
+      "symbol": "verifyStatusStatementChain"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-status.json",
+        "group": "pointInTime",
+        "id": "status-pit-superseded-by-successor"
+      },
+      "test": "status-pit-superseded-by-successor (accepted): Successor statement at 18:25 supersedes earlier statement even before its validUntil at 18:30.",
+      "expected": "Accept and match the reference result for status-pit-superseded-by-successor."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-status.json",
+        "group": "pointInTime",
+        "id": "status-pit-refuse-sequence-gap"
+      },
+      "test": "status-pit-refuse-sequence-gap (refused): Refuses a status statement chain with a gap from sequence 0 to sequence 2.",
+      "expected": "Refuse the input as specified by status-pit-refuse-sequence-gap."
+    }
+  },
+  {
+    "id": "REQ-STATUS-003",
+    "implementation": {
+      "file": "src/verifier/statusAvailability.ts",
+      "symbol": "verifyStatusAvailability"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-status.json",
+        "group": "availability",
+        "id": "status-avail-checkpoint-and-two-witnesses"
+      },
+      "test": "status-avail-checkpoint-and-two-witnesses (accepted): Verifies status statement Merkle inclusion proofs against an RNO-quorum checkpoint co-signed by two independent witnesses (Ed25519 and ES256).",
+      "expected": "Accept and match the reference result for status-avail-checkpoint-and-two-witnesses."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-status.json",
+        "group": "availability",
+        "id": "status-avail-refuse-insufficient-witness-quorum"
+      },
+      "test": "status-avail-refuse-insufficient-witness-quorum (refused): Refuses availability audit when policy requires 2 trusted witnesses on checkpoints but only 1 signed.",
+      "expected": "Refuse the input as specified by status-avail-refuse-insufficient-witness-quorum."
+    }
+  },
+  {
+    "id": "REQ-ABSENCE-001",
+    "implementation": {
+      "file": "src/verifier/absenceProof.ts",
+      "symbol": "verifyAbsenceProof"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "absenceProofs",
+        "id": "lifecycle-absence-between-adjacent"
+      },
+      "test": "lifecycle-absence-between-adjacent (accepted): Proves absence of DE*GEF*E1*2 between adjacent leaves @index 0 (DE*GEF*E1*1) and @index 1 (DE*GEF*E1*3).",
+      "expected": "Accept and match the reference result for lifecycle-absence-between-adjacent."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "absenceProofs",
+        "id": "lifecycle-absence-refused-non-adjacent-gap"
+      },
+      "test": "lifecycle-absence-refused-non-adjacent-gap (refused): Refuses partial child array leaving an unrevealed index gap (@index 0 and @index 2) around target.",
+      "expected": "Refuse the input as specified by lifecycle-absence-refused-non-adjacent-gap."
+    }
+  },
+  {
+    "id": "REQ-ABSENCE-002",
+    "implementation": {
+      "file": "src/verifier/absenceProof.ts",
+      "symbol": "verifyAbsenceProofAgainstETag"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "absenceProofs",
+        "id": "lifecycle-absence-absent-ancestor-etag"
+      },
+      "test": "lifecycle-absence-absent-ancestor-etag (accepted): Proves absence of EVSEs below absent station DE*GEF*S15 against a checkpoint effectiveTree ETag.",
+      "expected": "Accept and match the reference result for lifecycle-absence-absent-ancestor-etag."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "absenceProofs",
+        "id": "lifecycle-absence-refused-unknown-child-array-below-absent-ancestor"
+      },
+      "test": "lifecycle-absence-refused-unknown-child-array-below-absent-ancestor (refused): Refuses an absence query naming an unknown target childArray below the absent station DE*GEF*S15: the query is checked to its end, also where an ancestor on its path is proven absent.",
+      "expected": "Refuse the input as specified by lifecycle-absence-refused-unknown-child-array-below-absent-ancestor."
+    }
+  },
+  {
+    "id": "REQ-RECORD-001",
+    "implementation": {
+      "file": "src/verifier/checkpointEvidenceRecord.ts",
+      "symbol": "verifyCheckpointEvidenceRecord"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "evidenceRecords",
+        "id": "lifecycle-evidence-sha512-quorum-witnessed"
+      },
+      "test": "lifecycle-evidence-sha512-quorum-witnessed (accepted): Verifies a sha512 checkpointEvidenceRecord/v1 signed by 2-of-2 RNO holders (ML-DSA-65 + ML-DSA-87) and WITNESS-1.",
+      "expected": "Accept and match the reference result for lifecycle-evidence-sha512-quorum-witnessed."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "evidenceRecords",
+        "id": "lifecycle-evidence-refused-weak-sha256"
+      },
+      "test": "lifecycle-evidence-refused-weak-sha256 (refused): Refuses checkpointEvidenceRecord/v1 using sha256 instead of stronger sha384 or sha512.",
+      "expected": "Refuse the input as specified by lifecycle-evidence-refused-weak-sha256."
+    }
+  },
+  {
+    "id": "REQ-RECORD-002",
+    "implementation": {
+      "file": "src/verifier/checkpointEvidenceRecord.ts",
+      "symbol": "verifyCheckpointEvidenceRecord"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "evidenceRecords",
+        "id": "lifecycle-evidence-renewal-sha384-to-sha512"
+      },
+      "test": "lifecycle-evidence-renewal-sha384-to-sha512 (accepted): Verifies a sha512 renewal of a sha384 evidence record: its previousRecordDigest is the sha512 digest of the previous record, in the hash algorithm of the renewal.",
+      "expected": "Accept and match the reference result for lifecycle-evidence-renewal-sha384-to-sha512."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "evidenceRecords",
+        "id": "lifecycle-evidence-refused-broken-renewal-digest"
+      },
+      "test": "lifecycle-evidence-refused-broken-renewal-digest (refused): Refuses sequence 1 renewal evidence record whose previousRecordDigest does not match previousRecord.",
+      "expected": "Refuse the input as specified by lifecycle-evidence-refused-broken-renewal-digest."
+    }
+  },
+  {
+    "id": "REQ-RECOVERY-001",
+    "implementation": {
+      "file": "src/verifier/epochRecovery.ts",
+      "symbol": "verifyEpochRecovery"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "epochRecoveries",
+        "id": "lifecycle-recovery-1of2-surviving-2witnesses-preserved"
+      },
+      "test": "lifecycle-recovery-1of2-surviving-2witnesses-preserved (accepted): Verifies emergency epochRecovery/v1 with 1 surviving holder, 2 independent witness organizations, and byte-for-byte preserved infrastructure.",
+      "expected": "Accept and match the reference result for lifecycle-recovery-1of2-surviving-2witnesses-preserved."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "epochRecoveries",
+        "id": "lifecycle-recovery-refused-wrong-new-epoch-number"
+      },
+      "test": "lifecycle-recovery-refused-wrong-new-epoch-number (refused): Refuses epochRecovery/v1 skipping from abandonedEpoch 1 to newEpoch 3.",
+      "expected": "Refuse the input as specified by lifecycle-recovery-refused-wrong-new-epoch-number."
+    }
+  },
+  {
+    "id": "REQ-RECOVERY-002",
+    "implementation": {
+      "file": "src/verifier/epochRecovery.ts",
+      "symbol": "verifyEpochRecovery"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "epochRecoveries",
+        "id": "lifecycle-recovery-1of2-surviving-2witnesses-preserved"
+      },
+      "test": "lifecycle-recovery-1of2-surviving-2witnesses-preserved (accepted): Verifies emergency epochRecovery/v1 with 1 surviving holder, 2 independent witness organizations, and byte-for-byte preserved infrastructure.",
+      "expected": "Accept and match the reference result for lifecycle-recovery-1of2-surviving-2witnesses-preserved."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "epochRecoveries",
+        "id": "lifecycle-recovery-refused-modified-infrastructure"
+      },
+      "test": "lifecycle-recovery-refused-modified-infrastructure (refused): Refuses epochRecovery/v1 whose recoveryVersion alters non-operator network infrastructure relative to anchorVersion.",
+      "expected": "Refuse the input as specified by lifecycle-recovery-refused-modified-infrastructure."
+    }
+  },
+  {
+    "id": "REQ-RECOVERY-003",
+    "implementation": {
+      "file": "src/verifier/epochRecovery.ts",
+      "symbol": "verifyEpochRecovery"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "epochRecoveries",
+        "id": "lifecycle-recovery-1of2-surviving-2witnesses-preserved"
+      },
+      "test": "lifecycle-recovery-1of2-surviving-2witnesses-preserved (accepted): Verifies emergency epochRecovery/v1 with 1 surviving holder, 2 independent witness organizations, and byte-for-byte preserved infrastructure.",
+      "expected": "Accept and match the reference result for lifecycle-recovery-1of2-surviving-2witnesses-preserved."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "epochRecoveries",
+        "id": "lifecycle-recovery-refused-anchor-witnessed-only"
+      },
+      "test": "lifecycle-recovery-refused-anchor-witnessed-only (refused): Refuses epochRecovery/v1 whose anchor checkpoint carries the signatures of WITNESS-1 and WITNESS-2 alone: the operator carried the anchor before the loss, witnesses alone cannot make one.",
+      "expected": "Refuse the input as specified by lifecycle-recovery-refused-anchor-witnessed-only."
+    }
+  },
+  {
+    "id": "REQ-RECOVERY-004",
+    "implementation": {
+      "file": "src/verifier/epochRecovery.ts",
+      "symbol": "verifyEpochRecovery"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "epochRecoveries",
+        "id": "lifecycle-recovery-witness-algorithm-of-new-epoch"
+      },
+      "test": "lifecycle-recovery-witness-algorithm-of-new-epoch (accepted): Verifies epochRecovery/v1 signed by WITNESS-1 with Ed25519 and WITNESS-3 with ES256, both of which its new epoch accepts.",
+      "expected": "Accept and match the reference result for lifecycle-recovery-witness-algorithm-of-new-epoch."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-lifecycle.json",
+        "group": "epochRecoveries",
+        "id": "lifecycle-recovery-refused-witness-algorithm-not-of-new-epoch"
+      },
+      "test": "lifecycle-recovery-refused-witness-algorithm-not-of-new-epoch (refused): Refuses epochRecovery/v1 whose new epoch accepts Ed25519 alone, WITNESS-3 signing with ES256 within signedAt and validUntil: a signature that counts must use an algorithm of the new epoch.",
+      "expected": "Refuse the input as specified by lifecycle-recovery-refused-witness-algorithm-not-of-new-epoch."
+    }
+  },
+  {
+    "id": "REQ-PRICE-006",
+    "implementation": {
+      "file": "src/verifier/grossRates.ts",
+      "symbol": "grossRates"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/sessionPrices.test.ts",
+      "test": "a flat fee without a step size is a gross rate, as a FLAT price component has none; energy and time need one",
+      "expected": "Flat fees without a step size and properly stepped rates are recognized."
+    },
+    "negative": {
+      "file": "tests/sessionPrices.test.ts",
+      "test": "a flat fee without a step size is a gross rate, as a FLAT price component has none; energy and time need one",
+      "expected": "Missing or zero steps for metered components do not yield a simple rate."
+    }
+  },
+  {
+    "id": "REQ-OFFER-004",
+    "implementation": {
+      "file": "src/verifier/offers.ts",
+      "symbol": "verifyChargingTariffOffers"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "offerProofs",
+        "id": "offer-provider-precedence-id-tiebreak"
+      },
+      "test": "offer-provider-precedence-id-tiebreak (accepted): Two applicable provider offers with identical notBefore: gdf-alpha precedes gdf-beta by ordinally lower @id.",
+      "expected": "Match the expected result."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-trust.json",
+        "group": "offerProofs",
+        "id": "offer-refused-tampered-discount"
+      },
+      "test": "offer-refused-tampered-discount (refused): The discount of gef-evening is changed from 15% to 50% after the RNO attested the root: the proof leads to another root than its attestations sign.",
+      "expected": "Refuse the request."
+    }
+  },
+  {
+    "id": "REQ-COST-004",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-berlin-day-night-with-intermediate-reading"
+      },
+      "test": "tariff-berlin-day-night-with-intermediate-reading (accepted): Day/night ENERGY tariff in Europe/Berlin (20:00-06:00 local = 18:00Z CEST) with an intermediate meter reading at 18:00Z: 12 kWh at day rate (0.55) and 18 kWh at night rate (0.35).",
+      "expected": "Match the expected result."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-refused-after-tariff-valid-until"
+      },
+      "test": "tariff-refused-after-tariff-valid-until (refused): Session starts at tariff.validUntil (exclusive).",
+      "expected": "Refuse the request."
+    }
+  },
+  {
+    "id": "REQ-COST-005",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-step-size-subdivision-invariance"
+      },
+      "test": "tariff-step-size-subdivision-invariance (accepted): Three contiguous charging periods (10.120 + 5.110 + 4.830 = 20.060 kWh) under one ENERGY component (stepSize 100 Wh) and one FLAT fee: FLAT is billed once and stepSize quantizes the combined 20060 Wh once to 20100 Wh.",
+      "expected": "Match the expected result."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-refused-non-contiguous-periods"
+      },
+      "test": "tariff-refused-non-contiguous-periods (refused): Two charging periods separated by a 1-second gap.",
+      "expected": "Refuse the request."
+    }
+  },
+  {
+    "id": "REQ-COST-006",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-jpy-zero-minor-digits-half-away-from-zero"
+      },
+      "test": "tariff-jpy-zero-minor-digits-half-away-from-zero (accepted): JPY (0 minor-unit digits): 2.51 kWh at 50 JPY/kWh = 125.5 JPY -> rounded half away from zero to 126 JPY.",
+      "expected": "Match the expected result."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-tariffs.json",
+        "group": "vectors",
+        "id": "tariff-refused-partial-offer-without-base-tariff"
+      },
+      "test": "tariff-refused-partial-offer-without-base-tariff (refused): Offer with its own chargingTariff ends mid-session (notAfter 18:30Z) and no base tariff was supplied for 18:30-19:00Z.",
+      "expected": "Refuse the request."
+    }
+  },
+  {
+    "id": "REQ-CONSENT-004",
+    "implementation": {
+      "file": "src/verifier/sessionPrices.ts",
+      "symbol": "verifySessionPriceEvidence"
+    },
+    "steps": [
+      "price.consent"
+    ],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "consent-session-bilateral",
+        "customerConsent": "bilateral-receipt-verified"
+      },
+      "test": "consent-session-bilateral (accepted): Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; no local consentPolicy pinned.",
+      "expected": "Return customerConsent = bilateral-receipt-verified."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "consent-session-tampered-customer-sig",
+        "customerConsent": "invalid"
+      },
+      "test": "consent-session-tampered-customer-sig (accepted): Customer ephemeral consent signature tampered after signing: rejected.",
+      "expected": "Return customerConsent = invalid."
+    }
+  },
+  {
+    "id": "REQ-CONSENT-005",
+    "implementation": {
+      "file": "src/verifier/sessionPrices.ts",
+      "symbol": "verifySessionPriceEvidence"
+    },
+    "steps": [
+      "price.consent"
+    ],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "consent-session-bilateral",
+        "customerConsent": "bilateral-receipt-verified"
+      },
+      "test": "consent-session-bilateral (accepted): Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; no local consentPolicy pinned.",
+      "expected": "Return customerConsent = bilateral-receipt-verified."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "consent-session-wrong-price-statement",
+        "customerConsent": "invalid"
+      },
+      "test": "consent-session-wrong-price-statement (accepted): Customer consented to 0.29 EUR/kWh while the session binds 0.35 EUR/kWh: rejected.",
+      "expected": "Return customerConsent = invalid."
+    }
+  },
+  {
+    "id": "REQ-CONSENT-006",
+    "implementation": {
+      "file": "src/verifier/sessionPrices.ts",
+      "symbol": "verifySessionPriceEvidence"
+    },
+    "steps": [
+      "price.consent"
+    ],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "consent-session-bilateral",
+        "customerConsent": "bilateral-receipt-verified"
+      },
+      "test": "consent-session-bilateral (accepted): Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; no local consentPolicy pinned.",
+      "expected": "Return customerConsent = bilateral-receipt-verified."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "consent-session-tampered-countersig",
+        "customerConsent": "invalid"
+      },
+      "test": "consent-session-tampered-countersig (accepted): CPO consent countersignature tampered after signing: rejected.",
+      "expected": "Return customerConsent = invalid."
+    }
   }
 ]

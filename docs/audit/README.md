@@ -9,6 +9,9 @@ uses the same signed file twice. Only the local compromise decision changes.
 | Who can authorize a key or a witness? | [Trust model](trust-model.md) |
 | What can still go wrong after verification? | [Threat model](threat-model.md) |
 | Which conditions must hold? | [Requirements catalogue](requirements.md) |
+| Which protocol sections still need evidence? | [Specification review](specification-review.md) |
+| Where can the verifier access host services? | [Software separation](software-separation.md) |
+| Do fresh builds match the shipped bytes? | [Reproduction procedure](reproducibility.md) |
 | Which source symbol, tests and observations correspond to a condition? | [Traceability matrix](traceability.md) |
 | Which checks address a specific threat? | [Reverse index](traceability.md#threat-index) |
 | How can I collect or verify the evidence offline? | [Audit package](package.md) |
@@ -17,8 +20,9 @@ uses the same signed file twice. Only the local compromise decision changes.
 
 Review a specific checkout of the TypeScript library. Record the commit and any changes.
 The section references use [WWCP/POI SPECIFICATION.md at 75c3ab5](https://github.com/OpenChargingCloud/WWCP_POI/blob/75c3ab56f0005551c52b76c5c2ae38773f8d9578/SPECIFICATION.md)
-(Git blob `f0a612cee52014dbd19899c7e5a3d66657ba0a4e`). Keep a copy with the review record
-when working offline. The catalogue states testable criteria for a selected verification scope.
+(Git blob `f0a612cee52014dbd19899c7e5a3d66657ba0a4e`). The [offline copy](SPECIFICATION.md)
+is reproduced verbatim from that AGPL-3.0 repository. The audit checker pins the original bytes by
+SHA-256. The catalogue states testable criteria for a selected verification scope.
 A section number identifies the subject. It does not assert conformance with every clause
 of that section. Local policy and implementation profile rows identify project decisions.
 The catalogue contains no regulatory approval criteria.
@@ -133,14 +137,24 @@ expected outcome and an owner. Document acceptance of any residual risks in the 
 
 ## Maintain the audit records
 
-Edit [requirements.json](requirements.json) and [traceability.json](traceability.json).
+Edit [requirements.json](requirements.json), [traceability.json](traceability.json) and the
+[review ranges](specification-review.json). Each range starts at the stated line and ends
+immediately before the next range. The last includes the final nonblank line. Every heading
+starts a range. Every WWCP/POI source section must link back to its requirement. The packaged
+requirements report includes the section, interval and coordinates of explicit keywords.
+Without an uppercase keyword the same range review still applies. Read the source in context.
+The partial entries are a backlog for review of individual clauses, not a finding of implementation defects.
 Keep requirement IDs stable across refactors. Each implemented rule needs a source, threat IDs,
 an exported implementation symbol, positive and negative test titles with distinct expected
 observations, and any relevant trace IDs and codes. Use literal Node `test` or `it` titles
-unique within a file. List the exact suite names for repeated profile tests.
+unique within a file. List the exact suite names for repeated profile tests. For generated
+conformance tests specify the frozen vector file, group and ID and the exact Vitest title.
+The checker rejects inapplicable cases, known TypeScript deviations and wrong outcomes.
+An accepted price report can contain an invalid consent verdict. The consent rows check
+that field separately. The JSON vector remains the source of the expected result.
 Add new threat entries as level-two headings with a stable THR identifier.
 
-Run `npm run audit:generate` and review both Markdown diffs. Run `npm run audit:check` for
+Run `npm run audit:generate` and review all generated Markdown diffs. Run `npm run audit:check` for
 static consistency and checker regression tests. An open requirement, missing mapping,
 unknown reference, unmapped trace ID or stale generated file fails the check. Run
 `npm run audit:test` to establish execution evidence. Each required instance must pass.

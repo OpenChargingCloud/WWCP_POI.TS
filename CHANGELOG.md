@@ -2,6 +2,12 @@
 
 ## 0.8.0 (unreleased)
 
+- Pin the WWCP/POI specification for offline review and expand the catalogue to 100 criteria.
+  Link frozen acceptance and refusal vectors to requirements and list partial evidence separately.
+- Check the source dependency boundary and compare two offline builds, their npm archives
+  and the tested distribution. Include both reports in audit packages. Support detached
+  OpenPGP signatures on clean, signed revisions.
+
 - Add `npm run audit:package` to capture a revision, fresh test results, code and requirements
   coverage, dependency inventories, benchmarks and SHA-256 checksums. Verify extracted files
   offline with `npm run audit:verify -- <directory>`.

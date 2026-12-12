@@ -2,7 +2,7 @@
 
 # Verification requirements
 
-See the [scope and pinned specification](README.md) and [traceability matrix](traceability.md).
+See the [specification review](specification-review.md) and [traceability matrix](traceability.md).
 Each row states an acceptance criterion for this review. Source references give its context.
 
 | Requirement | Source | Acceptance criterion | Threats |
@@ -33,5 +33,77 @@ Each row states an acceptance criterion for this review. Source references give 
 | [REQ-RESOURCE-001](traceability.md#req-resource-001) | Local policy | When a budget is installed, propagate exhaustion out of nested verification as an incomplete decision. | [THR-009](threat-model.md#thr-009) |
 | [REQ-RESOURCE-002](traceability.md#req-resource-002) | Local policy | Stop a budgeted operation on timeout or cancellation and distinguish these events from invalid signatures. | [THR-009](threat-model.md#thr-009) |
 | [REQ-TRACE-001](traceability.md#req-trace-001) | Implementation profile | Expose immutable diagnostic snapshots without raw meter serials or raw meter key values. Preserve earlier snapshots on later refusals. | [THR-012](threat-model.md#thr-012) |
-| [REQ-INPUT-001](traceability.md#req-input-001) | Implementation profile | Reject ambiguous JSON input with duplicate property names and numbers outside the supported decimal domain. | [THR-001](threat-model.md#thr-001), [THR-013](threat-model.md#thr-013) |
+| [REQ-INPUT-001](traceability.md#req-input-001) | WWCP/POI 1 | Reject ambiguous JSON input with duplicate property names and numbers outside the supported decimal domain. | [THR-001](threat-model.md#thr-001), [THR-013](threat-model.md#thr-013) |
 | [REQ-TRACE-002](traceability.md#req-trace-002) | Implementation profile | Preserve structured refusal codes across wrapping without classifying by message text. | [THR-012](threat-model.md#thr-012) |
+| [REQ-INPUT-002](traceability.md#req-input-002) | WWCP/POI 1.1 | Accept embedded data without a context and reject a foreign network context. | [THR-001](threat-model.md#thr-001) |
+| [REQ-CONTENT-001](traceability.md#req-content-001) | WWCP/POI 2 | Preserve the prescribed written form and ordering of version content. | [THR-001](threat-model.md#thr-001) |
+| [REQ-CONTENT-002](traceability.md#req-content-002) | WWCP/POI 2 | Validate optional network URLs without changing their sequence. | [THR-001](threat-model.md#thr-001) |
+| [REQ-ETAG-001](traceability.md#req-etag-001) | WWCP/POI 3, 3.1, 3.2 | Compute the content ETags for canonical JSON and deterministic CBOR and reject a mismatched declared ETag. | [THR-001](threat-model.md#thr-001) |
+| [REQ-ETAG-002](traceability.md#req-etag-002) | WWCP/POI 3.1, 5.2 | Enforce the hexadecimal encoding of commit ETags. | [THR-001](threat-model.md#thr-001) |
+| [REQ-CHANGE-001](traceability.md#req-change-001) | WWCP/POI 4 | Bind a non-merge change set to its content identifier and require a nonempty change list. | [THR-001](threat-model.md#thr-001) |
+| [REQ-CHANGE-002](traceability.md#req-change-002) | WWCP/POI 4 | Check retained old values on rebase and reject a missing old value. | [THR-004](threat-model.md#thr-004) |
+| [REQ-CHANGE-003](traceability.md#req-change-003) | WWCP/POI 4 | Reject changes whose entity preconditions do not hold. | [THR-004](threat-model.md#thr-004) |
+| [REQ-CHANGE-004](traceability.md#req-change-004) | WWCP/POI 4 | Apply element paths only when the target element and operation are well defined. | [THR-001](threat-model.md#thr-001) |
+| [REQ-CHANGE-005](traceability.md#req-change-005) | WWCP/POI 4 | Compare old values in canonical form and require new values in their held form. | [THR-001](threat-model.md#thr-001) |
+| [REQ-OWNER-001](traceability.md#req-owner-001) | WWCP/POI 4.1 | Require a signature authorized for the affected party and usage. | [THR-001](threat-model.md#thr-001) |
+| [REQ-OWNER-002](traceability.md#req-owner-002) | WWCP/POI 4.1 | Reject keys used in conflicting roles or duplicated by a party. | [THR-006](threat-model.md#thr-006) |
+| [REQ-OWNER-003](traceability.md#req-owner-003) | WWCP/POI 4.1 | Bind release and certificate names to their respective owners. | [THR-014](threat-model.md#thr-014) |
+| [REQ-OWNER-004](traceability.md#req-owner-004) | WWCP/POI 4.1 | Require consistent references when a party or model is withdrawn. | [THR-002](threat-model.md#thr-002) |
+| [REQ-OWNER-005](traceability.md#req-owner-005) | WWCP/POI 4.1 | Enforce model power limits on the resulting infrastructure. | [THR-002](threat-model.md#thr-002) |
+| [REQ-OWNER-006](traceability.md#req-owner-006) | WWCP/POI 4.1 | Require possession of a newly introduced identity key when a holder joins. | [THR-006](threat-model.md#thr-006) |
+| [REQ-OWNER-007](traceability.md#req-owner-007) | WWCP/POI 4.1 | Check quorum feasibility after the complete holder change. | [THR-006](threat-model.md#thr-006) |
+| [REQ-COMMIT-001](traceability.md#req-commit-001) | WWCP/POI 5.1, 5.2 | Recompute the commit identity and reject a substituted identifier. | [THR-001](threat-model.md#thr-001) |
+| [REQ-COMMIT-002](traceability.md#req-commit-002) | WWCP/POI 5.3 | Construct the same deterministic merge regardless of arrival order and reject a forged merge change set. | [THR-005](threat-model.md#thr-005) |
+| [REQ-COMMIT-003](traceability.md#req-commit-003) | WWCP/POI 5.3 | Order competing heads deterministically and require known parents. | [THR-005](threat-model.md#thr-005) |
+| [REQ-COMMIT-004](traceability.md#req-commit-004) | WWCP/POI 5.4 | Only count verified commit signatures in required roles. | [THR-006](threat-model.md#thr-006) |
+| [REQ-COMMIT-005](traceability.md#req-commit-005) | WWCP/POI 5.4 | Check whether the signatures named by a commit suffice for the change set. | [THR-006](threat-model.md#thr-006) |
+| [REQ-TREE-001](traceability.md#req-tree-001) | WWCP/POI 8.1, 8.2, 8.3 | Bind the effective tree to commit ETags and reject a missing tree. | [THR-001](threat-model.md#thr-001) |
+| [REQ-TREE-002](traceability.md#req-tree-002) | WWCP/POI 8.4 | Reconstruct the station proof against the authenticated root. Reject changes to a proven entity. | [THR-001](threat-model.md#thr-001) |
+| [REQ-ATTEST-001](traceability.md#req-attest-001) | WWCP/POI 8.5 | Limit station attestation validity to one day. | [THR-007](threat-model.md#thr-007) |
+| [REQ-ATTEST-002](traceability.md#req-attest-002) | WWCP/POI 8.5 | Count distinct authorized holders and reject repeated signatures by only one holder. | [THR-006](threat-model.md#thr-006) |
+| [REQ-TRUST-004](traceability.md#req-trust-004) | WWCP/POI 8.6 | Require authority continuity from trusted pins to the last key statement. | [THR-006](threat-model.md#thr-006) |
+| [REQ-TEMPLATE-001](traceability.md#req-template-001) | WWCP/POI 9.1, 9.2 | Resolve effective equipment attributes from templates and reject inconsistent model references. | [THR-002](threat-model.md#thr-002) |
+| [REQ-OFFER-001](traceability.md#req-offer-001) | WWCP/POI 9.3, 9.4 | Check group ownership and prevent overlapping provider offers. | [THR-013](threat-model.md#thr-013) |
+| [REQ-CHECKPOINT-003](traceability.md#req-checkpoint-003) | WWCP/POI 10.1 | Validate the checkpoint including its commit tree representation. | [THR-005](threat-model.md#thr-005) |
+| [REQ-CHECKPOINT-004](traceability.md#req-checkpoint-004) | WWCP/POI 10.4 | Verify commit membership from the supplied checkpoint proof and reject an altered audit path. | [THR-008](threat-model.md#thr-008) |
+| [REQ-CHECKPOINT-005](traceability.md#req-checkpoint-005) | WWCP/POI 10.5 | Require an authenticated starting snapshot unless unanchored import is explicitly requested. | [THR-005](threat-model.md#thr-005) |
+| [REQ-EPOCH-001](traceability.md#req-epoch-001) | WWCP/POI 11.1, 11.3 | Constrain first-checkpoint signatures to algorithms accepted by one of the adjacent epochs. | [THR-010](threat-model.md#thr-010) |
+| [REQ-EPOCH-002](traceability.md#req-epoch-002) | WWCP/POI 11.3, 13.3 | Bind the epoch transition to its deterministic genesis and keep known forks across the transition. | [THR-005](threat-model.md#thr-005) |
+| [REQ-PRICE-004](traceability.md#req-price-004) | WWCP/POI 12.1, 12.2 | Check the CPO signature over the exact entity price before taking it. | [THR-013](threat-model.md#thr-013) |
+| [REQ-PRICE-005](traceability.md#req-price-005) | WWCP/POI 12.3, 12.4 | Reject a price statement set inconsistent with its checkpoint commitment. | [THR-008](threat-model.md#thr-008) |
+| [REQ-STATUS-001](traceability.md#req-status-001) | WWCP/POI 12.6 | Accept reservations only for reserved operational status. | [THR-001](threat-model.md#thr-001) |
+| [REQ-TRUST-005](traceability.md#req-trust-005) | WWCP/POI 13.1 | Bind a context to the approved operator, statement and evaluation time. | [THR-007](threat-model.md#thr-007) |
+| [REQ-TRUST-006](traceability.md#req-trust-006) | WWCP/POI 13.4 | Require the curator quorum and prevent regrouping of trusted holders. | [THR-006](threat-model.md#thr-006) |
+| [REQ-TRUST-007](traceability.md#req-trust-007) | WWCP/POI 13.4 | Check discovery list succession against the previously accepted digest. | [THR-004](threat-model.md#thr-004) |
+| [REQ-TRUST-008](traceability.md#req-trust-008) | WWCP/POI 13.4 | Reject shared witness identities across organizations and unsafe publication endpoints. | [THR-006](threat-model.md#thr-006) |
+| [REQ-TRUST-009](traceability.md#req-trust-009) | WWCP/POI 13.4 | Require explicit approval when importing a quorum downgrade. | [THR-006](threat-model.md#thr-006) |
+| [REQ-METER-005](traceability.md#req-meter-005) | WWCP/POI 14.1 | Keep EVSE, station-meter and direct station signers separate. Never fall back to another source. | [THR-002](threat-model.md#thr-002) |
+| [REQ-METER-006](traceability.md#req-meter-006) | WWCP/POI 14.1 | Bind the requested key format and fingerprint to the original encoded public key. | [THR-002](threat-model.md#thr-002) |
+| [REQ-METER-007](traceability.md#req-meter-007) | WWCP/POI 14.1 | Accept a chain of at most four certificates and reject repeated certificates. | [THR-010](threat-model.md#thr-010) |
+| [REQ-METER-008](traceability.md#req-meter-008) | WWCP/POI 14.1 | Require a permitted issuer and enforce path length for externally trusted CAs. | [THR-010](threat-model.md#thr-010) |
+| [REQ-METER-009](traceability.md#req-meter-009) | WWCP/POI 14.2 | Permit non-overlapping rotation and reject incompatible assignments for the same reading. | [THR-002](threat-model.md#thr-002) |
+| [REQ-OFFER-002](traceability.md#req-offer-002) | WWCP/POI 14.7 | Require complete operator offer evidence for the selected EVSE. | [THR-013](threat-model.md#thr-013) |
+| [REQ-OFFER-003](traceability.md#req-offer-003) | WWCP/POI 14.7 | Require bounded provider absence and proof of any missing weak group reference. | [THR-013](threat-model.md#thr-013) |
+| [REQ-COST-001](traceability.md#req-cost-001) | WWCP/POI 14.8 | Use a valid region time zone and reject ambiguous energy distribution across time slices. | [THR-013](threat-model.md#thr-013) |
+| [REQ-COST-002](traceability.md#req-cost-002) | WWCP/POI 14.8 | Require prices in one currency when an offer supplies a tariff alongside a base tariff. | [THR-013](threat-model.md#thr-013) |
+| [REQ-COST-003](traceability.md#req-cost-003) | WWCP/POI 14.8 | Use current-dependent rates only with the required current measurement. | [THR-013](threat-model.md#thr-013) |
+| [REQ-CONSENT-002](traceability.md#req-consent-002) | WWCP/POI 14.9 | Check receipt role, signer and the bounds of the countersignature window. | [THR-013](threat-model.md#thr-013) |
+| [REQ-CONSENT-003](traceability.md#req-consent-003) | WWCP/POI 14.9 | Bind an EMP receipt to the provider named in the contract. | [THR-013](threat-model.md#thr-013) |
+| [REQ-STATUS-002](traceability.md#req-status-002) | WWCP/POI 14.11 | Require a contiguous chain of signed status statements for each entity. | [THR-005](threat-model.md#thr-005) |
+| [REQ-STATUS-003](traceability.md#req-status-003) | WWCP/POI 14.11 | Enforce witness thresholds when availability evidence requires checkpoint proofs. | [THR-006](threat-model.md#thr-006) |
+| [REQ-ABSENCE-001](traceability.md#req-absence-001) | WWCP/POI 14.12 | Accept adjacent bounding leaves and reject a gap which could contain the requested subject. | [THR-008](threat-model.md#thr-008) |
+| [REQ-ABSENCE-002](traceability.md#req-absence-002) | WWCP/POI 14.12 | Validate the remaining path even below a proven absent ancestor. | [THR-008](threat-model.md#thr-008) |
+| [REQ-RECORD-001](traceability.md#req-record-001) | WWCP/POI 14.13 | Require SHA-384 or SHA-512 for evidence records and bind the full signed checkpoint. | [THR-010](threat-model.md#thr-010) |
+| [REQ-RECORD-002](traceability.md#req-record-002) | WWCP/POI 14.13 | Verify the previous record digest across renewal and reject broken linkage. | [THR-005](threat-model.md#thr-005) |
+| [REQ-RECOVERY-001](traceability.md#req-recovery-001) | WWCP/POI 14.14 | Require the recovery epoch to immediately follow the abandoned epoch. | [THR-004](threat-model.md#thr-004) |
+| [REQ-RECOVERY-002](traceability.md#req-recovery-002) | WWCP/POI 14.14 | Bind both versions and preserve infrastructure through emergency operator replacement. | [THR-002](threat-model.md#thr-002) |
+| [REQ-RECOVERY-003](traceability.md#req-recovery-003) | WWCP/POI 14.14 | Require the pre-loss holder quorum on the anchoring checkpoint even with witnesses. | [THR-006](threat-model.md#thr-006) |
+| [REQ-RECOVERY-004](traceability.md#req-recovery-004) | WWCP/POI 14.14 | Reject signatures outside the new epoch profile in recovery. | [THR-010](threat-model.md#thr-010) |
+| [REQ-PRICE-006](traceability.md#req-price-006) | WWCP/POI 14.4 | Distinguish a flat fee from energy or time rates requiring a positive step size. | [THR-013](threat-model.md#thr-013) |
+| [REQ-OFFER-004](traceability.md#req-offer-004) | WWCP/POI 14.7 | Select eligible offers in deterministic priority order from complete and authenticated terms. | [THR-013](threat-model.md#thr-013) |
+| [REQ-COST-004](traceability.md#req-cost-004) | WWCP/POI 14.8 | Apply tariff validity to each slice with an exclusive end. | [THR-013](threat-model.md#thr-013) |
+| [REQ-COST-005](traceability.md#req-cost-005) | WWCP/POI 14.8 | Accumulate step quantities across contiguous subdivisions and reject disjoint periods. | [THR-013](threat-model.md#thr-013) |
+| [REQ-COST-006](traceability.md#req-cost-006) | WWCP/POI 14.8 | Apply currency rounding only to a calculable total and reject unsupported partial discounts without a base tariff. | [THR-013](threat-model.md#thr-013) |
+| [REQ-CONSENT-004](traceability.md#req-consent-004) | WWCP/POI 14.9 | Require a valid customer signature before reporting verified bilateral consent. | [THR-013](threat-model.md#thr-013) |
+| [REQ-CONSENT-005](traceability.md#req-consent-005) | WWCP/POI 14.9 | Require the signed consent to bind the selected price statement. | [THR-013](threat-model.md#thr-013) |
+| [REQ-CONSENT-006](traceability.md#req-consent-006) | WWCP/POI 14.9 | Reject a tampered countersignature even when the underlying price verifies. | [THR-013](threat-model.md#thr-013) |

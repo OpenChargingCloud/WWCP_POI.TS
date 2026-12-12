@@ -2,7 +2,7 @@
 
 # Requirements traceability matrix
 
-The [catalogue](requirements.md) covers 28 requirements, 38 trace IDs and 41 distinct Node test declarations.
+The [catalogue](requirements.md) covers 100 requirements, 38 trace IDs and 170 distinct Node test declarations.
 These are mappings. Use [the review procedure](README.md) for execution evidence.
 Trace IDs and reason codes are selected observations across the call path. A dash means no dedicated mapping.
 One test may exercise both sides of a boundary.
@@ -11,20 +11,20 @@ One test may exercise both sides of a boundary.
 
 | Threat | Requirements |
 | --- | --- |
-| [THR-001](threat-model.md#thr-001) | [REQ-TRUST-001](traceability.md#req-trust-001), [REQ-STATION-001](traceability.md#req-station-001), [REQ-DOCUMENT-001](traceability.md#req-document-001), [REQ-SESSION-001](traceability.md#req-session-001), [REQ-INPUT-001](traceability.md#req-input-001) |
-| [THR-002](threat-model.md#thr-002) | [REQ-METER-001](traceability.md#req-meter-001), [REQ-METER-002](traceability.md#req-meter-002), [REQ-METER-003](traceability.md#req-meter-003), [REQ-DOCUMENT-001](traceability.md#req-document-001), [REQ-QI-001](traceability.md#req-qi-001), [REQ-CRYPTO-001](traceability.md#req-crypto-001), [REQ-CRYPTO-002](traceability.md#req-crypto-002) |
+| [THR-001](threat-model.md#thr-001) | [REQ-TRUST-001](traceability.md#req-trust-001), [REQ-STATION-001](traceability.md#req-station-001), [REQ-DOCUMENT-001](traceability.md#req-document-001), [REQ-SESSION-001](traceability.md#req-session-001), [REQ-INPUT-001](traceability.md#req-input-001), [REQ-INPUT-002](traceability.md#req-input-002), [REQ-CONTENT-001](traceability.md#req-content-001), [REQ-CONTENT-002](traceability.md#req-content-002), [REQ-ETAG-001](traceability.md#req-etag-001), [REQ-ETAG-002](traceability.md#req-etag-002), [REQ-CHANGE-001](traceability.md#req-change-001), [REQ-CHANGE-004](traceability.md#req-change-004), [REQ-CHANGE-005](traceability.md#req-change-005), [REQ-OWNER-001](traceability.md#req-owner-001), [REQ-COMMIT-001](traceability.md#req-commit-001), [REQ-TREE-001](traceability.md#req-tree-001), [REQ-TREE-002](traceability.md#req-tree-002), [REQ-STATUS-001](traceability.md#req-status-001) |
+| [THR-002](threat-model.md#thr-002) | [REQ-METER-001](traceability.md#req-meter-001), [REQ-METER-002](traceability.md#req-meter-002), [REQ-METER-003](traceability.md#req-meter-003), [REQ-DOCUMENT-001](traceability.md#req-document-001), [REQ-QI-001](traceability.md#req-qi-001), [REQ-CRYPTO-001](traceability.md#req-crypto-001), [REQ-CRYPTO-002](traceability.md#req-crypto-002), [REQ-OWNER-004](traceability.md#req-owner-004), [REQ-OWNER-005](traceability.md#req-owner-005), [REQ-TEMPLATE-001](traceability.md#req-template-001), [REQ-METER-005](traceability.md#req-meter-005), [REQ-METER-006](traceability.md#req-meter-006), [REQ-METER-009](traceability.md#req-meter-009), [REQ-RECOVERY-002](traceability.md#req-recovery-002) |
 | [THR-003](threat-model.md#thr-003) | [REQ-TIME-001](traceability.md#req-time-001), [REQ-METER-002](traceability.md#req-meter-002) |
-| [THR-004](threat-model.md#thr-004) | [REQ-TRUST-003](traceability.md#req-trust-003), [REQ-METER-003](traceability.md#req-meter-003), [REQ-METER-004](traceability.md#req-meter-004), [REQ-HISTORY-001](traceability.md#req-history-001) |
-| [THR-005](threat-model.md#thr-005) | [REQ-CHECKPOINT-001](traceability.md#req-checkpoint-001), [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-HISTORY-001](traceability.md#req-history-001), [REQ-ARCHIVE-002](traceability.md#req-archive-002) |
-| [THR-006](threat-model.md#thr-006) | [REQ-TRUST-001](traceability.md#req-trust-001), [REQ-TRUST-002](traceability.md#req-trust-002), [REQ-TRUST-003](traceability.md#req-trust-003), [REQ-STATION-001](traceability.md#req-station-001), [REQ-CHECKPOINT-001](traceability.md#req-checkpoint-001), [REQ-PRICE-003](traceability.md#req-price-003) |
-| [THR-007](threat-model.md#thr-007) | [REQ-TIME-001](traceability.md#req-time-001), [REQ-METER-003](traceability.md#req-meter-003), [REQ-PRICE-003](traceability.md#req-price-003) |
-| [THR-008](threat-model.md#thr-008) | [REQ-METER-004](traceability.md#req-meter-004), [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-SESSION-001](traceability.md#req-session-001), [REQ-PRICE-002](traceability.md#req-price-002), [REQ-ARCHIVE-001](traceability.md#req-archive-001), [REQ-ARCHIVE-002](traceability.md#req-archive-002) |
+| [THR-004](threat-model.md#thr-004) | [REQ-TRUST-003](traceability.md#req-trust-003), [REQ-METER-003](traceability.md#req-meter-003), [REQ-METER-004](traceability.md#req-meter-004), [REQ-HISTORY-001](traceability.md#req-history-001), [REQ-CHANGE-002](traceability.md#req-change-002), [REQ-CHANGE-003](traceability.md#req-change-003), [REQ-TRUST-007](traceability.md#req-trust-007), [REQ-RECOVERY-001](traceability.md#req-recovery-001) |
+| [THR-005](threat-model.md#thr-005) | [REQ-CHECKPOINT-001](traceability.md#req-checkpoint-001), [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-HISTORY-001](traceability.md#req-history-001), [REQ-ARCHIVE-002](traceability.md#req-archive-002), [REQ-COMMIT-002](traceability.md#req-commit-002), [REQ-COMMIT-003](traceability.md#req-commit-003), [REQ-CHECKPOINT-003](traceability.md#req-checkpoint-003), [REQ-CHECKPOINT-005](traceability.md#req-checkpoint-005), [REQ-EPOCH-002](traceability.md#req-epoch-002), [REQ-STATUS-002](traceability.md#req-status-002), [REQ-RECORD-002](traceability.md#req-record-002) |
+| [THR-006](threat-model.md#thr-006) | [REQ-TRUST-001](traceability.md#req-trust-001), [REQ-TRUST-002](traceability.md#req-trust-002), [REQ-TRUST-003](traceability.md#req-trust-003), [REQ-STATION-001](traceability.md#req-station-001), [REQ-CHECKPOINT-001](traceability.md#req-checkpoint-001), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-OWNER-002](traceability.md#req-owner-002), [REQ-OWNER-006](traceability.md#req-owner-006), [REQ-OWNER-007](traceability.md#req-owner-007), [REQ-COMMIT-004](traceability.md#req-commit-004), [REQ-COMMIT-005](traceability.md#req-commit-005), [REQ-ATTEST-002](traceability.md#req-attest-002), [REQ-TRUST-004](traceability.md#req-trust-004), [REQ-TRUST-006](traceability.md#req-trust-006), [REQ-TRUST-008](traceability.md#req-trust-008), [REQ-TRUST-009](traceability.md#req-trust-009), [REQ-STATUS-003](traceability.md#req-status-003), [REQ-RECOVERY-003](traceability.md#req-recovery-003) |
+| [THR-007](threat-model.md#thr-007) | [REQ-TIME-001](traceability.md#req-time-001), [REQ-METER-003](traceability.md#req-meter-003), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-ATTEST-001](traceability.md#req-attest-001), [REQ-TRUST-005](traceability.md#req-trust-005) |
+| [THR-008](threat-model.md#thr-008) | [REQ-METER-004](traceability.md#req-meter-004), [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-SESSION-001](traceability.md#req-session-001), [REQ-PRICE-002](traceability.md#req-price-002), [REQ-ARCHIVE-001](traceability.md#req-archive-001), [REQ-ARCHIVE-002](traceability.md#req-archive-002), [REQ-CHECKPOINT-004](traceability.md#req-checkpoint-004), [REQ-PRICE-005](traceability.md#req-price-005), [REQ-ABSENCE-001](traceability.md#req-absence-001), [REQ-ABSENCE-002](traceability.md#req-absence-002) |
 | [THR-009](threat-model.md#thr-009) | [REQ-RESOURCE-001](traceability.md#req-resource-001), [REQ-RESOURCE-002](traceability.md#req-resource-002) |
-| [THR-010](threat-model.md#thr-010) | [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-CRYPTO-001](traceability.md#req-crypto-001), [REQ-CRYPTO-002](traceability.md#req-crypto-002) |
+| [THR-010](threat-model.md#thr-010) | [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-CRYPTO-001](traceability.md#req-crypto-001), [REQ-CRYPTO-002](traceability.md#req-crypto-002), [REQ-EPOCH-001](traceability.md#req-epoch-001), [REQ-METER-007](traceability.md#req-meter-007), [REQ-METER-008](traceability.md#req-meter-008), [REQ-RECORD-001](traceability.md#req-record-001), [REQ-RECOVERY-004](traceability.md#req-recovery-004) |
 | [THR-011](threat-model.md#thr-011) | External control, see threat entry |
 | [THR-012](threat-model.md#thr-012) | [REQ-TRACE-001](traceability.md#req-trace-001), [REQ-TRACE-002](traceability.md#req-trace-002) |
-| [THR-013](threat-model.md#thr-013) | [REQ-SESSION-001](traceability.md#req-session-001), [REQ-PRICE-001](traceability.md#req-price-001), [REQ-PRICE-002](traceability.md#req-price-002), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-CONSENT-001](traceability.md#req-consent-001), [REQ-INPUT-001](traceability.md#req-input-001) |
-| [THR-014](threat-model.md#thr-014) | [REQ-QI-001](traceability.md#req-qi-001) |
+| [THR-013](threat-model.md#thr-013) | [REQ-SESSION-001](traceability.md#req-session-001), [REQ-PRICE-001](traceability.md#req-price-001), [REQ-PRICE-002](traceability.md#req-price-002), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-CONSENT-001](traceability.md#req-consent-001), [REQ-INPUT-001](traceability.md#req-input-001), [REQ-OFFER-001](traceability.md#req-offer-001), [REQ-PRICE-004](traceability.md#req-price-004), [REQ-OFFER-002](traceability.md#req-offer-002), [REQ-OFFER-003](traceability.md#req-offer-003), [REQ-COST-001](traceability.md#req-cost-001), [REQ-COST-002](traceability.md#req-cost-002), [REQ-COST-003](traceability.md#req-cost-003), [REQ-CONSENT-002](traceability.md#req-consent-002), [REQ-CONSENT-003](traceability.md#req-consent-003), [REQ-PRICE-006](traceability.md#req-price-006), [REQ-OFFER-004](traceability.md#req-offer-004), [REQ-COST-004](traceability.md#req-cost-004), [REQ-COST-005](traceability.md#req-cost-005), [REQ-COST-006](traceability.md#req-cost-006), [REQ-CONSENT-004](traceability.md#req-consent-004), [REQ-CONSENT-005](traceability.md#req-consent-005), [REQ-CONSENT-006](traceability.md#req-consent-006) |
+| [THR-014](threat-model.md#thr-014) | [REQ-QI-001](traceability.md#req-qi-001), [REQ-OWNER-003](traceability.md#req-owner-003) |
 
 ## REQ-TRUST-001
 
@@ -421,7 +421,7 @@ Implementation profile · [THR-012](threat-model.md#thr-012)
 
 Reject ambiguous JSON input with duplicate property names and numbers outside the supported decimal domain.
 
-Implementation profile · [THR-001](threat-model.md#thr-001), [THR-013](threat-model.md#thr-013)
+WWCP/POI 1 · [THR-001](threat-model.md#thr-001), [THR-013](threat-model.md#thr-013)
 
 - Implementation [`parseJSON`](../../src/json/parse.ts)
 - Trace —
@@ -446,3 +446,1083 @@ Implementation profile · [THR-012](threat-model.md#thr-012)
 | --- | --- | --- |
 | Positive | [`verificationTrace.test.ts`](../../tests/verificationTrace.test.ts) — preserves legacy codes and messages and never infers a reason from a message | A wrapped measurement identity error retains its machine-readable reason. |
 | Negative | [`verificationTrace.test.ts`](../../tests/verificationTrace.test.ts) — preserves legacy codes and messages and never infers a reason from a message | The same wrapper without a cause falls back to INVALID_DATA. |
+
+## REQ-INPUT-002
+
+Accept embedded data without a context and reject a foreign network context.
+
+WWCP/POI 1.1 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`RoamingNetwork.parse`](../../src/network/roamingNetwork.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`writtenForm.test.ts`](../../tests/writtenForm.test.ts) — is every content of the frozen run, as WWCP_POI3 wrote it | Frozen embedded content reads without a standalone context. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`version-context`](../../tests/vectors/poi-refusals.json) | Another JSON-LD context. |
+
+## REQ-CONTENT-001
+
+Preserve the prescribed written form and ordering of version content.
+
+WWCP/POI 2 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`RoamingNetwork.parse`](../../src/network/roamingNetwork.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`writtenForm.test.ts`](../../tests/writtenForm.test.ts) — is every content of the frozen run, as WWCP_POI3 wrote it | The frozen run round-trips. |
+| Negative | [`writtenForm.test.ts`](../../tests/writtenForm.test.ts) — refuses what WWCP_POI3 writes in another order | Reject a noncanonical ordered list. |
+
+## REQ-CONTENT-002
+
+Validate optional network URLs without changing their sequence.
+
+WWCP/POI 2 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`RoamingNetwork.parse`](../../src/network/roamingNetwork.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`networkURLs.test.ts`](../../tests/networkURLs.test.ts) — are read with the roaming network, in their order, none when it names none | Keep URL order and permit omission. |
+| Negative | [`networkURLs.test.ts`](../../tests/networkURLs.test.ts) — are refused as WWCP_POI3 refuses them, in its words and its order | Reject the invalid URL lists. |
+
+## REQ-ETAG-001
+
+Compute the content ETags for canonical JSON and deterministic CBOR and reject a mismatched declared ETag.
+
+WWCP/POI 3, 3.1, 3.2 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`RoamingNetwork.eTags`](../../src/network/roamingNetwork.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`specification.test.ts`](../../tests/specification.test.ts) — calculates the ETags of the content | Match both published digests. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`version-etag`](../../tests/vectors/poi-refusals.json) | One ETag it lists is another. |
+
+## REQ-ETAG-002
+
+Enforce the hexadecimal encoding of commit ETags.
+
+WWCP/POI 3.1, 5.2 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`Commit.parse`](../../src/history/commit.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`specification.test.ts`](../../tests/specification.test.ts) — identifies the genesis commit | The hexadecimal genesis identifier matches. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`commit-etag-base64`](../../tests/vectors/poi-refusals.json) | An ETag of a commit in base64: commits write ETags in hex, a reader refuses others. |
+
+## REQ-CHANGE-001
+
+Bind a non-merge change set to its content identifier and require a nonempty change list.
+
+WWCP/POI 4 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`ChangeSet.parse`](../../src/history/changeSet.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`changeSet.test.ts`](../../tests/changeSet.test.ts) — identifies every change set of the run by the SHA-256 of its content, without @id and signatures | Reproduce the content identifier without signatures. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`changeSet-without-changes`](../../tests/vectors/poi-refusals.json) | The change set of a commit with one parent without changes, identified anew by its content: it would change nothing. |
+
+## REQ-CHANGE-002
+
+Check retained old values on rebase and reject a missing old value.
+
+WWCP/POI 4 · [THR-004](threat-model.md#thr-004)
+
+- Implementation [`ChangeSet.parse`](../../src/history/changeSet.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`rebased-with-old-values`](../../tests/vectors/poi-histories.json) | A change set prepared for the version before, made again for the head and naming the one it was prepared from: its change gives the old value it finds. Created before the lastChange of the head, it is stamped with that one: no lastChange goes back (S5). |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`rebased-without-old-value`](../../tests/vectors/poi-histories.json) | A change set prepared for the version before, made again for the head and naming the one it was prepared from: its change gives no old value, so a change committed meanwhile may have been overwritten. Created before the lastChange of the head, it is stamped with that one: no lastChange goes back (S5). |
+
+## REQ-CHANGE-003
+
+Reject changes whose entity preconditions do not hold.
+
+WWCP/POI 4 · [THR-004](threat-model.md#thr-004)
+
+- Implementation [`brokenPrecondition`](../../src/history/preconditions.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`preconditions.test.ts`](../../tests/preconditions.test.ts) — hold for an entity of every kind, as the roaming network embeds it, with everything it embeds | Every embedded entity matches its precondition. |
+| Negative | [`preconditions.test.ts`](../../tests/preconditions.test.ts) — refused in the words of WWCP_POI3 where they do not hold | A stale precondition prevents application. |
+
+## REQ-CHANGE-004
+
+Apply element paths only when the target element and operation are well defined.
+
+WWCP/POI 4 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`applyChangeSet`](../../src/history/apply.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`elementChanges.test.ts`](../../tests/elementChanges.test.ts) — add, remove, replace and change an element as WWCP_POI3 does | All four element operations give the expected result. |
+| Negative | [`elementChanges.test.ts`](../../tests/elementChanges.test.ts) — refused when read | Invalid element mutations fail. |
+
+## REQ-CHANGE-005
+
+Compare old values in canonical form and require new values in their held form.
+
+WWCP/POI 4 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`applyChangeSet`](../../src/history/apply.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`newValues.test.ts`](../../tests/newValues.test.ts) — applies the new values of the run as they are given | The supplied new values are applied unchanged. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`old-value-decimal`](../../tests/vectors/poi-histories.json) | A change whose old value is 150000.0 where it finds 150000: compared as canonical JSON, they are other values. |
+
+## REQ-OWNER-001
+
+Require a signature authorized for the affected party and usage.
+
+WWCP/POI 4.1 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`checkOwnership`](../../src/history/apply.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`ownership.test.ts`](../../tests/ownership.test.ts) — signs by a key that may sign 'party', as its keys usually do, or the usage of what it changes | Allow party or specific usage. |
+| Negative | [`ownership.test.ts`](../../tests/ownership.test.ts) — not by a key naming neither | Insufficient signing usage fails. |
+
+## REQ-OWNER-002
+
+Reject keys used in conflicting roles or duplicated by a party.
+
+WWCP/POI 4.1 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`readPartyKeys`](../../src/network/partyKeys.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`partyKeys.test.ts`](../../tests/partyKeys.test.ts) — reads the identity keys of the roaming network operator in the same words | Read the operator identity keys in the defined order. |
+| Negative | [`partyKeys.test.ts`](../../tests/partyKeys.test.ts) — refuses a key given twice, a key both a signing and an identity key, an identity key naming usages | Conflicting roles or duplicate keys fail. |
+
+## REQ-OWNER-003
+
+Bind release and certificate names to their respective owners.
+
+WWCP/POI 4.1 · [THR-014](threat-model.md#thr-014)
+
+- Implementation [`RoamingNetwork.parse`](../../src/network/roamingNetwork.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`releaseIdentifications.test.ts`](../../tests/releaseIdentifications.test.ts) — takes a release and a certificate identified under their owners | Accept names under the correct issuer. |
+| Negative | [`releaseIdentifications.test.ts`](../../tests/releaseIdentifications.test.ts) — refuses one identified otherwise, bare, before what it names | Reject foreign ownership. |
+
+## REQ-OWNER-004
+
+Require consistent references when a party or model is withdrawn.
+
+WWCP/POI 4.1 · [THR-002](threat-model.md#thr-002)
+
+- Implementation [`applyChangeSet`](../../src/history/apply.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`withdrawn-with-what-names-it`](../../tests/vectors/poi-histories.json) | The roaming network operator removes a charging station manufacturer together with the charging station of another party naming its model, in one change set both sign. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`withdrawn-while-named-model`](../../tests/vectors/poi-histories.json) | A charging station manufacturer withdraws a model a charging station of another party names. |
+
+## REQ-OWNER-005
+
+Enforce model power limits on the resulting infrastructure.
+
+WWCP/POI 4.1 · [THR-002](threat-model.md#thr-002)
+
+- Implementation [`applyChangeSet`](../../src/history/apply.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`parties-station-and-meter`](../../tests/vectors/poi-histories.json) | A charging station names its model, hardware revision, firmware version and certificate, its energy meter those of its own. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`evse-above-its-model`](../../tests/vectors/poi-histories.json) | An EVSE raised above the maxPower of the model of its charging station. |
+
+## REQ-OWNER-006
+
+Require possession of a newly introduced identity key when a holder joins.
+
+WWCP/POI 4.1 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`checkOwnership`](../../src/history/apply.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`holder-joins-two`](../../tests/vectors/poi-histories.json) | A third holder joins the two of the operator, two of three deciding as before: signed by the identity keys of the two and by the one entered anew, and by the signing keys of the two. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`holder-joins-without-its-key`](../../tests/vectors/poi-histories.json) | A third holder joins the two of the operator, signed by the identity keys and the signing keys of the two: not by the identity key entered anew. |
+
+## REQ-OWNER-007
+
+Check quorum feasibility after the complete holder change.
+
+WWCP/POI 4.1 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`applyChangeSet`](../../src/history/apply.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`holder-joins-two`](../../tests/vectors/poi-histories.json) | A third holder joins the two of the operator, two of three deciding as before: signed by the identity keys of the two and by the one entered anew, and by the signing keys of the two. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`holder-leaves-quorum-kept`](../../tests/vectors/poi-histories.json) | One of the two holders of the operator leaves, the quorum of two kept: the version after the change set has one holder. |
+
+## REQ-COMMIT-001
+
+Recompute the commit identity and reject a substituted identifier.
+
+WWCP/POI 5.1, 5.2 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`Commit.parse`](../../src/history/commit.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`specification.test.ts`](../../tests/specification.test.ts) — identifies the genesis commit | The calculated identifier matches the genesis vector. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`commit-id`](../../tests/vectors/poi-refusals.json) | Another @id. |
+
+## REQ-COMMIT-002
+
+Construct the same deterministic merge regardless of arrival order and reject a forged merge change set.
+
+WWCP/POI 5.3 · [THR-005](threat-model.md#thr-005)
+
+- Implementation [`tryMergeCommits`](../../src/history/merge.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`merge-concurrent-properties-reversed-arrival`](../../tests/vectors/poi-histories.json) | Two concurrent revision-1 branches off genesis arriving in either order auto-merge to the exact same deterministic merge commit @id and ETags. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`merge-refused-forged-changeSet`](../../tests/vectors/poi-histories.json) | A merge commit whose changeSet introduces an unmerged value instead of the deterministic three-way merge of its parents: refused. |
+
+## REQ-COMMIT-003
+
+Order competing heads deterministically and require known parents.
+
+WWCP/POI 5.3 · [THR-005](threat-model.md#thr-005)
+
+- Implementation [`selectCanonicalHead`](../../src/history/headSelection.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`headSelection.test.ts`](../../tests/headSelection.test.ts) — orders commits by revision descending, then commit @id ascending in isCanonicalCommitOrder | Equal revisions use ascending identifiers. |
+| Negative | [`headSelection.test.ts`](../../tests/headSelection.test.ts) — refuses a commit whose parent is not yet in the DAG | A missing parent prevents selection. |
+
+## REQ-COMMIT-004
+
+Only count verified commit signatures in required roles.
+
+WWCP/POI 5.4 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`History.append`](../../src/history/history.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`signatureRoles.test.ts`](../../tests/signatureRoles.test.ts) — takes commits signed in the role of the roaming network operator by keys certified for it, up to the head | Certified operator signatures meet the role policy. |
+| Negative | [`signatureRoles.test.ts`](../../tests/signatureRoles.test.ts) — refuses a commit not signed in a required role, before it is applied | Refuse before applying the commit. |
+
+## REQ-COMMIT-005
+
+Check whether the signatures named by a commit suffice for the change set.
+
+WWCP/POI 5.4 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`Commit.namedChangeSetSignatures`](../../src/history/commit.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`cosigning-names-two-of-three`](../../tests/vectors/poi-histories.json) | A change set signed by the signing keys of the three holders of the operator, two of whom decide; its commit signed over the signatures of Alpha and Gamma alone, which suffice. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`cosigning-names-one-of-three`](../../tests/vectors/poi-histories.json) | A change set signed by the signing keys of the three holders of the operator, two of whom decide; its commit signed over the signature of Alpha alone, which does not suffice: the signature does not count, and the commit is refused. |
+
+## REQ-TREE-001
+
+Bind the effective tree to commit ETags and reject a missing tree.
+
+WWCP/POI 8.1, 8.2, 8.3 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`Commit.parse`](../../src/history/commit.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`specification.test.ts`](../../tests/specification.test.ts) — identifies the genesis commit | The genesis commitment matches the published value. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`commit-without-tree`](../../tests/vectors/poi-refusals.json) | A commit without its effectiveTree ETag. |
+
+## REQ-TREE-002
+
+Reconstruct the station proof against the authenticated root. Reject changes to a proven entity.
+
+WWCP/POI 8.4 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`ChargingStationProof.verify`](../../src/proofs/stationProof.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trust-valid`](../../tests/vectors/poi-trust.json) | Attested by the signing keys of both holders, each certified by the identity key of its holder, which the trust anchor pins; within the validity of the attestations. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`stationProof-entity`](../../tests/vectors/poi-refusals.json) | An EVSE the proof gives completely changed: the proof leads to another root. |
+
+## REQ-ATTEST-001
+
+Limit station attestation validity to one day.
+
+WWCP/POI 8.5 · [THR-007](threat-model.md#thr-007)
+
+- Implementation [`Attestation.parse`](../../src/proofs/attestation.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trust-a-day`](../../tests/vectors/poi-trust.json) | Attestations valid for 24 hours, the longest an attestation is valid, an hour before they end. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trust-too-long`](../../tests/vectors/poi-trust.json) | Attestations valid for 24 hours and a millisecond, checked within them: an attestation is valid for 24 hours at most. |
+
+## REQ-ATTEST-002
+
+Count distinct authorized holders and reject repeated signatures by only one holder.
+
+WWCP/POI 8.5 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`ChargingStationProof.verify`](../../src/proofs/stationProof.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trust-valid`](../../tests/vectors/poi-trust.json) | Attested by the signing keys of both holders, each certified by the identity key of its holder, which the trust anchor pins; within the validity of the attestations. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trust-one-holder-twice`](../../tests/vectors/poi-trust.json) | Attested twice by the signing key of Alpha: one holder. |
+
+## REQ-TRUST-004
+
+Require authority continuity from trusted pins to the last key statement.
+
+WWCP/POI 8.6 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`KeyStatement.verifyChain`](../../src/proofs/keyStatement.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`keyStatementSuccession.test.ts`](../../tests/keyStatementSuccession.test.ts) — the key the one before names leads to the new ones | The previous statement authorizes the successor. |
+| Negative | [`keyStatementSuccession.test.ts`](../../tests/keyStatementSuccession.test.ts) — not without that signature, and not by somebody else's | Missing or unrelated signatures cannot bridge the chain. |
+
+## REQ-TEMPLATE-001
+
+Resolve effective equipment attributes from templates and reject inconsistent model references.
+
+WWCP/POI 9.1, 9.2 · [THR-002](threat-model.md#thr-002)
+
+- Implementation [`RoamingNetwork.parse`](../../src/network/roamingNetwork.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`effective-parking-space-templates`](../../tests/vectors/poi-histories.json) | A ParkingOperator defines parkingSpaceTemplates TPL-1 and TPL-2 and a ParkingSpace PS-1 referencing them: both C# and TypeScript derive the exact same effectiveTree ETag (single properties, case-insensitive parkingRestrictions union, image URL deduplication, and template removal). |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`station-firmware-of-no-model`](../../tests/vectors/poi-histories.json) | A charging station naming a firmware version its model does not have. |
+
+## REQ-OFFER-001
+
+Check group ownership and prevent overlapping provider offers.
+
+WWCP/POI 9.3, 9.4 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`applyChangeSet`](../../src/history/apply.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`offer-of-a-provider`](../../tests/vectors/poi-histories.json) | An e-mobility provider adds an EVSE group of its own and a charging tariff offer at it, signed by its signing key. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`offer-of-a-provider-overlapping`](../../tests/vectors/poi-histories.json) | An e-mobility provider adds an EVSE group of its own and two charging tariff offers at it, five and ten off, signed by its signing key: both cover its EVSE for the same sessions at the same times. |
+
+## REQ-CHECKPOINT-003
+
+Validate the checkpoint including its commit tree representation.
+
+WWCP/POI 10.1 · [THR-005](threat-model.md#thr-005)
+
+- Implementation [`Checkpoint.parse`](../../src/history/checkpoint.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`anchored-checkpoint`](../../tests/vectors/poi-histories.json) | A snapshot of the checkpoint of the head, signed in the role of the roaming network operator by the signing keys of Alpha and Beta, each certified by the identity key of its holder the trust anchor names. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`checkpoint-commits-root`](../../tests/vectors/poi-refusals.json) | Another root of its commits. |
+
+## REQ-CHECKPOINT-004
+
+Verify commit membership from the supplied checkpoint proof and reject an altered audit path.
+
+WWCP/POI 10.4 · [THR-008](threat-model.md#thr-008)
+
+- Implementation [`CheckpointProof.verify`](../../src/history/checkpoint.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`evidence.test.ts`](../../tests/evidence.test.ts) — proves the station, its tariff and the price that applied as charging began, witnessed (a to e) | Reconstruct the witnessed session. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`checkpointProof-path`](../../tests/vectors/poi-refusals.json) | Another node on the audit path. |
+
+## REQ-CHECKPOINT-005
+
+Require an authenticated starting snapshot unless unanchored import is explicitly requested.
+
+WWCP/POI 10.5 · [THR-005](threat-model.md#thr-005)
+
+- Implementation [`History.fromSnapshot`](../../src/history/history.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`anchored-checkpoint`](../../tests/vectors/poi-histories.json) | A snapshot of the checkpoint of the head, signed in the role of the roaming network operator by the signing keys of Alpha and Beta, each certified by the identity key of its holder the trust anchor names. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`anchored-checkpoint-one-holder`](../../tests/vectors/poi-histories.json) | The checkpoint signed by the two signing keys of Alpha: one holder, where the trust anchor and the key statement take two. |
+
+## REQ-EPOCH-001
+
+Constrain first-checkpoint signatures to algorithms accepted by one of the adjacent epochs.
+
+WWCP/POI 11.1, 11.3 · [THR-010](threat-model.md#thr-010)
+
+- Implementation [`History.startNextEpoch`](../../src/history/history.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`epoch-first-checkpoint-algorithms-of-either`](../../tests/vectors/poi-histories.json) | The first checkpoint of the third epoch, signed with ES256, an algorithm of the second epoch only, and Ed25519. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`epoch-first-checkpoint-algorithm-of-neither`](../../tests/vectors/poi-histories.json) | The first checkpoint of the third epoch, signed with Ed448, which neither the second nor the third epoch accepts, though the first one did. |
+
+## REQ-EPOCH-002
+
+Bind the epoch transition to its deterministic genesis and keep known forks across the transition.
+
+WWCP/POI 11.3, 13.3 · [THR-005](threat-model.md#thr-005)
+
+- Implementation [`VerifiedTrustTransition.verify`](../../src/verifier/trustTransitions.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`trustTransitions.test.ts`](../../tests/trustTransitions.test.ts) — a final checkpoint may close the same root; the exact deterministic genesis opens the next epoch without clearing old points | Preserve the old observations across the deterministic handoff. |
+| Negative | [`trustTransitions.test.ts`](../../tests/trustTransitions.test.ts) — an epoch jump does not erase a previously authenticated fork | A known fork remains visible. |
+
+## REQ-PRICE-004
+
+Check the CPO signature over the exact entity price before taking it.
+
+WWCP/POI 12.1, 12.2 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`PriceStatement.verify`](../../src/proofs/priceStatement.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`chargingStation.test.ts`](../../tests/chargingStation.test.ts) — verifies the price statement of an EVSE against the proof | The EVSE price at sequence three verifies. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`priceStatement-price`](../../tests/vectors/poi-refusals.json) | Another price, the signature not. |
+
+## REQ-PRICE-005
+
+Reject a price statement set inconsistent with its checkpoint commitment.
+
+WWCP/POI 12.3, 12.4 · [THR-008](threat-model.md#thr-008)
+
+- Implementation [`verifyCheckpointPriceStatements`](../../src/proofs/priceStatement.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`evidence.test.ts`](../../tests/evidence.test.ts) — proves the station, its tariff and the price that applied as charging began, witnessed (a to e) | The witnessed price proof verifies. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`checkpoint-price-statements-other-price`](../../tests/vectors/poi-refusals.json) | Checkpoint 4 naming, besides the first statement of DE*GEF*E1*1, another one of the same sequence at 0.49 €/kWh: two statements of one sequence. |
+
+## REQ-STATUS-001
+
+Accept reservations only for reserved operational status.
+
+WWCP/POI 12.6 · [THR-001](threat-model.md#thr-001)
+
+- Implementation [`StatusStatement.parse`](../../src/proofs/statusStatement.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`status-stmt-evse-reserved-es256`](../../tests/vectors/poi-status.json) | EVSE reserved status statement with privacy-preserving holderCommitment and expiresAt, signed with deterministic RFC 6979 ES256. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`status-stmt-refuse-reservation-when-not-reserved`](../../tests/vectors/poi-status.json) | Refuses a reservation object when status is available rather than reserved. |
+
+## REQ-TRUST-005
+
+Bind a context to the approved operator, statement and evaluation time.
+
+WWCP/POI 13.1 · [THR-007](threat-model.md#thr-007)
+
+- Implementation [`TrustContext.evaluate`](../../src/proofs/trustContext.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`trustContext.test.ts`](../../tests/trustContext.test.ts) — the context accepts the same signed statement embedded or with its explicit context | Equivalent context representations validate. |
+| Negative | [`trustContext.test.ts`](../../tests/trustContext.test.ts) — binds to the RNO and exact signed statement, even if replacements have genuine signatures | A signed replacement does not inherit approval. |
+
+## REQ-TRUST-006
+
+Require the curator quorum and prevent regrouping of trusted holders.
+
+WWCP/POI 13.4 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`verifyTrustList`](../../src/verifier/trustList.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustlist-accept-2of3-mixed-ed25519-es256`](../../tests/vectors/poi-discovery.json) | Accepts a 2-of-3 curator quorum (Ed25519 + ES256) while passing over an unpinned rotated curator signature without counting it toward quorum. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustlist-refuse-holder-regrouping`](../../tests/vectors/poi-discovery.json) | Refuses a discovery list that merges two distinct pinned curator holders under one declared holder name. |
+
+## REQ-TRUST-007
+
+Check discovery list succession against the previously accepted digest.
+
+WWCP/POI 13.4 · [THR-004](threat-model.md#thr-004)
+
+- Implementation [`verifyTrustList`](../../src/verifier/trustList.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustlist-accept-sequence-1-succession`](../../tests/vectors/poi-discovery.json) | Accepts sequence 1 signed by holders 1 and 2 when chained to the verified sequence 0 digest and monotonic signedAt. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustlist-refuse-wrong-previous-digest`](../../tests/vectors/poi-discovery.json) | Refuses sequence 1 when its previous digest does not match the verified sequence 0 digest. |
+
+## REQ-TRUST-008
+
+Reject shared witness identities across organizations and unsafe publication endpoints.
+
+WWCP/POI 13.4 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`verifyTrustList`](../../src/verifier/trustList.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustlist-accept-2of3-mixed-ed25519-es256`](../../tests/vectors/poi-discovery.json) | Accepts a 2-of-3 curator quorum (Ed25519 + ES256) while passing over an unpinned rotated curator signature without counting it toward quorum. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustlist-refuse-sybil-shared-witness-key`](../../tests/vectors/poi-discovery.json) | Refuses a discovery list in which two witnesses claiming distinct organizations share a public key thumbprint (anti-Sybil). |
+
+## REQ-TRUST-009
+
+Require explicit approval when importing a quorum downgrade.
+
+WWCP/POI 13.4 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`applyTrustListSelection`](../../src/verifier/trustList.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`review-quorum-downgrade-warning-explicit-override`](../../tests/vectors/poi-discovery.json) | Flags a candidate network lowering minConsensus below local trust as quorum-downgrade-warning and allows import only when allowWarnings is true. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`review-refuse-quorum-downgrade-without-allow-warnings`](../../tests/vectors/poi-discovery.json) | Refuses to materialize a network with quorum-downgrade-warning unless allowWarnings is explicitly true. |
+
+## REQ-METER-005
+
+Keep EVSE, station-meter and direct station signers separate. Never fall back to another source.
+
+WWCP/POI 14.1 · [THR-002](threat-model.md#thr-002)
+
+- Implementation [`verifyMeterAssignment`](../../src/verifier/measurementKeys.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`meterKey-station-meter-brainpool-edl40`](../../tests/vectors/poi-verifier.json) | Explicit station-meter selection from chargingStation.energyMeters binding a brainpoolP256r1 EDL40 meter with CA-anchored leaf certificate. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`meterKey-no-cross-source-fallback`](../../tests/vectors/poi-verifier.json) | Station energyMeter serial number requested under default evse-meter source: refused without falling back to chargingStation.energyMeters. |
+
+## REQ-METER-006
+
+Bind the requested key format and fingerprint to the original encoded public key.
+
+WWCP/POI 14.1 · [THR-002](threat-model.md#thr-002)
+
+- Implementation [`parseMeasurementPublicKey`](../../src/verifier/measurementKeys.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`measurementKeys.test.ts`](../../tests/measurementKeys.test.ts) — canonical identity agrees between SPKI and COSE without conflating declared ID schemes | Match the same canonical identity with separate ID schemes. |
+| Negative | [`measurementKeys.test.ts`](../../tests/measurementKeys.test.ts) — rejects substituted material, invalid fingerprints, trailing DER and wrong format | Reject substituted bytes or a wrong format. |
+
+## REQ-METER-007
+
+Accept a chain of at most four certificates and reject repeated certificates.
+
+WWCP/POI 14.1 · [THR-010](threat-model.md#thr-010)
+
+- Implementation [`verifyMeterAssignment`](../../src/verifier/measurementKeys.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`meterKey-cert-four-certificates`](../../tests/vectors/poi-verifier.json) | A certificateChain of 4 certificates, the most it may hold: the meter certificate, two intermediate CAs and the root. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`meterKey-cert-five-certificates`](../../tests/vectors/poi-verifier.json) | A certificateChain of 5 certificates, one more than it may hold. |
+
+## REQ-METER-008
+
+Require a permitted issuer and enforce path length for externally trusted CAs.
+
+WWCP/POI 14.1 · [THR-010](threat-model.md#thr-010)
+
+- Implementation [`verifyMeterAssignment`](../../src/verifier/measurementKeys.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`meterKey-cert-anchored-path-length`](../../tests/vectors/poi-verifier.json) | A chain of the meter certificate and an intermediate CA, issued by a caller-trusted root of pathLenConstraint 1. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`meterKey-cert-anchor-path-length`](../../tests/vectors/poi-verifier.json) | A chain of the meter certificate and an intermediate CA, issued by a caller-trusted root of pathLenConstraint 0. |
+
+## REQ-METER-009
+
+Permit non-overlapping rotation and reject incompatible assignments for the same reading.
+
+WWCP/POI 14.2 · [THR-002](threat-model.md#thr-002)
+
+- Implementation [`verifyHistoricalMeterEvidence`](../../src/verifier/historicalMeasurements.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`historical-key-rotation`](../../tests/vectors/poi-verifier.json) | Two non-overlapping RNO-attested assignments validate both original signatures with different keys; the container's single key conflicts with the second key; inclusion/succession history deliberately absent. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`historical-conflicting-assignments`](../../tests/vectors/poi-verifier.json) | Different keys are genuinely attested for the same reading time; conflict fails: its second version gives another key at the same times. |
+
+## REQ-OFFER-002
+
+Require complete operator offer evidence for the selected EVSE.
+
+WWCP/POI 14.7 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`verifyChargingTariffOffers`](../../src/verifier/offers.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`offer-operator-berlin-evening`](../../tests/vectors/poi-trust.json) | Operator-only offer proof at 18:05 UTC (Saturday 20:05 in Europe/Berlin): gef-evening (Saturday 20:00-23:59) covers and applies, gef-summer-2026 covers but ended, gef-other-evse covers DE*GEF*E2*1 only. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`offer-refused-operator-offers-pruned`](../../tests/vectors/poi-trust.json) | DE*GEF.chargingTariffOffers is pruned to its Merkle root instead of given completely: a server could otherwise withhold higher-precedence or overlapping operator offers. |
+
+## REQ-OFFER-003
+
+Require bounded provider absence and proof of any missing weak group reference.
+
+WWCP/POI 14.7 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`verifyChargingTariffOffers`](../../src/verifier/offers.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`offer-provider-absent-bounded`](../../tests/vectors/poi-trust.json) | Requested provider DE-FFE is absent in a network of 4 providers, proven by partial neighbor leaves DE-ABC (0), DE-GDF (1) and DEZZZ (2) bounding DE*FFE, DE-FFE and DEFFE while NL-TNM (3) stays pruned. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`offer-refused-provider-absence-unbounded`](../../tests/vectors/poi-trust.json) | Requested provider DE-FFE is omitted while eMobilityProviders (size 4) reveals DE-ABC (0) and DE-GDF (1) without DEZZZ (2): DE*FFE and DE-FFE are bounded, but the third spelling DEFFE is not! |
+
+## REQ-COST-001
+
+Use a valid region time zone and reject ambiguous energy distribution across time slices.
+
+WWCP/POI 14.8 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`calculateChargingSessionCostFromJSON`](../../src/verifier/sessionCost.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-berlin-day-night-with-intermediate-reading`](../../tests/vectors/poi-tariffs.json) | Day/night ENERGY tariff in Europe/Berlin (20:00-06:00 local = 18:00Z CEST) with an intermediate meter reading at 18:00Z: 12 kWh at day rate (0.55) and 18 kWh at night rate (0.35). |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-refused-ambiguous-energy-across-time`](../../tests/vectors/poi-tariffs.json) | Single 30 kWh period (17:30-19:00Z) crossing the 20:00 Europe/Berlin (18:00Z) day/night ENERGY rate change without an intermediate meter reading. |
+
+## REQ-COST-002
+
+Require prices in one currency when an offer supplies a tariff alongside a base tariff.
+
+WWCP/POI 14.8 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`calculateChargingSessionCostFromJSON`](../../src/verifier/sessionCost.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-offer-own-charging-tariff-without-base`](../../tests/vectors/poi-tariffs.json) | EMSP offer carrying its own chargingTariff (0.39 EUR/kWh, 19% VAT) covering the entire session without a base tariff. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-refused-offer-currency-mismatch`](../../tests/vectors/poi-tariffs.json) | Base tariff currency is EUR while offer.chargingTariff currency is CHF. |
+
+## REQ-COST-003
+
+Use current-dependent rates only with the required current measurement.
+
+WWCP/POI 14.8 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`calculateChargingSessionCostFromJSON`](../../src/verifier/sessionCost.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-max-and-min-current-dimensions`](../../tests/vectors/poi-tariffs.json) | Two periods with currentA 16 A and 29 A: MAX_CURRENT bills peak 29 A (quantized to 30 A), MIN_CURRENT bills minimum 16 A (quantized to 20 A). |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-refused-missing-current-for-dimension`](../../tests/vectors/poi-tariffs.json) | Tariff element bills MAX_CURRENT while period omits currentA. |
+
+## REQ-CONSENT-002
+
+Check receipt role, signer and the bounds of the countersignature window.
+
+WWCP/POI 14.9 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`CustomerConsentReceipt.parse`](../../src/verifier/customerConsent.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`customerConsentReceipt-cpo-digest`](../../tests/vectors/poi-verifier.json) | The CPO-countersigned customer consent receipt of consent-valid.chargy, read standalone with its canonical SHA-256 digest. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`customerConsentReceipt-countersigned-outside-window`](../../tests/vectors/poi-verifier.json) | Customer consent receipt countersigned 1 second before consent.consentedAt: refused as read. |
+
+## REQ-CONSENT-003
+
+Bind an EMP receipt to the provider named in the contract.
+
+WWCP/POI 14.9 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`CustomerConsentReceipt.parse`](../../src/verifier/customerConsent.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`customerConsentReceipt-emp-digest`](../../tests/vectors/poi-verifier.json) | The EMSP-countersigned customer consent receipt of consent-vectors.json (DE-GDF contract roaming offer), read standalone with its canonical SHA-256 digest. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`customerConsentReceipt-emp-wrong-signer`](../../tests/vectors/poi-verifier.json) | Provider-countersigned consent receipt where signer (DE-GDF) differs from consent.eMobilityProviderId (NL-TNM): refused as read. |
+
+## REQ-STATUS-002
+
+Require a contiguous chain of signed status statements for each entity.
+
+WWCP/POI 14.11 · [THR-005](threat-model.md#thr-005)
+
+- Implementation [`verifyStatusStatementChain`](../../src/proofs/statusStatement.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`status-pit-superseded-by-successor`](../../tests/vectors/poi-status.json) | Successor statement at 18:25 supersedes earlier statement even before its validUntil at 18:30. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`status-pit-refuse-sequence-gap`](../../tests/vectors/poi-status.json) | Refuses a status statement chain with a gap from sequence 0 to sequence 2. |
+
+## REQ-STATUS-003
+
+Enforce witness thresholds when availability evidence requires checkpoint proofs.
+
+WWCP/POI 14.11 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`verifyStatusAvailability`](../../src/verifier/statusAvailability.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`status-avail-checkpoint-and-two-witnesses`](../../tests/vectors/poi-status.json) | Verifies status statement Merkle inclusion proofs against an RNO-quorum checkpoint co-signed by two independent witnesses (Ed25519 and ES256). |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`status-avail-refuse-insufficient-witness-quorum`](../../tests/vectors/poi-status.json) | Refuses availability audit when policy requires 2 trusted witnesses on checkpoints but only 1 signed. |
+
+## REQ-ABSENCE-001
+
+Accept adjacent bounding leaves and reject a gap which could contain the requested subject.
+
+WWCP/POI 14.12 · [THR-008](threat-model.md#thr-008)
+
+- Implementation [`verifyAbsenceProof`](../../src/verifier/absenceProof.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-absence-between-adjacent`](../../tests/vectors/poi-lifecycle.json) | Proves absence of DE*GEF*E1*2 between adjacent leaves @index 0 (DE*GEF*E1*1) and @index 1 (DE*GEF*E1*3). |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-absence-refused-non-adjacent-gap`](../../tests/vectors/poi-lifecycle.json) | Refuses partial child array leaving an unrevealed index gap (@index 0 and @index 2) around target. |
+
+## REQ-ABSENCE-002
+
+Validate the remaining path even below a proven absent ancestor.
+
+WWCP/POI 14.12 · [THR-008](threat-model.md#thr-008)
+
+- Implementation [`verifyAbsenceProofAgainstETag`](../../src/verifier/absenceProof.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-absence-absent-ancestor-etag`](../../tests/vectors/poi-lifecycle.json) | Proves absence of EVSEs below absent station DE*GEF*S15 against a checkpoint effectiveTree ETag. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-absence-refused-unknown-child-array-below-absent-ancestor`](../../tests/vectors/poi-lifecycle.json) | Refuses an absence query naming an unknown target childArray below the absent station DE*GEF*S15: the query is checked to its end, also where an ancestor on its path is proven absent. |
+
+## REQ-RECORD-001
+
+Require SHA-384 or SHA-512 for evidence records and bind the full signed checkpoint.
+
+WWCP/POI 14.13 · [THR-010](threat-model.md#thr-010)
+
+- Implementation [`verifyCheckpointEvidenceRecord`](../../src/verifier/checkpointEvidenceRecord.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-evidence-sha512-quorum-witnessed`](../../tests/vectors/poi-lifecycle.json) | Verifies a sha512 checkpointEvidenceRecord/v1 signed by 2-of-2 RNO holders (ML-DSA-65 + ML-DSA-87) and WITNESS-1. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-evidence-refused-weak-sha256`](../../tests/vectors/poi-lifecycle.json) | Refuses checkpointEvidenceRecord/v1 using sha256 instead of stronger sha384 or sha512. |
+
+## REQ-RECORD-002
+
+Verify the previous record digest across renewal and reject broken linkage.
+
+WWCP/POI 14.13 · [THR-005](threat-model.md#thr-005)
+
+- Implementation [`verifyCheckpointEvidenceRecord`](../../src/verifier/checkpointEvidenceRecord.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-evidence-renewal-sha384-to-sha512`](../../tests/vectors/poi-lifecycle.json) | Verifies a sha512 renewal of a sha384 evidence record: its previousRecordDigest is the sha512 digest of the previous record, in the hash algorithm of the renewal. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-evidence-refused-broken-renewal-digest`](../../tests/vectors/poi-lifecycle.json) | Refuses sequence 1 renewal evidence record whose previousRecordDigest does not match previousRecord. |
+
+## REQ-RECOVERY-001
+
+Require the recovery epoch to immediately follow the abandoned epoch.
+
+WWCP/POI 14.14 · [THR-004](threat-model.md#thr-004)
+
+- Implementation [`verifyEpochRecovery`](../../src/verifier/epochRecovery.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-recovery-1of2-surviving-2witnesses-preserved`](../../tests/vectors/poi-lifecycle.json) | Verifies emergency epochRecovery/v1 with 1 surviving holder, 2 independent witness organizations, and byte-for-byte preserved infrastructure. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-recovery-refused-wrong-new-epoch-number`](../../tests/vectors/poi-lifecycle.json) | Refuses epochRecovery/v1 skipping from abandonedEpoch 1 to newEpoch 3. |
+
+## REQ-RECOVERY-002
+
+Bind both versions and preserve infrastructure through emergency operator replacement.
+
+WWCP/POI 14.14 · [THR-002](threat-model.md#thr-002)
+
+- Implementation [`verifyEpochRecovery`](../../src/verifier/epochRecovery.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-recovery-1of2-surviving-2witnesses-preserved`](../../tests/vectors/poi-lifecycle.json) | Verifies emergency epochRecovery/v1 with 1 surviving holder, 2 independent witness organizations, and byte-for-byte preserved infrastructure. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-recovery-refused-modified-infrastructure`](../../tests/vectors/poi-lifecycle.json) | Refuses epochRecovery/v1 whose recoveryVersion alters non-operator network infrastructure relative to anchorVersion. |
+
+## REQ-RECOVERY-003
+
+Require the pre-loss holder quorum on the anchoring checkpoint even with witnesses.
+
+WWCP/POI 14.14 · [THR-006](threat-model.md#thr-006)
+
+- Implementation [`verifyEpochRecovery`](../../src/verifier/epochRecovery.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-recovery-1of2-surviving-2witnesses-preserved`](../../tests/vectors/poi-lifecycle.json) | Verifies emergency epochRecovery/v1 with 1 surviving holder, 2 independent witness organizations, and byte-for-byte preserved infrastructure. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-recovery-refused-anchor-witnessed-only`](../../tests/vectors/poi-lifecycle.json) | Refuses epochRecovery/v1 whose anchor checkpoint carries the signatures of WITNESS-1 and WITNESS-2 alone: the operator carried the anchor before the loss, witnesses alone cannot make one. |
+
+## REQ-RECOVERY-004
+
+Reject signatures outside the new epoch profile in recovery.
+
+WWCP/POI 14.14 · [THR-010](threat-model.md#thr-010)
+
+- Implementation [`verifyEpochRecovery`](../../src/verifier/epochRecovery.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-recovery-witness-algorithm-of-new-epoch`](../../tests/vectors/poi-lifecycle.json) | Verifies epochRecovery/v1 signed by WITNESS-1 with Ed25519 and WITNESS-3 with ES256, both of which its new epoch accepts. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`lifecycle-recovery-refused-witness-algorithm-not-of-new-epoch`](../../tests/vectors/poi-lifecycle.json) | Refuses epochRecovery/v1 whose new epoch accepts Ed25519 alone, WITNESS-3 signing with ES256 within signedAt and validUntil: a signature that counts must use an algorithm of the new epoch. |
+
+## REQ-PRICE-006
+
+Distinguish a flat fee from energy or time rates requiring a positive step size.
+
+WWCP/POI 14.4 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`grossRates`](../../src/verifier/grossRates.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`sessionPrices.test.ts`](../../tests/sessionPrices.test.ts) — a flat fee without a step size is a gross rate, as a FLAT price component has none; energy and time need one | Flat fees without a step size and properly stepped rates are recognized. |
+| Negative | [`sessionPrices.test.ts`](../../tests/sessionPrices.test.ts) — a flat fee without a step size is a gross rate, as a FLAT price component has none; energy and time need one | Missing or zero steps for metered components do not yield a simple rate. |
+
+## REQ-OFFER-004
+
+Select eligible offers in deterministic priority order from complete and authenticated terms.
+
+WWCP/POI 14.7 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`verifyChargingTariffOffers`](../../src/verifier/offers.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`offer-provider-precedence-id-tiebreak`](../../tests/vectors/poi-trust.json) | Two applicable provider offers with identical notBefore: gdf-alpha precedes gdf-beta by ordinally lower @id. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`offer-refused-tampered-discount`](../../tests/vectors/poi-trust.json) | The discount of gef-evening is changed from 15% to 50% after the RNO attested the root: the proof leads to another root than its attestations sign. |
+
+## REQ-COST-004
+
+Apply tariff validity to each slice with an exclusive end.
+
+WWCP/POI 14.8 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`calculateChargingSessionCostFromJSON`](../../src/verifier/sessionCost.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-berlin-day-night-with-intermediate-reading`](../../tests/vectors/poi-tariffs.json) | Day/night ENERGY tariff in Europe/Berlin (20:00-06:00 local = 18:00Z CEST) with an intermediate meter reading at 18:00Z: 12 kWh at day rate (0.55) and 18 kWh at night rate (0.35). |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-refused-after-tariff-valid-until`](../../tests/vectors/poi-tariffs.json) | Session starts at tariff.validUntil (exclusive). |
+
+## REQ-COST-005
+
+Accumulate step quantities across contiguous subdivisions and reject disjoint periods.
+
+WWCP/POI 14.8 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`calculateChargingSessionCostFromJSON`](../../src/verifier/sessionCost.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-step-size-subdivision-invariance`](../../tests/vectors/poi-tariffs.json) | Three contiguous charging periods (10.120 + 5.110 + 4.830 = 20.060 kWh) under one ENERGY component (stepSize 100 Wh) and one FLAT fee: FLAT is billed once and stepSize quantizes the combined 20060 Wh once to 20100 Wh. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-refused-non-contiguous-periods`](../../tests/vectors/poi-tariffs.json) | Two charging periods separated by a 1-second gap. |
+
+## REQ-COST-006
+
+Apply currency rounding only to a calculable total and reject unsupported partial discounts without a base tariff.
+
+WWCP/POI 14.8 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`calculateChargingSessionCostFromJSON`](../../src/verifier/sessionCost.ts)
+- Trace —
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-jpy-zero-minor-digits-half-away-from-zero`](../../tests/vectors/poi-tariffs.json) | JPY (0 minor-unit digits): 2.51 kWh at 50 JPY/kWh = 125.5 JPY -> rounded half away from zero to 126 JPY. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`tariff-refused-partial-offer-without-base-tariff`](../../tests/vectors/poi-tariffs.json) | Offer with its own chargingTariff ends mid-session (notAfter 18:30Z) and no base tariff was supplied for 18:30-19:00Z. |
+
+## REQ-CONSENT-004
+
+Require a valid customer signature before reporting verified bilateral consent.
+
+WWCP/POI 14.9 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`verifySessionPriceEvidence`](../../src/verifier/sessionPrices.ts)
+- Trace `price.consent`
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`consent-session-bilateral`](../../tests/vectors/poi-verifier.json) | Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; no local consentPolicy pinned. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`consent-session-tampered-customer-sig`](../../tests/vectors/poi-verifier.json) | Customer ephemeral consent signature tampered after signing: rejected. |
+
+## REQ-CONSENT-005
+
+Require the signed consent to bind the selected price statement.
+
+WWCP/POI 14.9 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`verifySessionPriceEvidence`](../../src/verifier/sessionPrices.ts)
+- Trace `price.consent`
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`consent-session-bilateral`](../../tests/vectors/poi-verifier.json) | Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; no local consentPolicy pinned. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`consent-session-wrong-price-statement`](../../tests/vectors/poi-verifier.json) | Customer consented to 0.29 EUR/kWh while the session binds 0.35 EUR/kWh: rejected. |
+
+## REQ-CONSENT-006
+
+Reject a tampered countersignature even when the underlying price verifies.
+
+WWCP/POI 14.9 · [THR-013](threat-model.md#thr-013)
+
+- Implementation [`verifySessionPriceEvidence`](../../src/verifier/sessionPrices.ts)
+- Trace `price.consent`
+- Reasons —
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`consent-session-bilateral`](../../tests/vectors/poi-verifier.json) | Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; no local consentPolicy pinned. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`consent-session-tampered-countersig`](../../tests/vectors/poi-verifier.json) | CPO consent countersignature tampered after signing: rejected. |

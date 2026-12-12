@@ -4,6 +4,9 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameS
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadAudit, validate } from './audit.mjs';
+import { reproduce } from './reproduce-build.mjs';
+import { checkBoundary } from './boundary.mjs';
+import { releaseKey, signArchive } from './audit-signature.mjs';
 import { inventory, manifest, sha256, verify } from './verify-audit.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -33,6 +36,7 @@ export function requirementResults(data, report) {
     return {
         declared: data.requirements.length, passed: checked.entries.size,
         traceSteps: checked.stepCount, testDeclarations: checked.caseCount, executions: checked.executions,
+        specification: checked.specification,
         results: data.requirements.map(({ id }) => {
             const row = checked.entries.get(id);
             const cases = kind => {
@@ -46,13 +50,14 @@ export function requirementResults(data, report) {
     };
 }
 
-function packageAudit(allowDirty) {
+function packageAudit(allowDirty, sign) {
     if (Number(process.versions.node.split('.')[0]) < 26)
         throw new Error('Use Node 26 or newer for the independent composite OpenSSL check');
     const npm = process.env.npm_execpath;
     if (!npm) throw new Error('Run npm run audit:package');
     const start = snapshot(allowDirty);
     const dirty = start.changes.length > 0;
+    const fingerprint = sign ? releaseKey(start.commit, dirty) : undefined;
     const pkg = read(join(root, 'package.json'));
     const started = new Date().toISOString();
     const artifacts = join(root, 'artifacts');
@@ -65,7 +70,9 @@ function packageAudit(allowDirty) {
     mkdirSync(reports, { recursive: true });
     console.log('Preparing ' + run);
     const paths = file => relative(root, file).replaceAll('\\', '/');
-    const env = { ...process.env, npm_config_offline: 'true', npm_config_update_notifier: 'false' };
+    // npm pack needs writable scratch space. Only reproduce() needs the provisioned dependency cache.
+    const env = { ...process.env, npm_config_cache: join(run, 'npm-cache'),
+        npm_config_offline: 'true', npm_config_update_notifier: 'false' };
 
     function command(label, args, extra = {}) {
         console.log('Checking ' + label);
@@ -94,6 +101,11 @@ function packageAudit(allowDirty) {
     write(join(reports, 'installed.json'), npmJSON('ls', '--all', '--json'));
     for (const task of ['audit:check', 'vectors:check', 'typecheck', 'lint', 'build'])
         command(task, [npm, 'run', task]);
+    const reproduction = reproduce(join(reports, 'reproducibility.json'), true);
+    steps.push('build:reproduce --against-dist');
+    const boundary = checkBoundary();
+    write(join(reports, 'software-boundary.json'), boundary);
+    steps.push('software-boundary');
     const openssl = command('OpenSSL', ['tests/build/verify-composite-openssl.mjs']);
     writeFileSync(join(reports, 'openssl.txt'), openssl);
     for (const outcome of ['accepted', 'revoked']) {
@@ -140,7 +152,8 @@ function packageAudit(allowDirty) {
     if (JSON.stringify(start) !== JSON.stringify(snapshot(allowDirty)))
         throw new Error('Checkout changed during review. Start a new run.');
     write(join(folder, 'revision.json'), {
-        format: 1, name: pkg.name, version: pkg.version, commit: start.commit, dirty,
+        format: 2, name: pkg.name, version: pkg.version, commit: start.commit, dirty,
+        expectedSigningFingerprint: fingerprint ?? null,
         changes: start.changes, sourceSHA256: start.sourceSHA256, started, completed: new Date().toISOString(),
         node: process.version, npm: npmVersion, openssl: process.versions.openssl,
         platform: process.platform, arch: process.arch, steps, totals,
@@ -149,12 +162,19 @@ function packageAudit(allowDirty) {
     const summary = [
         '# WWCP_POI.TS ' + pkg.version + ' verification report', '',
         dirty ? '**DRAFT. The source includes uncommitted changes.**' : 'Clean Git checkout at capture.',
+        fingerprint ? 'Verify the detached archive signature with your independent key pin.' : 'Unsigned audit archive.',
         '', 'Base commit `' + start.commit + '`', '', 'Source inventory SHA-256 `' + start.sourceSHA256 + '`',
         '', '[Review procedure](source/docs/audit/README.md) · [Revision and environment](revision.json) · [Matrix](source/docs/audit/traceability.md)',
         '', '| Evidence | Result |', '| --- | --- |',
         ...Object.entries(totals).map(([name, count]) => '| [' + name + '](reports/' + name + '.json) | ' + count + ' passed |'),
         '| [Catalogue](reports/requirements.json) | ' + requirements.passed + '/' + requirements.declared +
             ' requirements with passing mapped tests |',
+        '| [Specification review](source/docs/audit/specification-review.md) | ' +
+            requirements.specification.counts.partial + ' ranges with partial evidence |',
+        '| [Independent rebuilds](reports/reproducibility.json) | ' + Object.keys(reproduction.builds[0].files).length +
+            ' matching files and identical npm archives |',
+        '| [Software boundary](reports/software-boundary.json) | ' +
+            boundary.modules.filter(m => m.role === 'verification').length + ' verification modules |',
         ...Object.entries(coverage.total).filter(([, value]) => value.total).map(([key, value]) =>
             '| [Node ' + key + '](reports/coverage.json) | ' + value.covered + '/' + value.total + ' (' + value.pct + '%) |'),
         '', '[Accepted trace](reports/accepted.json) · [Refusal](reports/revoked.json) · [OpenSSL](reports/openssl.txt) · [Benchmark](reports/benchmark.json)',
@@ -170,7 +190,9 @@ function packageAudit(allowDirty) {
     const partial = join(run, 'bundle.tar.gz');
     execFileSync('tar', ['-czf', 'bundle.tar.gz', 'evidence'], { cwd: run });
     const archiveDigest = sha256(readFileSync(partial));
+    if (fingerprint) signArchive(partial, fingerprint);
     renameSync(partial, archive);
+    if (fingerprint) renameSync(partial + '.asc', archive + '.asc');
     writeFileSync(archive + '.sha256', archiveDigest + '  ' + basename(archive) + '\n');
     console.log(summary.slice(0, 17).join('\n'));
     console.log('SHA256SUMS digest ' + verified.digest);
@@ -179,7 +201,7 @@ function packageAudit(allowDirty) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
-    if (args.length && (args.length !== 1 || args[0] !== '--allow-dirty'))
-        throw new Error('Usage: npm run audit:package [-- --allow-dirty]');
-    packageAudit(args.length === 1);
+    if (args.length && (args.length !== 1 || !['--allow-dirty', '--sign'].includes(args[0])))
+        throw new Error('Usage: npm run audit:package [-- --allow-dirty | --sign]');
+    packageAudit(args[0] === '--allow-dirty', args[0] === '--sign');
 }

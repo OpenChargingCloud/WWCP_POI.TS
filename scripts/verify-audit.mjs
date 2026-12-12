@@ -26,15 +26,21 @@ export function manifest(root, paths) {
     }).join('');
 }
 
-export const requiredFiles = ['README.md', 'revision.json', 'source/package-lock.json',
-        'source/docs/audit/traceability.md', 'reports/requirements.json', 'reports/sbom.cdx.json',
+const originalFiles = ['README.md', 'revision.json', 'source/package-lock.json',
+        'source/docs/audit/traceability.md',
+        'reports/requirements.json', 'reports/sbom.cdx.json',
         'reports/node.json', 'reports/bundle.json', 'reports/browser.json', 'reports/benchmark.json',
         'reports/accepted.json', 'reports/revoked.json', 'reports/openssl.txt', 'reports/installed.json',
         'reports/coverage.json', 'reports/vectors.sha256', 'source.sha256', 'dist/index.js'];
+export const requiredFiles = [...originalFiles, 'source/docs/audit/SPECIFICATION.md',
+    'source/docs/audit/specification-review.md', 'reports/reproducibility.json', 'reports/software-boundary.json'];
 
 export function verify(root, expectedDigest) {
     const files = inventory(root).filter(path => path !== 'SHA256SUMS');
-    for (const required of requiredFiles) {
+    if (!files.includes('revision.json')) throw new Error('Missing audit file revision.json');
+    const { format } = JSON.parse(readFileSync(join(root, 'revision.json'), 'utf8'));
+    if (format !== 1 && format !== 2) throw new Error('Unsupported audit format');
+    for (const required of format === 1 ? originalFiles : requiredFiles) {
         if (!files.includes(required)) throw new Error('Missing audit file ' + required);
     }
     const supplied = readFileSync(join(root, 'SHA256SUMS'), 'utf8');

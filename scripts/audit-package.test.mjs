@@ -15,7 +15,7 @@ function fixture(t) {
     });
     for (const path of requiredFiles) {
         mkdirSync(dirname(join(root, path)), { recursive: true });
-        writeFileSync(join(root, path), path);
+        writeFileSync(join(root, path), path === 'revision.json' ? JSON.stringify({ format: 2 }) : path);
     }
     const hashes = manifest(root, inventory(root));
     writeFileSync(join(root, 'SHA256SUMS'), hashes);
@@ -26,6 +26,18 @@ test('checks a complete file set and an independently provided digest', t => {
     const { root, hashes } = fixture(t);
     assert.equal(verify(root, sha256(hashes)).files, requiredFiles.length);
     assert.throws(() => verify(root, '0'.repeat(64)), /Unexpected SHA256SUMS/);
+});
+
+test('requires rebuild evidence in format 2 and accepts legacy format 1', t => {
+    const { root } = fixture(t);
+    unlinkSync(join(root, 'reports/reproducibility.json'));
+    assert.throws(() => verify(root), /Missing audit file reports\/reproducibility/);
+    writeFileSync(join(root, 'revision.json'), JSON.stringify({ format: 1 }));
+    const hashes = manifest(root, inventory(root).filter(path => path !== 'SHA256SUMS'));
+    writeFileSync(join(root, 'SHA256SUMS'), hashes);
+    assert.equal(verify(root, sha256(hashes)).files, requiredFiles.length - 1);
+    writeFileSync(join(root, 'revision.json'), JSON.stringify({ format: 3 }));
+    assert.throws(() => verify(root), /Unsupported audit format/);
 });
 
 test('rejects edited and extra files, even when the changed file was not a report', t => {

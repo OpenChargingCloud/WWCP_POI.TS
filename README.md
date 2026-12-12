@@ -32,6 +32,9 @@ before interpreting a result. Run `npm run audit:check` for consistency and `npm
 to check the mappings against a fresh Node test report.
 On Node 26, use `npm run audit:package` to prepare a [revision-bound audit package](docs/audit/package.md)
 with the source snapshot, bundle, test evidence, coverage, dependency inventories and integrity manifest.
+The [specification review](docs/audit/specification-review.md) lists remaining evidence gaps.
+Check the [software boundary](docs/audit/software-separation.md) and
+[reproduce the distribution](docs/audit/reproducibility.md) before signing a clean audit archive.
 
 ## Status
 

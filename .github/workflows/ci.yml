@@ -63,6 +63,8 @@ jobs:
       # The steps below are 'npm run verify' pulled apart: same commands, same order, but the Actions UI names the stage
       # that broke, and a type error stops the run before a browser boots.
       - name: Check audit catalogue, traceability and generated documents
+        env:
+          WWCP_TEST_GPG: ${{ matrix.node == '26' && '1' || '0' }}
         run: npm run audit:check
 
       - name: Reproduce composite meter vectors
@@ -87,6 +89,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Compare two offline rebuilds and the tested distribution
+        run: npm run build:reproduce -- --against-dist
 
       # Reads dist/, so it follows the build: the bundle imports only the dependencies package.json names, and neither
       # node:* modules nor Buffer nor process; an app gets it by the name of the package, in plain Node, and its declared
@@ -125,3 +130,4 @@ jobs:
           path: |
             artifacts/*.xml
             artifacts/audit-node.json
+            artifacts/reproducibility.json

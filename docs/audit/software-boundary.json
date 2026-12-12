@@ -1,0 +1,1600 @@
+{
+  "roots": [
+    "src/proofs/trustContext.ts",
+    "src/verifier/measurementKeys.ts",
+    "src/verifier/historicalMeasurements.ts",
+    "src/verifier/checkpoints.ts",
+    "src/verifier/checkpointEvidenceRecord.ts",
+    "src/verifier/evidence.ts",
+    "src/verifier/documentKeys.ts",
+    "src/verifier/archiveRedaction.ts",
+    "src/verifier/sessionPrices.ts",
+    "src/verifier/sessionCost.ts",
+    "src/verifier/qiDigital.ts",
+    "src/verifier/trustTransitions.ts",
+    "src/verifier/trustList.ts",
+    "src/verifier/observedVersions.ts",
+    "src/verifier/epochRecovery.ts",
+    "src/history/headSelection.ts",
+    "src/verifier/absenceProof.ts",
+    "src/verifier/offers.ts",
+    "src/verifier/statusAvailability.ts",
+    "src/verifier/version.ts"
+  ],
+  "modules": [
+    {
+      "file": "src/client.ts",
+      "role": "transport",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/errors.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/verifier/absenceProof.ts",
+        "src/verifier/chargingStation.ts",
+        "src/verifier/measurementKeys.ts",
+        "src/verifier/offers.ts",
+        "src/verifier/qiDigital.ts",
+        "src/verifier/trustList.ts"
+      ],
+      "ambient": [
+        "Date.now",
+        "globalThis.fetch"
+      ]
+    },
+    {
+      "file": "src/common.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": [
+        "Date.now"
+      ]
+    },
+    {
+      "file": "src/crypto/ber.ts",
+      "role": "verification",
+      "dependencies": [],
+      "ambient": []
+    },
+    {
+      "file": "src/crypto/certificates.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/cose",
+        "src/crypto/ber.ts",
+        "src/crypto/ecc.ts",
+        "src/crypto/publicKeys.ts",
+        "src/crypto/rsa.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/crypto/curves.ts",
+      "role": "verification",
+      "dependencies": [],
+      "ambient": []
+    },
+    {
+      "file": "src/crypto/ecc.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/curves.ts",
+        "src/encoding/text.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/crypto/hash.ts",
+      "role": "verification",
+      "dependencies": [
+        "@noble/hashes/sha2.js",
+        "src/errors.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/crypto/publicKeys.ts",
+      "role": "verification",
+      "dependencies": [
+        "@noble/curves/ed25519.js",
+        "@noble/curves/ed448.js",
+        "src/crypto/ber.ts",
+        "src/crypto/curves.ts",
+        "src/crypto/ecc.ts",
+        "src/crypto/rsa.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/crypto/rsa.ts",
+      "role": "verification",
+      "dependencies": [
+        "@noble/hashes/legacy.js",
+        "@noble/hashes/sha2.js",
+        "@noble/hashes/sha3.js",
+        "src/crypto/ecc.ts"
+      ],
+      "ambient": [
+        "globalThis.crypto",
+        "globalThis.crypto.getRandomValues"
+      ]
+    },
+    {
+      "file": "src/crypto/signature.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/cose",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/encoding/cbor.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/metrological-cbor",
+        "src/errors.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/encoding/text.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/errors.ts",
+      "role": "verification",
+      "dependencies": [],
+      "ambient": []
+    },
+    {
+      "file": "src/etags.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/encoding/cbor.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/evTaler/amounts.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/evTaler/step.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/evTaler/contractTerms.ts",
+      "role": "support",
+      "dependencies": [
+        "src/errors.ts",
+        "src/evTaler/amounts.ts",
+        "src/evTaler/meterValue.ts",
+        "src/evTaler/payURI.ts",
+        "src/evTaler/step.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/evTaler.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/verifier/chargingStation.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/evTaler/meterValue.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/evTaler/amounts.ts",
+        "src/json/value.ts",
+        "src/network/poiValues.ts",
+        "src/network/versionTexts.ts",
+        "src/verifier/chargingStation.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/evTaler/payURI.ts",
+      "role": "support",
+      "dependencies": [
+        "src/errors.ts",
+        "src/network/evTaler.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/evTaler/settlement.ts",
+      "role": "support",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/evTaler/amounts.ts",
+        "src/evTaler/contractTerms.ts",
+        "src/evTaler/meterValue.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/poiJSON.ts",
+        "src/verifier/chargingStation.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/evTaler/step.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/evTaler/amounts.ts",
+        "src/evTaler/meterValue.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/apply.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/changeSet.ts",
+        "src/history/elements.ts",
+        "src/history/preconditions.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading.ts",
+        "src/network/references.ts",
+        "src/network/roamingNetwork.ts",
+        "src/network/versionTexts.ts",
+        "src/network/writtenForm.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/archive.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/history/history.ts",
+        "src/json/value.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changeSet.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/preconditions.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/versionTexts.ts",
+        "src/network/writtenForm.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/checkpoint.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/commit.ts",
+        "src/history/epoch.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/merkle.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/commit.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/changeSet.ts",
+        "src/history/epoch.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/roamingNetwork.ts",
+        "src/network/versionTexts.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/elements.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/history/changeSet.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/network/poiJSON.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/epoch.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/headSelection.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/apply.ts",
+        "src/history/changeSet.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/history/epoch.ts",
+        "src/history/history.ts",
+        "src/history/merge.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/roamingNetwork.ts",
+        "src/proofs/attestation.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/history.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/apply.ts",
+        "src/history/changeSet.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/history/epoch.ts",
+        "src/history/merge.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/poiJSON.ts",
+        "src/network/roamingNetwork.ts",
+        "src/proofs/attestation.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/qidigital/json.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/merge.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/apply.ts",
+        "src/history/changeSet.ts",
+        "src/history/commit.ts",
+        "src/history/elements.ts",
+        "src/history/preconditions.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/poiJSON.ts",
+        "src/network/roamingNetwork.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/preconditions.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/index.ts",
+      "role": "exports",
+      "dependencies": [
+        "src/client.ts",
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/cbor.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/evTaler/amounts.ts",
+        "src/evTaler/contractTerms.ts",
+        "src/evTaler/meterValue.ts",
+        "src/evTaler/payURI.ts",
+        "src/evTaler/settlement.ts",
+        "src/evTaler/step.ts",
+        "src/history/apply.ts",
+        "src/history/archive.ts",
+        "src/history/changeSet.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/history/epoch.ts",
+        "src/history/headSelection.ts",
+        "src/history/history.ts",
+        "src/history/merge.ts",
+        "src/history/preconditions.ts",
+        "src/json/canonical.ts",
+        "src/json/decimal.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/live.ts",
+        "src/merkle.ts",
+        "src/network/effective.ts",
+        "src/network/evTaler.ts",
+        "src/network/roamingNetwork.ts",
+        "src/network/tree.ts",
+        "src/proofs/attestation.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/priceStatement.ts",
+        "src/proofs/signingKeyCertificate.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/statusStatement.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/qidigital/calibrationCertificate.ts",
+        "src/qidigital/certificateOfConformity.ts",
+        "src/qidigital/declarationOfConformity.ts",
+        "src/qidigital/document.ts",
+        "src/qidigital/json.ts",
+        "src/qidigital/network.ts",
+        "src/qidigital/parts.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/absenceProof.ts",
+        "src/verifier/archiveRedaction.ts",
+        "src/verifier/chargingStation.ts",
+        "src/verifier/checkpointEvidenceRecord.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/customerConsent.ts",
+        "src/verifier/documentKeys.ts",
+        "src/verifier/epochRecovery.ts",
+        "src/verifier/evTaler.ts",
+        "src/verifier/evidence.ts",
+        "src/verifier/historicalMeasurements.ts",
+        "src/verifier/measurementKeys.ts",
+        "src/verifier/observedVersions.ts",
+        "src/verifier/offers.ts",
+        "src/verifier/pricePublication.ts",
+        "src/verifier/qiDigital.ts",
+        "src/verifier/sessionCost.ts",
+        "src/verifier/sessionPrices.ts",
+        "src/verifier/statusAvailability.ts",
+        "src/verifier/trust.ts",
+        "src/verifier/trustList.ts",
+        "src/verifier/trustTransitions.ts",
+        "src/verifier/version.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/json/canonical.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/json/decimal.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/json/decimal.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/json/parse.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/json/value.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/json/decimal.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/keys.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/cose",
+        "src/common.ts",
+        "src/encoding/cbor.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/live.ts",
+      "role": "support",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/merkle.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/value.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/certificates.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/countries.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/network/identifications.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/effective.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/evTaler.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/network/identifications.ts",
+        "src/network/versionTexts.ts",
+        "src/qidigital/json.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/identifications.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/measurementPublicKey.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/ber.ts",
+        "src/crypto/certificates.ts",
+        "src/crypto/publicKeys.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/offers.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/partyKeys.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/qidigital/json.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/poiJSON.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/countries.ts",
+        "src/network/evTaler.ts",
+        "src/network/identifications.ts",
+        "src/network/versionTexts.ts",
+        "src/qidigital/json.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/poiValues.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/json/decimal.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/network/countries.ts",
+        "src/network/identifications.ts",
+        "src/network/measurementPublicKey.ts",
+        "src/network/poiJSON.ts",
+        "src/network/versionTexts.ts",
+        "src/qidigital/json.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/reading.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/json/canonical.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/certificates.ts",
+        "src/network/evTaler.ts",
+        "src/network/identifications.ts",
+        "src/network/partyKeys.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/references.ts",
+        "src/network/timeZones.ts",
+        "src/network/versionTexts.ts",
+        "src/qidigital/json.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/json/canonical.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/evTaler.ts",
+        "src/network/identifications.ts",
+        "src/network/offers.ts",
+        "src/network/partyKeys.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/roamingNetwork.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/effective.ts",
+        "src/network/identifications.ts",
+        "src/network/partyKeys.ts",
+        "src/network/reading.ts",
+        "src/network/references.ts",
+        "src/network/tree.ts",
+        "src/network/versionTexts.ts",
+        "src/network/writtenForm.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/signingKeyCertificate.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/timeZones.ts",
+      "role": "verification",
+      "dependencies": [],
+      "ambient": [
+        "globalThis.Temporal"
+      ]
+    },
+    {
+      "file": "src/network/tree.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/merkle.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/versionTexts.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/writtenForm.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/json/canonical.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/countries.ts",
+        "src/network/evTaler.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/versionTexts.ts",
+        "src/qidigital/json.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/proofs/attestation.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/proofs/keyStatement.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/signature.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/versionTexts.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/proofs/priceStatement.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/merkle.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/reading.ts",
+        "src/network/versionTexts.ts",
+        "src/network/writtenForm.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/proofs/signingKeyCertificate.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/signature.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/proofs/stationProof.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/checkpoint.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/roamingNetwork.ts",
+        "src/network/tree.ts",
+        "src/proofs/attestation.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/signingKeyCertificate.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/proofs/statusStatement.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/merkle.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/proofs/trustAnchor.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/encoding/cbor.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/proofs/trustContext.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/history/epoch.ts",
+        "src/json/canonical.ts",
+        "src/keys.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/qidigital/calibrationCertificate.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/qidigital/document.ts",
+        "src/qidigital/json.ts",
+        "src/qidigital/network.ts",
+        "src/qidigital/parts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/qidigital/certificateOfConformity.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/versionTexts.ts",
+        "src/qidigital/document.ts",
+        "src/qidigital/json.ts",
+        "src/qidigital/network.ts",
+        "src/qidigital/parts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/qidigital/declarationOfConformity.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/qidigital/certificateOfConformity.ts",
+        "src/qidigital/document.ts",
+        "src/qidigital/json.ts",
+        "src/qidigital/network.ts",
+        "src/qidigital/parts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/qidigital/document.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/qidigital/json.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/qidigital/json.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/qidigital/network.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/identifications.ts",
+        "src/network/roamingNetwork.ts",
+        "src/qidigital/json.ts",
+        "src/verifier/chargingStation.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/qidigital/parts.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/versionTexts.ts",
+        "src/qidigital/json.ts",
+        "src/qidigital/network.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verificationBudget.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts"
+      ],
+      "ambient": [
+        "performance.now"
+      ]
+    },
+    {
+      "file": "src/verificationTrace.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/absenceProof.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/merkle.ts",
+        "src/network/roamingNetwork.ts",
+        "src/network/tree.ts",
+        "src/proofs/attestation.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/archiveRedaction.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/archive.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/merkle.ts",
+        "src/network/roamingNetwork.ts",
+        "src/network/tree.ts",
+        "src/proofs/priceStatement.ts",
+        "src/proofs/statusStatement.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/historicalMeasurements.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/chargingStation.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/proofs/priceStatement.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/statusStatement.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/checkpointEvidenceRecord.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/cose",
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/merkle.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/historicalMeasurements.ts",
+        "src/verifier/trust.ts"
+      ],
+      "ambient": [
+        "Date.now"
+      ]
+    },
+    {
+      "file": "src/verifier/checkpoints.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/trust.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/customerConsent.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/proofs/priceStatement.ts",
+        "src/verifier/chargingStation.ts",
+        "src/verifier/historicalMeasurements.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/documentKeys.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/json/value.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/chargingStation.ts",
+        "src/verifier/historicalMeasurements.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/epochRecovery.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/history/epoch.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/roamingNetwork.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/verifier/pricePublication.ts",
+        "src/verifier/trustTransitions.ts"
+      ],
+      "ambient": [
+        "Date.now"
+      ]
+    },
+    {
+      "file": "src/verifier/evTaler.ts",
+      "role": "support",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/evTaler.ts",
+        "src/network/identifications.ts",
+        "src/network/versionTexts.ts",
+        "src/verifier/chargingStation.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/evidence.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/json/value.ts",
+        "src/proofs/priceStatement.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/chargingStation.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/trust.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/grossRates.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/verifier/sessionPrices.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/historicalMeasurements.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/measurementKeys.ts",
+        "src/verifier/trust.ts"
+      ],
+      "ambient": [
+        "Date.now"
+      ]
+    },
+    {
+      "file": "src/verifier/measurementKeys.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/cose",
+        "src/common.ts",
+        "src/crypto/ber.ts",
+        "src/crypto/certificates.ts",
+        "src/crypto/curves.ts",
+        "src/crypto/ecc.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/publicKeys.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/value.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/chargingStation.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/observedVersions.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/proofs/priceStatement.ts",
+        "src/proofs/stationProof.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/offers.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/json/value.ts",
+        "src/network/offers.ts",
+        "src/network/poiJSON.ts",
+        "src/network/reading.ts",
+        "src/network/timeZones.ts",
+        "src/network/tree.ts",
+        "src/network/versionTexts.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/pricePublication.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/proofs/priceStatement.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/qiDigital.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/roamingNetwork.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/qidigital/calibrationCertificate.ts",
+        "src/qidigital/certificateOfConformity.ts",
+        "src/qidigital/declarationOfConformity.ts",
+        "src/qidigital/json.ts",
+        "src/qidigital/network.ts",
+        "src/qidigital/parts.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/chargingStation.ts",
+        "src/verifier/measurementKeys.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/sessionCost.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/evTaler/amounts.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/offers.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading.ts",
+        "src/network/timeZones.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/sessionPrices.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/proofs/priceStatement.ts",
+        "src/proofs/stationProof.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/chargingStation.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/customerConsent.ts",
+        "src/verifier/grossRates.ts",
+        "src/verifier/historicalMeasurements.ts",
+        "src/verifier/pricePublication.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/statusAvailability.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/roamingNetwork.ts",
+        "src/proofs/statusStatement.ts",
+        "src/verifier/chargingStation.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/trust.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/trust.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/commit.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/roamingNetwork.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/signingKeyCertificate.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/trustList.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/verificationBudget.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/pricePublication.ts",
+        "src/verifier/trustTransitions.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/trustTransitions.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/history/epoch.ts",
+        "src/json/canonical.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
+        "src/verifier/historicalMeasurements.ts",
+        "src/verifier/observedVersions.ts",
+        "src/verifier/trust.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/version.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/commit.ts",
+        "src/json/value.ts",
+        "src/network/roamingNetwork.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/verifier/trust.ts"
+      ],
+      "ambient": []
+    }
+  ]
+}
