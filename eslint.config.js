@@ -108,8 +108,8 @@ export default tseslint.config(
     }
   },
   {
-    // The scripts of the workflows, run by node.
-    files: [".github/**/*.mjs"],
+    // Repository and workflow scripts run by Node.
+    files: [".github/**/*.mjs", "scripts/**/*.mjs"],
     languageOptions: {
       globals: {
         ...globals.node

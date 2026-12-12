@@ -62,6 +62,9 @@ jobs:
 
       # The steps below are 'npm run verify' pulled apart: same commands, same order, but the Actions UI names the stage
       # that broke, and a type error stops the run before a browser boots.
+      - name: Check audit catalogue, traceability and generated documents
+        run: npm run audit:check
+
       - name: Reproduce composite meter vectors
         run: npm run vectors:check
 
@@ -75,10 +78,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # Both reporters: the log stays readable, and the JUnit report keeps outcome, duration and failure message per
-      # test, which 'gh run download' fetches without a browser.
+      # Use the same execution for the console, JUnit and the audit matrix.
       - name: Test (Node)
-        run: npm run test:node -- --reporter=default --reporter=junit --outputFile.junit=artifacts/node-${{ matrix.leg }}.xml
+        run: npm run test:node -- --reporter=default --reporter=junit --outputFile.junit=artifacts/node-${{ matrix.leg }}.xml --reporter=json --outputFile.json=artifacts/audit-node.json
+
+      - name: Match audit requirements to passing Node tests
+        run: node scripts/audit.mjs --report artifacts/audit-node.json
 
       - name: Build
         run: npm run build
@@ -117,4 +122,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ matrix.leg }}
-          path: artifacts/*.xml
+          path: |
+            artifacts/*.xml
+            artifacts/audit-node.json

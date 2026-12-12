@@ -22,6 +22,17 @@ identifications of every epoch, COSE keys and their thumbprints, and the signatu
 ML-DSA-44/65/87.
 
 
+## External review
+
+Start with the [audit guide](docs/audit/README.md) for a reproducible offline decision.
+The [requirements](docs/audit/requirements.md) and [traceability matrix](docs/audit/traceability.md)
+link verification rules to code, positive and negative tests, trace steps and refusal codes.
+Read the [trust model](docs/audit/trust-model.md) and [threat model](docs/audit/threat-model.md)
+before interpreting a result. Run `npm run audit:check` for consistency and `npm run audit:test`
+to check the mappings against a fresh Node test report.
+On Node 26, use `npm run audit:package` to prepare a [revision-bound audit package](docs/audit/package.md)
+with the source snapshot, bundle, test evidence, coverage, dependency inventories and integrity manifest.
+
 ## Status
 
 **0.8.0 is in preparation.** It adds [five RFC 10073 composite meter profiles](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-meter-keys.md)
@@ -342,7 +353,7 @@ semantics and cache boundaries. Run `npm run benchmark` for the offline composit
 npm run verify
 ```
 
-`verify` reproduces the composite vectors, runs the type checks for Node and browser consumers,
+`verify` checks the audit documentation, reproduces the composite vectors, runs the type checks for Node and browser consumers,
 checks ESLint rules shared with ChargyCore.TS, then runs `npm test` and rebuilds the package.
 The test command runs the following steps.
 

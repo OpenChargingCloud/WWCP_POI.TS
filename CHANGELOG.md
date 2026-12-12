@@ -2,6 +2,14 @@
 
 ## 0.8.0 (unreleased)
 
+- Add `npm run audit:package` to capture a revision, fresh test results, code and requirements
+  coverage, dependency inventories, benchmarks and SHA-256 checksums. Verify extracted files
+  offline with `npm run audit:verify -- <directory>`.
+
+- Add an [external audit guide](docs/audit/README.md), a versioned requirements catalogue,
+  a generated traceability matrix and trust and threat models. CI checks the metadata and
+  matches both sides of each requirement to passing Node tests on every platform.
+
 - Add opt-in synchronous `VerificationBudget` limits, cancellation, operation counters and bounded reuse
   of signature checks and decoded key material. Interrupted checks expose `incomplete: true`.
   Trace consumers should handle the additional `incomplete` result.

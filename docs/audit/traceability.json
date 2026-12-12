@@ -1,0 +1,642 @@
+[
+  {
+    "id": "REQ-TRUST-001",
+    "implementation": {
+      "file": "src/proofs/trustContext.ts",
+      "symbol": "TrustContext.evaluate"
+    },
+    "steps": [
+      "trust.evaluate",
+      "trust.identity",
+      "trust.signature",
+      "trust.quorum"
+    ],
+    "codes": [
+      "TRUST_QUORUM_NOT_REACHED"
+    ],
+    "positive": {
+      "file": "tests/trustContext.test.ts",
+      "test": "preserves holder groups, never promotes unselected bootstrap pins, and keeps the quorum",
+      "expected": "Selected pins meet the quorum. Unselected pins stay outside the authorized anchor."
+    },
+    "negative": {
+      "file": "tests/verificationTrace.test.ts",
+      "test": "explains a denied local quorum and distinguishes statement expiry",
+      "expected": "With no selected pins the count is zero and evaluation fails."
+    }
+  },
+  {
+    "id": "REQ-TRUST-002",
+    "implementation": {
+      "file": "src/proofs/trustContext.ts",
+      "symbol": "TrustContext.evaluate"
+    },
+    "steps": [
+      "trust.quorum"
+    ],
+    "codes": [
+      "TRUST_QUORUM_NOT_REACHED"
+    ],
+    "positive": {
+      "file": "tests/trustContext.test.ts",
+      "test": "preserves holder groups, never promotes unselected bootstrap pins, and keeps the quorum",
+      "expected": "Distinct authorized holders satisfy the unchanged threshold."
+    },
+    "negative": {
+      "file": "tests/trustContext.test.ts",
+      "test": "holder reassignment and two keys of one holder cannot turn into two consenting holders",
+      "expected": "A second key from one holder or a changed grouping cannot manufacture another vote."
+    }
+  },
+  {
+    "id": "REQ-TRUST-003",
+    "implementation": {
+      "file": "src/verifier/trustTransitions.ts",
+      "symbol": "VerifiedTrustTransition.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "both independently counted holder quorums authorize the exact target policy and identity keys",
+      "expected": "The two quorums bind the exact target."
+    },
+    "negative": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "a new-only or old-only signature set cannot establish succession",
+      "expected": "A one-sided signature set fails."
+    }
+  },
+  {
+    "id": "REQ-TIME-001",
+    "implementation": {
+      "file": "src/verifier/historicalMeasurements.ts",
+      "symbol": "HistoricalTrustContext.assertActive"
+    },
+    "steps": [],
+    "codes": [
+      "AUTHORIZATION_DEADLINE"
+    ],
+    "positive": {
+      "file": "tests/historicalMeasurements.test.ts",
+      "test": "checks the half-open operation interval independently of signed measurement times",
+      "expected": "The operation can run inside its interval independently of the signed times."
+    },
+    "negative": {
+      "file": "tests/sessionPrices.test.ts",
+      "test": "does not release an early price result when authorization expires during evaluation",
+      "expected": "Expiry during evaluation prevents an early result."
+    }
+  },
+  {
+    "id": "REQ-STATION-001",
+    "implementation": {
+      "file": "src/proofs/stationProof.ts",
+      "symbol": "ChargingStationProof.verify"
+    },
+    "steps": [
+      "station.proof",
+      "station.attestation",
+      "station.quorum"
+    ],
+    "codes": [
+      "ATTESTATION_QUORUM_NOT_REACHED"
+    ],
+    "positive": {
+      "file": "tests/chargingStation.test.ts",
+      "test": "verifies the proof of DE*GEF*S1 and shows it as it is at runtime",
+      "expected": "The proof yields the expected runtime station."
+    },
+    "negative": {
+      "file": "tests/chargingStation.test.ts",
+      "test": "refuses a proof whose station was changed, attested at another time, or by too few holders",
+      "expected": "Changed station data, mistimed attestations or too few holders fail."
+    }
+  },
+  {
+    "id": "REQ-METER-001",
+    "implementation": {
+      "file": "src/verifier/measurementKeys.ts",
+      "symbol": "verifyMeterKey"
+    },
+    "steps": [
+      "meter.binding"
+    ],
+    "codes": [
+      "METER_IDENTITY_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/measurementKeys.test.ts",
+      "test": "binds exactly the selected meter and key with conservative snapshot freshness",
+      "expected": "The exact selected key is returned with its freshness bound."
+    },
+    "negative": {
+      "file": "tests/measurementKeys.test.ts",
+      "test": "never looks for another EVSE or a different meter/key until signatures happen to work",
+      "expected": "A mismatched selector cannot select an alternative device or key."
+    }
+  },
+  {
+    "id": "REQ-METER-002",
+    "implementation": {
+      "file": "src/verifier/historicalMeasurements.ts",
+      "symbol": "verifyHistoricalMeterEvidence"
+    },
+    "steps": [
+      "meter.candidate",
+      "meter.revocation",
+      "meter.selection"
+    ],
+    "codes": [
+      "METER_KEY_REVOKED"
+    ],
+    "positive": {
+      "file": "tests/historicalMeasurements.test.ts",
+      "test": "a compromise at the second reading preserves the first selection in the refusal trace",
+      "expected": "Compromise 1 ms after the second reading permits both readings."
+    },
+    "negative": {
+      "file": "tests/historicalMeasurements.test.ts",
+      "test": "a compromise at the second reading preserves the first selection in the refusal trace",
+      "expected": "Compromise exactly at the second reading leaves only the first selection in the refusal trace."
+    }
+  },
+  {
+    "id": "REQ-METER-003",
+    "implementation": {
+      "file": "src/verifier/historicalMeasurements.ts",
+      "symbol": "verifyHistoricalMeterEvidence"
+    },
+    "steps": [
+      "meter.history",
+      "meter.independent-time",
+      "meter.latest-version"
+    ],
+    "codes": [
+      "METER_COVERAGE_MISSING"
+    ],
+    "positive": {
+      "file": "tests/verificationTrace.test.ts",
+      "test": "tracing is deterministic, independent, immutable and does not change the result",
+      "expected": "Both readings have bindings. Latest version and independent time remain unproven."
+    },
+    "negative": {
+      "file": "tests/historicalMeasurements.test.ts",
+      "test": "wrong EVSE, wrong time, insufficient local trust and compromise do not establish historical association",
+      "expected": "An unrelated EVSE or unsupported time cannot establish coverage."
+    }
+  },
+  {
+    "id": "REQ-METER-004",
+    "implementation": {
+      "file": "src/verifier/historicalMeasurements.ts",
+      "symbol": "verifyHistoricalMeterEvidence"
+    },
+    "steps": [
+      "meter.publication",
+      "checkpoint.inclusion"
+    ],
+    "codes": [
+      "CHECKPOINT_MISSING"
+    ],
+    "positive": {
+      "file": "tests/historicalMeasurements.test.ts",
+      "test": "expired historical statements/certificates still verify at their own times; later checkpoints use their own authority",
+      "expected": "A later checkpoint is checked under its own authority."
+    },
+    "negative": {
+      "file": "tests/historicalMeasurements.test.ts",
+      "test": "missing inclusion stays pending, required inclusion fails, and malformed supplied inclusion cannot be ignored",
+      "expected": "Missing required or malformed supplied inclusion fails."
+    }
+  },
+  {
+    "id": "REQ-CHECKPOINT-001",
+    "implementation": {
+      "file": "src/verifier/historicalMeasurements.ts",
+      "symbol": "verifyAuthorizedCheckpoint"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.signature",
+      "checkpoint.quorum",
+      "checkpoint.witnesses"
+    ],
+    "codes": [
+      "WITNESS_QUORUM_NOT_REACHED"
+    ],
+    "positive": {
+      "file": "tests/verificationTrace.test.ts",
+      "test": "tracing is deterministic, independent, immutable and does not change the result",
+      "expected": "One externally authorized witness counts."
+    },
+    "negative": {
+      "file": "tests/verificationTrace.test.ts",
+      "test": "keeps ignored signatures, revocations and failed quorum decisions after refusal",
+      "expected": "With no witness pins the signature is ignored and the required quorum fails."
+    }
+  },
+  {
+    "id": "REQ-CHECKPOINT-002",
+    "implementation": {
+      "file": "src/verifier/checkpointEvidenceRecord.ts",
+      "symbol": "verifyCheckpointEvidenceRecord"
+    },
+    "steps": [
+      "checkpoint.record"
+    ],
+    "codes": [
+      "CHECKPOINT_QUORUM_NOT_REACHED"
+    ],
+    "positive": {
+      "file": "tests/lifecycle.test.ts",
+      "test": "verifies GDPR archive redaction, sha512 checkpoint evidence renewal chains and witness-anchored epoch recovery",
+      "expected": "A linked renewal with accepted signatures verifies."
+    },
+    "negative": {
+      "file": "tests/lifecycle.test.ts",
+      "test": "verifies GDPR archive redaction, sha512 checkpoint evidence renewal chains and witness-anchored epoch recovery",
+      "expected": "Insufficient valid operator votes fail the configured quorum."
+    }
+  },
+  {
+    "id": "REQ-HISTORY-001",
+    "implementation": {
+      "file": "src/verifier/observedVersions.ts",
+      "symbol": "compareObservedVersions"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/observedVersions.test.ts",
+      "test": "missing links do not advance an accepted head and may subsequently be supplied",
+      "expected": "Supplying the missing adjacent link permits progress."
+    },
+    "negative": {
+      "file": "tests/observedVersions.test.ts",
+      "test": "a fork is retained and quarantines later source switches",
+      "expected": "A conflicting observation is retained and a later comparison reports a known fork."
+    }
+  },
+  {
+    "id": "REQ-DOCUMENT-001",
+    "implementation": {
+      "file": "src/verifier/documentKeys.ts",
+      "symbol": "verifyChargingDocumentKeys"
+    },
+    "steps": [
+      "document.keys"
+    ],
+    "codes": [
+      "TRUST_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "maps real COSE keys without imposing the meter pilot on CPO signatures",
+      "expected": "The matching CPO yields its COSE keys."
+    },
+    "negative": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "maps real COSE keys without imposing the meter pilot on CPO signatures",
+      "expected": "A foreign operator is refused."
+    }
+  },
+  {
+    "id": "REQ-SESSION-001",
+    "implementation": {
+      "file": "src/verifier/evidence.ts",
+      "symbol": "verifyEvidence"
+    },
+    "steps": [
+      "session.evidence",
+      "station.verify"
+    ],
+    "codes": [
+      "PRICE_MISSING"
+    ],
+    "positive": {
+      "file": "tests/evidence.test.ts",
+      "test": "proves the station, its tariff and the price that applied as charging began, witnessed (a to e)",
+      "expected": "The witnessed session verifies for its station and start."
+    },
+    "negative": {
+      "file": "tests/evidence.test.ts",
+      "test": "refuses a session without any price at the signed start",
+      "expected": "No price at the signed start fails."
+    }
+  },
+  {
+    "id": "REQ-PRICE-001",
+    "implementation": {
+      "file": "src/verifier/sessionPrices.ts",
+      "symbol": "verifySessionPriceEvidence"
+    },
+    "steps": [
+      "price.verify",
+      "price.signatures",
+      "price.agreement",
+      "price.applicability"
+    ],
+    "codes": [
+      "PRICE_AGREEMENT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/pricePublication.test.ts",
+      "test": "Ed25519 and ML-DSA-65 witnesses meet the separately authorized organization/time quorum",
+      "expected": "A matching assignment yields bound applicability."
+    },
+    "negative": {
+      "file": "tests/sessionPrices.test.ts",
+      "test": "missing or tampered assignment cannot establish binding",
+      "expected": "Missing or tampered assignments do not establish binding."
+    }
+  },
+  {
+    "id": "REQ-PRICE-002",
+    "implementation": {
+      "file": "src/verifier/sessionPrices.ts",
+      "symbol": "verifySessionPriceEvidence"
+    },
+    "steps": [
+      "price.assess",
+      "price.publication"
+    ],
+    "codes": [
+      "CHECKPOINT_MISSING"
+    ],
+    "positive": {
+      "file": "tests/sessionPrices.test.ts",
+      "test": "enforces publication even on early returns and reports success for verified inclusion",
+      "expected": "Verified inclusion satisfies the required policy."
+    },
+    "negative": {
+      "file": "tests/sessionPrices.test.ts",
+      "test": "retains the selection for diagnostics but refuses a mandatory missing checkpoint",
+      "expected": "The report keeps the selection and identifies missing publication. Strict verification throws."
+    }
+  },
+  {
+    "id": "REQ-PRICE-003",
+    "implementation": {
+      "file": "src/verifier/pricePublication.ts",
+      "symbol": "verifyPricePublication"
+    },
+    "steps": [
+      "price.before-start"
+    ],
+    "codes": [],
+    "positive": {
+      "file": "tests/pricePublication.test.ts",
+      "test": "Ed25519 and ML-DSA-65 witnesses meet the separately authorized organization/time quorum",
+      "expected": "Separate Ed25519 and ML-DSA witnesses meet the publication policy."
+    },
+    "negative": {
+      "file": "tests/pricePublication.test.ts",
+      "test": "a CPO key re-labeled as an independent witness is excluded even with a genuine receipt signature",
+      "expected": "A CPO signing key relabeled as an independent witness is excluded."
+    }
+  },
+  {
+    "id": "REQ-CONSENT-001",
+    "implementation": {
+      "file": "src/verifier/customerConsent.ts",
+      "symbol": "parseCustomerConsentPolicy"
+    },
+    "steps": [
+      "price.consent"
+    ],
+    "codes": [],
+    "positive": {
+      "file": "tests/customerConsent.test.ts",
+      "test": "exposes the normative JSON-LD contexts, computes hashes, and validates local consent policies",
+      "expected": "A correctly encoded local thumbprint is accepted."
+    },
+    "negative": {
+      "file": "tests/pricePublication.test.ts",
+      "test": "Ed25519 and ML-DSA-65 witnesses meet the separately authorized organization/time quorum",
+      "expected": "Witnessed publication without consent evidence leaves consent unproven."
+    }
+  },
+  {
+    "id": "REQ-ARCHIVE-001",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "verifyArchiveSegment"
+    },
+    "steps": [
+      "archive.integrity",
+      "archive.batch",
+      "archive.commits"
+    ],
+    "codes": [
+      "ARCHIVE_INVALID"
+    ],
+    "positive": {
+      "file": "tests/lifecycle.test.ts",
+      "test": "verifies GDPR archive redaction, sha512 checkpoint evidence renewal chains and witness-anchored epoch recovery",
+      "expected": "The intact archive passes integrity checks."
+    },
+    "negative": {
+      "file": "tests/lifecycle.test.ts",
+      "test": "verifies GDPR archive redaction, sha512 checkpoint evidence renewal chains and witness-anchored epoch recovery",
+      "expected": "Invalid batch structure fails even before authority is established."
+    }
+  },
+  {
+    "id": "REQ-ARCHIVE-002",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "verifyTrustedArchiveSegment"
+    },
+    "steps": [
+      "archive.verify"
+    ],
+    "codes": [
+      "ARCHIVE_COVERAGE_MISSING"
+    ],
+    "positive": {
+      "file": "tests/lifecycle.test.ts",
+      "test": "verifies GDPR archive redaction, sha512 checkpoint evidence renewal chains and witness-anchored epoch recovery",
+      "expected": "The complete authenticated line covers the split segment."
+    },
+    "negative": {
+      "file": "tests/lifecycle.test.ts",
+      "test": "verifies GDPR archive redaction, sha512 checkpoint evidence renewal chains and witness-anchored epoch recovery",
+      "expected": "A single boundary leaving commits uncovered is refused."
+    }
+  },
+  {
+    "id": "REQ-QI-001",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [
+      "qi.bundle",
+      "qi.document"
+    ],
+    "codes": [
+      "QI_DOCUMENT_MISSING"
+    ],
+    "positive": {
+      "file": "tests/qidigital.test.ts",
+      "test": "extracts body IDs, parses polymorphically, and verifies full bundles against QA and station proofs",
+      "expected": "A complete bundle binds the selected meter and exposes the verified document digests."
+    },
+    "negative": {
+      "file": "tests/qidigital.test.ts",
+      "test": "requires referenced certificates by default and honours explicit partial review",
+      "expected": "Missing referenced certificates fail by default. Relaxing the policy reports partial coverage."
+    }
+  },
+  {
+    "id": "REQ-CRYPTO-001",
+    "suites": [
+      "RFC 10073 id-alg-39 MLDSA44-Ed25519-SHA512",
+      "RFC 10073 id-alg-46 MLDSA65-ECDSA-P384-SHA512",
+      "RFC 10073 id-alg-48 MLDSA65-Ed25519-SHA512",
+      "RFC 10073 id-alg-49 MLDSA87-ECDSA-P384-SHA512",
+      "RFC 10073 id-alg-51 MLDSA87-Ed448-SHAKE256"
+    ],
+    "implementation": {
+      "file": "src/crypto/publicKeys.ts",
+      "symbol": "compositePublicKeyOf"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/compositeKeys.test.ts",
+      "test": "preserves one exact DER identity in the network and meter binding",
+      "expected": "The exact DER identity survives selection."
+    },
+    "negative": {
+      "file": "tests/compositeKeys.test.ts",
+      "test": "rejects malformed DER and component encodings even with a recomputed fingerprint",
+      "expected": "Malformed encodings fail even with a recomputed fingerprint."
+    }
+  },
+  {
+    "id": "REQ-CRYPTO-002",
+    "implementation": {
+      "file": "src/verifier/measurementKeys.ts",
+      "symbol": "verifyMeterAssignment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/meterCertificateChainRules.test.ts",
+      "test": "binds a composite leaf byte for byte while the CA uses its independent ECDSA profile",
+      "expected": "A separately authorized ECDSA issuer can certify an exact composite leaf."
+    },
+    "negative": {
+      "file": "tests/meterCertificateChainRules.test.ts",
+      "test": "takes certificates signed with SHA-2 only",
+      "expected": "Certificate signatures outside the accepted SHA-2 profile in the test are refused."
+    }
+  },
+  {
+    "id": "REQ-RESOURCE-001",
+    "implementation": {
+      "file": "src/verificationBudget.ts",
+      "symbol": "VerificationBudget.run"
+    },
+    "steps": [],
+    "codes": [
+      "VERIFICATION_BUDGET_EXCEEDED"
+    ],
+    "positive": {
+      "file": "tests/verificationBudget.test.ts",
+      "test": "an exact budget preserves the result, nested decisions and original trust policy",
+      "expected": "An exact allowance preserves the decisions."
+    },
+    "negative": {
+      "file": "tests/verificationBudget.test.ts",
+      "test": "a rejected optional candidate cannot hide exhaustion or make an interrupted operation succeed",
+      "expected": "A rejected candidate cannot swallow exhaustion or produce success."
+    }
+  },
+  {
+    "id": "REQ-RESOURCE-002",
+    "implementation": {
+      "file": "src/verificationBudget.ts",
+      "symbol": "VerificationBudget.run"
+    },
+    "steps": [],
+    "codes": [
+      "VERIFICATION_TIMEOUT",
+      "VERIFICATION_ABORTED"
+    ],
+    "positive": {
+      "file": "tests/verificationBudget.test.ts",
+      "test": "an exact budget preserves the result, nested decisions and original trust policy",
+      "expected": "A run within limits completes."
+    },
+    "negative": {
+      "file": "tests/verificationBudget.test.ts",
+      "test": "abortion and timeout are separate from signature refusal and cannot be caught inside the budget",
+      "expected": "Expiry and cancellation each yield their own incomplete outcome."
+    }
+  },
+  {
+    "id": "REQ-TRACE-001",
+    "implementation": {
+      "file": "src/verificationTrace.ts",
+      "symbol": "VerificationTrace"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/verificationTrace.test.ts",
+      "test": "tracing is deterministic, independent, immutable and does not change the result",
+      "expected": "The result stays unchanged. Frozen trace snapshots omit the tested serial and key value."
+    },
+    "negative": {
+      "file": "tests/verificationTrace.test.ts",
+      "test": "keeps ignored signatures, revocations and failed quorum decisions after refusal",
+      "expected": "A second refusal leaves the earlier snapshot unchanged and omits the detailed coverage message."
+    }
+  },
+  {
+    "id": "REQ-INPUT-001",
+    "implementation": {
+      "file": "src/json/parse.ts",
+      "symbol": "parseJSON"
+    },
+    "steps": [],
+    "codes": [
+      "INVALID_JSON"
+    ],
+    "positive": {
+      "file": "tests/canonical.test.ts",
+      "test": "writes [22000, -0, 79228162514264337593543950335, 1.5e2] held as decimals as integers",
+      "expected": "Supported decimals retain their value in canonical form."
+    },
+    "negative": {
+      "file": "tests/canonical.test.ts",
+      "test": "refuses what a decimal can not hold, and properties named twice",
+      "expected": "A duplicate property or out-of-range decimal is rejected."
+    }
+  },
+  {
+    "id": "REQ-TRACE-002",
+    "implementation": {
+      "file": "src/errors.ts",
+      "symbol": "POIError"
+    },
+    "steps": [],
+    "codes": [
+      "INVALID_DATA",
+      "METER_IDENTITY_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/verificationTrace.test.ts",
+      "test": "preserves legacy codes and messages and never infers a reason from a message",
+      "expected": "A wrapped measurement identity error retains its machine-readable reason."
+    },
+    "negative": {
+      "file": "tests/verificationTrace.test.ts",
+      "test": "preserves legacy codes and messages and never infers a reason from a message",
+      "expected": "The same wrapper without a cause falls back to INVALID_DATA."
+    }
+  }
+]

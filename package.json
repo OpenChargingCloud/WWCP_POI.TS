@@ -59,6 +59,11 @@
         "lint:fix": "eslint . --fix --max-warnings=0",
         "test": "npm run test:node && npm run build && npm run test:bundle && npm run test:browser",
         "test:node": "vitest run --config vitest.config.ts",
+        "audit:check": "node scripts/audit.mjs && node --test scripts/audit.test.mjs scripts/audit-package.test.mjs",
+        "audit:package": "node scripts/audit-package.mjs",
+        "audit:verify": "node scripts/verify-audit.mjs",
+        "audit:generate": "node scripts/audit.mjs --write",
+        "audit:test": "vitest run --config vitest.config.ts --reporter=default --reporter=json --outputFile.json=artifacts/audit-node.json && node scripts/audit.mjs --report artifacts/audit-node.json",
         "test:bundle": "vitest run --config vitest.bundle.config.ts",
         "test:browser": "vitest run --config vitest.browser.config.ts",
         "test:watch": "vitest --config vitest.config.ts",
@@ -69,7 +74,7 @@
         "vectors:check": "tsx tests/build/composite-vectors.mjs",
         "vectors:write": "tsx tests/build/composite-vectors.mjs --write",
         "test:chargy": "node tests/build/charged-composite.mjs",
-        "verify": "npm run vectors:check && npm run typecheck && npm run lint && npm test && npm run build",
+        "verify": "npm run audit:check && npm run vectors:check && npm run typecheck && npm run lint && npm test && npm run build",
         "prepublishOnly": "npm run verify"
     },
     "dependencies": {

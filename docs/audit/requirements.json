@@ -1,0 +1,277 @@
+[
+  {
+    "id": "REQ-TRUST-001",
+    "status": "implemented",
+    "source": "WWCP/POI 13.1",
+    "rule": "Count only locally authorized identity keys when evaluating the operator statement.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-002",
+    "status": "implemented",
+    "source": "WWCP/POI 13.1",
+    "rule": "Count a holder at most once and preserve the declared consensus threshold.",
+    "threats": [
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-003",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Authorize compact succession only with both the old and new holder quorums for the proposed policy.",
+    "threats": [
+      "THR-004",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TIME-001",
+    "status": "implemented",
+    "source": "WWCP/POI 13.2",
+    "rule": "Check local historical permission on entry and before releasing a decision. Accept only finite clock values in [evaluatedAt, evaluatedAt + 60 s).",
+    "threats": [
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-STATION-001",
+    "status": "implemented",
+    "source": "WWCP/POI 8.4, 8.5",
+    "rule": "Reconstruct the station proof and enforce the authorized holder quorum at the evaluation time.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-METER-001",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Bind the requested EVSE, meter identity and key without searching for substitutes.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-METER-002",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Apply compromise from invalidFrom inclusively at each reading. Retain the earlier selection in diagnostics if a later reading fails.",
+    "threats": [
+      "THR-002",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-METER-003",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Require a compatible historical assignment at every requested time. Limit the claim to the times supplied.",
+    "threats": [
+      "THR-002",
+      "THR-004",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-METER-004",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "When publication is required, require commit inclusion in the named authorized checkpoint. Validate supplied proofs even in optional mode.",
+    "threats": [
+      "THR-004",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-001",
+    "status": "implemented",
+    "source": "WWCP/POI 10.2, 14.2",
+    "rule": "Check operator and requested witness quorums separately. Count only witnesses authorized by the caller.",
+    "threats": [
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-002",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Verify covered checkpoints and renewal links under the caller’s evidence record policy.",
+    "threats": [
+      "THR-005",
+      "THR-008",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-HISTORY-001",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Retain authenticated fork observations across comparisons and prevent gaps from silently advancing the current head.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-DOCUMENT-001",
+    "status": "implemented",
+    "source": "WWCP/POI 14.3",
+    "rule": "Limit document signing keys to the requested EVSE and operator at the requested time.",
+    "threats": [
+      "THR-001",
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-SESSION-001",
+    "status": "implemented",
+    "source": "Example A10",
+    "rule": "Bind station, tariff and applicable price to the session start under the supplied checkpoint policy.",
+    "threats": [
+      "THR-001",
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-001",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4, 14.5",
+    "rule": "Report signed prices, CPO agreement and applicability separately. Require a matching assignment for a bound price.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-002",
+    "status": "implemented",
+    "source": "WWCP/POI 14.5",
+    "rule": "Enforce requested checkpoint publication on every strict return path. Allow assessment to retain an unsatisfied selection for diagnostics.",
+    "threats": [
+      "THR-008",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-003",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Require independently authorized publication receipts for a witnessed-before-signed-start claim.",
+    "threats": [
+      "THR-006",
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-001",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Validate local consent constraints and keep customer consent separate from witnessed publication.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-001",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Check segment structure, commit boundaries and statement batches before relying on archive contents.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-002",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Require authenticated checkpoint coverage of every commit in trusted archive verification.",
+    "threats": [
+      "THR-005",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-QI-001",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Verify the selected equipment and issuer evidence. Require the certificates referenced by a declaration unless partial review is explicit.",
+    "threats": [
+      "THR-002",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-CRYPTO-001",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Keep the complete composite DER public key as one identity and enforce component encodings.",
+    "threats": [
+      "THR-002",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-CRYPTO-002",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Apply CA signature constraints independently of the measurement key profile.",
+    "threats": [
+      "THR-002",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-RESOURCE-001",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "When a budget is installed, propagate exhaustion out of nested verification as an incomplete decision.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-RESOURCE-002",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Stop a budgeted operation on timeout or cancellation and distinguish these events from invalid signatures.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-TRACE-001",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Expose immutable diagnostic snapshots without raw meter serials or raw meter key values. Preserve earlier snapshots on later refusals.",
+    "threats": [
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-INPUT-001",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Reject ambiguous JSON input with duplicate property names and numbers outside the supported decimal domain.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-TRACE-002",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Preserve structured refusal codes across wrapping without classifying by message text.",
+    "threats": [
+      "THR-012"
+    ]
+  }
+]

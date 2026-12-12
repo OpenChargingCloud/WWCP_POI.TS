@@ -99,11 +99,12 @@ const report = {
 };
 const dir = new URL('../../artifacts/', import.meta.url);
 mkdirSync(dir, { recursive: true });
-writeFileSync(new URL('verification-benchmark.json', dir), JSON.stringify(report, null, 2) + '\n');
+const output = process.env.WWCP_BENCHMARK_OUTPUT ?? new URL('verification-benchmark.json', dir);
+writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
 console.table(cases.map(item => ({
     algorithm: item.algorithm, readings: item.readings, copies: item.versionCopies, trace: item.trace, budget: item.budget,
     medianMs: item.milliseconds.median.toFixed(2), p95Ms: item.milliseconds.p95.toFixed(2),
     p99Ms: item.milliseconds.p99.toFixed(2), signatures: item.counters?.signatureVerifications,
     hashes: item.counters?.hashes, traceBytes: item.traceBytes,
 })));
-console.log('Full measurements in artifacts/verification-benchmark.json');
+console.log('Full measurements in ' + output);
