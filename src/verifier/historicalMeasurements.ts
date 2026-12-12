@@ -24,7 +24,7 @@ import { ChargingStationProof } from '../proofs/stationProof.ts';
 import { Checkpoint, CheckpointProof } from '../history/checkpoint.ts';
 import { OperatorTrust } from './trust.ts';
 import type { TrustedWitness } from './checkpoints.ts';
-import { verifyMeterKey, type MeasurementKeyFormat, type MeasurementKeySource, type VerifiedMeterKeyBinding } from './measurementKeys.ts';
+import { verifyMeterKey, type VerifyMeterKeyRequest, type VerifiedMeterKeyBinding } from './measurementKeys.ts';
 import { POIError } from '../errors.ts';
 
 /** Versioned TS-library extension, not a change to the existing Evidence wire schema. */
@@ -152,12 +152,8 @@ export class HistoricalTrustContext {
 }
 
 /** Current caller authorization and historical document validity are deliberately different clocks. */
-export function verifyHistoricalMeterEvidence(current: TrustContext | HistoricalTrustContext, value: JSONValue, request: {
-    readonly evseId: string; readonly meterSerialNumber: string; readonly measurementTimes: readonly number[];
-    readonly keyFormat: MeasurementKeyFormat; readonly meterId?: string; readonly keyId?: string;
-    readonly meterSource?: MeasurementKeySource; readonly signatureMethod?: string;
-    readonly trustedCertificates?: readonly string[]; readonly requireCertificateChain?: boolean;
-    readonly acceptedCertificateAlgorithms?: readonly string[];
+export function verifyHistoricalMeterEvidence(current: TrustContext | HistoricalTrustContext, value: JSONValue, request: VerifyMeterKeyRequest & {
+    readonly measurementTimes: readonly number[];
 }, policy: HistoricalMeterPolicy = {}): HistoricalMeterVerification {
     if (!(current instanceof TrustContext) && !(current instanceof HistoricalTrustContext)) throw new POIError('Historical verification requires current local authorization');
     const requiredWitnesses = policy.requiredWitnesses ?? 0;
@@ -169,6 +165,8 @@ export function verifyHistoricalMeterEvidence(current: TrustContext | Historical
     const times = [...new Set(request.measurementTimes)];
     if (times.length === 0 || times.some(time => !Number.isFinite(time) || time > current.evaluatedAt))
         throw new POIError('Historical verification needs finite, non-future original measurement times');
+    // A profile constraint must not hide a conflicting assignment for the same time.
+    const { keyAlgorithm, ...selection } = request;
     const versions = evidence.versions.map(version => ({ ...version, parsed: ChargingStationProof.parse(version.proof) }));
     const used = new Map<string, typeof versions[number]>();
     const bindings: HistoricalMeterKeyBinding[] = [];
@@ -179,7 +177,7 @@ export function verifyHistoricalMeterEvidence(current: TrustContext | Historical
             try {
                 const operator = version.parsed.roamingNetwork['operator'];
                 const context = historicalOperatorContext(current, operator ?? null, time);
-                const binding = verifyMeterKey(context, version.proof, request);
+                const binding = verifyMeterKey(context, version.proof, selection);
                 // Apply compromise information before counting attestations, not to unrelated/ignored signatures.
                 const verified = version.parsed.verify(context);
                 const operatorJSON = requireObject(operator, 'The historical operator');
@@ -209,6 +207,8 @@ export function verifyHistoricalMeterEvidence(current: TrustContext | Historical
         const selected = matches.sort((a,b) => a.binding.evidence.commitId.localeCompare(b.binding.evidence.commitId))[0];
         if (selected === undefined) throw new POIError('Missing historical selection');
         const { binding, version } = selected;
+        if (keyAlgorithm !== undefined && binding.key.algorithm !== keyAlgorithm)
+            throw new POIError('The historical meter key does not match the required algorithm');
         used.set(binding.evidence.commitId, version);
         bindings.push(Object.freeze({ ...binding, evidence: Object.freeze({ ...binding.evidence,
             verifiedAt: current.evaluatedAt, validUntil: current.validUntil, keyStatementDigest: current.keyStatementDigest,

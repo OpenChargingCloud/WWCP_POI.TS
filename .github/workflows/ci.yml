@@ -62,6 +62,13 @@ jobs:
 
       # The steps below are 'npm run verify' pulled apart: same commands, same order, but the Actions UI names the stage
       # that broke, and a type error stops the run before a browser boots.
+      - name: Reproduce composite meter vectors
+        run: npm run vectors:check
+
+      - name: Verify both OCMF components with OpenSSL
+        if: matrix.node == '26'
+        run: node tests/build/verify-composite-openssl.mjs
+
       - name: Typecheck
         run: npm run typecheck
 

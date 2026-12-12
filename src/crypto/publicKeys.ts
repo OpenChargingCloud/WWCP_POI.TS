@@ -15,6 +15,9 @@
  * limitations under the License.
  */
 
+import { ed25519 } from '@noble/curves/ed25519.js';
+import { ed448 } from '@noble/curves/ed448.js';
+
 import { illegal, integerOf, isBitString, isNull, isSequence, octetsOf, oidOf, readBER, sequenceOf, type BER } from './ber.ts';
 import { BINARY_CURVES, PRIME_CURVES, type PrimeCurve } from './curves.ts';
 import { bigintOf, decodePoint, mod, modInverse, modPow, PointError, type Point } from './ecc.ts';
@@ -30,12 +33,29 @@ import { rsaKeyError }            from './rsa.ts';
 
 
 export type PublicKey =
+    | CompositePublicKey
     | { readonly kind: 'ec',     readonly curve: PrimeCurve, readonly q: Point }
     | { readonly kind: 'rsa',    readonly n: bigint, readonly e: bigint }
     | { readonly kind: 'dsa',    readonly y: bigint, readonly group: { readonly p: bigint, readonly q: bigint, readonly g: bigint } | undefined }
     | { readonly kind: 'eddsa',  readonly curve: 'Ed25519' | 'Ed448', readonly bytes: Uint8Array }
     | { readonly kind: 'ml-dsa', readonly set: 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87', readonly bytes: Uint8Array }
     | { readonly kind: 'other',  readonly oid: string };
+
+// RFC 10073. A profile identifies exactly one encoding. Component keys are never
+// returned separately or made available to the COSE signature dispatcher.
+const COMPOSITES = [
+    { oid: '1.3.6.1.5.5.7.6.39', name: 'MLDSA44-Ed25519-SHA512',    pqBytes: 1312, curve: 'Ed25519' },
+    { oid: '1.3.6.1.5.5.7.6.46', name: 'MLDSA65-ECDSA-P384-SHA512', pqBytes: 1952, curve: 'P384' },
+    { oid: '1.3.6.1.5.5.7.6.48', name: 'MLDSA65-Ed25519-SHA512',    pqBytes: 1952, curve: 'Ed25519' },
+    { oid: '1.3.6.1.5.5.7.6.49', name: 'MLDSA87-ECDSA-P384-SHA512', pqBytes: 2592, curve: 'P384' },
+    { oid: '1.3.6.1.5.5.7.6.51', name: 'MLDSA87-Ed448-SHAKE256',    pqBytes: 2592, curve: 'Ed448' },
+] as const;
+
+interface CompositePublicKey {
+    readonly kind: 'composite';
+    readonly algorithm: typeof COMPOSITES[number]['name'];
+    readonly bytes: Uint8Array;
+}
 
 /** What BouncyCastle refuses of a key it makes, in its words. */
 export class KeyError extends Error {}
@@ -145,6 +165,44 @@ const OF_LENGTH = new Map<string, readonly [ string, number ]>([
 
 const ML_DSA = new Map<string, 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87'>([ [ '2.16.840.1.101.3.4.3.17', 'ML-DSA-44' ], [ '2.16.840.1.101.3.4.3.18', 'ML-DSA-65' ], [ '2.16.840.1.101.3.4.3.19', 'ML-DSA-87' ] ]);
 
+/** Strict SPKI validation shared by network ingestion and measurement authorization. */
+export function compositePublicKeyOf(info: SubjectPublicKeyInfo): CompositePublicKey | undefined {
+    const profile = COMPOSITES.find(item => item.oid === info.algorithm);
+    if (profile === undefined)
+        return undefined;
+    if (!info.record.der || info.parameters !== undefined || info.key.content[0] !== 0)
+        throw new KeyError('Composite SPKI requires DER, absent parameters and zero unused bits');
+
+    const bytes = octetsOf(info.key);
+    const width = profile.curve === 'P384' ? 97 : profile.curve === 'Ed448' ? 57 : 32;
+    if (bytes.length !== profile.pqBytes + width)
+        throw new KeyError('Invalid composite public key length');
+
+    // FIPS 204 pkEncode packs rho and ten-bit coefficients without padding.
+    // Every bit is significant. Reject an empty placeholder as well.
+    if (bytes.subarray(0, profile.pqBytes).every(octet => octet === 0))
+        throw new KeyError('Empty ML-DSA component');
+
+    const traditional = bytes.subarray(profile.pqBytes);
+    try {
+        if (profile.curve === 'P384') {
+            const curve = PRIME_CURVES.get('1.3.132.0.34');
+            if (traditional[0] !== 4 || curve === undefined || decodePoint(curve, traditional) === undefined)
+                throw new KeyError('Expected an uncompressed P-384 point');
+        }
+        else {
+            const curve = profile.curve === 'Ed25519' ? ed25519 : ed448;
+            const point = curve.Point.fromBytes(traditional, false);
+            if (point.is0() || !point.isTorsionFree())
+                throw new KeyError('Expected a nonzero prime-order point');
+        }
+    }
+    catch {
+        throw new KeyError('Invalid ' + profile.curve + ' component');
+    }
+    return { kind: 'composite', algorithm: profile.name, bytes };
+}
+
 /** A key of a named curve, as `X9ECPoint` decodes its point and `ECPublicKeyParameters` validates it. */
 function ecKey(info: SubjectPublicKeyInfo): PublicKey {
 
@@ -236,6 +294,10 @@ const parsedKey = (info: SubjectPublicKeyInfo): BER =>
 export function publicKeyOf(info: SubjectPublicKeyInfo): PublicKey {
 
     const oid = info.algorithm;
+
+    const composite = compositePublicKeyOf(info);
+    if (composite !== undefined)
+        return composite;
 
     if (RSA_OIDS.has(oid)) {
         const [ modulus, exponent ] = sequenceOf(parsedKey(info), [ 2 ]).map(integerOf);

@@ -36,7 +36,7 @@ import { certificateOf, issuedBy, type Certificate } from '../crypto/certificate
 import { PRIME_CURVES, type PrimeCurve } from '../crypto/curves.ts';
 import { decodePoint } from '../crypto/ecc.ts';
 import { hash } from '../crypto/hash.ts';
-import { publicKeyOf, subjectPublicKeyInfo } from '../crypto/publicKeys.ts';
+import { compositePublicKeyOf, publicKeyOf, subjectPublicKeyInfo } from '../crypto/publicKeys.ts';
 import { bytesEqual, fromBase64, toBase64, toHex } from '../encoding/text.ts';
 import { POIError, required } from '../errors.ts';
 import { etagToText } from '../etags.ts';
@@ -146,6 +146,8 @@ export interface VerifyMeterKeyRequest {
     readonly meterSerialNumber: string;
     readonly meterId?: string;
     readonly keyId?: string;
+    /** Optional exact meter profile pin, independent of the POI signature policy and signatureMethod. */
+    readonly keyAlgorithm?: string;
     readonly keyFormat: MeasurementKeyFormat;
     readonly meterSource?: MeasurementKeySource;
     readonly signatureMethod?: string;
@@ -374,6 +376,16 @@ function parseSPKIMaterial(bytes: Uint8Array): ParsedSPKIMaterial {
     const pad = spki.key.content[0];
     if (pad !== 0)
         throw new MeasurementKeyError('invalid-key', 'A measurement SubjectPublicKeyInfo bit string must have zero unused pad bits!');
+
+    const composite = compositePublicKeyOf(spki);
+    if (composite !== undefined) {
+        return {
+            canonicalId: toHex(hash('sha256', bytes)),
+            value:       toBase64(bytes),
+            encodings:   SPKI_ENCODINGS,
+            algorithm:   composite.algorithm,
+        };
+    }
 
     const keyOctets = Uint8Array.from(spki.key.content.subarray(1));
 
@@ -1096,6 +1108,9 @@ export function parseMeasurementPublicKey(value: JSONValue,
         throw new MeasurementKeyError('invalid-key', `Invalid measurement key: ${error instanceof Error ? error.message : String(error)}`);
     }
 
+    if (json['algorithm'] !== undefined && json['algorithm'] !== algorithm)
+        throw new MeasurementKeyError('invalid-key', 'The declared measurement key algorithm does not match the key!');
+
     const chainInfo = verifyCertificateChain(json['certificateChain'], format, bytes, canonicalId, options);
 
     return Object.freeze({
@@ -1211,6 +1226,9 @@ export function verifyMeterKey(context: TrustContext,
         ...(request.requireCertificateChain === undefined ? {} : { requireCertificateChain: request.requireCertificateChain }),
         ...(request.acceptedCertificateAlgorithms === undefined ? {} : { acceptedCertificateAlgorithms: request.acceptedCertificateAlgorithms }),
     });
+
+    if (request.keyAlgorithm !== undefined && request.keyAlgorithm !== key.algorithm)
+        throw new MeasurementKeyError('identity-mismatch', 'The selected meter key does not match the required algorithm!');
 
     const validUntil = key.certificateNotAfter !== undefined && key.certificateNotAfter < station.verification.validUntil
                            ? key.certificateNotAfter

@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (unreleased)
+
+- Verify five RFC 10073 composite measurement key profiles in DER SPKI, including EVSE meters,
+  station meters, station signers and historical assignments. The complete SPKI determines both
+  identifiers. Existing single-key and COSE identifiers are unchanged.
+- Add an optional exact `keyAlgorithm` constraint to both meter verification requests. It does not
+  resolve an ambiguous key selection. A contradictory `algorithm` field on a measurement key
+  passed to the parser is rejected. Nonminimal high-tag encodings of low DER tags are refused.
+- Keep the existing POI and CA signature policies. No evidence wire format changes are needed.
+  The new profiles use the existing `sha256-spki` scheme and retain the original DER value.
+- Add five deterministic ChargyCore PTB sessions with witnessed inclusion, `npm run vectors:check`
+  and an optional cross-repository consumer check. See `docs/composite-audit.md`.
+- Declare the existing locked Noble curve library directly for strict Edwards subgroup checks
+  and the ML-DSA library directly for deterministic tests. No additional packages enter the lockfile.
+  Consumers using `^0.7.0` need an explicit version update after publication.
 
 - `parseJSON` reads an unpaired surrogate, escaped or not, as U+FFFD, as Json.NET does in WWCP_POI3; a surrogate pair
   stays the character it encodes. A property is therefore ordered and compared by the character canonical JSON writes

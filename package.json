@@ -1,6 +1,6 @@
 {
     "name": "@open-charging-cloud/wwcp-poi",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "description": "Verifies WWCP/POI data in TypeScript: trust anchors, key statements, roaming networks and their ETags, commits, checkpoints, charging station proofs and price statements - so that an EV driver's app knows the charging station and its tariffs it shows are the ones the roaming network signed and published.",
     "keywords": [
         "wwcp",
@@ -64,16 +64,21 @@
         "test:watch": "vitest --config vitest.config.ts",
         "test:coverage": "vitest run --config vitest.config.ts --coverage",
         "examples": "tsx examples/validate-examples.ts",
-        "verify": "npm run typecheck && npm run lint && npm test && npm run build",
+        "vectors:check": "tsx tests/build/composite-vectors.mjs",
+        "vectors:write": "tsx tests/build/composite-vectors.mjs --write",
+        "test:chargy": "node tests/build/charged-composite.mjs",
+        "verify": "npm run vectors:check && npm run typecheck && npm run lint && npm test && npm run build",
         "prepublishOnly": "npm run verify"
     },
     "dependencies": {
+        "@noble/curves": "^2.5.0",
         "@noble/hashes": "^2.4.0",
         "@vanaheimr/cose": "^0.16.1",
         "@vanaheimr/metrological-cbor": "^0.12.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@noble/post-quantum": "^0.8.0",
         "@types/node": "^26.6.12",
         "@vitest/browser": "^5.1.2",
         "@vitest/browser-playwright": "^5.1.2",

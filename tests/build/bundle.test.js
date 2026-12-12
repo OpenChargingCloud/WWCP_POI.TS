@@ -1,6 +1,5 @@
 import { execFileSync, execSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir }                           from 'node:os';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative }          from 'node:path';
 import { fileURLToPath }                    from 'node:url';
 import { describe, expect, test }           from 'vitest';
@@ -89,12 +88,18 @@ describe('the declarations', () => {
     // skipLibCheck.
     test.each([ [ 'nodenext', 'nodenext' ], [ 'esnext', 'bundler' ] ])('give an app their types (module %s, moduleResolution %s)', (module, moduleResolution) => {
 
-        const app = mkdtempSync(join(tmpdir(), 'wwcp-poi-types-'));
+        // Stage just the published entry points under the project so dependencies resolve
+        // normally, even on Windows hosts that prohibit junctions.
+        const fixtures = join(projectRoot, 'artifacts');
+        mkdirSync(fixtures, { recursive: true });
+        const app = mkdtempSync(join(fixtures, 'wwcp-poi-types-'));
 
         try {
 
-            mkdirSync(join(app, 'node_modules', '@open-charging-cloud'), { recursive: true });
-            symlinkSync(projectRoot, join(app, 'node_modules', '@open-charging-cloud', 'wwcp-poi'), 'junction');
+            const installed = join(app, 'node_modules', '@open-charging-cloud', 'wwcp-poi');
+            mkdirSync(installed, { recursive: true });
+            copyFileSync(join(projectRoot, 'package.json'), join(installed, 'package.json'));
+            cpSync(join(projectRoot, 'dist'), join(installed, 'dist'), { recursive: true });
 
             writeFileSync(join(app, 'package.json'), JSON.stringify({ type: 'module' }));
             writeFileSync(join(app, 'tsconfig.json'), JSON.stringify({

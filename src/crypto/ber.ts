@@ -133,6 +133,9 @@ function readAt(bytes: Uint8Array, start: number, end: number, limit: number): {
             part = octet(true);
         }
         tagNumber = tagNumber * 128 + part;
+        // Low tag numbers have a one-octet identifier in DER (X.690, 8.1.2).
+        if (tagNumber < 31)
+            der = false;
     }
 
     const first = octet(false);

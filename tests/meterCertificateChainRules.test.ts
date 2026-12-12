@@ -19,7 +19,7 @@
 // them in MeterCertificateChainRuleTests: the certificates built here in DER, signed by keys of node:crypto.
 
 import { constants, generateKeyPairSync, randomBytes, sign, type KeyObject } from 'node:crypto';
-import { mldsaPublicKeyFor, mldsaSign } from '@vanaheimr/cose';
+import { compositePublicKeyFor, mldsaPublicKeyFor, mldsaSign } from '@vanaheimr/cose';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS, MeasurementKeyError, parseMeasurementPublicKey, toBase64, toHex, hash,
@@ -259,6 +259,19 @@ const ANCHOR_LABEL = 'The caller-trusted CA certificate issuing the measurement 
 
 
 describe('X.509 rules of a meter certificate chain (SPECIFICATION.md 14.1, WWCP_POI bab34e7)', () => {
+
+    it('binds a composite leaf byte for byte while the CA uses its independent ECDSA profile', () => {
+        const material = compositePublicKeyFor('MLDSA44-Ed25519-SHA512', new Uint8Array(64).fill(17));
+        const spki = seq(seq(oid('1.3.6.1.5.5.7.6.39')), bitString(material));
+        const ca = root();
+        const key = { '@id': toHex(hash('sha256', spki)), key: toBase64(spki),
+                      certificateChain: [ toBase64(leaf({ key: { ...LEAF, spki } })), toBase64(ca) ] };
+        accepted(key, { trusted: [ca], accepted: ['ECDSA-secp256r1'] });
+        expect(() => { parse(key, { trusted: [ca], accepted: ['MLDSA44-Ed25519-SHA512'] }); }).toThrow();
+        const changed = Uint8Array.from(spki);
+        changed[21] = (changed[21] ?? 0) ^ 1;
+        expect(() => { parse({ ...key, '@id': toHex(hash('sha256', changed)), key: toBase64(changed) }); }).toThrow(/first certificate/);
+    });
 
     it('holds at most four certificates', () => {
 

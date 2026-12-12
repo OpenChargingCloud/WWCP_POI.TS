@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { AT }                   from '../at.ts';
 import { readJSON, readText }   from './vectors.ts';
 
-import { ChargingStationProof, RoamingNetworkOperator, TrustContext, TrustAnchor, parseEvidence, parseTrustedWitnesses, verifyChargingStation, verifyEvidence, verifyPriceStatements, verifyVersion } from '../../src/index.ts';
+import { fromBase64, hash, toHex, parseJSON, parseMeasurementPublicKey, ChargingStationProof, RoamingNetworkOperator, TrustContext, TrustAnchor, parseEvidence, parseTrustedWitnesses, verifyChargingStation, verifyEvidence, verifyPriceStatements, verifyVersion } from '../../src/index.ts';
 
 // The library in a real browser, Chromium without a window through Playwright, as an EV driver's app runs it: the
 // cryptography of the @noble family and the CBOR of MetrologicalCBOR.TS, without Buffer, WebCrypto or node:* modules.
@@ -15,6 +15,19 @@ describe('The library in Chromium', () => {
         expect('window' in globalThis).toBe(true);
         expect('Buffer' in globalThis).toBe(false);
         expect('process' in globalThis).toBe(false);
+    });
+
+    test('preserves every composite SPKI and fingerprint in Chromium', () => {
+        const files = import.meta.glob<string>('../vectors/composite/*.chargy', { query: '?raw', import: 'default', eager: true });
+        expect(Object.keys(files)).toHaveLength(5);
+        for (const [file, text] of Object.entries(files)) {
+            const { publicKey } = parseJSON(text) as { publicKey: string };
+            const id = toHex(hash('sha256', fromBase64(publicKey)));
+            const parsed = parseMeasurementPublicKey({ '@id': id, key: publicKey }, 'spki-der');
+            expect(file.endsWith('/' + parsed.algorithm + '.chargy')).toBe(true);
+            expect(parsed.canonicalId).toBe(id);
+            expect(parsed.value).toBe(publicKey);
+        }
     });
 
     test('checks QA from its trust anchor: the key statement, the signatures of the commit, its JSON, CBOR and effective tree ETags', () => {

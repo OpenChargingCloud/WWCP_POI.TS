@@ -24,6 +24,10 @@ ML-DSA-44/65/87.
 
 ## Status
 
+**0.8.0 is in preparation.** It adds [five RFC 10073 composite meter profiles](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-meter-keys.md)
+and [reproducible PTB/OCMF sessions](https://github.com/OpenChargingCloud/WWCP_POI.TS/tree/master/tests/vectors/composite).
+POI attestations, checkpoints and witnesses retain their own signature policies.
+
 **0.7.0 was published to npm on 9 December 2026.** Its histories branch and merge deterministically, the head anchored
 by a quorum, and it verifies what sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add: offer
 proofs, the cost of a charging session, customer consent, QI-Digital bundles, status statements, trust lists, proofs of
@@ -444,6 +448,15 @@ prime curves in `'spki-der'` (`secp192r1`/`k1`, `secp224r1`/`k1`, Brainpool `t1`
 uncompressed `SubjectPublicKeyInfo` DER for non-COSE curves). It retains the original ID and its derivation scheme.
 Unsupported algorithms, unverified chains and ambiguous associations fail explicitly rather than becoming trusted keys.
 
+For an RFC 10073 meter, pass `keyFormat: 'spki-der'` and optionally pin the exact profile with
+`keyAlgorithm` in either `verifyMeterKey` or `verifyHistoricalMeterEvidence`. The two Ed25519 profiles use
+ML-DSA-44 or ML-DSA-65, the two P-384 profiles use ML-DSA-65 or ML-DSA-87, and Ed448 uses ML-DSA-87.
+Both `key.id` and `key.canonicalId` are the SHA-256 of the entire DER SPKI, including its profile OID.
+The key retains its Base64 DER value. Use `signatureMethod: 'OCMF'` for the format. ChargyCore verifies
+both halves of each measurement signature with the returned binding. Two separately published keys do
+not grant a composite authorization. See the [audit procedure](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-audit.md)
+for `npm run vectors:check` and the optional `npm run test:chargy -- ../ChargyCore.TS`.
+
 The result carries RN/RNO, EVSE, station, `meterSource`, meter, declared/matched `signatureMethods`, `certificateTrust`,
 original/canonical key identity, commit/revision/root, KeyStatement digest, evaluation time and a conservative expiry
 bounded by the counted attestations, their certified keys and any X.509 `certificateChain`. It is a current-snapshot
@@ -596,15 +609,16 @@ checkpoint it is given, yet counts every batch, as WWCP_POI3 does.
 
 ## Publishing
 
-Version 0.7.0 is available on npm. The commands below record its release procedure. For a future release, choose a new
-version and replace the version, tag and archive names below; published versions are immutable. Update package.json,
-package-lock.json and the release notes, then validate the source and inspect the package before approving a release:
+Version 0.8.0 is the release candidate. Validate the source and inspect the package before release approval.
 
 ```bash
 npm ci
 npx playwright install chromium
 npm run verify
 npm run examples
+npm audit --omit=dev
+npm audit
+npm audit signatures
 npm pack --dry-run
 npm pack
 ```
@@ -614,10 +628,10 @@ check the final archive. Commit the reviewed release files, then tag and push th
 remote:
 
 ```bash
-git tag -s v0.7.0 -m "v0.7.0"
-git push origin master v0.7.0
-git push git1 master v0.7.0
-git push git2 master v0.7.0
+git tag -s v0.8.0 -m "v0.8.0"
+git push origin master v0.8.0
+git push git1 master v0.8.0
+git push git2 master v0.8.0
 ```
 
 Publish the inspected archive only after that separate approval:
@@ -625,11 +639,11 @@ Publish the inspected archive only after that separate approval:
 ```bash
 npm login
 npm whoami
-npm publish ./open-charging-cloud-wwcp-poi-0.7.0.tgz --access public
+npm publish ./open-charging-cloud-wwcp-poi-0.8.0.tgz --access public
 ```
 
-Consumers read [Migration](CHANGELOG.md#migration) and move to `@open-charging-cloud/wwcp-poi@^0.7.0`, which a range of
-`^0.6.0` does not take, then refresh their lockfile and verify a clean install.
+After publication, consumers on `^0.7.0` must select `@open-charging-cloud/wwcp-poi@^0.8.0` explicitly, refresh
+their lockfile and verify a clean install.
 
 
 ## License
