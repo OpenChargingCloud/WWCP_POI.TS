@@ -5,6 +5,7 @@
     "src/verifier/historicalMeasurements.ts",
     "src/verifier/checkpoints.ts",
     "src/verifier/checkpointEvidenceRecord.ts",
+    "src/verifier/longTermEvidence.ts",
     "src/verifier/evidence.ts",
     "src/verifier/documentKeys.ts",
     "src/verifier/archiveRedaction.ts",
@@ -537,6 +538,7 @@
         "src/verifier/evTaler.ts",
         "src/verifier/evidence.ts",
         "src/verifier/historicalMeasurements.ts",
+        "src/verifier/longTermEvidence.ts",
         "src/verifier/measurementKeys.ts",
         "src/verifier/observedVersions.ts",
         "src/verifier/offers.ts",
@@ -1205,6 +1207,7 @@
         "src/merkle.ts",
         "src/proofs/trustAnchor.ts",
         "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
         "src/verificationTrace.ts",
         "src/verifier/checkpoints.ts",
         "src/verifier/historicalMeasurements.ts",
@@ -1335,6 +1338,7 @@
       "role": "verification",
       "dependencies": [
         "src/common.ts",
+        "src/crypto/signature.ts",
         "src/errors.ts",
         "src/history/checkpoint.ts",
         "src/json/value.ts",
@@ -1352,6 +1356,27 @@
       "ambient": [
         "Date.now"
       ]
+    },
+    {
+      "file": "src/verifier/longTermEvidence.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/history/checkpoint.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/proofs/trustContext.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/archiveRedaction.ts",
+        "src/verifier/checkpointEvidenceRecord.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/historicalMeasurements.ts"
+      ],
+      "ambient": []
     },
     {
       "file": "src/verifier/measurementKeys.ts",

@@ -163,6 +163,8 @@ export { redactArchiveSegment, verifyArchiveSegment, verifyTrustedArchiveSegment
 export { CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS, CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS, CHECKPOINT_EVIDENCE_RECORD_CONTEXT,
          CHECKPOINT_EVIDENCE_RECORD_SIGNATURE_CONTEXT, CheckpointEvidenceRecord, verifyCheckpointEvidenceRecord,
          type CheckpointEvidenceEntry, type CheckpointEvidencePolicy, type CheckpointEvidenceSignature, type EvidenceHashAlgorithm, type VerifiedCheckpointEvidenceRecord } from './verifier/checkpointEvidenceRecord.ts';
+export { verifyCheckpointEvidenceChain, EvidenceChainError, type AlgorithmLifetime, type EvidenceChainPolicy,
+         type EvidenceObservation, type EvidenceChainEntry, type EvidenceSignatureDecision, type VerifiedEvidenceChain } from './verifier/longTermEvidence.ts';
 export { EPOCH_RECOVERY_CONTEXT, EpochRecovery, verifyEpochRecovery,
          type EpochRecoveryAnchorRef, type EpochRecoveryPolicy, type RecoveryTrustedWitness, type RecoveryWitnessSignature, type SurvivingHolderSignature,
          type VerifiedEpochRecovery } from './verifier/epochRecovery.ts';

@@ -10,6 +10,7 @@ uses the same signed file twice. Only the local compromise decision changes.
 | What can still go wrong after verification? | [Threat model](threat-model.md) |
 | Which conditions must hold? | [Requirements catalogue](requirements.md) |
 | Which protocol sections still need evidence? | [Specification review](specification-review.md) |
+| Was protection renewed in time? How can generated tests be replayed? | [Long-term evidence](long-term-evidence.md) |
 | Where can the verifier access host services? | [Software separation](software-separation.md) |
 | Do fresh builds match the shipped bytes? | [Reproduction procedure](reproducibility.md) |
 | Which source symbol, tests and observations correspond to a condition? | [Traceability matrix](traceability.md) |

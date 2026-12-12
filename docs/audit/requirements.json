@@ -921,5 +921,103 @@
     "threats": [
       "THR-013"
     ]
+  },
+  {
+    "id": "REQ-LTV-001",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Bind each full signed record to an independent, ordered observation no later than evaluation.",
+    "threats": [
+      "THR-004",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-LTV-002",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Require each protection interval to end before the applicable renewal deadline.",
+    "threats": [
+      "THR-007",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-LTV-003",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Require a locally permitted algorithm and sufficient public key length before counting each signature.",
+    "threats": [
+      "THR-006",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-LTV-004",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Reverify each operator quorum including earlier signatures outside the predecessor digest.",
+    "threats": [
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-LTV-005",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Maintain continuous, unambiguous local authority from the first checkpoint through evaluation.",
+    "threats": [
+      "THR-001",
+      "THR-003"
+    ]
+  },
+  {
+    "id": "REQ-LTV-006",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Check every renewal link and the signed contents of the new record.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-LTV-007",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Apply one resource budget across the entire replay.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-LTV-008",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "Recheck the signed target epoch independently of the external observation.",
+    "threats": [
+      "THR-001",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-MERKLE-001",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Reconstruct a Merkle root for valid paths and detect corrupted siblings or malformed paths.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-JSON-001",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Preserve exact decimals and reject malformed UTF-8 or duplicate JSON keys.",
+    "threats": [
+      "THR-001",
+      "THR-009"
+    ]
   }
 ]

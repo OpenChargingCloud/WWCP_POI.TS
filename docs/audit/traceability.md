@@ -2,7 +2,7 @@
 
 # Requirements traceability matrix
 
-The [catalogue](requirements.md) covers 100 requirements, 38 trace IDs and 170 distinct Node test declarations.
+The [catalogue](requirements.md) covers 110 requirements, 38 trace IDs and 185 distinct Node test declarations.
 These are mappings. Use [the review procedure](README.md) for execution evidence.
 Trace IDs and reason codes are selected observations across the call path. A dash means no dedicated mapping.
 One test may exercise both sides of a boundary.
@@ -11,16 +11,16 @@ One test may exercise both sides of a boundary.
 
 | Threat | Requirements |
 | --- | --- |
-| [THR-001](threat-model.md#thr-001) | [REQ-TRUST-001](traceability.md#req-trust-001), [REQ-STATION-001](traceability.md#req-station-001), [REQ-DOCUMENT-001](traceability.md#req-document-001), [REQ-SESSION-001](traceability.md#req-session-001), [REQ-INPUT-001](traceability.md#req-input-001), [REQ-INPUT-002](traceability.md#req-input-002), [REQ-CONTENT-001](traceability.md#req-content-001), [REQ-CONTENT-002](traceability.md#req-content-002), [REQ-ETAG-001](traceability.md#req-etag-001), [REQ-ETAG-002](traceability.md#req-etag-002), [REQ-CHANGE-001](traceability.md#req-change-001), [REQ-CHANGE-004](traceability.md#req-change-004), [REQ-CHANGE-005](traceability.md#req-change-005), [REQ-OWNER-001](traceability.md#req-owner-001), [REQ-COMMIT-001](traceability.md#req-commit-001), [REQ-TREE-001](traceability.md#req-tree-001), [REQ-TREE-002](traceability.md#req-tree-002), [REQ-STATUS-001](traceability.md#req-status-001) |
+| [THR-001](threat-model.md#thr-001) | [REQ-TRUST-001](traceability.md#req-trust-001), [REQ-STATION-001](traceability.md#req-station-001), [REQ-DOCUMENT-001](traceability.md#req-document-001), [REQ-SESSION-001](traceability.md#req-session-001), [REQ-INPUT-001](traceability.md#req-input-001), [REQ-INPUT-002](traceability.md#req-input-002), [REQ-CONTENT-001](traceability.md#req-content-001), [REQ-CONTENT-002](traceability.md#req-content-002), [REQ-ETAG-001](traceability.md#req-etag-001), [REQ-ETAG-002](traceability.md#req-etag-002), [REQ-CHANGE-001](traceability.md#req-change-001), [REQ-CHANGE-004](traceability.md#req-change-004), [REQ-CHANGE-005](traceability.md#req-change-005), [REQ-OWNER-001](traceability.md#req-owner-001), [REQ-COMMIT-001](traceability.md#req-commit-001), [REQ-TREE-001](traceability.md#req-tree-001), [REQ-TREE-002](traceability.md#req-tree-002), [REQ-STATUS-001](traceability.md#req-status-001), [REQ-LTV-005](traceability.md#req-ltv-005), [REQ-LTV-008](traceability.md#req-ltv-008), [REQ-JSON-001](traceability.md#req-json-001) |
 | [THR-002](threat-model.md#thr-002) | [REQ-METER-001](traceability.md#req-meter-001), [REQ-METER-002](traceability.md#req-meter-002), [REQ-METER-003](traceability.md#req-meter-003), [REQ-DOCUMENT-001](traceability.md#req-document-001), [REQ-QI-001](traceability.md#req-qi-001), [REQ-CRYPTO-001](traceability.md#req-crypto-001), [REQ-CRYPTO-002](traceability.md#req-crypto-002), [REQ-OWNER-004](traceability.md#req-owner-004), [REQ-OWNER-005](traceability.md#req-owner-005), [REQ-TEMPLATE-001](traceability.md#req-template-001), [REQ-METER-005](traceability.md#req-meter-005), [REQ-METER-006](traceability.md#req-meter-006), [REQ-METER-009](traceability.md#req-meter-009), [REQ-RECOVERY-002](traceability.md#req-recovery-002) |
-| [THR-003](threat-model.md#thr-003) | [REQ-TIME-001](traceability.md#req-time-001), [REQ-METER-002](traceability.md#req-meter-002) |
-| [THR-004](threat-model.md#thr-004) | [REQ-TRUST-003](traceability.md#req-trust-003), [REQ-METER-003](traceability.md#req-meter-003), [REQ-METER-004](traceability.md#req-meter-004), [REQ-HISTORY-001](traceability.md#req-history-001), [REQ-CHANGE-002](traceability.md#req-change-002), [REQ-CHANGE-003](traceability.md#req-change-003), [REQ-TRUST-007](traceability.md#req-trust-007), [REQ-RECOVERY-001](traceability.md#req-recovery-001) |
-| [THR-005](threat-model.md#thr-005) | [REQ-CHECKPOINT-001](traceability.md#req-checkpoint-001), [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-HISTORY-001](traceability.md#req-history-001), [REQ-ARCHIVE-002](traceability.md#req-archive-002), [REQ-COMMIT-002](traceability.md#req-commit-002), [REQ-COMMIT-003](traceability.md#req-commit-003), [REQ-CHECKPOINT-003](traceability.md#req-checkpoint-003), [REQ-CHECKPOINT-005](traceability.md#req-checkpoint-005), [REQ-EPOCH-002](traceability.md#req-epoch-002), [REQ-STATUS-002](traceability.md#req-status-002), [REQ-RECORD-002](traceability.md#req-record-002) |
-| [THR-006](threat-model.md#thr-006) | [REQ-TRUST-001](traceability.md#req-trust-001), [REQ-TRUST-002](traceability.md#req-trust-002), [REQ-TRUST-003](traceability.md#req-trust-003), [REQ-STATION-001](traceability.md#req-station-001), [REQ-CHECKPOINT-001](traceability.md#req-checkpoint-001), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-OWNER-002](traceability.md#req-owner-002), [REQ-OWNER-006](traceability.md#req-owner-006), [REQ-OWNER-007](traceability.md#req-owner-007), [REQ-COMMIT-004](traceability.md#req-commit-004), [REQ-COMMIT-005](traceability.md#req-commit-005), [REQ-ATTEST-002](traceability.md#req-attest-002), [REQ-TRUST-004](traceability.md#req-trust-004), [REQ-TRUST-006](traceability.md#req-trust-006), [REQ-TRUST-008](traceability.md#req-trust-008), [REQ-TRUST-009](traceability.md#req-trust-009), [REQ-STATUS-003](traceability.md#req-status-003), [REQ-RECOVERY-003](traceability.md#req-recovery-003) |
-| [THR-007](threat-model.md#thr-007) | [REQ-TIME-001](traceability.md#req-time-001), [REQ-METER-003](traceability.md#req-meter-003), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-ATTEST-001](traceability.md#req-attest-001), [REQ-TRUST-005](traceability.md#req-trust-005) |
-| [THR-008](threat-model.md#thr-008) | [REQ-METER-004](traceability.md#req-meter-004), [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-SESSION-001](traceability.md#req-session-001), [REQ-PRICE-002](traceability.md#req-price-002), [REQ-ARCHIVE-001](traceability.md#req-archive-001), [REQ-ARCHIVE-002](traceability.md#req-archive-002), [REQ-CHECKPOINT-004](traceability.md#req-checkpoint-004), [REQ-PRICE-005](traceability.md#req-price-005), [REQ-ABSENCE-001](traceability.md#req-absence-001), [REQ-ABSENCE-002](traceability.md#req-absence-002) |
-| [THR-009](threat-model.md#thr-009) | [REQ-RESOURCE-001](traceability.md#req-resource-001), [REQ-RESOURCE-002](traceability.md#req-resource-002) |
-| [THR-010](threat-model.md#thr-010) | [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-CRYPTO-001](traceability.md#req-crypto-001), [REQ-CRYPTO-002](traceability.md#req-crypto-002), [REQ-EPOCH-001](traceability.md#req-epoch-001), [REQ-METER-007](traceability.md#req-meter-007), [REQ-METER-008](traceability.md#req-meter-008), [REQ-RECORD-001](traceability.md#req-record-001), [REQ-RECOVERY-004](traceability.md#req-recovery-004) |
+| [THR-003](threat-model.md#thr-003) | [REQ-TIME-001](traceability.md#req-time-001), [REQ-METER-002](traceability.md#req-meter-002), [REQ-LTV-004](traceability.md#req-ltv-004), [REQ-LTV-005](traceability.md#req-ltv-005) |
+| [THR-004](threat-model.md#thr-004) | [REQ-TRUST-003](traceability.md#req-trust-003), [REQ-METER-003](traceability.md#req-meter-003), [REQ-METER-004](traceability.md#req-meter-004), [REQ-HISTORY-001](traceability.md#req-history-001), [REQ-CHANGE-002](traceability.md#req-change-002), [REQ-CHANGE-003](traceability.md#req-change-003), [REQ-TRUST-007](traceability.md#req-trust-007), [REQ-RECOVERY-001](traceability.md#req-recovery-001), [REQ-LTV-001](traceability.md#req-ltv-001), [REQ-LTV-006](traceability.md#req-ltv-006) |
+| [THR-005](threat-model.md#thr-005) | [REQ-CHECKPOINT-001](traceability.md#req-checkpoint-001), [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-HISTORY-001](traceability.md#req-history-001), [REQ-ARCHIVE-002](traceability.md#req-archive-002), [REQ-COMMIT-002](traceability.md#req-commit-002), [REQ-COMMIT-003](traceability.md#req-commit-003), [REQ-CHECKPOINT-003](traceability.md#req-checkpoint-003), [REQ-CHECKPOINT-005](traceability.md#req-checkpoint-005), [REQ-EPOCH-002](traceability.md#req-epoch-002), [REQ-STATUS-002](traceability.md#req-status-002), [REQ-RECORD-002](traceability.md#req-record-002), [REQ-LTV-006](traceability.md#req-ltv-006), [REQ-LTV-008](traceability.md#req-ltv-008) |
+| [THR-006](threat-model.md#thr-006) | [REQ-TRUST-001](traceability.md#req-trust-001), [REQ-TRUST-002](traceability.md#req-trust-002), [REQ-TRUST-003](traceability.md#req-trust-003), [REQ-STATION-001](traceability.md#req-station-001), [REQ-CHECKPOINT-001](traceability.md#req-checkpoint-001), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-OWNER-002](traceability.md#req-owner-002), [REQ-OWNER-006](traceability.md#req-owner-006), [REQ-OWNER-007](traceability.md#req-owner-007), [REQ-COMMIT-004](traceability.md#req-commit-004), [REQ-COMMIT-005](traceability.md#req-commit-005), [REQ-ATTEST-002](traceability.md#req-attest-002), [REQ-TRUST-004](traceability.md#req-trust-004), [REQ-TRUST-006](traceability.md#req-trust-006), [REQ-TRUST-008](traceability.md#req-trust-008), [REQ-TRUST-009](traceability.md#req-trust-009), [REQ-STATUS-003](traceability.md#req-status-003), [REQ-RECOVERY-003](traceability.md#req-recovery-003), [REQ-LTV-003](traceability.md#req-ltv-003), [REQ-LTV-004](traceability.md#req-ltv-004) |
+| [THR-007](threat-model.md#thr-007) | [REQ-TIME-001](traceability.md#req-time-001), [REQ-METER-003](traceability.md#req-meter-003), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-ATTEST-001](traceability.md#req-attest-001), [REQ-TRUST-005](traceability.md#req-trust-005), [REQ-LTV-001](traceability.md#req-ltv-001), [REQ-LTV-002](traceability.md#req-ltv-002) |
+| [THR-008](threat-model.md#thr-008) | [REQ-METER-004](traceability.md#req-meter-004), [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-SESSION-001](traceability.md#req-session-001), [REQ-PRICE-002](traceability.md#req-price-002), [REQ-ARCHIVE-001](traceability.md#req-archive-001), [REQ-ARCHIVE-002](traceability.md#req-archive-002), [REQ-CHECKPOINT-004](traceability.md#req-checkpoint-004), [REQ-PRICE-005](traceability.md#req-price-005), [REQ-ABSENCE-001](traceability.md#req-absence-001), [REQ-ABSENCE-002](traceability.md#req-absence-002), [REQ-MERKLE-001](traceability.md#req-merkle-001) |
+| [THR-009](threat-model.md#thr-009) | [REQ-RESOURCE-001](traceability.md#req-resource-001), [REQ-RESOURCE-002](traceability.md#req-resource-002), [REQ-LTV-007](traceability.md#req-ltv-007), [REQ-JSON-001](traceability.md#req-json-001) |
+| [THR-010](threat-model.md#thr-010) | [REQ-CHECKPOINT-002](traceability.md#req-checkpoint-002), [REQ-CRYPTO-001](traceability.md#req-crypto-001), [REQ-CRYPTO-002](traceability.md#req-crypto-002), [REQ-EPOCH-001](traceability.md#req-epoch-001), [REQ-METER-007](traceability.md#req-meter-007), [REQ-METER-008](traceability.md#req-meter-008), [REQ-RECORD-001](traceability.md#req-record-001), [REQ-RECOVERY-004](traceability.md#req-recovery-004), [REQ-LTV-002](traceability.md#req-ltv-002), [REQ-LTV-003](traceability.md#req-ltv-003) |
 | [THR-011](threat-model.md#thr-011) | External control, see threat entry |
 | [THR-012](threat-model.md#thr-012) | [REQ-TRACE-001](traceability.md#req-trace-001), [REQ-TRACE-002](traceability.md#req-trace-002) |
 | [THR-013](threat-model.md#thr-013) | [REQ-SESSION-001](traceability.md#req-session-001), [REQ-PRICE-001](traceability.md#req-price-001), [REQ-PRICE-002](traceability.md#req-price-002), [REQ-PRICE-003](traceability.md#req-price-003), [REQ-CONSENT-001](traceability.md#req-consent-001), [REQ-INPUT-001](traceability.md#req-input-001), [REQ-OFFER-001](traceability.md#req-offer-001), [REQ-PRICE-004](traceability.md#req-price-004), [REQ-OFFER-002](traceability.md#req-offer-002), [REQ-OFFER-003](traceability.md#req-offer-003), [REQ-COST-001](traceability.md#req-cost-001), [REQ-COST-002](traceability.md#req-cost-002), [REQ-COST-003](traceability.md#req-cost-003), [REQ-CONSENT-002](traceability.md#req-consent-002), [REQ-CONSENT-003](traceability.md#req-consent-003), [REQ-PRICE-006](traceability.md#req-price-006), [REQ-OFFER-004](traceability.md#req-offer-004), [REQ-COST-004](traceability.md#req-cost-004), [REQ-COST-005](traceability.md#req-cost-005), [REQ-COST-006](traceability.md#req-cost-006), [REQ-CONSENT-004](traceability.md#req-consent-004), [REQ-CONSENT-005](traceability.md#req-consent-005), [REQ-CONSENT-006](traceability.md#req-consent-006) |
@@ -1526,3 +1526,153 @@ WWCP/POI 14.9 · [THR-013](threat-model.md#thr-013)
 | --- | --- | --- |
 | Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`consent-session-bilateral`](../../tests/vectors/poi-verifier.json) | Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted; no local consentPolicy pinned. |
 | Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`consent-session-tampered-countersig`](../../tests/vectors/poi-verifier.json) | CPO consent countersignature tampered after signing: rejected. |
+
+## REQ-LTV-001
+
+Bind each full signed record to an independent, ordered observation no later than evaluation.
+
+Local policy · [THR-004](threat-model.md#thr-004), [THR-007](threat-model.md#thr-007)
+
+- Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
+- Trace `checkpoint.verify`, `checkpoint.record`
+- Reasons `EVIDENCE_OBSERVATION_INVALID`, `EVIDENCE_CHAIN_INVALID`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — replays the entire witnessed renewal with a frozen evaluation instant | Replay both pinned records at the fixed instant. |
+| Negative | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — refuses missing, reordered, future and mismatched observations | Reject a missing, contradictory or reordered receipt. |
+
+## REQ-LTV-002
+
+Require each protection interval to end before the applicable renewal deadline.
+
+Local policy · [THR-007](threat-model.md#thr-007), [THR-010](threat-model.md#thr-010)
+
+- Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
+- Trace `checkpoint.verify`, `checkpoint.record`
+- Reasons `EVIDENCE_RENEWAL_OVERDUE`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — checks generated renewal windows against the independent observation time | Accept observations strictly before expiry. |
+| Negative | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — refuses renewal at the exclusive deadline even when signed earlier | Refuse at equality, even with an earlier signedAt. |
+
+## REQ-LTV-003
+
+Require a locally permitted algorithm and sufficient public key length before counting each signature.
+
+Local policy · [THR-006](threat-model.md#thr-006), [THR-010](threat-model.md#thr-010)
+
+- Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
+- Trace `checkpoint.verify`, `checkpoint.record`
+- Reasons `EVIDENCE_KEY_TOO_SMALL`, `EVIDENCE_ALGORITHM_INVALID`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — replays the entire witnessed renewal with a frozen evaluation instant | Report the actual verified key lengths and two operator holders. |
+| Negative | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — enforces minimum key bytes on actual operator signatures before counting | Refuse quorum when a required key falls below its algorithm minimum. |
+
+## REQ-LTV-004
+
+Reverify each operator quorum including earlier signatures outside the predecessor digest.
+
+Local policy · [THR-003](threat-model.md#thr-003), [THR-006](threat-model.md#thr-006)
+
+- Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
+- Trace `checkpoint.verify`, `checkpoint.record`
+- Reasons `CHECKPOINT_QUORUM_NOT_REACHED`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — replays the entire witnessed renewal with a frozen evaluation instant | Count authorized signatures in both records. |
+| Negative | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — rechecks earlier signatures even when the unsigned digest still links | Reject the invalid earlier signature even with a matching full-record receipt. |
+
+## REQ-LTV-005
+
+Maintain continuous, unambiguous local authority from the first checkpoint through evaluation.
+
+Local policy · [THR-001](threat-model.md#thr-001), [THR-003](threat-model.md#thr-003)
+
+- Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
+- Trace `checkpoint.verify`, `checkpoint.record`
+- Reasons `AUTHORITY_LINEAGE_INVALID`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — replays local authority intervals and refuses a missing checkpoint authority | Accept an authorized interval covering the replay. |
+| Negative | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — detects an authority gap or overlap even between two signature instants | Refuse a one-millisecond gap or overlap between signatures. |
+
+## REQ-LTV-006
+
+Check every renewal link and the signed contents of the new record.
+
+Local policy · [THR-004](threat-model.md#thr-004), [THR-005](threat-model.md#thr-005)
+
+- Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
+- Trace `checkpoint.verify`, `checkpoint.record`
+- Reasons `EVIDENCE_CHAIN_INVALID`, `CHECKPOINT_QUORUM_NOT_REACHED`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — replays the entire witnessed renewal with a frozen evaluation instant | Verify a SHA-384 to SHA-512 renewal. |
+| Negative | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — rejects a freshly observed renewal with an incorrect predecessor digest | Refuse a different predecessor digest under an updated observation. |
+
+## REQ-LTV-007
+
+Apply one resource budget across the entire replay.
+
+Local policy · [THR-009](threat-model.md#thr-009)
+
+- Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
+- Trace `checkpoint.verify`, `checkpoint.record`
+- Reasons `RESOURCE_LIMIT_EXCEEDED`, `VERIFICATION_BUDGET_EXCEEDED`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — replays the entire witnessed renewal with a frozen evaluation instant | Complete both checkpoints and records within the default budget. |
+| Negative | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — propagates budget interruption across the complete chain | Report interrupted verification at configured resource limits. |
+
+## REQ-LTV-008
+
+Recheck the signed target epoch independently of the external observation.
+
+Local policy · [THR-001](threat-model.md#thr-001), [THR-005](threat-model.md#thr-005)
+
+- Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
+- Trace `checkpoint.verify`, `checkpoint.record`
+- Reasons `CHECKPOINT_QUORUM_NOT_REACHED`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`longTermEvidence.test.ts`](../../tests/longTermEvidence.test.ts) — replays the entire witnessed renewal with a frozen evaluation instant | Accept the unmodified signed renewal. |
+| Negative | [`generated.test.ts`](../../tests/generated.test.ts) — rejects generated single-field changes even with matching observation digests | Reject a changed target epoch even with a matching observation. |
+
+## REQ-MERKLE-001
+
+Reconstruct a Merkle root for valid paths and detect corrupted siblings or malformed paths.
+
+Implementation profile · [THR-008](threat-model.md#thr-008)
+
+- Implementation [`rootFromAuditPath`](../../src/merkle.ts)
+- Trace —
+- Reasons `INVALID_DATA`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`generated.test.ts`](../../tests/generated.test.ts) — reconstructs independent Merkle roots from generated inclusion proofs | Match independent level-by-level reduction across all three hash algorithms. |
+| Negative | [`generated.test.ts`](../../tests/generated.test.ts) — rejects invalid indices and detects altered or incomplete Merkle paths | Refuse malformed paths and derive a different root for one changed bit. |
+
+## REQ-JSON-001
+
+Preserve exact decimals and reject malformed UTF-8 or duplicate JSON keys.
+
+Implementation profile · [THR-001](threat-model.md#thr-001), [THR-009](threat-model.md#thr-009)
+
+- Implementation [`parseJSONBytes`](../../src/json/parse.ts)
+- Trace —
+- Reasons `INVALID_JSON`
+
+| Case | Test | Expected observation |
+| --- | --- | --- |
+| Positive | [`generated.test.ts`](../../tests/generated.test.ts) — round trips canonical JSON across key order, decimal scale and UTF-8 byte budgets | Keep decimal scale and canonical bytes after parsing. |
+| Negative | [`generated.test.ts`](../../tests/generated.test.ts) — refuses malformed UTF-8 and duplicate JSON names with stable reasons | Report INVALID_JSON for malformed encodings and duplicate decoded names. |

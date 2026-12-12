@@ -69,7 +69,7 @@ export const merkleRoot = (algorithm: HashAlgorithm, leaves: readonly Uint8Array
 /** The audit path of the leaf at `index` (RFC 9162, section 2.1.3.1), given the leaf hashes of all leaves. */
 export function auditPath(algorithm: HashAlgorithm, leafHashes: readonly Uint8Array[], index: number): Uint8Array[] {
 
-    if (index < 0 || index >= leafHashes.length)
+    if (!Number.isSafeInteger(index) || index < 0 || index >= leafHashes.length)
         throw new POIError(`The index ${index} is not below the size ${leafHashes.length} of the tree!`);
 
     if (leafHashes.length === 1)

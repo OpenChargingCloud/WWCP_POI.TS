@@ -671,6 +671,13 @@ signature encodings nor changed tariff definitions reuse another original's rece
 
 ### General proofs of absence, archive redaction, post-quantum evidence records and epoch recovery
 
+Use `verifyCheckpointEvidenceChain(authority, targets, chain, observations, policy)` for a
+strict replay from sequence zero. It verifies the original checkpoints and every renewal
+against the authority's evaluation instant, independent receipts and a versioned local
+algorithm policy. Run `npm run example:long-term` for a SHA-384 to SHA-512 renewal and
+`npm run test:generated` for reproducible generated tests. See the
+[replay and testing guide](docs/audit/long-term-evidence.md) for the trust inputs and limits.
+
 `History.keyStatements`, `verifyAbsenceProof`, `redactArchiveSegment`, `verifyArchiveSegment`, `CheckpointEvidenceRecord`, `verifyCheckpointEvidenceRecord`, `EpochRecovery` and `verifyEpochRecovery` implement sections 8.4, 8.6, 10.6 and 14.12–14.14 of `SPECIFICATION.md`: retaining RNO `keyStatements` across compactions and epoch handoffs, proving entity absence via bounding leaves in any sorted `effectiveTree` child array, verifying archived `priceStatements`/`statusStatements` and GDPR-redacted archive segments (`prunedRoamingNetwork` + `redacted` commit stubs), re-attesting historical checkpoints under `sha384`/`sha512` and post-quantum `ML-DSA` signatures (`checkpointEvidenceRecord/v1`), and validating witness-anchored emergency epoch recovery ceremonies (`epochRecovery/v1`) without silent auto-trust.
 
 `verifyArchiveSegment(segment, checkpoints)` checks integrity relative to supplied checkpoints. It retains the C#

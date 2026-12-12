@@ -60,6 +60,8 @@
         "lint:fix": "eslint . --fix --max-warnings=0",
         "test": "npm run test:node && npm run build && npm run test:bundle && npm run test:browser",
         "test:node": "vitest run --config vitest.config.ts",
+        "test:generated": "vitest run --config vitest.config.ts tests/generated.test.ts tests/longTermEvidence.test.ts",
+        "example:long-term": "tsx examples/long-term-evidence.ts",
         "audit:check": "node scripts/audit.mjs && npm run audit:boundary && node --test scripts/audit.test.mjs scripts/audit-package.test.mjs scripts/review.test.mjs",
         "audit:boundary": "node scripts/boundary.mjs",
         "audit:signature": "node scripts/audit-signature.mjs",

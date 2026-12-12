@@ -2548,5 +2548,243 @@
       "test": "consent-session-tampered-countersig (accepted): CPO consent countersignature tampered after signing: rejected.",
       "expected": "Return customerConsent = invalid."
     }
+  },
+  {
+    "id": "REQ-LTV-001",
+    "implementation": {
+      "file": "src/verifier/longTermEvidence.ts",
+      "symbol": "verifyCheckpointEvidenceChain"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.record"
+    ],
+    "codes": [
+      "EVIDENCE_OBSERVATION_INVALID",
+      "EVIDENCE_CHAIN_INVALID"
+    ],
+    "positive": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "replays the entire witnessed renewal with a frozen evaluation instant",
+      "expected": "Replay both pinned records at the fixed instant."
+    },
+    "negative": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "refuses missing, reordered, future and mismatched observations",
+      "expected": "Reject a missing, contradictory or reordered receipt."
+    }
+  },
+  {
+    "id": "REQ-LTV-002",
+    "implementation": {
+      "file": "src/verifier/longTermEvidence.ts",
+      "symbol": "verifyCheckpointEvidenceChain"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.record"
+    ],
+    "codes": [
+      "EVIDENCE_RENEWAL_OVERDUE"
+    ],
+    "positive": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "checks generated renewal windows against the independent observation time",
+      "expected": "Accept observations strictly before expiry."
+    },
+    "negative": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "refuses renewal at the exclusive deadline even when signed earlier",
+      "expected": "Refuse at equality, even with an earlier signedAt."
+    }
+  },
+  {
+    "id": "REQ-LTV-003",
+    "implementation": {
+      "file": "src/verifier/longTermEvidence.ts",
+      "symbol": "verifyCheckpointEvidenceChain"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.record"
+    ],
+    "codes": [
+      "EVIDENCE_KEY_TOO_SMALL",
+      "EVIDENCE_ALGORITHM_INVALID"
+    ],
+    "positive": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "replays the entire witnessed renewal with a frozen evaluation instant",
+      "expected": "Report the actual verified key lengths and two operator holders."
+    },
+    "negative": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "enforces minimum key bytes on actual operator signatures before counting",
+      "expected": "Refuse quorum when a required key falls below its algorithm minimum."
+    }
+  },
+  {
+    "id": "REQ-LTV-004",
+    "implementation": {
+      "file": "src/verifier/longTermEvidence.ts",
+      "symbol": "verifyCheckpointEvidenceChain"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.record"
+    ],
+    "codes": [
+      "CHECKPOINT_QUORUM_NOT_REACHED"
+    ],
+    "positive": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "replays the entire witnessed renewal with a frozen evaluation instant",
+      "expected": "Count authorized signatures in both records."
+    },
+    "negative": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "rechecks earlier signatures even when the unsigned digest still links",
+      "expected": "Reject the invalid earlier signature even with a matching full-record receipt."
+    }
+  },
+  {
+    "id": "REQ-LTV-005",
+    "implementation": {
+      "file": "src/verifier/longTermEvidence.ts",
+      "symbol": "verifyCheckpointEvidenceChain"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.record"
+    ],
+    "codes": [
+      "AUTHORITY_LINEAGE_INVALID"
+    ],
+    "positive": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "replays local authority intervals and refuses a missing checkpoint authority",
+      "expected": "Accept an authorized interval covering the replay."
+    },
+    "negative": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "detects an authority gap or overlap even between two signature instants",
+      "expected": "Refuse a one-millisecond gap or overlap between signatures."
+    }
+  },
+  {
+    "id": "REQ-LTV-006",
+    "implementation": {
+      "file": "src/verifier/longTermEvidence.ts",
+      "symbol": "verifyCheckpointEvidenceChain"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.record"
+    ],
+    "codes": [
+      "EVIDENCE_CHAIN_INVALID",
+      "CHECKPOINT_QUORUM_NOT_REACHED"
+    ],
+    "positive": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "replays the entire witnessed renewal with a frozen evaluation instant",
+      "expected": "Verify a SHA-384 to SHA-512 renewal."
+    },
+    "negative": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "rejects a freshly observed renewal with an incorrect predecessor digest",
+      "expected": "Refuse a different predecessor digest under an updated observation."
+    }
+  },
+  {
+    "id": "REQ-LTV-007",
+    "implementation": {
+      "file": "src/verifier/longTermEvidence.ts",
+      "symbol": "verifyCheckpointEvidenceChain"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.record"
+    ],
+    "codes": [
+      "RESOURCE_LIMIT_EXCEEDED",
+      "VERIFICATION_BUDGET_EXCEEDED"
+    ],
+    "positive": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "replays the entire witnessed renewal with a frozen evaluation instant",
+      "expected": "Complete both checkpoints and records within the default budget."
+    },
+    "negative": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "propagates budget interruption across the complete chain",
+      "expected": "Report interrupted verification at configured resource limits."
+    }
+  },
+  {
+    "id": "REQ-LTV-008",
+    "implementation": {
+      "file": "src/verifier/longTermEvidence.ts",
+      "symbol": "verifyCheckpointEvidenceChain"
+    },
+    "steps": [
+      "checkpoint.verify",
+      "checkpoint.record"
+    ],
+    "codes": [
+      "CHECKPOINT_QUORUM_NOT_REACHED"
+    ],
+    "positive": {
+      "file": "tests/longTermEvidence.test.ts",
+      "test": "replays the entire witnessed renewal with a frozen evaluation instant",
+      "expected": "Accept the unmodified signed renewal."
+    },
+    "negative": {
+      "file": "tests/generated.test.ts",
+      "test": "rejects generated single-field changes even with matching observation digests",
+      "expected": "Reject a changed target epoch even with a matching observation."
+    }
+  },
+  {
+    "id": "REQ-MERKLE-001",
+    "implementation": {
+      "file": "src/merkle.ts",
+      "symbol": "rootFromAuditPath"
+    },
+    "steps": [],
+    "codes": [
+      "INVALID_DATA"
+    ],
+    "positive": {
+      "file": "tests/generated.test.ts",
+      "test": "reconstructs independent Merkle roots from generated inclusion proofs",
+      "expected": "Match independent level-by-level reduction across all three hash algorithms."
+    },
+    "negative": {
+      "file": "tests/generated.test.ts",
+      "test": "rejects invalid indices and detects altered or incomplete Merkle paths",
+      "expected": "Refuse malformed paths and derive a different root for one changed bit."
+    }
+  },
+  {
+    "id": "REQ-JSON-001",
+    "implementation": {
+      "file": "src/json/parse.ts",
+      "symbol": "parseJSONBytes"
+    },
+    "steps": [],
+    "codes": [
+      "INVALID_JSON"
+    ],
+    "positive": {
+      "file": "tests/generated.test.ts",
+      "test": "round trips canonical JSON across key order, decimal scale and UTF-8 byte budgets",
+      "expected": "Keep decimal scale and canonical bytes after parsing."
+    },
+    "negative": {
+      "file": "tests/generated.test.ts",
+      "test": "refuses malformed UTF-8 and duplicate JSON names with stable reasons",
+      "expected": "Report INVALID_JSON for malformed encodings and duplicate decoded names."
+    }
   }
 ]

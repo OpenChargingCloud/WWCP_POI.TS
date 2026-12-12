@@ -1,14 +1,14 @@
 # Software separation for external review
 
 The unit of review is the TypeScript source module. Start with the [reviewed graph](software-boundary.json).
-Its `roots` list names 20 entry modules for key selection, historical measurements, proofs,
+Its `roots` list names 21 entry modules for key selection, historical measurements, long-term evidence, proofs,
 trust transitions, prices, cost and related decisions. Follow each module's `dependencies`
 to find all local code that could contribute, including type imports and re-exports.
 The [matrix](traceability.md) must point inside that set.
 
 | Role | Scope at this revision | Review action |
 | --- | --- | --- |
-| verification | 90 modules reachable from the roots, including shared code | Inspect each changed decision and dependency, including the ambient inputs below. |
+| verification | 91 modules reachable from the roots, including shared code | Inspect each changed decision and dependency, including the ambient inputs below. |
 | transport | `src/client.ts` | Inspect HTTP retrieval, response limits and the caller's choice of endpoint separately. Treat retrieved bytes as untrusted. |
 | exports | `src/index.ts` | Public entry with re-exports only. Consumers can access both transport and verification through it. |
 | support | `src/live.ts`, `src/verifier/evTaler.ts` and three `src/evTaler/` modules | Review separately if the application uses live or payment workflows. A new dependency from verification brings the target into scope. |

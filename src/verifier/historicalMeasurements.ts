@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { currentBudget, limitedList } from '../verificationBudget.ts';
+import type { SignatureConstraint } from '../crypto/signature.ts';
 import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import { onlyProperties, requireArray, requireObject, requireString } from '../common.ts';
 import type { JSONValue } from '../json/value.ts';
@@ -234,6 +235,24 @@ export class HistoricalTrustContext {
                 code: 'AUTHORITY_LINEAGE_INVALID',
             });
         return matches[0]?.context;
+    }
+    /** A chain also needs unambiguous authority *between* signatures, including both endpoints. */
+    public assertContinuousAuthority(from: number, through: number): void {
+        this.assertActive();
+        if (!Number.isFinite(from) || !Number.isFinite(through) || through < from || through > this.evaluatedAt)
+            throw new POIError('Invalid authority review interval', { code: 'INVALID_TIME' });
+        if (!this.authorities.length) return; // A single, locally pinned authority.
+        currentBudget()?.ensure('maxHistoricalVersions', this.authorities.length);
+        const intervals = this.authorities.filter(item => item.until > from && item.from <= through)
+            .sort((a, b) => a.from - b.from);
+        let next = from;
+        for (const interval of intervals) {
+            if (Math.max(interval.from, from) !== next)
+                throw new POIError('Gap or overlap in historical authority', { code: 'AUTHORITY_LINEAGE_INVALID' });
+            next = interval.until;
+        }
+        if (next <= through)
+            throw new POIError('Incomplete historical authority', { code: 'AUTHORITY_LINEAGE_INVALID' });
     }
     public static create(
         anchor: TrustAnchor,
@@ -556,11 +575,12 @@ export function verifyAuthorizedCheckpoint(
     operator: JSONValue,
     policy: HistoricalMeterPolicy = {},
     trace?: VerificationTrace,
+    constraint?: SignatureConstraint,
 ): AuthorizedCheckpoint {
     return traced(
         trace,
         'checkpoint.verify',
-        () => authorizeCheckpoint(current, checkpoint, operator, policy, trace),
+        () => authorizeCheckpoint(current, checkpoint, operator, policy, trace, constraint),
         undefined,
         trace && { checkpointId: checkpoint.id },
     );
@@ -578,6 +598,7 @@ function authorizeCheckpoint(
     operator: JSONValue,
     policy: HistoricalMeterPolicy,
     trace?: VerificationTrace,
+    constraint?: SignatureConstraint,
 ): AuthorizedCheckpoint {
     if (!(current instanceof TrustContext) && !(current instanceof HistoricalTrustContext))
         throw new POIError('Checkpoint verification requires current local authority', { code: 'TRUST_REQUIRED' });
@@ -643,6 +664,10 @@ function authorizeCheckpoint(
                     continue;
                 }
                 checkpoint.verifySignature(signature, key);
+                if (constraint && !constraint(signature, key.key)) {
+                    ignore('profile');
+                    continue;
+                }
                 trace?.record('checkpoint.signature', 'valid', {
                     keyId,
                     signedAt,
@@ -667,6 +692,10 @@ function authorizeCheckpoint(
                     continue;
                 }
                 checkpoint.verifySignature(signature, witness.key);
+                if (constraint && !constraint(signature, witness.key.key)) {
+                    ignore('profile');
+                    continue;
+                }
                 trace?.record('checkpoint.signature', 'valid', {
                     keyId,
                     signedAt,

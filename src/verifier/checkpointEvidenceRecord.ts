@@ -22,7 +22,8 @@ import { canonicalJSONBytes, ordinal }                    from '../json/canonica
 import { clone, get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { isLowerHex, toHex }                              from '../encoding/text.ts';
 import { hash }                                           from '../crypto/hash.ts';
-import { signatureAlgorithm, verifySignature }            from '../crypto/signature.ts';
+import { signatureAlgorithm, verifySignature, type SignatureConstraint } from '../crypto/signature.ts';
+import { currentBudget } from '../verificationBudget.ts';
 import { etagToJSON, parseETags, sameETags, type ETag }   from '../etags.ts';
 import { leafHash, merkleRootOfLeafHashes }               from '../merkle.ts';
 import { KeyUsages }                                      from '../keys.ts';
@@ -436,8 +437,9 @@ export function verifyCheckpointEvidenceRecord(authority:           TrustAnchor 
                                                    readonly policy?:         CheckpointEvidencePolicy;
                                                    readonly previousRecord?: CheckpointEvidenceRecord | JSONValue;
                                                } = {},
-                                               trace?: VerificationTrace): VerifiedCheckpointEvidenceRecord {
-    return traced(trace, 'checkpoint.record', () => verifyRecord(authority, recordInput, checkpointsToVerify, options, trace),
+                                               trace?: VerificationTrace,
+                                               constraint?: SignatureConstraint): VerifiedCheckpointEvidenceRecord {
+    return traced(trace, 'checkpoint.record', () => verifyRecord(authority, recordInput, checkpointsToVerify, options, trace, constraint),
                   result => ({ inputDigest: result.recordDigest, counted: result.verifiedCheckpointIds.length }));
 }
 
@@ -445,10 +447,12 @@ function verifyRecord(authority: TrustAnchor | TrustContext | HistoricalTrustCon
                       checkpointsToVerify: readonly (Checkpoint | JSONValue)[],
                       options: { readonly operator?: JSONValue; readonly policy?: CheckpointEvidencePolicy;
                                  readonly previousRecord?: CheckpointEvidenceRecord | JSONValue },
-                      trace?: VerificationTrace): VerifiedCheckpointEvidenceRecord {
+                      trace?: VerificationTrace, constraint?: SignatureConstraint): VerifiedCheckpointEvidenceRecord {
 
     if (authority instanceof HistoricalTrustContext) authority.assertActive();
     const record = recordInput instanceof CheckpointEvidenceRecord ? recordInput : CheckpointEvidenceRecord.parse(recordInput);
+    currentBudget()?.ensure('maxSignatures', record.signatures.length);
+    currentBudget()?.ensure('maxCheckpoints', record.checkpoints.length);
     const policy = options.policy ?? {};
 
     const expectedRnId = authority instanceof TrustContext || authority instanceof HistoricalTrustContext
@@ -490,7 +494,7 @@ function verifyRecord(authority: TrustAnchor | TrustContext | HistoricalTrustCon
             prev.sequence + 1           !== record.sequence         ||
             record.previousRecordDigest !== expectedPrevDigest      ||
             record.createdAt             < prev.createdAt)
-            throw new POIError('Renewal evidence record does not validly chain from previous evidence record!');
+            throw new POIError('Renewal evidence record does not validly chain from previous evidence record!', { code: 'EVIDENCE_CHAIN_INVALID' });
     }
 
     const parsedTargets = checkpointsToVerify.map(cp => cp instanceof Checkpoint ? cp : Checkpoint.parse(cp));
@@ -531,17 +535,19 @@ function verifyRecord(authority: TrustAnchor | TrustContext | HistoricalTrustCon
     const verifies = (sig: CheckpointEvidenceSignature, key: CoseKey): boolean => {
         try {
             verifySignature(sig.algorithm, key, checkpointEvidenceSigningBytes(record.unsignedContent, sig.role, sig.signer, sig.algorithm, sig.keyId, sig.signedAt), sig.value);
-            return true;
         }
         catch {
+            currentBudget()?.poll();
             return false;
         }
+        return constraint?.(sig, key) ?? true;
     };
 
     // Every signature that does not count is passed over without spoiling a valid quorum (14.13, 10.2): one in an algorithm
     // the record does not name or the verifier does not accept, one signed before the record was created or after it is
     // evaluated, by a revoked key, by an unknown one, one of another role, or one that does not verify.
     for (const sig of record.signatures) {
+        currentBudget()?.poll();
 
         if (!record.signatureAlgorithms.includes(sig.algorithm) ||
             !accepted.includes(sig.algorithm)                   ||

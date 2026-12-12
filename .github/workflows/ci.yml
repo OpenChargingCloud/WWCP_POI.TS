@@ -87,6 +87,15 @@ jobs:
       - name: Match audit requirements to passing Node tests
         run: node scripts/audit.mjs --report artifacts/audit-node.json
 
+      - name: Replay long-term evidence and run a second generated corpus
+        if: matrix.node == '26'
+        env:
+          WWCP_FUZZ_SEED: '20261212'
+          WWCP_FUZZ_RUNS: '64'
+        run: |
+          npm run example:long-term
+          npm run test:generated
+
       - name: Build
         run: npm run build
 

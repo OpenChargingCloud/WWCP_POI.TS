@@ -13,7 +13,7 @@ const client = 'src/client.ts';
 const forbidden = new Set(['fetch', 'WebSocket', 'XMLHttpRequest', 'EventSource', 'sendBeacon', 'localStorage',
     'sessionStorage', 'indexedDB', 'Worker', 'SharedWorker', 'require', 'eval', 'Function', 'process', 'Deno', 'Bun']);
 const seeds = ['proofs/trustContext', 'verifier/measurementKeys', 'verifier/historicalMeasurements',
-    'verifier/checkpoints', 'verifier/checkpointEvidenceRecord', 'verifier/evidence', 'verifier/documentKeys',
+    'verifier/checkpoints', 'verifier/checkpointEvidenceRecord', 'verifier/longTermEvidence', 'verifier/evidence', 'verifier/documentKeys',
     'verifier/archiveRedaction', 'verifier/sessionPrices', 'verifier/sessionCost', 'verifier/qiDigital',
     'verifier/trustTransitions', 'verifier/trustList', 'verifier/observedVersions', 'verifier/epochRecovery',
     'history/headSelection', 'verifier/absenceProof', 'verifier/offers', 'verifier/statusAvailability', 'verifier/version']

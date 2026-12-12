@@ -2,6 +2,13 @@
 
 ## 0.8.0 (unreleased)
 
+- Add opt-in long-term checkpoint evidence verification with independently pinned
+  observations, historical authority coverage, algorithm lifetimes and per-algorithm
+  public key lengths. Include a runnable renewal example and ten more audit requirements.
+- Exercise Merkle paths, absence, JSON, signed fields, policy deadlines and resource
+  limits with reproducible generated tests. Reject fractional Merkle indices and report
+  malformed UTF-8 as `INVALID_JSON`. Report broken renewal links as `EVIDENCE_CHAIN_INVALID`.
+
 - Pin the WWCP/POI specification for offline review and expand the catalogue to 100 criteria.
   Link frozen acceptance and refusal vectors to requirements and list partial evidence separately.
 - Check the source dependency boundary and compare two offline builds, their npm archives

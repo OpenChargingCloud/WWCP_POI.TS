@@ -37,6 +37,16 @@ export const SIGNATURE_ALGORITHMS = [
 
 export type SignatureAlgorithm = typeof SIGNATURE_ALGORITHMS[number];
 
+/** Additional restriction on a verified signature before it can count towards a quorum. */
+export type SignatureConstraint = (
+    signature: { readonly algorithm: string; readonly signedAt: number; readonly keyId: string },
+    key: CoseKey,
+) => boolean;
+
+export function verificationKeyLength(key: CoseKey, name: string): number {
+    return publicKeyBytes(key, signatureAlgorithm(name)).length;
+}
+
 
 /** The COSE algorithm of a name, refusing a name that is not canonical, e.g. `es256`. */
 export function signatureAlgorithm(name: string): CoseAlgorithm {

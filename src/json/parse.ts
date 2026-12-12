@@ -68,7 +68,14 @@ export function parseJSONObject(text: string): JSONObject {
 /** Parses UTF-8 encoded JSON, e.g. the body of an HTTP response. A byte order mark is refused. */
 export function parseJSONBytes(bytes: Uint8Array): JSONValue {
     currentBudget()?.ensure('maxDocumentBytes', bytes.length);
-    return parseJSON(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+    let text: string;
+    try {
+        text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch (cause) {
+        if (!(cause instanceof TypeError)) throw cause;
+        throw new POIError('Invalid UTF-8 in JSON document', { code: 'INVALID_JSON', cause });
+    }
+    return parseJSON(text);
 }
 
 
