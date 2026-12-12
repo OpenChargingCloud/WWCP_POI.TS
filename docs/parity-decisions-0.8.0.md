@@ -1,0 +1,260 @@
+# Entscheidungsliste: TS-Abweichungen seit 0.7.0
+
+Stand 2026-12-13, WWCP_POI.TS `02d9f65`, WWCP_POI3 `75c3ab5`. Die Spezifikation ist in
+`docs/audit/SPECIFICATION.md` gepinnt; sie ist byte-gleich mit `75c3ab5:SPECIFICATION.md`.
+
+Grundlage ist das Review der Commits `9a34ab3`, `3411606`, `cdaf339`, `3320cf1`, `d6759f9` und `02d9f65`.
+Jeder Punkt unten ist eine Stelle, an der TS und C# verschieden entscheiden oder verschieden formulieren.
+Die geltenden Conformance-Vektoren decken keine davon ab, deshalb ist CI grün.
+
+**Regel:** Am Ende entscheiden Spec, C# und TS gleich. Welche Seite nachzieht, ist offen. Pro Punkt gibt es dafür:
+
+- **Spec**: Text in `SPECIFICATION.md` (WWCP_POI), deine Entscheidung.
+- **C#**: Patch in WWCP_POI3.
+- **Vektor**: in WWCPPOIConformanceTests. Bis C# nachzieht, steht der Vektor mit `knownDeviations` der
+  C#-Seite drin, so wie es bei D25 bis D28 war.
+- **TS**: Änderung hier.
+
+Das Feld **Entscheidung** ist leer, bis du es füllst.
+
+---
+
+## A. Die Spec deckt TS, C# zieht nach
+
+### P1 Frist von 60 s für einen historischen Kontext
+- **TS:** `src/verifier/historicalMeasurements.ts:225`. `assertActive()` wirft „Historical authorization is outside its
+  operation deadline“, wenn `clock()` vor `evaluatedAt` oder ab `evaluatedAt + 60 s` liegt.
+- **C#:** `Verifier/HistoricalTrustContext.cs:182` setzt `ValidUntil = EvaluatedAt + OperationDeadline` und prüft es nie.
+  `HistoricalMeterEvidence.cs:410` kopiert den Wert nur.
+- **Spec:** Zeile 2498, „`validUntil` is `evaluatedAt + 60 s`, bounding one verification operation“.
+- **Einschätzung:** Die Grenze sichert, dass die Vertrauensentscheidung zu „now“ (aktuelle `trustedIdentityKeyIds`) nicht
+  Stunden später noch benutzt wird. Das ist sinnvoll. Das Urteil hängt dabei aber von der Uhr ab. Ein langsamer Browser
+  mit großem Archiv kann die Frist überschreiten.
+- **Vorschlag:** C# prüft die Frist ebenso. Die Spec sagt ausdrücklich „MUST refuse“, nennt den Wortlaut und sagt, ob
+  das Ende der Frist geprüft wird, wenn eine Operation beginnt oder bei jeder Teilprüfung.
+- **Aufgaben:** Spec präzisieren · C#-Patch · Vektor (beide Harnesses brauchen dafür eine eingespeiste Uhr) · in TS
+  nichts, außer der Wortlaut ändert sich.
+- **Entscheidung:**
+
+### P2 Grenze von 2 MiB für eine Trust Transition
+- **TS:** `src/verifier/trustTransitions.ts:95`. Gemessen wird die eingerückte UTF-8-Größe, die Meldung lautet
+  „Unsupported or excessive trust transition“.
+- **C#:** `Verifier/TrustTransition.cs:310`. Gemessen wird `CanonicalJSON.ToUTF8Bytes(json).Length > MaxSize`, die Meldung
+  endet auf „…trust transition!“.
+- **Spec:** Zeile 2541, „an indented UTF-8 representation exceeding 2 MiB“.
+- **Vorschlag:** C# misst eingerückt, wie die Spec es verlangt. Beide nehmen denselben Text.
+- **Aufgaben:** C#-Patch · Vektor: eine Transition, kanonisch ≤ 2 MiB und eingerückt > 2 MiB · Wortlaut abgleichen.
+- **Entscheidung:**
+
+### P3 `effectiveTree` in einer Precondition
+- **TS:** `src/history/preconditions.ts:76` lehnt ab.
+- **C#:** `RoamingNetworkPrecondition.TryParse` nimmt an. `EntityETag` (`RoamingNetwork.Preconditions.cs:213`) hasht
+  dann das kanonische JSON, die Precondition hält also.
+- **Spec:** Zeilen 1236-1237, „A precondition (section 4) names no `effectiveTree` ETag: an entity has none.“ Das ist
+  beschreibend, es fehlt ein MUST.
+- **Vorschlag:** In die Spec „a reader MUST refuse a precondition naming an `effectiveTree` ETag“ schreiben. C# lehnt
+  dann ab, mit gemeinsamem Wortlaut.
+- **Aufgaben:** Spec · C#-Patch · Vektor: ein Change Set oder Commit mit einer solchen Precondition.
+- **Entscheidung:**
+
+### P4 Epoch-Recovery: was am Operator sich ändern darf
+- **TS:** `src/verifier/epochRecovery.ts:132-138` vergleicht die Operator-Felder bis auf `identityKeys`,
+  `keyStatement`, `signingKeyCertificates`, `minConsensus` und `lastChange`.
+- **C#:** `EpochRecovery.cs:836-845`. `StripOperatorAndRootLastChange` entfernt den ganzen Operator, also nimmt C# auch
+  eine Änderung von `operator.name` oder `created` an.
+- **Spec:** Zeilen 3558-3562, „MUST differ from `anchorVersion` **only** in `operator` (`identityKeys`, …,
+  `lastChange`)“.
+- **Vorschlag:** C# nur die genannten Felder entfernen lassen.
+- **Aufgaben:** C#-Patch · Vektor: eine Recovery, die `operator.name` ändert.
+- **Entscheidung:**
+
+### P5 `eMobilityProviderId` einer Reservierung in kanonischer Form
+- **TS:** `src/proofs/statusStatement.ts:144` lehnt `DE*EMP` und `DEEMP` ab.
+- **C#:** vergleicht `EMobilityProvider_Id.ToString() == text`. `ToString` behält das Eingabeformat
+  (`EMobilityProvider_Id.cs:241-243, 528-532`), deshalb nimmt C# beide an.
+- **Spec:** Zeile 2400, „written in canonical form (`DE-EMP`)“.
+- **Vorschlag:** C# gegen die kanonische Schreibweise vergleichen.
+- **Aufgaben:** C#-Patch (eventuell in Styx/WWCP für `EMobilityProvider_Id`) · Vektoren `DE*EMP` und `DEEMP`.
+- **Entscheidung:**
+
+### P6 Revision 0 einer Genesis, Länge der IDs im Checkpoint-Beweis
+- **TS:** `src/history/commit.ts:351-352` lehnt eine Genesis mit einer anderen Revision als 0 schon beim Lesen ab.
+  `src/history/checkpoint.ts:300-302` lehnt IDs falscher Länge im Checkpoint-Beweis beim Lesen ab.
+- **C#:** `RoamingNetworkCommit.TryParse` prüft die Revision der Genesis nicht, `Genesis(RoamingNetwork)` übernimmt
+  `RoamingNetwork.Revision`. `RoamingNetworkCheckpointProof.TryParse` prüft die Länge nicht und scheitert erst bei
+  `Verify` mit „does not lead to …“.
+- **Spec:** Zeile 622, „0 for a genesis commit“. Für die Länge der IDs nichts Ausdrückliches.
+- **Vorschlag:** Revision 0 in C# beim Lesen prüfen. Für die Länge der IDs entweder C# beim Lesen prüfen lassen oder
+  TS die Ablehnung bis `Verify` aufschieben lassen, mit dem C#-Text.
+- **Aufgaben:** C#-Patch · Vektoren · bei der Länge der IDs eventuell TS.
+- **Entscheidung:**
+
+---
+
+## B. Die Spec schweigt, TS bringt etwas Neues
+
+### P7 Lücke über 1.000.000 zwischen übergebenen Preisen im Stationsbeweis
+- **TS:** `src/verifier/chargingStation.ts:501-503` wirft „The price statement sequence of '…' advances by more than
+  1,000,000!“.
+- **C#:** `VerifiedChargingStation.cs:332-339` prüft keine Lücke. `MaxPriceStatementSequenceGap` gilt nur beim
+  Übernehmen auf dem Server (`History.PriceStatements.cs:680`).
+- **Spec:** 12.2 (Zeile 2292) regelt nur den Server.
+- **Einschätzung:** Ein Beweis sollte nicht gelten, wenn ein Server die Statements nie übernommen hätte. Das ist
+  sinnvoll.
+- **Vorschlag:** Die Regel in die Spec beim Stationsbeweis aufnehmen. C# prüft ebenso, Vorlage für den Wortlaut ist
+  `History.PriceStatements.cs:682`. Außerdem prüfen, ob dasselbe für Status-Statements gelten soll (Spec Zeile 2410).
+- **Aufgaben:** Spec · C#-Patch · Vektor (Sequenz 1 und 2.000.000) · TS-Wortlaut an C# anpassen.
+- **Entscheidung:**
+
+### P8 Composite-Meter-Schlüssel (RFC 10073)
+- **TS:** `src/crypto/publicKeys.ts:298-300` und `src/verifier/measurementKeys.ts:387-395` nehmen die fünf Profile an
+  (MLDSA44-Ed25519 bis MLDSA87-Ed448).
+- **C#:** `Verifier/VerifiedMeterKeyBinding.cs:875` lehnt ab mit „Unsupported measurement public key algorithm
+  '1.3.6.1.5.5.7.6.39'!“. BouncyCastle 2.7.0 hat keine Klasse für Composite-Schlüssel, C# müsste die SPKI selbst
+  zerlegen.
+- **Spec:** nennt keine Composite-Schlüssel.
+- **Vektoren:** Die Composite-Vektoren erzeugt bisher TS selbst (`tests/build/composite-vectors.mjs`), sie kommen
+  nicht aus der Conformance.
+- **Einschätzung:** Sinnvoll und zukunftsfest, aber der größte Brocken.
+- **Vorschlag:** Spec und C# nachziehen. Bis dahin Conformance-Vektoren mit `knownDeviations` der C#-Seite und eine
+  Notiz im CHANGELOG.
+- **Aufgaben:** Spec (Schlüsselarten bei Messschlüsseln) · C#-Implementierung · Vektoren in der Conformance.
+- **Entscheidung:**
+
+### P9 Long-term checkpoint evidence (`verifyCheckpointEvidenceChain`)
+- **TS:** `src/verifier/longTermEvidence.ts`, dazu fünf neue Fehlercodes in `src/errors.ts:42-43`, opt-in.
+- **C#:** Es gibt kein Gegenstück. C# kennt nur die Renewal-Verkettung in `CheckpointEvidenceRecord.cs:608/619`.
+- **Spec:** nichts.
+- **Vorschlag:** Entweder Spec und C# nachziehen, oder es im README und im CHANGELOG ausdrücklich als TS-Erweiterung
+  kennzeichnen, außerhalb der Parität.
+- **TS-Fehler, unabhängig davon:** `longTermEvidence.ts:397-405` schreibt jeden Quorum-Fehler zu `EVIDENCE_*` um,
+  sobald eine Signatur von der Policy verworfen wurde. Wenn das Quorum ohnehin fehlt, sollte
+  `CHECKPOINT_QUORUM_NOT_REACHED` bleiben.
+- **Entscheidung:**
+
+### P10 `verifyTrustedArchiveSegment` und Coverage-Felder
+- **TS:** `src/verifier/archiveRedaction.ts:383` ff., mit vier eigenen Meldungen.
+- **C#:** `ArchiveRedaction.cs` hat nur `TryRedact` und `TryVerify`.
+- **Spec:** nichts.
+- **Vorschlag:** wie bei P9.
+- **TS-Fehler, unabhängig davon:** Der Base-Boundary-Checkpoint springt in `archiveRedaction.ts:599-602` per `continue`
+  an `verifiedCheckpointIds.push` (Zeile 647) vorbei. Er steht in `authorities`, fehlt aber in
+  `verifiedCheckpointIds`.
+- **Entscheidung:**
+
+### P11 Verlangte Preis-Veröffentlichung bei Session-Preisen
+- **TS:** `verifySessionPriceEvidence` wirft „Required price publication evidence is missing|incomplete|invalid“
+  (`src/verifier/sessionPrices.ts:369`). `assessSessionPriceEvidence` wirft nicht, hängt die Diagnose aber auch an
+  frühe Fehlerpfade (323-326).
+- **C#:** `SessionPriceEvidence.cs:520-521` hängt nur „Required price publication evidence is incomplete“ an und gibt
+  das Ergebnis zurück.
+- **Spec:** 14.5 führt `publication` als Ergebnisfeld. Ein „MUST fail“ gibt es nur für historische Messungen
+  (Zeile 2887).
+- **Vorschlag:** `verify…` darf als TS-API werfen. Das Gegenstück zu C# ist `assess…`, und dessen Diagnose muss wie in
+  C# lauten, auf denselben Pfaden. Achtung: Der Throw verdeckt einen gleichzeitigen Preisfehler. Besser wäre, zuerst
+  den Preisfehler zu werfen.
+- **Aufgaben:** TS: Diagnosetext und -pfade wie C#, Reihenfolge der Throws · Vektoren mit `requirePublication` oder
+  `requiredWitnesses` (bisher hat keiner der 17 Session-Preis-Vektoren eine solche Policy).
+- **Entscheidung:**
+
+### P12 Widersprüchliches Feld `algorithm` eines Messschlüssels
+- **TS:** `src/verifier/measurementKeys.ts:1128` lehnt ein `algorithm` ab, das nicht zum Schlüssel passt.
+- **C#:** `TryParse` (`VerifiedMeterKeyBinding.cs:453` ff.) liest nur `@id`, `key` und `certificateChain` und übergeht
+  `algorithm`.
+- **Risiko:** C# schreibt eigene Namen (`MeasurementPublicKey.AlgorithmOf`, z. B. `secp256r1`), TS erwartet
+  `ECDSA-P256`. Ein Erzeuger mit C#-Namen würde in TS abgelehnt.
+- **Vorschlag:** Erst in der Spec die Namen festlegen. Bis dahin baut TS die Prüfung zurück.
+- **Entscheidung:**
+
+### P13 Gültigkeit des Anker-Zertifikats in `certificateNotBefore`
+- **TS:** `src/verifier/measurementKeys.ts:974-975` nimmt `notBefore` des Ankers hinein.
+- **C#:** `VerifiedMeterKeyBinding.cs:1231-1234` berücksichtigt nur `notAfter`.
+- **Folge:** Nur der ausgegebene Wert unterscheidet sich, nicht das Urteil.
+- **Vorschlag:** C# nachziehen (der CHANGELOG nennt es als Absicht) oder TS zurück.
+- **Entscheidung:**
+
+---
+
+## C. TS zurück zu C#
+
+### P14 BER: high tag number < 31
+- **TS:** `src/crypto/ber.ts:136-138` setzt nur `der = false`, die Meldung lautet dann „…must be DER encoded!“.
+- **C#:** BouncyCastle wirft „corrupted stream - high tag number < 31 found“.
+- **Vorschlag:** einen `BERError` mit dem BC-Text werfen, wie Zeile 129 es schon für „invalid high tag“ tut.
+
+### P15 Reihenfolge der Prüfungen bei der Epoch-Recovery
+- **TS:** `src/verifier/epochRecovery.ts:290-293` prüft das Zeitfenster jetzt vor `TrustContext.create` und `reason`.
+- **C#:** `EpochRecovery.cs:366-410` prüft es danach.
+- **Folge:** Ein Dokument mit mehreren Fehlern bekommt eine andere Begründung.
+- **Vorschlag:** die C#-Reihenfolge wiederherstellen.
+
+### P16 Erneuern eigener Zertifikate: Fehler beim Lesen (plausibel, nachprüfen)
+- **TS:** `src/history/apply.ts:2078/2088`. `SigningKeyCertificate.parse` und `cert.verify(rnoIdentity)` werfen eigene
+  Fehler.
+- **C#:** `OwnSigningKeysHolderOf` liefert dann `null`, also gilt die Quorum-Regel mit „needs signatures by …“.
+  `RemoveProperty` behandelt C# als eigene Änderung, TS nicht. Nur TS prüft zusätzlich `roamingNetworkOperatorId`.
+- **Vorschlag:** wie C#.
+
+### P17 Ungültiges UTF-8 in einem JSON-Body
+- **TS:** `src/json/parse.ts:98-104` lehnt ab mit „Invalid UTF-8 in JSON document“.
+- **C#:** liest Bodies mit `Encoding.UTF8.GetString` (U+FFFD), z. B. `POI_API.Checkpoints.cs:648`.
+- **Vorschlag:** passend zu D26 bis D28 entscheiden, entweder TS liest U+FFFD wie Json.NET, oder Spec und C# lehnen ab.
+  Ablehnen ist für signierte Daten das Sicherere.
+- **Entscheidung:**
+
+---
+
+## D. Gleiches Urteil, anderer Wortlaut
+
+| TS | TS-Text | C#-Text |
+|---|---|---|
+| `src/history/commit.ts:270` | eigener | „A commit must not name a parent twice. (Parameter 'ParentIds')“ (`RoamingNetworkCommit.cs:233`) |
+| `src/history/checkpoint.ts:182` | eigener | „A checkpoint has at least its own commit. (Parameter 'CommitsSize')“ (Zeile 340) |
+| `src/proofs/priceStatement.ts:395` | eigener | „The price statement {Digest} is one of the roaming network '{id}'!“ (`History.PriceStatements.cs:978`) |
+| `src/proofs/statusStatement.ts:454` | eigener | „The status statement {Digest} is one of the roaming network '{id}'!“ (`History.StatusStatements.cs:968`) |
+
+**Vorschlag:** TS übernimmt die C#-Texte. Bei den beiden ArgumentException-Texten mit „(Parameter '…')“ wäre es
+sauberer, wenn C# eine eigene Meldung ohne den Parameter-Zusatz liefert und TS diese übernimmt.
+
+---
+
+## E. Ohne Paritätsbezug, trotzdem vor 0.8.0
+
+- **Tests sichern den Wortlaut kaum.**
+  - `tests/protocolReview.test.ts` hat 39 von 51 `toThrow()` ohne Meldung, `tests/authorityReview.test.ts` drei.
+  - In `tests/compositeKeys.test.ts` prüfen die Negativtests nur `toThrow()`.
+  - Für `entityETags` (`protocolReview.test.ts:317-324`) wird nie ein Text geprüft.
+- **API:**
+  - `Checked<T>` verlangt jetzt `reasonCode` (`src/errors.ts:93`). Das bricht Literale bei Verbrauchern und gehört im
+    CHANGELOG zu „Breaking“.
+  - `SignatureConstraint` ist Parameter öffentlicher Funktionen, aber nicht exportiert (`src/index.ts`).
+  - Fehlercodes gibt es in zwei Schreibweisen: klein bei `MeasurementKeyError`, sonst groß.
+  - `CompositePublicKey.bytes` ist toter Code (`src/crypto/publicKeys.ts:203`).
+- **Trace:** `src/proofs/trustContext.ts:143` meldet eine Signatur als `counted`, bevor `key.isValidAt(signedAt)`
+  geprüft ist. Das betrifft nur die Diagnose.
+- **Reproduzierbarkeit:** `.gitattributes` deckt nur die Vektoren und die Spezifikation ab. Mit `core.autocrlf=true`
+  hängen `reproduce-build.mjs`, `audit-package.mjs` und `boundary.mjs` vom Rechner ab. Vorschlag:
+  `* text=auto eol=lf`.
+- **Nightly:** `nightly.yml:26` sagt „Exactly what the gate runs“. Dort fehlen aber `audit:check`, `vectors:check`, der
+  Rebuild und die Coverage-Untergrenzen. Nachts würden auch wechselnde Fuzz-Seeds passen.
+- **Spec-Drift:** Kein Job meldet, wenn `SPECIFICATION.md` in WWCP_POI über `75c3ab5` hinausgeht.
+- **Traceability:**
+  - Für REQ-METER-004 läuft der Positivtest ohne `requirePublication`.
+  - `audit.mjs:186` prüft nur, dass sich die beiden `expected`-Texte unterscheiden.
+- **canonicalJSON gegen deterministicCbor:** Für ein im Code gebautes Objekt mit einzelnem Surrogat schreibt
+  canonicalJSON U+FFFD, deterministicCbor lehnt den Wert ab. Das sollte vereinheitlicht oder dokumentiert werden.
+- **CHANGELOG:**
+  - Die Punkte aus A bis C als „deviation from WWCP_POI3“ markieren, solange sie offen sind.
+  - Die langen Einträge zu den Vektoren und zu U+FFFD straffen.
+  - `package.json` steht schon auf 0.8.0.
+
+---
+
+## Reihenfolge
+
+1. Du füllst die Felder „Entscheidung“ aus.
+2. Spec-Texte (A, B) in WWCP_POI.
+3. Die Conformance legt Vektoren an, mit `knownDeviations` für die Seite, die noch nicht nachgezogen hat.
+4. C#-Patches. Die Vektoren verlieren ihre `knownDeviations` auf der C#-Seite.
+5. TS: C und D sowie die TS-Fehler bei P9 und P10, dann die Vektoren spiegeln.
+6. E, danach Release 0.8.0.
