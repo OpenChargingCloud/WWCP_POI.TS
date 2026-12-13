@@ -124,7 +124,7 @@ Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidun
   Notiz im CHANGELOG.
 - **Aufgaben:** Spec (Schlüsselarten bei Messschlüsseln) · C#-Implementierung · Vektoren in der Conformance.
 - **Entscheidung:** Spec und C# ziehen nach (2026-12-13). Bis dahin Conformance-Vektoren mit `knownDeviations` der C#-Seite und eine Notiz im CHANGELOG.
-- **TS umgesetzt:** Die Notiz im CHANGELOG ist eingetragen.
+- **TS umgesetzt:** WWCP_POI3 aa474ac nimmt die fünf Profile wie TS an, die Vektoren von WWCPPOIConformanceTests 03f0493 markieren keine Abweichung mehr (D38). Die Notiz im CHANGELOG ist durch diesen Stand ersetzt.
 
 ### P9 Long-term checkpoint evidence (`verifyCheckpointEvidenceChain`)
 - **TS:** `src/verifier/longTermEvidence.ts`, dazu fünf neue Fehlercodes in `src/errors.ts:42-43`, opt-in.
@@ -136,6 +136,7 @@ Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidun
   sobald die Policy eine Signatur verworfen hatte. Jetzt nennt es die Policy nur noch, wenn das Quorum ohne sie erreicht
   worden wäre. Sonst bleibt `CHECKPOINT_QUORUM_NOT_REACHED` bzw. `WITNESS_QUORUM_NOT_REACHED` stehen.
 - **Entscheidung:** Spec und C# ziehen nach (2026-12-13), mit Conformance-Vektoren.
+- **TS umgesetzt:** Keine Änderung nötig. WWCP_POI3 aa474ac prüft wie TS (`CheckpointEvidenceChain`), mit den TS-Texten und „!“. Die Vektoren `evidenceChains` von WWCPPOIConformanceTests laufen in beiden Implementierungen.
 
 ### P10 `verifyTrustedArchiveSegment` und Coverage-Felder
 - **TS:** `src/verifier/archiveRedaction.ts:383` ff., mit vier eigenen Meldungen.
@@ -147,6 +148,7 @@ Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidun
   Commits des Segments abgeglichen wurde. Für den Base-Boundary-Checkpoint baut der Code den früheren Baum ausdrücklich
   nicht nach. `TrustedArchiveSegment.authorities` sagt das jetzt in seinem Kommentar.
 - **Entscheidung:** Spec und C# ziehen nach (2026-12-13), mit Conformance-Vektoren.
+- **TS umgesetzt:** Keine Änderung nötig. WWCP_POI3 aa474ac prüft wie TS (`TrustedArchiveSegment`, Coverage-Felder in jeder Archivprüfung). Die Vektoren `trustedArchiveSegments` laufen in beiden Implementierungen.
 
 ### P11 Verlangte Preis-Veröffentlichung bei Session-Preisen
 - **TS:** `verifySessionPriceEvidence` wirft „Required price publication evidence is missing|incomplete|invalid“
@@ -259,7 +261,7 @@ Umgesetzt (2026-12-13):
   Beobachtungen nicht gegen die Tests prüft, ist in `docs/audit/README.md` als Grenze beschrieben.
 - **canonicalJSON gegen deterministicCbor:** dokumentiert an beiden Funktionen und im CHANGELOG. Ein Wert aus dem Code
   mit einzelnem Surrogat wird in JSON zu U+FFFD und in CBOR abgelehnt; `parseJSON` liefert so einen Wert nie.
-- **CHANGELOG:** Offen ist von A bis C nur noch P8, als Abweichung markiert. Die Einträge zu U+FFFD und zu den Vektoren
+- **CHANGELOG:** Von A bis C ist nichts mehr offen; P8 ist seit WWCP_POI3 aa474ac keine Abweichung mehr. Die Einträge zu U+FFFD und zu den Vektoren
   sind auf den Stand gegenüber 0.7.0 gekürzt.
 
 Spezifikation im Audit (2026-12-13): Die Offline-Kopie ist `SPECIFICATION.md` von WWCP_POI 62ca911. Die Prüfbereiche

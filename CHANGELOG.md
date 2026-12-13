@@ -35,11 +35,11 @@ WWCP_POI3 `62ca911` takes the decisions where it follows this library (D, P1 to 
 - "Historical authorization is outside its operation deadline!" (P1) and "Invalid UTF-8 in JSON document!" (P17) end
   as WWCP_POI3 ends them.
 
-The composite measurement keys (P8) remain a deviation from WWCP_POI3 until it takes them; the specification and
-WWCP_POI3 follow, with vectors of WWCPPOIConformanceTests.
+WWCP_POI3 `aa474ac` takes the composite measurement keys (P8), the long-term checkpoint evidence (P9) and the trusted
+archive segments (P10) as this library verifies them, in its words; no decision of this list leaves a deviation.
 
-The vectors of these decisions, of WWCPPOIConformanceTests `9cf04ce` (D29 to D39, none a deviation of this library any
-more), are mirrored. The harness passes the clock of the operation of a historical trust context
+The vectors of these decisions, of WWCPPOIConformanceTests `03f0493` (D29 to D39, none a deviation of either
+implementation any more), are mirrored. The harness passes the clock of the operation of a historical trust context
 (`trust.clock`), checks `meterKeyValidity`, reads session prices as WWCP_POI3 reports them (`assessSessionPriceEvidence`,
 `requiredPublicationIncomplete`), refuses `invalidUTF8Inputs` as bytes and verifies the `evidenceChains` and
 `trustedArchiveSegments` of `poi-lifecycle.json`, of the capabilities `evidenceChain` and `trustedArchive`. With them,

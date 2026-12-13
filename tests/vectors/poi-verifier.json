@@ -725,11 +725,7 @@
           "base64"
         ],
         "association": "current-snapshot"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+      }
     },
     {
       "expected": "accepted",
@@ -780,11 +776,7 @@
           "base64"
         ],
         "association": "current-snapshot"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+      }
     },
     {
       "expected": "accepted",
@@ -835,11 +827,7 @@
           "base64"
         ],
         "association": "current-snapshot"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+      }
     },
     {
       "expected": "accepted",
@@ -890,11 +878,7 @@
           "base64"
         ],
         "association": "current-snapshot"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+      }
     },
     {
       "expected": "accepted",
@@ -945,11 +929,7 @@
           "base64"
         ],
         "association": "current-snapshot"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+      }
     },
     {
       "expected": "accepted",
