@@ -23,8 +23,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Exactly what the gate runs, on the same three legs: a test that fails only sometimes shows up over many runs, and a
-  # change of the runner images reaches us on a day nobody pushed. Fatal: a red here is a real regression.
+  # Exactly what the gate runs, on the same three legs, in the same order: a test that fails only sometimes shows up over
+  # many runs, and a change of the runner images reaches us on a day nobody pushed. Fatal: a red here is a real regression.
+  # One step more than the gate: the generated corpus under a seed of its own every night, so that the nights together
+  # cover far more inputs than the fixed seed of the gate.
   full-suite:
     strategy:
       fail-fast: false
@@ -55,20 +57,63 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
 
-      - name: Typecheck and lint
-        run: npm run typecheck && npm run lint
+      - name: Check audit catalogue, traceability and generated documents
+        env:
+          WWCP_TEST_GPG: ${{ matrix.node == '26' && '1' || '0' }}
+        run: npm run audit:check
+
+      - name: Reproduce composite meter vectors
+        run: npm run vectors:check
+
+      - name: Verify both OCMF components with OpenSSL
+        if: matrix.node == '26'
+        run: node tests/build/verify-composite-openssl.mjs
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
 
       - name: Test (Node)
-        run: npm run test:node -- --reporter=default --reporter=junit --outputFile.junit=artifacts/node-${{ matrix.leg }}.xml
+        run: npm run test:node -- --reporter=default --reporter=junit --outputFile.junit=artifacts/node-${{ matrix.leg }}.xml --reporter=json --outputFile.json=artifacts/audit-node.json
+
+      - name: Match audit requirements to passing Node tests
+        run: node scripts/audit.mjs --report artifacts/audit-node.json
+
+      - name: Replay long-term evidence and run a second generated corpus
+        if: matrix.node == '26'
+        env:
+          WWCP_FUZZ_SEED: '20261212'
+          WWCP_FUZZ_RUNS: '64'
+        run: |
+          npm run example:long-term
+          npm run test:generated
+
+      # The seed is the date, written to the summary: a red night is replayed with WWCP_FUZZ_SEED set to it.
+      - name: Generated corpus under the seed of the night
+        if: matrix.node == '26'
+        shell: bash
+        run: |
+          seed=$(date -u +%Y%m%d)
+          echo "Generated corpus: WWCP_FUZZ_SEED=$seed, WWCP_FUZZ_RUNS=512" >> "$GITHUB_STEP_SUMMARY"
+          WWCP_FUZZ_SEED=$seed WWCP_FUZZ_RUNS=512 npm run test:generated
 
       - name: Build
         run: npm run build
+
+      - name: Compare two offline rebuilds and the tested distribution
+        run: npm run build:reproduce -- --against-dist
 
       - name: Test (bundle)
         run: npm run test:bundle -- --reporter=default --reporter=junit --outputFile.junit=artifacts/bundle-${{ matrix.leg }}.xml
 
       - name: Test (browser)
         run: npm run test:browser -- --reporter=default --reporter=junit --outputFile.junit=artifacts/browser-${{ matrix.leg }}.xml
+
+      - name: Check verifier branch coverage
+        if: matrix.node == '26'
+        run: npm run test:coverage:verifier
 
       - name: Examples
         run: npm run examples
@@ -79,6 +124,35 @@ jobs:
         with:
           name: nightly-results-${{ matrix.leg }}
           path: artifacts/*.xml
+
+  # The specification moves on its own as well: docs/audit/SPECIFICATION.md is the offline copy of WWCP_POI at the
+  # revision the audit names (docs/audit/README.md). This compares it with SPECIFICATION.md of WWCP_POI master and names
+  # what differs, so that the section references and the requirements are reviewed again. Informational: a red here
+  # says the audit is behind the specification, not that this library broke.
+  specification-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare the offline specification with WWCP_POI master
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+               https://raw.githubusercontent.com/OpenChargingCloud/WWCP_POI/master/SPECIFICATION.md -o upstream.md
+          if cmp --silent docs/audit/SPECIFICATION.md upstream.md; then
+            echo "SPECIFICATION.md of WWCP_POI master is the offline copy of the audit." >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## SPECIFICATION.md of WWCP_POI master differs from the offline copy of the audit"
+              echo
+              echo '```diff'
+              diff -u docs/audit/SPECIFICATION.md upstream.md | head -n 400
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
   # The same suite, installed without the lockfile: every range resolves to the newest release it allows, so that an
   # upstream break shows up before a lockfile refresh pulls it in. @noble/hashes carries every digest, ETag and Merkle

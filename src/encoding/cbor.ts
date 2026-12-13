@@ -67,7 +67,9 @@ export function jsonToCbor(value: JSONValue): CborValue {
 
 /**
  * The deterministic CBOR of a JSON document (Styx section 3): RFC 8949 core deterministic encoding, the keys of a map in
- * the bytewise lexicographic order of their encodings.
+ * the bytewise lexicographic order of their encodings. A text holding an unpaired surrogate is refused, as UTF-8 can not
+ * carry it; canonicalJSON() writes it as U+FFFD instead. Only a value built in code can hold one: parseJSON() reads an
+ * unpaired surrogate as U+FFFD already, so that both forms of a document read agree.
  */
 export function deterministicCbor(value: JSONValue): Uint8Array {
     return encode(jsonToCbor(value));

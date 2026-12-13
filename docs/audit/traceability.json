@@ -201,8 +201,8 @@
     ],
     "positive": {
       "file": "tests/historicalMeasurements.test.ts",
-      "test": "expired historical statements/certificates still verify at their own times; later checkpoints use their own authority",
-      "expected": "A later checkpoint is checked under its own authority."
+      "test": "required publication holds where the commit is included in the authorized checkpoint the proof names",
+      "expected": "Required publication holds with the commit included in the named authorized checkpoint."
     },
     "negative": {
       "file": "tests/historicalMeasurements.test.ts",

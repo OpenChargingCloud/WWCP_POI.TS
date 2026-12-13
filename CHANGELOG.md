@@ -112,6 +112,16 @@ names it (D36, P11).
 
 - Add `POIError.reasonCode`, `POIErrorCode`, structured failures from `check()`, local trust refusal codes
   and `SessionPriceVerification.reasonCodes`. Preserve existing exception messages and measurement key codes.
+- **Breaking:** a failed `Checked<T>` requires `reasonCode`, so an object literal of the type written by a consumer needs
+  it as well. The `code` of a `MeasurementKeyError` stays the problem in lower case, as WWCP_POI3 and the conformance
+  vectors name it (`invalid-key`); its `reasonCode` is upper case, as every other one.
+- `SignatureConstraint`, the type of the constraint `verifyCheckpointEvidenceRecord` and the historical verifiers take,
+  is exported.
+- A `trust.signature` step of a key not valid when it signed names the disposition `time`, no longer `counted`.
+- Every text file is checked out in LF (`.gitattributes`), so that the reproducible build, the package audit and the
+  software boundary hash the same bytes whatever `core.autocrlf` says. The nightly run does what the gate does, the audit,
+  the vectors, the rebuild and the coverage floors included, runs the generated corpus under a seed of each night and
+  reports where `SPECIFICATION.md` of WWCP_POI master differs from the offline copy of the audit.
 - Add an optional caller-owned `VerificationTrace` and an offline example for successful and revoked
   historical assignments. Diagnostic fields are local to the verifier. Wire documents and signing bytes stay unchanged.
 
@@ -138,49 +148,20 @@ names it (D36, P11).
   Consumers using `^0.7.0` need an explicit version update after publication.
 
 - `parseJSON` reads an unpaired surrogate, escaped or not, as U+FFFD, as Json.NET does in WWCP_POI3; a surrogate pair
-  stays the character it encodes. A property is therefore ordered and compared by the character canonical JSON writes
-  for it, and deterministic CBOR carries it in UTF-8. Three known deviations of this library are gone (D26 to D28 of
-  WWCPPOIConformanceTests, below), and its vectors of `14c6a99` no longer mark them:
-  - A name that is an unpaired surrogate is ordered as U+FFFD: `{"\uE000":1,"\uD800":2}` is written with U+E000 first.
-  - Two names that are both U+FFFD as read are one property named twice and refused, "Invalid JSON at position N: the
-    property '…' is named twice!", where 0.7.0 took both and wrote two equal keys.
-  - `deterministicCbor` encodes such a string, its unpaired surrogate as `EF BF BD`, where 0.7.0 refused it.
+  stays the character it encodes. A name that is an unpaired surrogate is ordered as U+FFFD (`{"\uE000":1,"\uD800":2}`
+  is written with U+E000 first), two names read as U+FFFD are one property named twice and refused ("Invalid JSON at
+  position N: the property '…' is named twice!"), and `deterministicCbor` carries such a string in UTF-8 (`EF BF BD`),
+  where 0.7.0 refused it.
 - `canonicalJSON` orders the properties of an object built in code by their names as it writes them, an unpaired
-  surrogate as U+FFFD, as Styx `327a9278` orders them: `{"\uD800":1,"\uFF61":2}` is written with U+FF61 first, where
-  the name was sorted by the surrogate and written as U+FFFD before U+FF61. Two names written alike, e.g. `"\uD800"`
-  and `"\uDC00"`, are refused in the words of Styx, "The property '…' is named twice and can not be represented as
-  canonical RFC 8259 JSON.", where both were written as two equal keys. `parseJSON` never yields such names; Styx's
-  `CanonicalJSON` writes an unpaired surrogate as the character U+FFFD as well since `327a9278`, no longer as the
-  escape `\uFFFD`.
-- The vectors of WWCPPOIConformanceTests `8549acd`: three calibration certificates of `poi-qidigital.json` with a number
-  no decimal holds, refused as they are read in the same words by both implementations, as WWCP_POI `07691c7` now
-  words them in C#: a mantissa above 96 bits (`1e30`), more than 28 decimal places, an exponent beyond 1000.
-- `poi-canonical-json.json` of WWCPPOIConformanceTests `26e4441`: its six invalid inputs of `decimalOutOfRange` name
-  the `reason` both readers give, three of them new (`1e30`, `1e1001`, `1e-99999999999999999999`); the tests hold this
-  library to it. Since `2de4e6a`, a property named twice names its reason too, as WWCP_POI `ef64372` words it:
-  "Invalid JSON at position N: the property '…' is named twice!" (`refuse-duplicate-property`,
-  `refuse-duplicate-nested`). Since `bd3b587`, the 17 syntax errors name theirs as well, the words of `parseJSON` that
-  WWCP_POI `731f02d` now gives too ("Invalid JSON at position N: …"), so all 25 invalid inputs name a reason and the
-  tests compare it for each.
-- `poi-canonical-json.json` of WWCPPOIConformanceTests `9a514b3`: eight vectors of D25 to D28, known deviations. The
-  tests now pin a deviation among the canonical vectors too: what this library gives must differ from the vector, or
-  it refuses the input, so that a fix turns the test red. Nothing in the library changes with them.
-  - D25, of WWCP_POI3: a number with a large exponent this library writes as the vector has it (`0e30`, `0.0e+31`,
-    `-0E+40` as `0`; `0.007304095356640839556702203836e31` as `73040953566408395567022038360`), WWCP_POI3 refused it.
-    WWCP_POI `88cc78a` writes them alike, and the vectors of `5e73291` no longer mark D25: no vector of
-    WWCPPOIConformanceTests marks a deviation any more. With it, the two refusals of D27 name one `reason` for both,
-    the words of this library, "Invalid JSON at position 20: the property '…' is named twice!", and all 27 invalid
-    inputs of `poi-canonical-json.json` name one reason.
-  - D26, of this library: `{"\uE000":1,"\uD800":2}` should be written with the unpaired surrogate as U+FFFD, after
-    U+E000 (`styx-lone-surrogate-key-order`); this library sorted the key by the surrogate as read and wrote it first.
-  - D27, of this library: `{"\uD800":1,"\uFFFD":2}` and `{"\uD800":1,"\uDC00":2}` name one property twice once an
-    unpaired surrogate is read as U+FFFD, and WWCP_POI3 refuses them; this library took them and wrote two equal keys.
-  - D28, of this library: `"\uD800x"` should be written with U+FFFD for the unpaired surrogate, in CBOR `64efbfbd78`
-    (`styx-lone-surrogate-cbor`); `deterministicCbor` refused it.
-- `poi-histories.json` of WWCPPOIConformanceTests `b5d6344`: `head-selection-v2-held-base-sufficing-coverage-quorum`.
-  The change set of commit 1 carries a fourth signature, by a key of Beta for tariffs that may not sign adding a party.
-  The RNO signatures under `commitSignature/v2` name only the three that suffice, on a base the history holds, so they
-  count, and branch B is anchored at revision 1. `selectCanonicalHead` already chose so.
+  surrogate as U+FFFD, as Styx `327a9278` does; two names written alike, e.g. `"\uD800"` and `"\uDC00"`, are refused,
+  "The property '…' is named twice and can not be represented as canonical RFC 8259 JSON." `deterministicCbor` refuses
+  a string built in code with an unpaired surrogate, as UTF-8 can not carry it; `parseJSON` never yields one.
+- The vectors of WWCPPOIConformanceTests name the reason of each of the 27 invalid inputs of `poi-canonical-json.json`,
+  among them numbers no decimal holds (`1e30`, more than 28 decimal places, an exponent beyond 1000), in words both
+  implementations give; the tests compare it for each. A vector marking a known deviation must differ from what this
+  library gives, so that a fix turns its test red. `head-selection-v2-held-base-sufficing-coverage-quorum` of
+  `poi-histories.json` holds RNO signatures under `commitSignature/v2` that name only the change set signatures that
+  suffice, on a base the history holds; `selectCanonicalHead` counts them.
 - For development, Playwright 1.66.0 and @types/node 26.6.12. TypeScript stays at 6.0: typescript-eslint 8.75.0 still
   requires a version below 6.1. Later, the lock file takes 14 patch and minor releases of indirect dependencies, among
   them rollup 4.70.2, minimatch 11.0.12, brace-expansion 5.1.4, ws 8.23.2 and acorn 8.19.2.

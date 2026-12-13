@@ -158,7 +158,7 @@ WWCP/POI 14.2 · [THR-004](threat-model.md#thr-004), [THR-008](threat-model.md#t
 
 | Case | Test | Expected observation |
 | --- | --- | --- |
-| Positive | [`historicalMeasurements.test.ts`](../../tests/historicalMeasurements.test.ts) — expired historical statements/certificates still verify at their own times; later checkpoints use their own authority | A later checkpoint is checked under its own authority. |
+| Positive | [`historicalMeasurements.test.ts`](../../tests/historicalMeasurements.test.ts) — required publication holds where the commit is included in the authorized checkpoint the proof names | Required publication holds with the commit included in the named authorized checkpoint. |
 | Negative | [`historicalMeasurements.test.ts`](../../tests/historicalMeasurements.test.ts) — missing inclusion stays pending, required inclusion fails, and malformed supplied inclusion cannot be ignored | Missing required or malformed supplied inclusion fails. |
 
 ## REQ-CHECKPOINT-001

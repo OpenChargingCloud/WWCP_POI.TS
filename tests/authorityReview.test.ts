@@ -40,10 +40,15 @@ test('permits sequence zero and the last transition sequence with a lowercase pr
 });
 
 test('refuses unknown fields, invalid predecessors and out-of-range transition sequences', () => {
-    const patches: JSONObject[] = [{ unknown: true }, { sequence: -1 }, { sequence: 32, previous: 'a'.repeat(64) },
-        { sequence: 0, previous: 'a'.repeat(64) }, { sequence: 1 }, { sequence: 1, previous: 'A'.repeat(64) }];
-    for (const patch of patches)
-        expect(() => TrustTransition.parse({ ...transition, ...patch })).toThrow();
+    const sequence = "The property 'sequence' must be a whole number from 0 to 31!";
+    const predecessor = 'Invalid predecessor of a trust transition';
+    const patches: Array<[ JSONObject, string ]> = [
+        [ { unknown: true }, "A trust transition must not name the property 'unknown'!" ],
+        [ { sequence: -1 }, sequence ], [ { sequence: 32, previous: 'a'.repeat(64) }, sequence ],
+        [ { sequence: 0, previous: 'a'.repeat(64) }, predecessor ], [ { sequence: 1 }, predecessor ],
+        [ { sequence: 1, previous: 'A'.repeat(64) }, predecessor ]];
+    for (const [ patch, reason ] of patches)
+        expect(() => TrustTransition.parse({ ...transition, ...patch })).toThrow(reason);
 });
 
 test('measures the indented UTF-8 transition exactly at the two MiB limit', () => {
@@ -69,7 +74,7 @@ test('refuses oversized indented transitions even when compact input fits', () =
     expect(Buffer.byteLength(canonicalJSON(example))).toBeLessThan(2 ** 21);
     for (const input of [example, canonicalJSON(example), prettyJSON(example)])
         expect(() => TrustTransition.parse(input)).toThrow(/excessive/);
-    expect(() => TrustTransition.parse(JSON.stringify(canonicalJSON(transition)))).toThrow();
+    expect(() => TrustTransition.parse(JSON.stringify(canonicalJSON(transition)))).toThrow('A trust transition must be a JSON object!');
 });
 
 test('accepts both endpoints of a dual-quorum transition window', () => {
@@ -124,7 +129,7 @@ test('rejects invalid publication clock errors, list size and unknown witness fi
     expect(() => TrustList.parse(text + ' '.repeat(2 ** 21 + 1 - Buffer.byteLength(text)))).toThrow(/size/);
     for (const clockErrorMs of [-1, 0.1, 300001])
         expect(() => TrustList.parse(JSON.stringify({ ...list, witnesses: [{ ...witness, clockErrorMs }] }))).toThrow(/clockErrorMs/);
-    expect(() => TrustList.parse({ ...list, witnesses: [{ ...witness, unknown: true }] })).toThrow();
+    expect(() => TrustList.parse({ ...list, witnesses: [{ ...witness, unknown: true }] })).toThrow("A trust list witness entry must not name the property 'unknown'!");
 });
 
 interface RecoveryFixture {

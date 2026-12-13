@@ -51,10 +51,10 @@ const COMPOSITES = [
     { oid: '1.3.6.1.5.5.7.6.51', name: 'MLDSA87-Ed448-SHAKE256',    pqBytes: 2592, curve: 'Ed448' },
 ] as const;
 
+/** A composite key (RFC 10073): checked as it is read, named by its algorithm; nothing here verifies with it. */
 interface CompositePublicKey {
     readonly kind: 'composite';
     readonly algorithm: typeof COMPOSITES[number]['name'];
-    readonly bytes: Uint8Array;
 }
 
 /** What BouncyCastle refuses of a key it makes, in its words. */
@@ -200,7 +200,7 @@ export function compositePublicKeyOf(info: SubjectPublicKeyInfo): CompositePubli
     catch {
         throw new KeyError('Invalid ' + profile.curve + ' component');
     }
-    return { kind: 'composite', algorithm: profile.name, bytes };
+    return { kind: 'composite', algorithm: profile.name };
 }
 
 /** A key of a named curve, as `X9ECPoint` decodes its point and `ECPublicKeyParameters` validates it. */

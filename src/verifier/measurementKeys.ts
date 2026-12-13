@@ -53,6 +53,10 @@ export type MeasurementKeySource = 'evse-meter' | 'station-meter' | 'charging-st
 export type MeasurementCertificateTrust = 'none' | 'chain-verified' | 'ca-anchored';
 export type MeasurementKeyProblem = keyof typeof measurementKeyReasons;
 
+/**
+ * A measurement key refused: `code` is its problem in lower case, as WWCP_POI3 (`MeasurementKeyProblem`) and the conformance
+ * vectors name it, e.g. `invalid-key`; `reasonCode` the upper-case code every POIError has, e.g. `METER_KEY_INVALID`.
+ */
 export class MeasurementKeyError extends POIError {
     public constructor(public override readonly code: MeasurementKeyProblem, message: string) {
         super(message, { code: measurementKeyReasons[code] });

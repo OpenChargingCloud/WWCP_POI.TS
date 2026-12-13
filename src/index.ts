@@ -46,7 +46,7 @@ export { CONTEXT_PREFIX, parseTimestamp, toTimestamp }       from './common.ts';
 
 // Hashes, keys, signatures, ETags and trees
 export { hash, isHashAlgorithm, type HashAlgorithm }         from './crypto/hash.ts';
-export { SIGNATURE_ALGORITHMS, verifySignature, type SignatureAlgorithm } from './crypto/signature.ts';
+export { SIGNATURE_ALGORITHMS, verifySignature, type SignatureAlgorithm, type SignatureConstraint } from './crypto/signature.ts';
 export { KeyUsages, POIPublicKey, type KeyUsage }            from './keys.ts';
 export { cborETag, entityETags, etagToJSON, etagToText, jsonETag, parseETag, parseETags, sameETag, sameETags, type ETag, type ETagFormat } from './etags.ts';
 export { auditPath, leafHash, merkleRoot, merkleRootOfLeafHashes, merkleTreeHeadToJSON, nodeHash, rootFromAuditPath, type MerkleTreeHead } from './merkle.ts';

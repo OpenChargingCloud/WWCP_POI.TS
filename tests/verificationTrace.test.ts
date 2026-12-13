@@ -1,8 +1,10 @@
+import { createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { CoseCurves, CoseKey } from '@vanaheimr/cose';
 import {
     check, KeyStatement, MeasurementKeyError, parseJSON, parseTrustedWitnesses, POIError, TrustAnchor, TrustContext,
-    VerificationTrace, verifyHistoricalMeterEvidence, type JSONObject, type VerificationStep,
+    toBase64, toHex, VerificationTrace, verifyHistoricalMeterEvidence, type JSONObject, type VerificationStep,
 } from '../src/index.ts';
 
 const read = (file: string): string => readFileSync(new URL('./vectors/' + file, import.meta.url), 'utf8');
@@ -45,6 +47,26 @@ describe('Structured verification diagnostics', () => {
         expect(trace.steps[0]?.children?.at(-1)).toMatchObject({ id: 'trust.quorum', counted: 0, required: context.requiredConsensus });
         const expired = TrustContext.evaluate(anchor, statement, { at: statement.validUntil + 1, trustedIdentityKeyIds: anchor.keys });
         expect(expired.reasonCode).toBe('KEY_STATEMENT_EXPIRED');
+    });
+
+    test('names a signature by a key not valid when it signed by the time, not as counted', () => {
+        // An identity key valid only from after the statement was signed: its signature verifies, but counts for nothing.
+        const privateKey = createPrivateKey({ key: Buffer.concat([ Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, 31) ]), format: 'der', type: 'pkcs8' });
+        const coseKey = CoseKey.fromOkpPublicKey(CoseCurves.Ed25519, createPublicKey(privateKey).export({ format: 'der', type: 'spki' }).subarray(-32));
+        const id = toHex(coseKey.thumbprint());
+        const value: JSONObject = {
+            roamingNetworkId: 'QA', roamingNetworkOperatorId: 'OCC', minConsensus: 1,
+            identityKeys: [ { '@id': id, key: toBase64(coseKey.toBytes()), notBefore: '2026-11-02T00:00:00.000Z', holder: 'AlphaOrg' } ],
+            signedAt: '2026-11-01T12:00:00.000Z', validUntil: '2027-11-01T12:00:00.000Z',
+            signatures: [ { algorithm: 'Ed25519', keyId: id, value: 'placeholder' } ],
+        };
+        const signed = KeyStatement.parse({ ...value, signatures: [ { algorithm: 'Ed25519', keyId: id,
+            value: sign(null, KeyStatement.parse(value).signingBytes('Ed25519', id), privateKey).toString('base64') } ] });
+        const late = TrustAnchor.create('QA', [ 'https://alphaorg.example/RNs/QA' ], [ [ id ] ], 1);
+        const trace = new VerificationTrace();
+        check(() => TrustContext.create(late, signed, { at: Date.parse('2026-11-03T00:00:00.000Z'), trustedIdentityKeyIds: [ id ] }, trace));
+        const signature = flatten(trace.steps).find(step => step.id === 'trust.signature');
+        expect(signature).toMatchObject({ result: 'valid', keyId: id, disposition: 'time' });
     });
 
     test('tracing is deterministic, independent, immutable and does not change the result', () => {

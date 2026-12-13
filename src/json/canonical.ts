@@ -154,7 +154,8 @@ function propertiesInOrder(value: Record<string, JSONValue>): [ string, JSONValu
 
 /**
  * The canonical JSON of Styx (Styx section 2): properties in the ordinal order of their names as UTF-16 code units,
- * arrays in their order, no whitespace, decimals keeping their scale, Styx's string escaping.
+ * arrays in their order, no whitespace, decimals keeping their scale, Styx's string escaping. An unpaired surrogate of a
+ * value built in code is written as U+FFFD, as .NET writes it; deterministicCbor() refuses such a value.
  */
 export function canonicalJSON(value: JSONValue): string {
 

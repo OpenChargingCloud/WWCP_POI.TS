@@ -1,3 +1,7 @@
+# Text in LF on every checkout, whatever core.autocrlf says: the hashes of the reproducible build, the package audit and
+# the software boundary are taken over the bytes of these files, and must be the same on every machine.
+* text=auto eol=lf
+
 # The test vectors are what the C# implementation published: keep their exact bytes across checkouts.
 tests/vectors/** -text
 docs/audit/SPECIFICATION.md -text

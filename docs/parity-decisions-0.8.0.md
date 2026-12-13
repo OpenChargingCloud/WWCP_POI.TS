@@ -238,33 +238,33 @@ sauberer, wenn C# eine eigene Meldung ohne den Parameter-Zusatz liefert und TS d
 
 ## E. Ohne Paritätsbezug, trotzdem vor 0.8.0
 
-- **Tests sichern den Wortlaut kaum.**
-  - `tests/protocolReview.test.ts` hat 39 von 51 `toThrow()` ohne Meldung, `tests/authorityReview.test.ts` drei.
-  - In `tests/compositeKeys.test.ts` prüfen die Negativtests nur `toThrow()`.
-  - Für `entityETags` (`protocolReview.test.ts:317-324`) wird nie ein Text geprüft.
-- **API:**
-  - `Checked<T>` verlangt jetzt `reasonCode` (`src/errors.ts:93`). Das bricht Literale bei Verbrauchern und gehört im
-    CHANGELOG zu „Breaking“.
-  - `SignatureConstraint` ist Parameter öffentlicher Funktionen, aber nicht exportiert (`src/index.ts`).
-  - Fehlercodes gibt es in zwei Schreibweisen: klein bei `MeasurementKeyError`, sonst groß.
-  - `CompositePublicKey.bytes` ist toter Code (`src/crypto/publicKeys.ts:203`).
-- **Trace:** `src/proofs/trustContext.ts:143` meldet eine Signatur als `counted`, bevor `key.isValidAt(signedAt)`
-  geprüft ist. Das betrifft nur die Diagnose.
-- **Reproduzierbarkeit:** `.gitattributes` deckt nur die Vektoren und die Spezifikation ab. Mit `core.autocrlf=true`
-  hängen `reproduce-build.mjs`, `audit-package.mjs` und `boundary.mjs` vom Rechner ab. Vorschlag:
-  `* text=auto eol=lf`.
-- **Nightly:** `nightly.yml:26` sagt „Exactly what the gate runs“. Dort fehlen aber `audit:check`, `vectors:check`, der
-  Rebuild und die Coverage-Untergrenzen. Nachts würden auch wechselnde Fuzz-Seeds passen.
-- **Spec-Drift:** Kein Job meldet, wenn `SPECIFICATION.md` in WWCP_POI über `75c3ab5` hinausgeht.
-- **Traceability:**
-  - Für REQ-METER-004 läuft der Positivtest ohne `requirePublication`.
-  - `audit.mjs:186` prüft nur, dass sich die beiden `expected`-Texte unterscheiden.
-- **canonicalJSON gegen deterministicCbor:** Für ein im Code gebautes Objekt mit einzelnem Surrogat schreibt
-  canonicalJSON U+FFFD, deterministicCbor lehnt den Wert ab. Das sollte vereinheitlicht oder dokumentiert werden.
-- **CHANGELOG:**
-  - Die Punkte aus A bis C als „deviation from WWCP_POI3“ markieren, solange sie offen sind.
-  - Die langen Einträge zu den Vektoren und zu U+FFFD straffen.
-  - `package.json` steht schon auf 0.8.0.
+Umgesetzt (2026-12-13):
+
+- **Tests sichern den Wortlaut:** Die 38 `toThrow()` in `tests/protocolReview.test.ts`, die drei in
+  `tests/authorityReview.test.ts` und die Negativtests in `tests/compositeKeys.test.ts` nennen die Meldung, Schleifen
+  über verschiedene Eingaben als Paare aus Eingabe und Meldung. `entityETags` ist darin enthalten.
+- **API:** `Checked<T>` mit `reasonCode` steht im CHANGELOG unter „Breaking“. `SignatureConstraint` ist exportiert.
+  Die kleinen Codes von `MeasurementKeyError` bleiben, wie WWCP_POI3 und die Vektoren sie nennen; das ist an der Klasse
+  und im CHANGELOG dokumentiert. `CompositePublicKey.bytes` ist entfernt.
+- **Trace:** Eine Signatur mit einem Schlüssel, der beim Signieren nicht gültig war, heißt `time`, nicht `counted`
+  (Test in `tests/verificationTrace.test.ts`).
+- **Reproduzierbarkeit:** `.gitattributes` setzt `* text=auto eol=lf`. Im Index lag schon alles in LF, nur die
+  Arbeitskopie ändert sich.
+- **Nightly:** Der Lauf entspricht dem Gate, mit `audit:check`, `vectors:check`, OpenSSL, Rebuild und Coverage, dazu ein
+  generierter Korpus mit dem Datum als Seed (512 Läufe).
+- **Spec-Drift:** Der Nightly-Job `specification-drift` vergleicht `docs/audit/SPECIFICATION.md` mit dem
+  `SPECIFICATION.md` von WWCP_POI master und zeigt den Diff. Er ist informativ und wird rot, solange der Audit hinter
+  62ca911 zurückliegt.
+- **Traceability:** REQ-METER-004 hat einen Positivtest mit `requirePublication`. Dass `audit.mjs` die erwarteten
+  Beobachtungen nicht gegen die Tests prüft, ist in `docs/audit/README.md` als Grenze beschrieben.
+- **canonicalJSON gegen deterministicCbor:** dokumentiert an beiden Funktionen und im CHANGELOG. Ein Wert aus dem Code
+  mit einzelnem Surrogat wird in JSON zu U+FFFD und in CBOR abgelehnt; `parseJSON` liefert so einen Wert nie.
+- **CHANGELOG:** Offen ist von A bis C nur noch P8, als Abweichung markiert. Die Einträge zu U+FFFD und zu den Vektoren
+  sind auf den Stand gegenüber 0.7.0 gekürzt.
+
+Offen für 0.8.0: Der Audit nennt die Spezifikation in 75c3ab5. Seit WWCP_POI 62ca911 hat sie neue Abschnitte zu P1, P3,
+P7, P12 und P17. Die Offline-Kopie, die Abschnittsverweise und die Anforderungen ziehen nach, sobald du den Spec-Text zu
+P12 freigegeben hast.
 
 ---
 
@@ -275,4 +275,4 @@ sauberer, wenn C# eine eigene Meldung ohne den Parameter-Zusatz liefert und TS d
 3. Die Conformance legt Vektoren an, mit `knownDeviations` für die Seite, die noch nicht nachgezogen hat.
 4. C#-Patches. Die Vektoren verlieren ihre `knownDeviations` auf der C#-Seite.
 5. TS: C, D, P1, P3, P6, P7, P11, P12 und P17 sind erledigt, die Vektoren von WWCPPOIConformanceTests 9cf04ce sind gespiegelt.
-6. E, danach Release 0.8.0.
+6. E ist erledigt. Danach folgen die Spezifikation im Audit und Release 0.8.0.

@@ -224,6 +224,12 @@ describe('Historical meter evidence under current local authority', () => {
         expect(verified.versions[0]?.publication).toBe('witnessed-checkpoint');
         expect(verified.checkpointPolicy).toEqual({ required: true, requiredWitnesses: 1, satisfied: true });
     });
+    test('required publication holds where the commit is included in the authorized checkpoint the proof names', () => {
+        const result = verifyHistoricalMeterEvidence(context, evidence, request, { requirePublication: true });
+        expect(result.bindings).toHaveLength(2);
+        expect(result.versions.map(version => version.publication)).toEqual(result.versions.map(() => 'rno-checkpoint'));
+        expect(result.checkpointPolicy).toEqual({ required: true, requiredWitnesses: 0, satisfied: true });
+    });
     test('missing inclusion stays pending, required inclusion fails, and malformed supplied inclusion cannot be ignored', () => {
         const changed=copy(); const item=((changed['poiEvidence'] as JSONObject)['historicalEvidence'] as JSONObject);
         const version=(item['versions'] as JSONObject[])[0]; if(version===undefined) throw new Error('Missing version');

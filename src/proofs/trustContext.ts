@@ -138,15 +138,17 @@ export class TrustContext {
                     trace?.record('trust.signature', 'invalid', { keyId: key.id, reasonCode: 'SIGNATURE_INVALID' });
                     throw error;
                 }
+                const validAtSigning = key.isValidAt(statement.signedAt);
                 if (trace !== undefined) {
+                    // A key not valid when it signed counts for nothing: the statement fails for it (keysValid).
                     const group = holders.find(holder => holder.includes(key.id));
                     trace.record('trust.signature', 'valid', {
                         keyId: key.id, holderId: key.holder, signedAt: statement.signedAt,
-                        disposition: group === undefined ? 'unauthorized' :
+                        disposition: !validAtSigning ? 'time' : group === undefined ? 'unauthorized' :
                             group.some(id => signedBy.has(id)) ? 'duplicate' : 'counted',
                     });
                 }
-                if (!key.isValidAt(statement.signedAt))
+                if (!validAtSigning)
                     keysValid = false;
                 signedBy.add(signature.keyId);
             }

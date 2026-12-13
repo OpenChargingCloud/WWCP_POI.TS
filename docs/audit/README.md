@@ -209,6 +209,9 @@ For head-selection vectors the same pair is mandatory and names `headQuorumAncho
 The revision must match the frozen result, including an explicit null for absent quorum backing.
 The checker rejects inapplicable cases, known TypeScript deviations and wrong outcomes.
 The JSON vector remains the source of the expected result.
+The expected observations of tests are statements of the review: the checker confirms that the named
+tests exist once, pass and are described differently, not that a test asserts the statement. Read
+the test for that. One test may exercise both sides of a boundary.
 Add new threat entries as level-two headings with a stable THR identifier.
 
 Run `npm run audit:generate` and review all generated Markdown diffs. Run `npm run audit:check` for
