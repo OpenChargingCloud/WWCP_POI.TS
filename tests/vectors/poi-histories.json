@@ -222,7 +222,17 @@
         "genesis": "{\"commit\":{\"@id\":\"f8876c6795109110a273c6211d8cf3bfb1a32919be930017f621ac30e98a52df\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"fd6f985bed15cc0413d017011edbd0490f40e4e2f4652793776329278dab035d\"],[\"cbor\",\"sha256\",\"hex\",\"1cae574e731eef07c9cb066f8fb538fffc1008b976d3068c72fe9c5afbd6a5f7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"7057bc7f5ee5a6a0932c7bd3e5cf5f7d63cf6ba3e59ff4ce4801c3eda5bfbebc\"]],\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"fHTAAkwVfU8x8Dzrm6oNI7YcZ6CgV+tmPOyBNrm3J2j9zXHAXQx4jncE0jIsn/ec6/wOJh74x65/7ZYsBSGeBA==\"}]},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"created\":\"2026-10-18T08:00:00.000Z\",\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Example\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"4ws6TPdROr8IFIsHfdOyxikRr50k2mCm4mI4TqTFDXPQsey/Y+Zy8q6A9a6fJNzbUCSVijkX2+LJYrvDjcUuBA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"2munKXE8TOwDbNBWjOD7/grQFxm3f57jke1IixR8Uo0AwksKR34ZaNLEJJR5P2sj1UNm3dwhWGHRf2JjQjJiBw==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"holder\":\"Alpha\",\"key\":\"pAECIAEhWCCqkjirAPKyB/vPqUsFTbnHLf+id7/OhhT8xfsj4WbvlCJYIPBhrnsAOTrDuFfQ+4AYzA/OclD3pc6IILmGJSUyVPAN\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"XyfjWgEFgupRIvjMnrac5rCwHCMNKkcvfI/osgMsAIJbH86wpBeczCfNT86zWHKu+cuHhiBSzkKkO5c0KPfSBw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"holder\":\"Beta\",\"key\":\"owEBIAchWDlsGNG+FCh4VCO8YhgW/s+8KOBdbTwGwnUGoYuUw/HcD3CWpg1/2f+WL98GxuSJgfNZtncDLmF9+4A=\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"CFaSSQEkzVfqmVf11oJfo/RKM1ktVT3nUVzraLsxx6K/R4nJDz9l5A8ktK2PHdOJHt9S6esFGljOL8Eyqbg6AQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]}}}",
         "epoch-1-commit-1": "{\"@id\":\"f2255c782c438ed1274eeebd4db8587e40e6a509c8ce2f160c31f2c34f25b02b\",\"changeSet\":{\"@id\":\"ea82c3f1c2898c98818520f17b92ec99f18e2c936da332b83a404a4fc1bd2ce1\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"fd6f985bed15cc0413d017011edbd0490f40e4e2f4652793776329278dab035d\"],[\"cbor\",\"sha256\",\"hex\",\"1cae574e731eef07c9cb066f8fb538fffc1008b976d3068c72fe9c5afbd6a5f7\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of three epochs\"},\"oldValue\":{\"en\":\"Example\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1: Example of three epochs\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"pEU1v06Ag3+PY1pODzafit1YgtYLPA/RpJAgpTrIqL3oHJFoj+a1qt/Nr/9xEUs7Tl4nz416KCsnWBqYLr+uCg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"aRkw8wyLNJgfRT3LAwVomMRD2eFUhvl3OM/1iBaU3V2xh+Uf/WN7iXygFxeFca6SrPSuhesBapVrKD9RuZNbCg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"parentIds\":[\"f8876c6795109110a273c6211d8cf3bfb1a32919be930017f621ac30e98a52df\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"kY9W+X8vsDExV22+N8fgXoQXhEjFEphtKaIF7agIrTqca/Eun0QzkrZ7MZh/IuevozyA8tpkYioDEnEOdgTfCQ==\"}]}",
         "epoch-1-checkpoint-0": "{\"@id\":\"e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc\",\"commitId\":\"f2255c782c438ed1274eeebd4db8587e40e6a509c8ce2f160c31f2c34f25b02b\",\"commits\":{\"@merkleRoot\":\"3ffa0801bdd6d9634c715b7e6ab91c9a1d3cf9242dfd3e242f49daf502e180f0\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1,\"final\":true,\"next\":{\"epoch\":2,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha512\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"ES256\",\"Ed25519\"]}},\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"YviO8ZNihtxqd/uyhTr8tzRDWS5j/LJubec1wjbfXXZesfWoH3hr7+9yzrj1zuQX2ycMDARjXyGKFY5Ph5UNAg==\"},{\"algorithm\":\"Ed448\",\"keyId\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"DlkPf5WciS4axw4sVBAe84kOkIEyYT10Xb5f1uLpRg/6p232bZ4WKHyMcicysE0XxySVxcMCPHGAIWweLDyIjs+oWdiGdxzICJLgVfPOsLYbjk4tG9926AfZs/tsbM8C7PlS2pVSvXpZoALlDpZ+LBQA\"}]}",
+        "epoch-1-checkpoint-0-next-3": "{\"@id\":\"e783026fe4beedeee37c94a8ef4322ee771b0b143098d77d52fa3e6de7108112\",\"commitId\":\"f2255c782c438ed1274eeebd4db8587e40e6a509c8ce2f160c31f2c34f25b02b\",\"commits\":{\"@merkleRoot\":\"3ffa0801bdd6d9634c715b7e6ab91c9a1d3cf9242dfd3e242f49daf502e180f0\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1,\"final\":true,\"next\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha512\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"ES256\",\"Ed25519\"]}},\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"DVjjUf5Qfuf+pfp5ixFktUkmn9oluc4OdnWJbLfcxDd1CwzdPak+1KHQNJSHVLN6zqZe3f/3o9ZGrMp1/ArGCA==\"},{\"algorithm\":\"Ed448\",\"keyId\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"90JqZKJUVhDI7lpgX5gq6BcOnHp1s/1+R/80V3a8DTLB6wm0jEM0OTcA/IGJMfGdVfwmwKS4FQKAKoTbdKyiMhEfjFHExh2DC4kKhVStqngJMVFx0GXbLaikjyrhuOh/NTXu6Q71XeBbCHksMJUq+DwA\"}]}",
+        "epoch-1-checkpoint-0-without-next": "{\"@id\":\"8938f8bbccc3bbb226cb59ffa202cf9687a9bf7dad12c5645e7b7a1446b65c7a\",\"commitId\":\"f2255c782c438ed1274eeebd4db8587e40e6a509c8ce2f160c31f2c34f25b02b\",\"commits\":{\"@merkleRoot\":\"3ffa0801bdd6d9634c715b7e6ab91c9a1d3cf9242dfd3e242f49daf502e180f0\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1,\"final\":true,\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"jF3YGpeVSuy6K3ijmJpg7OUnsPHA/IjSxM24wJJnVxD0NUejzeqR3sUS+NTm7qhTMSMPhhr+ODGXP8/P0jXxCQ==\"},{\"algorithm\":\"Ed448\",\"keyId\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"XSU3VUv3tGblzT3fzI0AfftD4yjjsrmbEPX01Odyt7A8h6K6L3lHutUgYKaoR2BYwoJrge+AHd4A7r+oTB6FYpRql6EuJY198g14BoXg00AkEDOrFUVde6gKRr5iAxF5E9OftRMrh08nN08wZwRIOhwA\"}]}",
+        "epoch-1-checkpoint-0-sha1": "{\"@id\":\"54b310aa0fa3a6bf973f26b940a59b8b671493036dc9f1694589aaae3e0e0d9c\",\"commitId\":\"f2255c782c438ed1274eeebd4db8587e40e6a509c8ce2f160c31f2c34f25b02b\",\"commits\":{\"@merkleRoot\":\"3ffa0801bdd6d9634c715b7e6ab91c9a1d3cf9242dfd3e242f49daf502e180f0\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1,\"final\":true,\"next\":{\"epoch\":2,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha1\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"ES256\",\"Ed25519\"]}},\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"/ROfd9qUIlua5tUPibeUioG0RohqWUwhl6W/s9lxHkfoGrwX9MFt/K/8ItVc7lvjWIixE0R12srT5ciadVD7BQ==\"},{\"algorithm\":\"Ed448\",\"keyId\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"eI2aKfAvE94PBi0/OE6zSJSg2seRtvXingSL5nTL3GLFlbikl2r1ZN0zMHjTk7bwcAH4/icKRiiAubZ1HvGS5vsIkBka1CaI6/EF2M2OgkJfuK9O0spwIFlBMReMrsaBY6N5gSSvpoUOCP79x5TkCgYA\"}]}",
+        "epoch-1-checkpoint-0-canonicalization-v2": "{\"@id\":\"b7e53fc5976780fcbaa4c942b169bd7ede29cdbb2ea359f95d86d39fa3730d9d\",\"commitId\":\"f2255c782c438ed1274eeebd4db8587e40e6a509c8ce2f160c31f2c34f25b02b\",\"commits\":{\"@merkleRoot\":\"3ffa0801bdd6d9634c715b7e6ab91c9a1d3cf9242dfd3e242f49daf502e180f0\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1,\"final\":true,\"next\":{\"epoch\":2,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v2\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha512\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"ES256\",\"Ed25519\"]}},\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"eK2w3Z3fLF+tlYb7IPXDyT8cQhf6+dU8tpvZfksi+F2bbxuJxqk6IfHh91EWeIXBscAViIYhONz9M2eO4otqAA==\"},{\"algorithm\":\"Ed448\",\"keyId\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"qTHtsNrm0NffQs7slX17JL4Hhvr6CHlAFF2cveYzPd62dG1SkPE5J95koVg1RZGTOu3mm72WP+4AGjgMVkk2w57kmJzmwrfionFbgtzxrZh0HVjdarcrVxQyDIqOs9vkHLElc8MmSLVwoemg2jh9uQkA\"}]}",
+        "epoch-1-checkpoint-0-RS1": "{\"@id\":\"1a4b45c0af0930aba587a5ba649eda682f5fd1b7f9273aee76d47234a726a73a\",\"commitId\":\"f2255c782c438ed1274eeebd4db8587e40e6a509c8ce2f160c31f2c34f25b02b\",\"commits\":{\"@merkleRoot\":\"3ffa0801bdd6d9634c715b7e6ab91c9a1d3cf9242dfd3e242f49daf502e180f0\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1,\"final\":true,\"next\":{\"epoch\":2,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha512\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"ES256\",\"Ed25519\",\"RS1\"]}},\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"UCQbsxZ9m36Ifgb0AiMazvbPU0R+6jhb8945ielI+hPKDrPDY7x3FJNHeYI0hfVSpXYfCU5CuIv0mZjeyHVwAQ==\"},{\"algorithm\":\"Ed448\",\"keyId\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"nV4i7on11+6CDJzoDG/4wr31v2+4Q6mqtwwXxW4lquV8Dm95Rob9bU5A02fQOmhKka2IU2RMwXKAgSy0vqk2orfVVYuC2nFTGE+mXMKMUj8FKv69yQh0iHly5wcX7W98fwjabn3f9CZFtxSAL0QB0CgA\"}]}",
         "epoch-2-checkpoint-0": "{\"@id\":\"f9e0276c3aaa2e2e74704c7857616e1b9ec4861700ac12fe74ef603e2a3c6c1f530b2ee7b8506828428be04674af339fdac38fb4d1c2d5f2843d3da5413e1886\",\"commitId\":\"4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88\",\"commits\":{\"@merkleRoot\":\"bdc9362fc5d9a260646dedd065d8405a6726db2c6660047d2b8645561a232b951ab2149d72da4b1d52f6d32384b195290cd82ee7d447d00637ed3831305219ba\",\"@size\":1},\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2,\"final\":true,\"next\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"previous\":{\"checkpointId\":\"e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ODN58K3TF7cs82lghbF13Xihf5im0nnpUF2rd6bW181IMhRfsuV9SBxr5g+y1jBqBARM1h6haj3jynTe11DdCQ==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Z9DTHqUNOcPbHbiE2q+gMF/KeoF1ZxzwJ3IKpSTsCJ+xwAp8tLq2zUsQJ9fzhOWx+nJDpsQFwJZScESXc8Luvg==\"}]}",
+        "epoch-2-checkpoint-0-without-previous": "{\"@id\":\"c5cfe7499d27d9c72dc8e9513bdee867982365dc8404bd99d729d1be32a9ed327076f4c902ecf498dfba756820cd93354436a2d831c6f330f6ef3c74ce2aac44\",\"commitId\":\"4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88\",\"commits\":{\"@merkleRoot\":\"bdc9362fc5d9a260646dedd065d8405a6726db2c6660047d2b8645561a232b951ab2149d72da4b1d52f6d32384b195290cd82ee7d447d00637ed3831305219ba\",\"@size\":1},\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2,\"final\":true,\"next\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"+BND5+eYP+9Et5UrlcjCuAt5XfNDTCR4uOsNnpL6T/ETZev/2S+WhPkQ4DiChzOy22w6/cHUEgfLS6K1cqchDA==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"EV/BhRXY38JNI4JRvuxKbVoWJqbeXZZlbiv4c1MSFg9DaCtXZva+WVFnF5JHNQmTMtMPubVp5GljHziopB6XBg==\"}]}",
+        "epoch-2-checkpoint-0-previous-other-checkpoint": "{\"@id\":\"3e7f900bf8c4f50aeb92cab607f87746fbef6bc2ec9d5fe95f3b8fe662ebf667179af1214b554b0a09580eb96eced95d49465ced51f674d13569c0d708c11668\",\"commitId\":\"4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88\",\"commits\":{\"@merkleRoot\":\"bdc9362fc5d9a260646dedd065d8405a6726db2c6660047d2b8645561a232b951ab2149d72da4b1d52f6d32384b195290cd82ee7d447d00637ed3831305219ba\",\"@size\":1},\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2,\"final\":true,\"next\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"previous\":{\"checkpointId\":\"abababababababababababababababababababababababababababababababab\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"i4bs9EnyOTt9cYCyaEXfPOxTyUhLhxq4ilDz939DbGBqDD47GbtvSls0+1/nCGqVubwFRE/3DlA1AfuQ8DfLDQ==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"9N+ZPSQLMe8PZ/UQAFXCelOITppR+z2J+VnUEa8eOwvUmI1MzRpdw4+0j8LvbTMpIv9T+KEuXGQJ2qsun6jfwQ==\"}]}",
+        "epoch-2-checkpoint-0-previous-epoch-2": "{\"@id\":\"ad06a6f9e7649ca4f1ac8153830db625df0d4994b1f34c86d7297ec718b915649b85395e8ad5dafd83733e1989006010af0547c250c080167c592d87cdb51a74\",\"commitId\":\"4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88\",\"commits\":{\"@merkleRoot\":\"bdc9362fc5d9a260646dedd065d8405a6726db2c6660047d2b8645561a232b951ab2149d72da4b1d52f6d32384b195290cd82ee7d447d00637ed3831305219ba\",\"@size\":1},\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2,\"final\":true,\"next\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"previous\":{\"checkpointId\":\"e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"CcuGmCzUlMfrMQXQ00QeoBCJsyewmAe9zzNe4TfuCz/v3y5PTMRLGsq1KLctZEbCi2AwdJbFX8OqMjVfqW/TAg==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Cctu73SxceeaBPgADs5ru6GuEkEpQWC94T2rlh6MmTv1ft93xQ+5edbOg9Tl3jvNF1HxK85N7ohsniiX1NuupA==\"}]}",
+        "epoch-2-checkpoint-0-previous-other-etags": "{\"@id\":\"6fdfed34bfc1350ebce6937a558ad914bc9390aa500e924aa114325356bcbd28e1b5f8e6d9025f5551af37638b634af1cedeb3a701c2c85bc8de3eb709e97976\",\"commitId\":\"4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88\",\"commits\":{\"@merkleRoot\":\"bdc9362fc5d9a260646dedd065d8405a6726db2c6660047d2b8645561a232b951ab2149d72da4b1d52f6d32384b195290cd82ee7d447d00637ed3831305219ba\",\"@size\":1},\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2,\"final\":true,\"next\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"previous\":{\"checkpointId\":\"e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"fd6f985bed15cc0413d017011edbd0490f40e4e2f4652793776329278dab035d\"],[\"cbor\",\"sha256\",\"hex\",\"1cae574e731eef07c9cb066f8fb538fffc1008b976d3068c72fe9c5afbd6a5f7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"7057bc7f5ee5a6a0932c7bd3e5cf5f7d63cf6ba3e59ff4ce4801c3eda5bfbebc\"]],\"epoch\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"9EtsZ5iHjYukK8wVH3eC8Xlk0tsg+JDvWbNSJPKhQrO8rRrdqR/tW2EaQWwubGehKHAkcHZXSQMn8P+DibPcCQ==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"6yv4xH1sMTvawJEICcCOnzp8s3VlC2fkiTVZpnAqCY9qGaEFz6YI72r7ZpmqNz1LD+1UfE+hqEZO94LkeZUnZQ==\"}]}",
+        "epoch-2-checkpoint-0-of-epoch-1": "{\"@id\":\"8f34737c45cdd211388d945222159d03ad4bc7dd41b954ff498d821461ff546b4dce3a8631609bccbb15aa1904dfce6ae8abddf9682e00424a278952f520bb69\",\"commitId\":\"4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88\",\"commits\":{\"@merkleRoot\":\"bdc9362fc5d9a260646dedd065d8405a6726db2c6660047d2b8645561a232b951ab2149d72da4b1d52f6d32384b195290cd82ee7d447d00637ed3831305219ba\",\"@size\":1},\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1,\"final\":true,\"next\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"previous\":{\"checkpointId\":\"e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"nHFnt6TJiEnjdMk8d7eqX8yC7BqCLfHFefrwVKraDz3XitTrJgIBG1OIqfdcF/QMWhBgZGAxuJxvzdruEn3uAA==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"O0+OJCRj+6cpanAps+pJlfbhTDI+wsFnA5QAovj7yhQXoWlCXJl3ihtppeeFXs2FyYbl9YHSAoXQGRY73m6Rlg==\"}]}",
         "epoch-3-snapshot-Ed448": "{\"commit\":{\"@id\":\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed448\",\"keyId\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Cnef3SbPIjbG+DmtnKi7B0PEO77vEQKfjMNFKirqC4XsIavB3qpfn+JWKYEhh4vujeLgUnaLy+MA9vPCjfOKVRT8BaqE7656PdsIEDmptKNAkC5VkCaaljoaJv+OuxFCEhmKOzcC33SoZopgh3KxVQMA\"}]},\"epoch\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"created\":\"2026-10-18T08:00:00.000Z\",\"lastChange\":\"2026-10-18T08:01:00.000Z\",\"name\":{\"en\":\"Example of three epochs\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"4ws6TPdROr8IFIsHfdOyxikRr50k2mCm4mI4TqTFDXPQsey/Y+Zy8q6A9a6fJNzbUCSVijkX2+LJYrvDjcUuBA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"2munKXE8TOwDbNBWjOD7/grQFxm3f57jke1IixR8Uo0AwksKR34ZaNLEJJR5P2sj1UNm3dwhWGHRf2JjQjJiBw==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"holder\":\"Alpha\",\"key\":\"pAECIAEhWCCqkjirAPKyB/vPqUsFTbnHLf+id7/OhhT8xfsj4WbvlCJYIPBhrnsAOTrDuFfQ+4AYzA/OclD3pc6IILmGJSUyVPAN\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"XyfjWgEFgupRIvjMnrac5rCwHCMNKkcvfI/osgMsAIJbH86wpBeczCfNT86zWHKu+cuHhiBSzkKkO5c0KPfSBw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"holder\":\"Beta\",\"key\":\"owEBIAchWDlsGNG+FCh4VCO8YhgW/s+8KOBdbTwGwnUGoYuUw/HcD3CWpg1/2f+WL98GxuSJgfNZtncDLmF9+4A=\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"CFaSSQEkzVfqmVf11oJfo/RKM1ktVT3nUVzraLsxx6K/R4nJDz9l5A8ktK2PHdOJHt9S6esFGljOL8Eyqbg6AQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]}}}",
         "epoch-3-snapshot": "{\"commit\":{\"@id\":\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"q2VbNJdSHp3xwurkWlCUk6JjqK+c0Up88u7rQWBUBJOp1DHWiqv1zV6B3B+2FmYXy2negLgRUVAAd/Q6+JALAA==\"}]},\"epoch\":{\"epoch\":3,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha384\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"created\":\"2026-10-18T08:00:00.000Z\",\"lastChange\":\"2026-10-18T08:01:00.000Z\",\"name\":{\"en\":\"Example of three epochs\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"4ws6TPdROr8IFIsHfdOyxikRr50k2mCm4mI4TqTFDXPQsey/Y+Zy8q6A9a6fJNzbUCSVijkX2+LJYrvDjcUuBA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"2munKXE8TOwDbNBWjOD7/grQFxm3f57jke1IixR8Uo0AwksKR34ZaNLEJJR5P2sj1UNm3dwhWGHRf2JjQjJiBw==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"holder\":\"Alpha\",\"key\":\"pAECIAEhWCCqkjirAPKyB/vPqUsFTbnHLf+id7/OhhT8xfsj4WbvlCJYIPBhrnsAOTrDuFfQ+4AYzA/OclD3pc6IILmGJSUyVPAN\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"XyfjWgEFgupRIvjMnrac5rCwHCMNKkcvfI/osgMsAIJbH86wpBeczCfNT86zWHKu+cuHhiBSzkKkO5c0KPfSBw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"de1fdedef24b7fd5d43877eb1b1d875c42039b29cf907e6ba1b2e9c593f88748\",\"holder\":\"Beta\",\"key\":\"owEBIAchWDlsGNG+FCh4VCO8YhgW/s+8KOBdbTwGwnUGoYuUw/HcD3CWpg1/2f+WL98GxuSJgfNZtncDLmF9+4A=\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"CFaSSQEkzVfqmVf11oJfo/RKM1ktVT3nUVzraLsxx6K/R4nJDz9l5A8ktK2PHdOJHt9S6esFGljOL8Eyqbg6AQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]}}}",
         "epoch-3-checkpoint-0": "{\"@id\":\"027027457b5b6aaea7d7d060f0f3c4348e2ca6f17ecbc334f95365b0ce2ccfc3cd31a2a122e5e1d84c5f3cc56e1dd3f5\",\"commitId\":\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\",\"commits\":{\"@merkleRoot\":\"a4e6ccd1232bb568b8e671edfd02d4ed5ce9af0edae247789f5ee2ad98c14cfac9c8523af6d0eaa73a69586c0e14c8f5\",\"@size\":1},\"createdAt\":\"2026-10-18T08:04:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":3,\"previous\":{\"checkpointId\":\"f9e0276c3aaa2e2e74704c7857616e1b9ec4861700ac12fe74ef603e2a3c6c1f530b2ee7b8506828428be04674af339fdac38fb4d1c2d5f2843d3da5413e1886\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"u5HOfJFDeue/xfDDMtkJqOsUsbioION38ehMQROhQgWJJYGt/dTH/76EUmb0i90vxeDEuEzkkT3zKfxw8y/5Cw==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"EDGmtX8yBqj0Gsv3N39CygoGy2EtJzWe/C9C7PvcaERGyEcLzpjqgCytQfQruyhMUnEg8o1fmojwbVXYueA1hg==\"}]}",
@@ -230,6 +240,10 @@
         "epoch-3-checkpoint-0-previous-with-its-context": "{\"@id\":\"027027457b5b6aaea7d7d060f0f3c4348e2ca6f17ecbc334f95365b0ce2ccfc3cd31a2a122e5e1d84c5f3cc56e1dd3f5\",\"commitId\":\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\",\"commits\":{\"@merkleRoot\":\"a4e6ccd1232bb568b8e671edfd02d4ed5ce9af0edae247789f5ee2ad98c14cfac9c8523af6d0eaa73a69586c0e14c8f5\",\"@size\":1},\"createdAt\":\"2026-10-18T08:04:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":3,\"previous\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/epochLink/v1\",\"checkpointId\":\"f9e0276c3aaa2e2e74704c7857616e1b9ec4861700ac12fe74ef603e2a3c6c1f530b2ee7b8506828428be04674af339fdac38fb4d1c2d5f2843d3da5413e1886\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"u5HOfJFDeue/xfDDMtkJqOsUsbioION38ehMQROhQgWJJYGt/dTH/76EUmb0i90vxeDEuEzkkT3zKfxw8y/5Cw==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"EDGmtX8yBqj0Gsv3N39CygoGy2EtJzWe/C9C7PvcaERGyEcLzpjqgCytQfQruyhMUnEg8o1fmojwbVXYueA1hg==\"}]}",
         "epoch-3-checkpoint-0-previous-identified-with-its-context": "{\"@id\":\"a2f74ff3a3497857d27ce2c1d7e53aa058bd61c9cb4da5a0159281909fa57542a99b8cee297d75844eb140ddd053c659\",\"commitId\":\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\",\"commits\":{\"@merkleRoot\":\"a4e6ccd1232bb568b8e671edfd02d4ed5ce9af0edae247789f5ee2ad98c14cfac9c8523af6d0eaa73a69586c0e14c8f5\",\"@size\":1},\"createdAt\":\"2026-10-18T08:04:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":3,\"previous\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/epochLink/v1\",\"checkpointId\":\"f9e0276c3aaa2e2e74704c7857616e1b9ec4861700ac12fe74ef603e2a3c6c1f530b2ee7b8506828428be04674af339fdac38fb4d1c2d5f2843d3da5413e1886\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5aac5f68813580f354a4377a8c918eec020339327af2d74aa7818e58b4e307d7\"]],\"epoch\":2},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Nh3wiFe7H+BhUUlvYOWKblF1gEhrOvDXnQ9g1IIRrseuS6exsxt8X/tPtjq2+Hc6K42mEnNJXppnKEyPVyhyAg==\"},{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Jzs8/PErSLl1Rax1ObIz2HE26oYlg7+WQcWUbhjQyOW6cN8I5szFNi4JKRzlw+VqVKW+mq32Em6ijivBze9BBg==\"}]}",
         "epoch-3-commit-1": "{\"@id\":\"537348824be74304e65dcf9f842c4618592ea4ed04e213cc06c9cae2d9bae1138cc489292b20d470baafb769214cf929\",\"changeSet\":{\"@id\":\"e8372423d7e247d12e4a9a0e50cc033ad77f69ad60ddd19e781ecc335b148896\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of the third epoch\"},\"oldValue\":{\"en\":\"Example of three epochs\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"rn1: Example of the third epoch\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"Flsnwy7wc1gCwKQe4AYaQRtjZnK4jT5WRrqe4WeWdHLu5bsFH9wcnARvD7ktiL4FU+V7DOazCsjSfzZjwR+dDQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"xhfK7CXBWrUTSJgAIN5pmvX5xvds5h0HQ/sYawxGLhkuhgTcmh4OBagOhvdiqCv/Bu3P5D3cBLZ/oc3Z34dNAg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"],[\"effectiveTree\",\"sha256\",\"hex\",\"6c4f62a7845ed9b9c734f377937963eff9e43f80c56aa71bf698b6f7fd0cdea2\"]],\"epoch\":3,\"parentIds\":[\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"fAjKtgPmStcJl4B//mlPmbYIjEUbJELVpenXPHdvQyV5PX19XsvlBtFtDL3KPfPsMokXQhZnkiQCeeQ5ZWUKAQ==\"}]}",
+        "epoch-3-commit-1-without-epoch": "{\"@id\":\"3b8a5401c05f4a5e8eacbf4a1b1006ddddbc2ec5146a9384f353fe442e30d9bf83aad0a329fc8d30b31fe5aeab7e98da\",\"changeSet\":{\"@id\":\"e8372423d7e247d12e4a9a0e50cc033ad77f69ad60ddd19e781ecc335b148896\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of the third epoch\"},\"oldValue\":{\"en\":\"Example of three epochs\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"rn1: Example of the third epoch\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"Flsnwy7wc1gCwKQe4AYaQRtjZnK4jT5WRrqe4WeWdHLu5bsFH9wcnARvD7ktiL4FU+V7DOazCsjSfzZjwR+dDQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"xhfK7CXBWrUTSJgAIN5pmvX5xvds5h0HQ/sYawxGLhkuhgTcmh4OBagOhvdiqCv/Bu3P5D3cBLZ/oc3Z34dNAg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"],[\"effectiveTree\",\"sha256\",\"hex\",\"6c4f62a7845ed9b9c734f377937963eff9e43f80c56aa71bf698b6f7fd0cdea2\"]],\"parentIds\":[\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"HmiNCLCHixRbsvCEatIkFxHtDvpWs/syxsSKS7wEdIWFQGMk87ZbApZKiPmlukL0PMzTaZqpQm23HWUmNY4qDQ==\"}]}",
+        "epoch-3-commit-1-of-epoch-2": "{\"@id\":\"793ab65ec81c205df27140aad96aad652ff5fec670f7ff74046e253de1af44c2b245b6ce41183d6194c40ae82d325f42\",\"changeSet\":{\"@id\":\"e8372423d7e247d12e4a9a0e50cc033ad77f69ad60ddd19e781ecc335b148896\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of the third epoch\"},\"oldValue\":{\"en\":\"Example of three epochs\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"rn1: Example of the third epoch\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"Flsnwy7wc1gCwKQe4AYaQRtjZnK4jT5WRrqe4WeWdHLu5bsFH9wcnARvD7ktiL4FU+V7DOazCsjSfzZjwR+dDQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"xhfK7CXBWrUTSJgAIN5pmvX5xvds5h0HQ/sYawxGLhkuhgTcmh4OBagOhvdiqCv/Bu3P5D3cBLZ/oc3Z34dNAg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"],[\"effectiveTree\",\"sha256\",\"hex\",\"6c4f62a7845ed9b9c734f377937963eff9e43f80c56aa71bf698b6f7fd0cdea2\"]],\"epoch\":2,\"parentIds\":[\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"gKMwlhs9LA2giRiIW6wTSMY6p3Z7KtQTw4AE5H0ACRcEZJvDIMnpOaO0WRIBjHY7avVxJ427zxpbyYtCiJsXBg==\"}]}",
+        "epoch-3-commit-1-sha256": "{\"@id\":\"15727af155c282f763e02c09765f21d7883fc8e1afb8cfe0f5050991fb906bdb\",\"changeSet\":{\"@id\":\"e8372423d7e247d12e4a9a0e50cc033ad77f69ad60ddd19e781ecc335b148896\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of the third epoch\"},\"oldValue\":{\"en\":\"Example of three epochs\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"rn1: Example of the third epoch\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"Flsnwy7wc1gCwKQe4AYaQRtjZnK4jT5WRrqe4WeWdHLu5bsFH9wcnARvD7ktiL4FU+V7DOazCsjSfzZjwR+dDQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"xhfK7CXBWrUTSJgAIN5pmvX5xvds5h0HQ/sYawxGLhkuhgTcmh4OBagOhvdiqCv/Bu3P5D3cBLZ/oc3Z34dNAg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"],[\"effectiveTree\",\"sha256\",\"hex\",\"6c4f62a7845ed9b9c734f377937963eff9e43f80c56aa71bf698b6f7fd0cdea2\"]],\"epoch\":3,\"parentIds\":[\"7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"kPSXo3bBKya1DmSz3ivQGbnUiVkHAT/wtb2pOWxFKOEBCOnVU/kYmwu8A5LMvXTCt8ssBKoMjUi5fyFvSjXDAQ==\"}]}",
+        "epoch-3-commit-1-after-genesis-2": "{\"@id\":\"667f6a45ed8c2944cdc1bc305ed59e7de77c2c59cf06e254b145d14d26e2f6fd00b2aedd6e7e02b9559e24b9476e4b31\",\"changeSet\":{\"@id\":\"e8372423d7e247d12e4a9a0e50cc033ad77f69ad60ddd19e781ecc335b148896\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"4e642ad00c00e008862bb9238b81cdb266fa9a7992fa33c823433de63d289710\"],[\"cbor\",\"sha256\",\"hex\",\"739a061af84545fcfa051a8b6e0570ae66822faffc5b6ea18705c0ddcf73a8e3\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of the third epoch\"},\"oldValue\":{\"en\":\"Example of three epochs\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"rn1: Example of the third epoch\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"Flsnwy7wc1gCwKQe4AYaQRtjZnK4jT5WRrqe4WeWdHLu5bsFH9wcnARvD7ktiL4FU+V7DOazCsjSfzZjwR+dDQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"xhfK7CXBWrUTSJgAIN5pmvX5xvds5h0HQ/sYawxGLhkuhgTcmh4OBagOhvdiqCv/Bu3P5D3cBLZ/oc3Z34dNAg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"],[\"effectiveTree\",\"sha256\",\"hex\",\"6c4f62a7845ed9b9c734f377937963eff9e43f80c56aa71bf698b6f7fd0cdea2\"]],\"epoch\":3,\"parentIds\":[\"4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"VSfymVKt6oc6j0nc0lXcCBPSFlLULNAjVRAMWAHkIzIVaslaTIJMPJ7PyGM6vdFRw4sr9A8TbQo9wm84neeeBw==\"}]}",
         "epoch-3-checkpoint-1": "{\"@id\":\"fa8a0090e6e3af4f7a7b5c72a3b73ef296562a9ce862ed35c7660dec2dd247058aaa78bdea0bef3b1fee8307268d573c\",\"commitId\":\"537348824be74304e65dcf9f842c4618592ea4ed04e213cc06c9cae2d9bae1138cc489292b20d470baafb769214cf929\",\"commits\":{\"@merkleRoot\":\"84d4a1ee1cbb6ed33bf984fc0810f6ea0ea4779a2c14460ea848b75e4cf0017a7da8609c7f266d08dd64c18fc13fcb3c\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"],[\"effectiveTree\",\"sha256\",\"hex\",\"6c4f62a7845ed9b9c734f377937963eff9e43f80c56aa71bf698b6f7fd0cdea2\"]],\"epoch\":3,\"previousId\":\"027027457b5b6aaea7d7d060f0f3c4348e2ca6f17ecbc334f95365b0ce2ccfc3cd31a2a122e5e1d84c5f3cc56e1dd3f5\",\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"5nMm0YPSH3SEh6H9R7Bpo6uJS35l08A+fNNzulWwo8YCieccbxYt/GuxIhH/9Ew4SgxGDkjFOCTKoFmy/Op2Aw==\"}]}",
         "epoch-3-checkpoint-1-ES256": "{\"@id\":\"fa8a0090e6e3af4f7a7b5c72a3b73ef296562a9ce862ed35c7660dec2dd247058aaa78bdea0bef3b1fee8307268d573c\",\"commitId\":\"537348824be74304e65dcf9f842c4618592ea4ed04e213cc06c9cae2d9bae1138cc489292b20d470baafb769214cf929\",\"commits\":{\"@merkleRoot\":\"84d4a1ee1cbb6ed33bf984fc0810f6ea0ea4779a2c14460ea848b75e4cf0017a7da8609c7f266d08dd64c18fc13fcb3c\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a5885db87d982d868c1893b9fd1481ecc4442f22aea38b8489b9947a796b0e0b\"],[\"cbor\",\"sha256\",\"hex\",\"862956b611b296d9246d44c5df36a2cb9091c0d65a05f9a99ecc0923b68f8631\"],[\"effectiveTree\",\"sha256\",\"hex\",\"6c4f62a7845ed9b9c734f377937963eff9e43f80c56aa71bf698b6f7fd0cdea2\"]],\"epoch\":3,\"previousId\":\"027027457b5b6aaea7d7d060f0f3c4348e2ca6f17ecbc334f95365b0ce2ccfc3cd31a2a122e5e1d84c5f3cc56e1dd3f5\",\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"ES256\",\"keyId\":\"7057227fc19cb16db373101a3a408bb49fe951dc1e0610de96f397321edc5657\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"kRgqc68gysFW96IJhJkSSyyG+FTFFSeerZ00ZFykoKkv10tC/niub1hWHeuR60yPItNe65Gki22LM4QYcVQo/A==\"}]}"
       }
@@ -298,7 +312,14 @@
       "documents": {
         "genesis": "{\"commit\":{\"@id\":\"b6a1c1c06b35daac4d784e1966b68b10ce19320d9f4a56e7eb83507194670584\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a8cae1cf61c3e135210e6af0ae5291ce1b1a0901752246fb0c3d371be25eb55b\"],[\"cbor\",\"sha256\",\"hex\",\"c598c764e2ab35e7e80a6429874a9b00c135a77e16cc8fc4bd8f65994e6b914c\"],[\"effectiveTree\",\"sha256\",\"hex\",\"ad43006610d93798de675df7090f1ee8695309d1ec70e5d09c9510a39f6ef89f\"]],\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"IBWGFAtXl58+xtkWVvi28aH3OPxjeJyxcOMh2+K8ZlMT/gbiDtMxfztnP488PGghTQavuJaLZEz9amgXfj0GDQ==\"}]},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"created\":\"2026-10-18T08:00:00.000Z\",\"energyMeterManufacturers\":[{\"@id\":\"EMH\",\"created\":\"2026-10-18T08:00:00.000Z\",\"energyMeterModels\":[{\"@id\":\"ED300L\",\"firmwareVersions\":[\"4.0\",\"4.1\"],\"hardwareRevisions\":[\"1.0\",\"2.0\"],\"name\":{\"en\":\"ED300L\"}}],\"identityKeys\":[{\"@id\":\"3cc9b425c62d08941a3aa39491f10da843abc4b5018f46c81ad1ae562d7c0ba0\",\"key\":\"owEBIAYhWCCaym8VY5//7Y/1VqEkgyrzoUmu/kXBBjAzOE68PQVseA==\"}],\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"EMH metering\"},\"signingKeys\":[{\"@id\":\"b45f49158a9cd1f97433bc171083002f46b3e1f1c4d693c6d5f81359b6e6b760\",\"key\":\"owEBIAYhWCAN2xcSNjVGQ+nQAsFA0ZrCIPf0jVrKaSLWEmxxCcJyuw==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"models\",\"party\"]}]}],\"gridOperators\":[{\"@id\":\"DE*GRD\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"5a676f08640a5471178b76e348de50248fd3f2e9b522c93a7abe9d4a000640a3\",\"key\":\"owEBIAYhWCAjYPi+AV+KAhrDZvUqNrehpjTvshScXVQ/akxy3NNkzg==\"}],\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Grid Operator Jena\"},\"signingKeys\":[{\"@id\":\"28dd48edf74255d8830d7c9c49f4f4637c1a2ce93ef7842e2a18d1b34df57a1d\",\"key\":\"owEBIAYhWCCqjoEo9Kq3cCKf46ffB6yKI7OWJzHx6eFkG9vZC46hWQ==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"infrastructure\",\"party\"]}]}],\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Example\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"4ws6TPdROr8IFIsHfdOyxikRr50k2mCm4mI4TqTFDXPQsey/Y+Zy8q6A9a6fJNzbUCSVijkX2+LJYrvDjcUuBA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"2munKXE8TOwDbNBWjOD7/grQFxm3f57jke1IixR8Uo0AwksKR34ZaNLEJJR5P2sj1UNm3dwhWGHRf2JjQjJiBw==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]},\"parkingOperators\":[{\"@id\":\"DE*PRK\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"4c8fcbe6f9e9ec3a996a26a08dbc4bd12759bff2fa51042fe5e23e4517564baa\",\"key\":\"owEBIAYhWCDBqphTKfwsn4jIh57P5DiX+cgL/jU97U5pouU7rimI7w==\"}],\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Parking Jena\"},\"parkingProducts\":[{\"@id\":\"PROD-A\"},{\"@id\":\"PROD-B\"}],\"signingKeys\":[{\"@id\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"key\":\"owEBIAYhWCDUWeVYNFf07ZGAg5T9BK9ctbz/Lt3pLsVdLEtFoCdUxA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"infrastructure\",\"party\"]}]}]}}",
         "parking-space-templates-1": "{\"@id\":\"84b6ca95b62b6b9fcd4200c71793e84bbed6a8577cfb37c4cbec5a0a67bd572c\",\"changeSet\":{\"@id\":\"ef7820a1f9c59b508f2e82c6309c57197e6bda357efa43debe1a141d32e4692c\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"79bd59d287418a2754a12e1022765490504718c2f27335114bb700bdefcfac45\"],[\"cbor\",\"sha256\",\"hex\",\"88a37ccb9de2b7ca6f274454dc0a765a5e4c269f31a557036522a8dede72711e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"a8cae1cf61c3e135210e6af0ae5291ce1b1a0901752246fb0c3d371be25eb55b\"],[\"cbor\",\"sha256\",\"hex\",\"c598c764e2ab35e7e80a6429874a9b00c135a77e16cc8fc4bd8f65994e6b914c\"]],\"changes\":[{\"entityId\":\"TPL-1\",\"entityType\":\"ParkingSpaceTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"TPL-1\",\"illuminated\":false,\"images\":[{\"category\":\"LOCATION\",\"type\":\"image/png\",\"url\":\"https://example.org/tpl1.png\"}],\"parkingProductIds\":[\"PROD-B\"],\"parkingRestrictions\":[\"Customers\",\"EVOnly\"],\"roofed\":true},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"},{\"entityId\":\"TPL-2\",\"entityType\":\"ParkingSpaceTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"TPL-2\",\"images\":[{\"category\":\"LOCATION\",\"type\":\"image/png\",\"url\":\"https://example.org/tpl1.png\"},{\"category\":\"LOCATION\",\"type\":\"image/png\",\"url\":\"https://example.org/tpl2.png\"}],\"parkingRestrictions\":[\"Handicapped\",\"evonly\"],\"refrigerationOutlet\":true,\"roofed\":false},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"},{\"entityId\":\"PS-1\",\"entityType\":\"ParkingSpace\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"PS-1\",\"illuminated\":true,\"parkingProductIds\":[\"PROD-A\"],\"parkingRestrictions\":[\"VIP\"],\"templateIds\":[\"tpl-1\",\"TPL-2\"]},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"Add ParkingSpaceTemplates TPL-1 and TPL-2 and ParkingSpace PS-1\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"OUHN2b7pSz7yFc9haCRyPhIZbD5r8gBhUKbmqUTplS25Arnr+0vbna6mscscNfh8DBGKNWhCW2B/ZG1wcaYcAg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"79bd59d287418a2754a12e1022765490504718c2f27335114bb700bdefcfac45\"],[\"cbor\",\"sha256\",\"hex\",\"88a37ccb9de2b7ca6f274454dc0a765a5e4c269f31a557036522a8dede72711e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"dbd73914ce0db303ff4c4c1343923c410b176981996b09a85e7228e0fb656c13\"]],\"parentIds\":[\"b6a1c1c06b35daac4d784e1966b68b10ce19320d9f4a56e7eb83507194670584\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"nJRYFa5nIgl0UYGVeVzo1dTATxQHUOv43q38G9UHG2R7wbdOF3hEzhNrzbAxoMqlK7r8/XP7xAaVjkyq9ZHlBw==\"}]}",
-        "grid-connection-point-meter-templates-2": "{\"@id\":\"e39445472c9e2aecd2cc490ecd145c99f964d0c207031a8e04f97351c5a52b09\",\"changeSet\":{\"@id\":\"c1aa076a35a3778588eb360d7b640839aad043f52dc5d2a68289e07a5df36bce\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"3dbebd0465303b426409ba8a671157918e0212c8f9ebd048d162aa7c634e4806\"],[\"cbor\",\"sha256\",\"hex\",\"87bdfb7b0b96840b38695c3d08e4c9b3e9464166573eb9d3a76b4eaf3178e334\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"79bd59d287418a2754a12e1022765490504718c2f27335114bb700bdefcfac45\"],[\"cbor\",\"sha256\",\"hex\",\"88a37ccb9de2b7ca6f274454dc0a765a5e4c269f31a557036522a8dede72711e\"]],\"changes\":[{\"entityId\":\"TPL-2\",\"entityType\":\"ParkingSpaceTemplate\",\"kind\":\"UpdateProperty\",\"newValue\":false,\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\",\"propertyName\":\"illuminated\"},{\"entityId\":\"EMT-1\",\"entityType\":\"EnergyMeterTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"EMT-1\",\"firmwareVersion\":\"4.1\",\"hardwareRevision\":\"1.0\",\"manufacturerId\":\"EMH\",\"modelId\":\"ED300L\",\"signatureMethods\":[\"OCMF\"]},\"parentEntityId\":\"DE*GRD\",\"parentEntityType\":\"GridOperator\"},{\"entityId\":\"DE*GRD*GCP1\",\"entityType\":\"GridConnectionPoint\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*GRD*GCP1\",\"energyMeter\":{\"@id\":\"M-GCP-1\",\"created\":\"2026-10-18T08:02:00.000Z\",\"hardwareRevision\":\"2.0\",\"lastChange\":\"2026-10-18T08:02:00.000Z\",\"role\":\"grid\",\"serialNumber\":\"SN-GCP-001\",\"signatureMethods\":[\"EDL40\"],\"templateIds\":[\"emt-1\"]}},\"parentEntityId\":\"DE*GRD\",\"parentEntityType\":\"GridOperator\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Update TPL-2 and add GridOperator EnergyMeterTemplate EMT-1 and GridConnectionPoint DE*GRD*GCP1\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"Ih89HWrZfmxdtrjr07vzWOAq9Poe9qm4Tsg2m+4XXkrrxzWfj/xIASNmfttGzBg/uvNaJSYTUAjRYv1BVMdbAg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"28dd48edf74255d8830d7c9c49f4f4637c1a2ce93ef7842e2a18d1b34df57a1d\",\"value\":\"bcbUS+8Lfx80UDRvCXOdUqW4kg3StumeKFM9N3FbPRJrYWhi5+P44qfPjCVw1mhrcr9eE5qh+BhieBOju3QxDg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"3dbebd0465303b426409ba8a671157918e0212c8f9ebd048d162aa7c634e4806\"],[\"cbor\",\"sha256\",\"hex\",\"87bdfb7b0b96840b38695c3d08e4c9b3e9464166573eb9d3a76b4eaf3178e334\"],[\"effectiveTree\",\"sha256\",\"hex\",\"9266c6686b50d3f87c30f5be4da502a62de0b9ca25e066f0d6c680b6c027ca2f\"]],\"parentIds\":[\"84b6ca95b62b6b9fcd4200c71793e84bbed6a8577cfb37c4cbec5a0a67bd572c\"],\"revision\":2,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"7VTbHTilxaeqZjmde27oI4CxalcGMmLsUlAbG4O1vNocfBJMSpJUIAvSdIfoR8Stiy6ih1UNHK1QcIt95LA1Ag==\"}]}"
+        "grid-connection-point-meter-templates-2": "{\"@id\":\"e39445472c9e2aecd2cc490ecd145c99f964d0c207031a8e04f97351c5a52b09\",\"changeSet\":{\"@id\":\"c1aa076a35a3778588eb360d7b640839aad043f52dc5d2a68289e07a5df36bce\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"3dbebd0465303b426409ba8a671157918e0212c8f9ebd048d162aa7c634e4806\"],[\"cbor\",\"sha256\",\"hex\",\"87bdfb7b0b96840b38695c3d08e4c9b3e9464166573eb9d3a76b4eaf3178e334\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"79bd59d287418a2754a12e1022765490504718c2f27335114bb700bdefcfac45\"],[\"cbor\",\"sha256\",\"hex\",\"88a37ccb9de2b7ca6f274454dc0a765a5e4c269f31a557036522a8dede72711e\"]],\"changes\":[{\"entityId\":\"TPL-2\",\"entityType\":\"ParkingSpaceTemplate\",\"kind\":\"UpdateProperty\",\"newValue\":false,\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\",\"propertyName\":\"illuminated\"},{\"entityId\":\"EMT-1\",\"entityType\":\"EnergyMeterTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"EMT-1\",\"firmwareVersion\":\"4.1\",\"hardwareRevision\":\"1.0\",\"manufacturerId\":\"EMH\",\"modelId\":\"ED300L\",\"signatureMethods\":[\"OCMF\"]},\"parentEntityId\":\"DE*GRD\",\"parentEntityType\":\"GridOperator\"},{\"entityId\":\"DE*GRD*GCP1\",\"entityType\":\"GridConnectionPoint\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*GRD*GCP1\",\"energyMeter\":{\"@id\":\"M-GCP-1\",\"created\":\"2026-10-18T08:02:00.000Z\",\"hardwareRevision\":\"2.0\",\"lastChange\":\"2026-10-18T08:02:00.000Z\",\"role\":\"grid\",\"serialNumber\":\"SN-GCP-001\",\"signatureMethods\":[\"EDL40\"],\"templateIds\":[\"emt-1\"]}},\"parentEntityId\":\"DE*GRD\",\"parentEntityType\":\"GridOperator\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Update TPL-2 and add GridOperator EnergyMeterTemplate EMT-1 and GridConnectionPoint DE*GRD*GCP1\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"Ih89HWrZfmxdtrjr07vzWOAq9Poe9qm4Tsg2m+4XXkrrxzWfj/xIASNmfttGzBg/uvNaJSYTUAjRYv1BVMdbAg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"28dd48edf74255d8830d7c9c49f4f4637c1a2ce93ef7842e2a18d1b34df57a1d\",\"value\":\"bcbUS+8Lfx80UDRvCXOdUqW4kg3StumeKFM9N3FbPRJrYWhi5+P44qfPjCVw1mhrcr9eE5qh+BhieBOju3QxDg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"3dbebd0465303b426409ba8a671157918e0212c8f9ebd048d162aa7c634e4806\"],[\"cbor\",\"sha256\",\"hex\",\"87bdfb7b0b96840b38695c3d08e4c9b3e9464166573eb9d3a76b4eaf3178e334\"],[\"effectiveTree\",\"sha256\",\"hex\",\"9266c6686b50d3f87c30f5be4da502a62de0b9ca25e066f0d6c680b6c027ca2f\"]],\"parentIds\":[\"84b6ca95b62b6b9fcd4200c71793e84bbed6a8577cfb37c4cbec5a0a67bd572c\"],\"revision\":2,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"7VTbHTilxaeqZjmde27oI4CxalcGMmLsUlAbG4O1vNocfBJMSpJUIAvSdIfoR8Stiy6ih1UNHK1QcIt95LA1Ag==\"}]}",
+        "template-order-3": "{\"@id\":\"dad5eba44c3b7b6e8c9e7c40f41b74d8c153ff6f1fb83ce3808f00e144dc47af\",\"changeSet\":{\"@id\":\"941169099b42c578029a5e1e57df0c5ec06c4f4d16ee775420ade69df62d09dd\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"71c504cba2bc46f686883d93538ec39444369420d3ff213770d5646c0850cd36\"],[\"cbor\",\"sha256\",\"hex\",\"d9f067ceb8015bb0407aca1e56d321050d9453f9f86bfdf188eaee4fdcdcc92e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"3dbebd0465303b426409ba8a671157918e0212c8f9ebd048d162aa7c634e4806\"],[\"cbor\",\"sha256\",\"hex\",\"87bdfb7b0b96840b38695c3d08e4c9b3e9464166573eb9d3a76b4eaf3178e334\"]],\"changes\":[{\"entityId\":\"TPL-3\",\"entityType\":\"ParkingSpaceTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"TPL-3\",\"illuminated\":true,\"parkingRestrictions\":[\"Customers\"],\"roofed\":true},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"},{\"entityId\":\"PS-2\",\"entityType\":\"ParkingSpace\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"PS-2\",\"parkingProductIds\":[\"PROD-A\"],\"templateIds\":[\"TPL-2\",\"TPL-1\"]},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"}],\"createdAt\":\"2026-10-18T08:04:00.000Z\",\"description\":{\"en\":\"Add ParkingSpaceTemplate TPL-3 and ParkingSpace PS-2 naming TPL-2 before TPL-1\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"inobGosk+AEiHk21hXX/UZLQni+7DxdUjoExprOifmPGLMMNPlFm39l4A1/KaAbHuLLzxQktPbb3QwXgrRvADA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"71c504cba2bc46f686883d93538ec39444369420d3ff213770d5646c0850cd36\"],[\"cbor\",\"sha256\",\"hex\",\"d9f067ceb8015bb0407aca1e56d321050d9453f9f86bfdf188eaee4fdcdcc92e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"3f51741233647b2d518a805504ddebb98f5d8b951cf10218d76fd7de0a5f1f85\"]],\"parentIds\":[\"e39445472c9e2aecd2cc490ecd145c99f964d0c207031a8e04f97351c5a52b09\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Nm7m7IyPWA3XOnb/ZPd0AkLH4BI5aYR+JHK0RZ7cngZqGsMeRbytPdMWdxBhG2tfIW5rVICxNBkJ6JHaexI9Ag==\"}]}",
+        "template-ps-3-naming-tpl-3": "{\"@id\":\"bb3f382b931473d54b10481f142c15122526be1215e27a2daaed32cf120f2321\",\"changeSet\":{\"@id\":\"5c27bfd574635582b782defab901c154f5f2bf0368ed691e7dbf3312fa91e113\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"d8c9ce2e7f8619032ce167e4647e3951b116823a68c7896b645fb5d6948a4306\"],[\"cbor\",\"sha256\",\"hex\",\"30a95ecf39c7e2b6be027c214045533e2ff8e66daa6525da562c51046941b931\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"71c504cba2bc46f686883d93538ec39444369420d3ff213770d5646c0850cd36\"],[\"cbor\",\"sha256\",\"hex\",\"d9f067ceb8015bb0407aca1e56d321050d9453f9f86bfdf188eaee4fdcdcc92e\"]],\"changes\":[{\"entityId\":\"PS-3\",\"entityType\":\"ParkingSpace\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"PS-3\",\"templateIds\":[\"TPL-3\"]},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"Add ParkingSpace PS-3 naming TPL-3\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"Y8F2Q15zcWMJJkph2NTBHNVMxNAlhcNtiEe9IJG9l/m9qveWBZ01fr+s0NFfHUFKsYUeHpfMFWVJZ71ir/rRBQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d8c9ce2e7f8619032ce167e4647e3951b116823a68c7896b645fb5d6948a4306\"],[\"cbor\",\"sha256\",\"hex\",\"30a95ecf39c7e2b6be027c214045533e2ff8e66daa6525da562c51046941b931\"],[\"effectiveTree\",\"sha256\",\"hex\",\"323acc293c33e7cef8f936ffd89ee3469cba0da57a423cc0be4efab2dafacfb7\"]],\"parentIds\":[\"dad5eba44c3b7b6e8c9e7c40f41b74d8c153ff6f1fb83ce3808f00e144dc47af\"],\"revision\":4,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"P/oGYvydvojYQl6ETWbvfrPB11RDWEtGwS6BCxxSi0AkAdmgr3X5/pMel/56r18Im487qXGICl9DxoydsbvGDw==\"}]}",
+        "template-ps-3-naming-tpl-9": "{\"@id\":\"630730f24c7fb780574fa17f2195abf80bab641b0f3c2adb740f9163c56731f1\",\"changeSet\":{\"@id\":\"deaac76b0e078efb160f8854372aea23a25acaa7865541287b44e12c1811c05c\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"f013b7932b189bfa8fc0bfb5c04120d8590e5020963430b6dde5b6f9f5c0754e\"],[\"cbor\",\"sha256\",\"hex\",\"a4ba0926419b6ac4e9f09af462763900b2437549342b1264ad06c1986713ded2\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"71c504cba2bc46f686883d93538ec39444369420d3ff213770d5646c0850cd36\"],[\"cbor\",\"sha256\",\"hex\",\"d9f067ceb8015bb0407aca1e56d321050d9453f9f86bfdf188eaee4fdcdcc92e\"]],\"changes\":[{\"entityId\":\"PS-3\",\"entityType\":\"ParkingSpace\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"PS-3\",\"templateIds\":[\"TPL-9\"]},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"Add ParkingSpace PS-3 naming TPL-9\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"rvTjDgNA/n23ehztu/WKi4RrJ0TfLt77KVmHi3sOpVpMZWhxNNwM37xO5XLGBRkAdHukXUwJshSUZdpZ2BRqDg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"f013b7932b189bfa8fc0bfb5c04120d8590e5020963430b6dde5b6f9f5c0754e\"],[\"cbor\",\"sha256\",\"hex\",\"a4ba0926419b6ac4e9f09af462763900b2437549342b1264ad06c1986713ded2\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4966aec0f7f4ab9fde81b7b9ff2be938e05aaa029b650ab8ee877d0408a94195\"]],\"parentIds\":[\"dad5eba44c3b7b6e8c9e7c40f41b74d8c153ff6f1fb83ce3808f00e144dc47af\"],\"revision\":4,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"petFGm+XY/LyeB5FBVaEv67hUOgAFXCBjed8Uc/c4wimsOx1f6vNE7d8Z2QM91x67U9P0vcBDgGyv36WZUftDw==\"}]}",
+        "template-ps-3-naming-tpl-3-twice": "{\"@id\":\"50a3b7762149e961d131ce0bfb5bddf20aa435a9ec0f2e6ba042404f61d428ea\",\"changeSet\":{\"@id\":\"95cf88d70d20b30b7f17ff1d65e2355c614161df1d4e3a6a1cf620c3c1c14049\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"6ecd6f29b7232053c778e0d72e2d748408540f476c107e6558b3811766a6d1bf\"],[\"cbor\",\"sha256\",\"hex\",\"96d6f7657c416b571ff848c1142cacd0b7ecd984f8a6b9354dc181766ebb3583\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"71c504cba2bc46f686883d93538ec39444369420d3ff213770d5646c0850cd36\"],[\"cbor\",\"sha256\",\"hex\",\"d9f067ceb8015bb0407aca1e56d321050d9453f9f86bfdf188eaee4fdcdcc92e\"]],\"changes\":[{\"entityId\":\"PS-3\",\"entityType\":\"ParkingSpace\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"PS-3\",\"templateIds\":[\"TPL-3\",\"tpl-3\"]},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"Add ParkingSpace PS-3 naming TPL-3 twice\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"zmRWFXcJlDvUUEpjkF4RYR+P7iJfCpTTiE+UgKMvNVwU/Px/KRHCOCa73xwb3xfRIveGpQ3/cqkxJVGZbKRSBQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"6ecd6f29b7232053c778e0d72e2d748408540f476c107e6558b3811766a6d1bf\"],[\"cbor\",\"sha256\",\"hex\",\"96d6f7657c416b571ff848c1142cacd0b7ecd984f8a6b9354dc181766ebb3583\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5bf54486e074c502b3a675b5414152e315f631939d5970f5e6f2b51edce3f7e8\"]],\"parentIds\":[\"dad5eba44c3b7b6e8c9e7c40f41b74d8c153ff6f1fb83ce3808f00e144dc47af\"],\"revision\":4,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"niz3/TltI6axTTSDEkjE5kKRltQgD7NFX4RGVyYu9qVWL8SJoEaV0+ahvszJq25P4AMCH+7qUJRSuibF3VRsDw==\"}]}",
+        "template-remove-tpl-3": "{\"@id\":\"37c2c2118ebde36baa4c3034d75e9960e944e9d0e223d7bb33a1c90bd0cdf07f\",\"changeSet\":{\"@id\":\"3dfe459e7e3f6e89658474bf2c2e244c213a04ff27bfec7fe7773df83d51c2dd\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"390b57f03c43030be672d32df5616b7f5bbd3948ad803d9be3c46ffb7c286cde\"],[\"cbor\",\"sha256\",\"hex\",\"ce60dc1c85706e06e4ceab3366d2843f1a412c7094dba979090a4df3e7e7c7eb\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"71c504cba2bc46f686883d93538ec39444369420d3ff213770d5646c0850cd36\"],[\"cbor\",\"sha256\",\"hex\",\"d9f067ceb8015bb0407aca1e56d321050d9453f9f86bfdf188eaee4fdcdcc92e\"]],\"changes\":[{\"entityId\":\"TPL-3\",\"entityType\":\"ParkingSpaceTemplate\",\"kind\":\"Remove\",\"oldValue\":{\"@id\":\"TPL-3\",\"created\":\"2026-10-18T08:04:00.000Z\",\"illuminated\":true,\"lastChange\":\"2026-10-18T08:04:00.000Z\",\"parkingRestrictions\":[\"Customers\"],\"roofed\":true},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"Remove ParkingSpaceTemplate TPL-3\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"mAv5BYEu7UTsN/bnS/zUmbYFs1VFB6tcKG3TTwYXjrlpsBoQT0vipOv39rtP/zPnTReyduvwxPpy6T9kMetMAQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"390b57f03c43030be672d32df5616b7f5bbd3948ad803d9be3c46ffb7c286cde\"],[\"cbor\",\"sha256\",\"hex\",\"ce60dc1c85706e06e4ceab3366d2843f1a412c7094dba979090a4df3e7e7c7eb\"],[\"effectiveTree\",\"sha256\",\"hex\",\"89e1d47e6ca9d7b051cd69ad43f2eb8c2f6510efef719adc4f9b7fa7c70eb239\"]],\"parentIds\":[\"dad5eba44c3b7b6e8c9e7c40f41b74d8c153ff6f1fb83ce3808f00e144dc47af\"],\"revision\":4,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"YwEfD4cQWH+9tS03ZNHE0yogeLkambGW4wy/LYAFYDihbnbg8yQ8ZkoaCHMZM24tVRQsmOUUxJAz/BDPwwBrDg==\"}]}",
+        "template-remove-tpl-1": "{\"@id\":\"8638148f11f3003132513c679d296b768e2eead9797478b8be882af7e43dc82a\",\"changeSet\":{\"@id\":\"dac062a8cf5c942ed34980086763b14b776d192e778a1ee4a14e7fd49d7c1568\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"4104513d1ae46b41c97154679098f5f12b54ecd24447c81822cc4f773c95c253\"],[\"cbor\",\"sha256\",\"hex\",\"d18ad0e8c9dafde0de9433b1695418465b112dc9e1f5a2b3f553f547dd91d0b6\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"71c504cba2bc46f686883d93538ec39444369420d3ff213770d5646c0850cd36\"],[\"cbor\",\"sha256\",\"hex\",\"d9f067ceb8015bb0407aca1e56d321050d9453f9f86bfdf188eaee4fdcdcc92e\"]],\"changes\":[{\"entityId\":\"TPL-1\",\"entityType\":\"ParkingSpaceTemplate\",\"kind\":\"Remove\",\"oldValue\":{\"@id\":\"TPL-1\",\"created\":\"2026-10-18T08:01:00.000Z\",\"illuminated\":false,\"images\":[{\"category\":\"LOCATION\",\"type\":\"image/png\",\"url\":\"https://example.org/tpl1.png\"}],\"lastChange\":\"2026-10-18T08:01:00.000Z\",\"parkingProductIds\":[\"PROD-B\"],\"parkingRestrictions\":[\"Customers\",\"EVOnly\"],\"roofed\":true},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"}],\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"description\":{\"en\":\"Remove ParkingSpaceTemplate TPL-1\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"/IqFBsDT4BH1ngAVKfeGOxcY3Cmj9lgq1kujTYaMC/oDlS3zAwsIV5+EGln/qEA1/S9wt0dcfFkv7puAdjPLBQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"4104513d1ae46b41c97154679098f5f12b54ecd24447c81822cc4f773c95c253\"],[\"cbor\",\"sha256\",\"hex\",\"d18ad0e8c9dafde0de9433b1695418465b112dc9e1f5a2b3f553f547dd91d0b6\"],[\"effectiveTree\",\"sha256\",\"hex\",\"443cfe97225e5a32d3dfc0ee4ea63eebdce178ba475613bed76b213c955dbd6a\"]],\"parentIds\":[\"dad5eba44c3b7b6e8c9e7c40f41b74d8c153ff6f1fb83ce3808f00e144dc47af\"],\"revision\":4,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ybg6UypQc30XxKwOhQgHE1rFMa4EeUAcTdZlv4kFr4thiL5O0poJNVk+Wag04DiiUussotwizRnDiOXMNibJBA==\"}]}",
+        "parking-space-group-5": "{\"@id\":\"513e1da8f52ff928b56be4faab4c688c3155244dab32d931ffcc2b680780f092\",\"changeSet\":{\"@id\":\"0d3f2740a0dc49a1d024d631f1221556d5cb8c42efe959e0b011a7da7c169030\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"9424dfa63e51d904771b786bad9017cae17b40c56b4b35b29959f3202bff7ea0\"],[\"cbor\",\"sha256\",\"hex\",\"7275c32aafaba59bd8f2d5b17afbaeb78880a18e0dd0f1049bd542093ca4da8e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"390b57f03c43030be672d32df5616b7f5bbd3948ad803d9be3c46ffb7c286cde\"],[\"cbor\",\"sha256\",\"hex\",\"ce60dc1c85706e06e4ceab3366d2843f1a412c7094dba979090a4df3e7e7c7eb\"]],\"changes\":[{\"entityId\":\"PSG-1\",\"entityType\":\"ParkingSpaceGroup\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"PSG-1\",\"name\":{\"en\":\"Both spaces\"},\"parkingSpaceIds\":[\"PS-1\",\"PS-2\"]},\"parentEntityId\":\"DE*PRK\",\"parentEntityType\":\"ParkingOperator\"}],\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"description\":{\"en\":\"Add ParkingSpaceGroup PSG-1 of PS-1 and PS-2\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"59cac627dec39b7f41d41a41c1b11a51cd97583ac4bcef9fdfb9cfa4f364fbda\",\"value\":\"qxQ4yqnwV8FJqlDS1NfzXO9YWQBbVvcjuKBbnHLhb2kEJbFx6J8RN7nFVgy9NW+3UOJlWF12YHWW/kQuwQUdBw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"9424dfa63e51d904771b786bad9017cae17b40c56b4b35b29959f3202bff7ea0\"],[\"cbor\",\"sha256\",\"hex\",\"7275c32aafaba59bd8f2d5b17afbaeb78880a18e0dd0f1049bd542093ca4da8e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4094d133dc4d46ca1c0baaf73dcd5d387a401b246794d3c47e950f8d36a233be\"]],\"parentIds\":[\"37c2c2118ebde36baa4c3034d75e9960e944e9d0e223d7bb33a1c90bd0cdf07f\"],\"revision\":5,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"8AfJ1PpZnd8GVthugp7hgC3oEBp6mYnYNc9VJfofOsca5qx/t6cOVXUHCtfFTfFytukxw4TkUCD6bcpyaVhAAQ==\"}]}"
       }
     },
     {
@@ -9006,6 +9027,307 @@
       "reason": "no signature of the change set is named!"
     },
     {
+      "id": "epoch-final-next-not-following",
+      "description": "The final checkpoint of the first epoch naming the epoch 3 as the next one: the next epoch is the one after it. The final checkpoint as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.2",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0-next-3"
+        }
+      ],
+      "control": "epoch-1-checkpoint-0",
+      "reasons": {
+        "wwcp-poi3": "The final checkpoint of an epoch names the next one.",
+        "wwcp-poi.ts": "of the epoch 1 names the epoch 3, not the next one!"
+      }
+    },
+    {
+      "id": "epoch-final-without-next",
+      "description": "A final checkpoint of the first epoch without the next epoch: a final checkpoint names it. The final checkpoint as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.2",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0-without-next"
+        }
+      ],
+      "control": "epoch-1-checkpoint-0",
+      "reasons": {
+        "wwcp-poi3": "Invalid next epoch of the final checkpoint: An epoch must be { epoch, profiles }, its number from 1 on!",
+        "wwcp-poi.ts": "A final checkpoint is \"final\": true, with the next epoch as \"next\"!"
+      }
+    },
+    {
+      "id": "epoch-final-identification-hash-unknown",
+      "description": "The final checkpoint of the first epoch naming the identification hash 'sha1' for the next one: a server refuses profiles it can not calculate, the identification hash is sha256, sha384 or sha512. The final checkpoint as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.1",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0-sha1"
+        }
+      ],
+      "control": "epoch-1-checkpoint-0",
+      "reason": "The identification hash of an epoch must be sha256, sha384 or sha512!"
+    },
+    {
+      "id": "epoch-final-canonicalization-unknown",
+      "description": "The final checkpoint of the first epoch naming the canonicalization 'styx-canonical-json-v2' for the next one: a server refuses profiles it can not calculate. The final checkpoint as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.1",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0-canonicalization-v2"
+        }
+      ],
+      "control": "epoch-1-checkpoint-0",
+      "reason": "The canonicalization of an epoch must be 'styx-canonical-json-v1'"
+    },
+    {
+      "id": "epoch-final-signature-algorithm-unknown",
+      "description": "The final checkpoint of the first epoch naming the signature algorithm 'RS1' for the next one, besides ES256 and Ed25519: a server refuses profiles it can not calculate. The final checkpoint as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.1",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0-RS1"
+        }
+      ],
+      "control": "epoch-1-checkpoint-0",
+      "reasons": {
+        "wwcp-poi3": "Invalid next epoch of the final checkpoint: 'RS1' is no signature algorithm this implementation signs with!",
+        "wwcp-poi.ts": "Unknown or noncanonical signature algorithm 'RS1'!"
+      }
+    },
+    {
+      "id": "epoch-first-checkpoint-without-previous",
+      "description": "The first checkpoint of the second epoch without the epoch before: it names the final checkpoint of the first epoch. Naming it as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.3",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0-without-previous"
+        }
+      ],
+      "control": "epoch-2-checkpoint-0",
+      "reason": "The first checkpoint of an epoch after the first one names the final checkpoint of the one before, no other checkpoint does"
+    },
+    {
+      "id": "epoch-first-checkpoint-previous-other-checkpoint",
+      "description": "The first checkpoint of the second epoch naming another checkpoint of the first epoch as its final one. Naming it as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.3",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0-previous-other-checkpoint"
+        }
+      ],
+      "control": "epoch-2-checkpoint-0",
+      "reasons": {
+        "wwcp-poi3": "The checkpoint names the final checkpoint 'abababababababababababababababababababababababababababababababab' of the epoch before, but this epoch starts from 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc'!",
+        "wwcp-poi.ts": "names another final checkpoint of the epoch before than this history started from!"
+      }
+    },
+    {
+      "id": "epoch-first-checkpoint-previous-other-epoch",
+      "description": "The first checkpoint of the second epoch naming the final checkpoint of the first epoch as one of the epoch 2. Naming it as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.3",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0-previous-epoch-2"
+        }
+      ],
+      "control": "epoch-2-checkpoint-0",
+      "reasons": {
+        "wwcp-poi3": "The first checkpoint of an epoch names the final checkpoint of the epoch just before.",
+        "wwcp-poi.ts": "of the epoch 2 names a checkpoint of the epoch 2, not of the one just before!"
+      }
+    },
+    {
+      "id": "epoch-first-checkpoint-previous-other-etags",
+      "description": "The first checkpoint of the second epoch naming the final checkpoint of the first epoch with the ETags of the genesis of the first epoch. Naming it as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.3",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0-previous-other-etags"
+        }
+      ],
+      "control": "epoch-2-checkpoint-0",
+      "reasons": {
+        "wwcp-poi3": "The checkpoint names the final checkpoint 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc' of the epoch before with other ETags than this epoch starts from!",
+        "wwcp-poi.ts": "names another final checkpoint of the epoch before than this history started from!"
+      }
+    },
+    {
+      "id": "epoch-checkpoint-of-another-epoch",
+      "description": "The first checkpoint of the second epoch naming the epoch 1 as its own, identified with SHA-512 as the second epoch is: a checkpoint is of the epoch it names, and one of the first epoch is identified with SHA-256. Naming it as it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.3",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0-of-epoch-1"
+        }
+      ],
+      "control": "epoch-2-checkpoint-0",
+      "reasons": {
+        "wwcp-poi3": "The checkpoints of the first epoch are identified with SHA-256.",
+        "wwcp-poi.ts": "of the first epoch is identified with SHA-256!"
+      }
+    },
+    {
       "id": "epoch-snapshot-commit-algorithm-of-another-epoch",
       "description": "A history started from a snapshot of the genesis of the third epoch, of Ed25519 alone, its commit signed with Ed448, which the first epoch took: the commit of a snapshot is signed in algorithms of its epoch, as every commit taken later. Signed with Ed25519, it is taken.",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.1; libs/WWCP_POI/SPECIFICATION.md, 10.5",
@@ -9138,6 +9460,182 @@
       ],
       "control": "epoch-3-checkpoint-0-previous-with-its-context",
       "reason": "The checkpoint identification 'a2f74ff3a3497857d27ce2c1d7e53aa058bd61c9cb4da5a0159281909fa57542a99b8cee297d75844eb140ddd053c659' is not the one of its content, '027027457b5b6aaea7d7d060f0f3c4348e2ca6f17ecbc334f95365b0ce2ccfc3cd31a2a122e5e1d84c5f3cc56e1dd3f5'!"
+    },
+    {
+      "id": "epoch-commit-without-epoch",
+      "description": "A commit after the genesis of the third epoch not naming its epoch, identified with SHA-384 as the third epoch is: every commit after the genesis names its epoch, one naming none is of the first epoch, identified with SHA-256. As it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.3",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-3-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "epoch-3-commit-1-without-epoch"
+        }
+      ],
+      "control": "epoch-3-commit-1",
+      "reason": "identified with the identification hash of its epoch"
+    },
+    {
+      "id": "epoch-commit-of-another-epoch",
+      "description": "A commit after the genesis of the third epoch naming the epoch 2. As it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.3",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-3-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "epoch-3-commit-1-of-epoch-2"
+        }
+      ],
+      "control": "epoch-3-commit-1",
+      "reason": "is one of the epoch 2, but this history is of the epoch 3!"
+    },
+    {
+      "id": "epoch-commit-identified-with-another-hash",
+      "description": "A commit of the third epoch, whose identification hash is SHA-384, identified with SHA-256. As it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.1",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-3-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "epoch-3-commit-1-sha256"
+        }
+      ],
+      "control": "epoch-3-commit-1",
+      "reason": "identified with the same hash"
+    },
+    {
+      "id": "epoch-commit-parent-of-another-epoch",
+      "description": "A commit of the third epoch following the genesis of the second epoch, identified with SHA-512: a commit and its parents are of one epoch, identified with its hash. As it is, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 11.3",
+      "history": "history-epochs",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-1-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "4d243e60f0d2649e9b3db543517aee56e5b7d1da8083f834c9708a71855382c15723c364bc91dacae5d1c139ed29792e49f6f5500894e87776510d78659cab88"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-2-checkpoint-0"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "7a55c17f887c0bb0463d3f7dd4eb56418c574a74e5836df7bf997f9d6342d01215301aa11599be405f5f31ee7b295c0a"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "epoch-3-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "epoch-3-commit-1-after-genesis-2"
+        }
+      ],
+      "control": "epoch-3-commit-1",
+      "reason": "identified with the same hash"
     },
     {
       "id": "epoch-later-checkpoint-algorithm-of-before",
@@ -9335,6 +9833,184 @@
             "json:sha256:hex:3dbebd0465303b426409ba8a671157918e0212c8f9ebd048d162aa7c634e4806",
             "cbor:sha256:hex:87bdfb7b0b96840b38695c3d08e4c9b3e9464166573eb9d3a76b4eaf3178e334",
             "effectiveTree:sha256:hex:9266c6686b50d3f87c30f5be4da502a62de0b9ca25e066f0d6c680b6c027ca2f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effective-template-order",
+      "description": "A ParkingSpace PS-2 naming TPL-2 before TPL-1: the order of templateIds is content, so that PS-2 takes the single values of TPL-2 first (roofed and illuminated false, where PS-1, naming TPL-1 first, is roofed), and of the parking restrictions both templates give without case the spelling of the first, TPL-2.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.1; libs/WWCP_POI/SPECIFICATION.md, 9.2",
+      "history": "history-effective-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "parking-space-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "grid-connection-point-meter-templates-2"
+        },
+        {
+          "op": "append",
+          "document": "template-order-3"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 3,
+          "commitId": "dad5eba44c3b7b6e8c9e7c40f41b74d8c153ff6f1fb83ce3808f00e144dc47af",
+          "eTags": [
+            "json:sha256:hex:71c504cba2bc46f686883d93538ec39444369420d3ff213770d5646c0850cd36",
+            "cbor:sha256:hex:d9f067ceb8015bb0407aca1e56d321050d9453f9f86bfdf188eaee4fdcdcc92e",
+            "effectiveTree:sha256:hex:3f51741233647b2d518a805504ddebb98f5d8b951cf10218d76fd7de0a5f1f85"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template-unknown",
+      "description": "A ParkingSpace PS-3 naming the template TPL-9, which does not exist: a member names no template that does not exist. Naming TPL-3, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.1",
+      "history": "history-effective-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "parking-space-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "grid-connection-point-meter-templates-2"
+        },
+        {
+          "op": "append",
+          "document": "template-order-3"
+        },
+        {
+          "op": "append",
+          "document": "template-ps-3-naming-tpl-9"
+        }
+      ],
+      "control": "template-ps-3-naming-tpl-3",
+      "reason": "The template 'TPL-9' of the parking space 'PS-3' is unknown at the parking operator 'DE*PRK'!"
+    },
+    {
+      "id": "template-named-twice",
+      "description": "A ParkingSpace PS-3 naming TPL-3 twice, the second time in other case: a member names each template at most once, identifications compared without case. Naming it once, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.1",
+      "history": "history-effective-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "parking-space-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "grid-connection-point-meter-templates-2"
+        },
+        {
+          "op": "append",
+          "document": "template-order-3"
+        },
+        {
+          "op": "append",
+          "document": "template-ps-3-naming-tpl-3-twice"
+        }
+      ],
+      "control": "template-ps-3-naming-tpl-3",
+      "reason": "A template of the parking space 'PS-3' must not be given twice!"
+    },
+    {
+      "id": "template-named-removed",
+      "description": "Removing ParkingSpaceTemplate TPL-1, which PS-1 (as tpl-1) and PS-2 name: a template a member names can not be removed. Removing TPL-3, which no member names, is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.1",
+      "history": "history-effective-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "parking-space-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "grid-connection-point-meter-templates-2"
+        },
+        {
+          "op": "append",
+          "document": "template-order-3"
+        },
+        {
+          "op": "append",
+          "document": "template-remove-tpl-1"
+        }
+      ],
+      "control": "template-remove-tpl-3",
+      "reason": "The template 'tpl-1' of the parking space 'PS-1' is unknown at the parking operator 'DE*PRK'!"
+    },
+    {
+      "id": "effective-group-gives-nothing",
+      "description": "TPL-3 removed, which no member names, then a ParkingSpaceGroup PSG-1 naming PS-1 and PS-2: a group gives its members nothing, neither of them changes, nor its lastChange.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.1; libs/WWCP_POI/SPECIFICATION.md, 9.3",
+      "history": "history-effective-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "parking-space-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "grid-connection-point-meter-templates-2"
+        },
+        {
+          "op": "append",
+          "document": "template-order-3"
+        },
+        {
+          "op": "append",
+          "document": "template-remove-tpl-3"
+        },
+        {
+          "op": "append",
+          "document": "parking-space-group-5"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 5,
+          "commitId": "513e1da8f52ff928b56be4faab4c688c3155244dab32d931ffcc2b680780f092",
+          "eTags": [
+            "json:sha256:hex:9424dfa63e51d904771b786bad9017cae17b40c56b4b35b29959f3202bff7ea0",
+            "cbor:sha256:hex:7275c32aafaba59bd8f2d5b17afbaeb78880a18e0dd0f1049bd542093ca4da8e",
+            "effectiveTree:sha256:hex:4094d133dc4d46ca1c0baaf73dcd5d387a401b246794d3c47e950f8d36a233be"
           ]
         }
       ]
