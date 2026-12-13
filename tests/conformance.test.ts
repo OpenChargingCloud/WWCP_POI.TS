@@ -6,14 +6,15 @@ import {
     refusals, runDocument, runText, specification, status, tariffs, trust, verifier, type AnchoredSnapshotCase, type DiscoveryReviewCase,
     type DiscoveryTrustListCase, type DocumentRef, type DocumentStep,
     type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector,
-    type LifecycleAbsenceCase, type LifecycleArchiveCase, type LifecycleEvidenceCase, type LifecycleRecoveryCase,
+    type LifecycleAbsenceCase, type LifecycleArchiveCase, type LifecycleChainCase, type LifecycleEvidenceCase, type LifecycleRecoveryCase,
+    type LifecycleTrustedArchiveCase, type LifetimeText, type RevocationText, type WitnessText,
     type QIDigitalBundleCase, type QIDigitalBundlePolicyCase,
     type QIDigitalCase, type QIDigitalVector, type RefusalVector, type ReplayStep, type StatusAvailabilityCase, type StatusPointInTimeCase,
     type StatusStatementCase, type TrustCase, type VerifierCase, type VerifierPolicy,
     type KeyStatementChainOutcome, type VerifierVector,
 } from './conformance.ts';
 
-import { parseJSON, parseJSONObject }       from '../src/json/parse.ts';
+import { parseJSON, parseJSONBytes, parseJSONObject } from '../src/json/parse.ts';
 import { canonicalJSON, canonicalJSONBytes, ordinal } from '../src/json/canonical.ts';
 import { toTimestamp }                      from '../src/common.ts';
 import { asText, isArray, isObject, type JSONObject, type JSONValue } from '../src/json/value.ts';
@@ -51,9 +52,10 @@ import type { VerifiedChargingStation }     from '../src/verifier/chargingStatio
 import { applyTrustListSelection, calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, isHashAlgorithm, KeyStatement,
          parseCustomerConsentPolicy, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes, PricePublicationReceipt,
          qiDigitalBodyIds, redactArchiveSegment, reviewTrustList, selectCanonicalHead, TrustContext, TrustList, TrustListCuratorAnchor, TrustTransition, trustPolicyId, trustStatementDigest,
-         verifyAbsenceProof, verifyAbsenceProofAgainstETag, verifyArchiveSegment, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCheckpointEvidenceRecord,
+         verifyAbsenceProof, verifyAbsenceProofAgainstETag, verifyArchiveSegment, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCheckpointEvidenceChain, verifyCheckpointEvidenceRecord,
+         verifyTrustedArchiveSegment, type AlgorithmLifetime, type ArchiveVerificationCoverage, type EvidenceChainPolicy, type EvidenceSignatureDecision,
          verifyCustomerConsentReceipt, verifyEpochRecovery, verifyHistoricalMeterEvidence, verifyMeterKey, verifyQIDigitalBundle,
-         verifySessionPriceEvidence, verifyTrustList, VerifiedTrustTransition,
+         assessSessionPriceEvidence, verifyTrustList, VerifiedTrustTransition,
          type ChargingSessionCost, type CustomerConsentPolicy, type HistoricalMeterPolicy, type QIDigitalBundlePolicy,
          type VerifiedChargingTariffOffers, type VerifiedQIDigitalBundle, type VerifiedTrustList, type WitnessPublicationPolicy } from '../src/index.ts';
 
@@ -101,6 +103,16 @@ describe('Golden vectors: canonical JSON, deterministic CBOR and encodings', () 
                 expect(() => parseJSON(vector.input)).not.toThrow();
             else
                 expect(() => parseJSON(vector.input)).toThrow(vector.reason);
+        });
+
+    for (const vector of canonical.invalidUTF8Inputs.filter(applies))
+        it(`${vector.id} (${vector.expectedError}): ${vector.description}`, () => {
+            // Read as bytes, as a body is read: refused, before any JSON is read of them (RFC 8259, 8.1).
+            const bytes = fromHex(vector.inputHex, true);
+            if (deviates(vector))
+                expect(() => parseJSONBytes(bytes)).not.toThrow();
+            else
+                expect(() => parseJSONBytes(bytes)).toThrow(vector.reason);
         });
 
     for (const vector of encodings.base64)
@@ -1191,11 +1203,11 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
 
     /** The local trust of a case: every identity key of its trust anchor trusted. */
     function trustOf(trust: TrustCase | undefined): TrustContext | HistoricalTrustContext {
-        const { anchor, keyStatement, at, context } = given(trust, 'trust');
+        const { anchor, keyStatement, at, context, clock } = given(trust, 'trust');
         const trustAnchor  = TrustAnchor.parse(text(anchor));
         const statement    = KeyStatement.parse(chargyDocument(keyStatement));
         return context === 'historical'
-                   ? HistoricalTrustContext.create(trustAnchor, statement, { trustedIdentityKeyIds: trustAnchor.keys, clock: () => time(at) })
+                   ? HistoricalTrustContext.create(trustAnchor, statement, { trustedIdentityKeyIds: trustAnchor.keys, now: time(at), clock: () => time(clock ?? at) })
                    : TrustContext.create(trustAnchor, statement, { trustedIdentityKeyIds: trustAnchor.keys, at: time(at) });
     }
 
@@ -1217,7 +1229,8 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
 
         switch (kind) {
 
-            case 'meterKey': {
+            case 'meterKey':
+            case 'meterKeyValidity': {
                 const current = trustOf(check.trust);
                 if (!(current instanceof TrustContext))
                     throw new Error('A meter key is bound with a current trust context');
@@ -1233,6 +1246,13 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                     ...(request.requireCertificateChain === undefined ? {} : { requireCertificateChain: request.requireCertificateChain }),
                     ...(request.acceptedCertificateAlgorithms === undefined ? {} : { acceptedCertificateAlgorithms: request.acceptedCertificateAlgorithms }),
                 });
+                // The validity of the certificates of the key, the anchor issuing the chain within it (14.1).
+                if (kind === 'meterKeyValidity')
+                    return {
+                        certificateTrust:     binding.certificateTrust,
+                        certificateNotBefore: binding.key.certificateNotBefore === undefined ? null : new Date(binding.key.certificateNotBefore).toISOString(),
+                        certificateNotAfter:  binding.key.certificateNotAfter  === undefined ? null : new Date(binding.key.certificateNotAfter).toISOString(),
+                    };
                 return {
                     evseId:            binding.evseId,
                     chargingStationId: binding.chargingStationId,
@@ -1271,7 +1291,9 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
             }
 
             case 'sessionPrice': {
-                const result = verifySessionPriceEvidence(trustOf(check.trust), chargyDocument(given(check.evidence, 'evidence')), {
+                // The report, as WWCP_POI3 gives it: assessSessionPriceEvidence, which does not refuse a publication required
+                // and not given, but names it in its diagnostics (P11).
+                const result = assessSessionPriceEvidence(trustOf(check.trust), chargyDocument(given(check.evidence, 'evidence')), {
                                    evseId: given(request.evseId, 'EVSE'), meterSerialNumber: given(request.meterSerialNumber, 'serial number'),
                                    chargingStarted: time(request.chargingStarted), startDocumentSHA256: given(request.startDocumentSHA256, 'start document') },
                                    policyOf(check.policy));
@@ -1279,7 +1301,8 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                          publicationBeforeStart: result.publicationBeforeStart, customerConsent: result.customerConsent, witnessedBy: [ ...result.witnessedBy ],
                          selected: result.selected === undefined ? null : { digest: result.selected.digest, algorithm: asText(result.selected.statement['algorithm']),
                                                                              energyPerKWh: result.selected.rates?.energyPerKWh ?? null },
-                         organizations: result.publicationWitnesses === undefined ? null : [ ...result.publicationWitnesses.organizations ] };
+                         organizations: result.publicationWitnesses === undefined ? null : [ ...result.publicationWitnesses.organizations ],
+                         requiredPublicationIncomplete: result.diagnostics.includes('Required price publication evidence is incomplete') };
             }
 
             case 'trustTransition': {
@@ -1375,8 +1398,17 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
 
             if (vector.expected === 'accepted') {
 
-                if (deviates(vector))
-                    expect(results(vector.kind, vector)).not.toEqual(vector.result);
+                if (deviates(vector)) {
+                    // Pinned: the known deviation still holds - another result, or refused.
+                    let taken: JSONObject;
+                    try {
+                        taken = results(vector.kind, vector);
+                    }
+                    catch {
+                        return;
+                    }
+                    expect(taken).not.toEqual(vector.result);
+                }
                 else
                     expect(results(vector.kind, vector)).toEqual(vector.result);
 
@@ -1858,6 +1890,103 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
         };
     }
 
+    const iso    = (time: number): string => new Date(time).toISOString();
+    const sorted = (names: readonly string[]): string[] => [ ...names ].sort(ordinal);
+
+    /** The trust context of a vector: its trust anchor, the key statement of its operator, at its time. */
+    function trustContextOf(c: { readonly trustAnchor: string, readonly operator: string, readonly at: string }): { trustCtx: TrustContext, opJson: JSONObject } {
+        const anchor   = TrustAnchor.fromJSON(parseJSON(c.trustAnchor));
+        const opJson   = parseJSONObject(c.operator);
+        const parsedOp = RoamingNetworkOperator.parse(opJson, anchor.id);
+        if (parsedOp.keyStatement === undefined)
+            throw new Error('Missing operator keyStatement!');
+        const trustCtx = TrustContext.create(anchor, KeyStatement.parse(parsedOp.keyStatement.json), {
+            trustedIdentityKeyIds: anchor.keys,
+            otherIdentityKeys:     parsedOp.identityKeys,
+            at:                    Date.parse(c.at),
+        });
+        return { trustCtx, opJson };
+    }
+
+    const witnessesOf   = (witnesses: readonly WitnessText[] | undefined): NonNullable<EvidenceChainPolicy['witnesses']> =>
+        (witnesses ?? []).map(w => ({ witness: w.witness, key: POIPublicKey.parse(parseJSON(w.key)) }));
+    const revocationsOf = (revocations: readonly RevocationText[] | undefined): Pick<EvidenceChainPolicy, 'revocations'> =>
+        revocations === undefined ? {} : { revocations: revocations.map(r => ({ keyId: r.keyId, invalidFrom: Date.parse(r.invalidFrom) })) };
+    const lifetimeOf    = (rule: LifetimeText): AlgorithmLifetime => ({ from: Date.parse(rule.from), until: Date.parse(rule.until), renewBefore: Date.parse(rule.renewBefore) });
+
+    function runChainVector(c: LifecycleChainCase): JSONObject {
+        const { trustCtx, opJson } = trustContextOf(c);
+        const policy: EvidenceChainPolicy = {
+            version:          c.policy.version,
+            hashes:           Object.fromEntries(Object.entries(c.policy.hashes).map(([ name, rule ]) => [ name, lifetimeOf(rule) ])),
+            signatures:       Object.fromEntries(Object.entries(c.policy.signatures).map(([ name, rule ]) => [ name, { ...lifetimeOf(rule), minPublicKeyBytes: rule.minPublicKeyBytes } ])),
+            recordAlgorithms: [ ...c.policy.recordAlgorithms ],
+            ...(c.policy.witnesses         === undefined ? {} : { witnesses: witnessesOf(c.policy.witnesses) }),
+            ...(c.policy.requiredWitnesses === undefined ? {} : { requiredWitnesses: c.policy.requiredWitnesses }),
+            ...revocationsOf(c.policy.revocations),
+        } as EvidenceChainPolicy;
+
+        const verified = verifyCheckpointEvidenceChain(
+            trustCtx,
+            c.checkpoints.map(text => ({ checkpoint: parseJSON(text), operator: opJson })),
+            c.chain.map(text => ({ record: parseJSON(text), operator: opJson })),
+            c.observations.map(o => ({ observedAt: Date.parse(o.observedAt), fullRecordSHA512: o.fullRecordSHA512 })),
+            policy,
+        );
+
+        const decision = (d: { hashAlgorithm: string, protectedThrough: number, holders: readonly string[], witnesses: readonly string[], signatures: readonly EvidenceSignatureDecision[] }): JSONObject => ({
+            hashAlgorithm:    d.hashAlgorithm,
+            protectedThrough: iso(d.protectedThrough),
+            holders:          sorted(d.holders),
+            witnesses:        sorted(d.witnesses),
+            signatures:       d.signatures.map(s => ({ algorithm: s.algorithm, keyId: s.keyId, signedAt: iso(s.signedAt), publicKeyBytes: s.publicKeyBytes, result: s.result })),
+        });
+
+        return {
+            policyVersion: verified.policyVersion,
+            evaluatedAt:   iso(verified.evaluatedAt),
+            checkpoints:   verified.checkpoints.map(cp => ({ checkpointId: cp.checkpointId, ...decision(cp) })),
+            records:       verified.records.map(r => ({
+                sequence:         r.sequence,
+                recordDigest:     r.recordDigest,
+                observedAt:       iso(r.observedAt),
+                fullRecordSHA512: r.fullRecordSHA512,
+                ...decision(r),
+            })),
+        };
+    }
+
+    function runTrustedArchiveVector(c: LifecycleTrustedArchiveCase): JSONObject {
+        const { trustCtx, opJson } = trustContextOf(c);
+        const verified = verifyTrustedArchiveSegment(
+            trustCtx,
+            parseJSON(c.segment),
+            c.evidence.map(text => ({ checkpoint: parseJSON(text), operator: opJson })),
+            { witnesses: witnessesOf(c.witnesses), requiredWitnesses: c.requiredWitnesses, ...revocationsOf(c.revocations) },
+        );
+
+        const coverage = (v: ArchiveVerificationCoverage): JSONObject => ({
+            supplied:             v.supplied,
+            parsed:               v.parsed,
+            integrityVerified:    v.integrityVerified,
+            authorityVerified:    v.authorityVerified,
+            missingCheckpointIds: [ ...v.missingCheckpointIds ],
+        });
+
+        return {
+            segmentNumber:                 verified.segmentNumber,
+            baseRedacted:                  verified.baseRedacted,
+            redactedCommitIds:             [ ...verified.redactedCommitIds ],
+            verifiedCheckpointIds:         [ ...verified.verifiedCheckpointIds ],
+            archivedPriceCheckpointCount:  verified.archivedPriceCheckpointCount,
+            archivedStatusCheckpointCount: verified.archivedStatusCheckpointCount,
+            priceCoverage:                 coverage(verified.priceCoverage),
+            statusCoverage:                coverage(verified.statusCoverage),
+            uncoveredCommitIds:            [ ...verified.uncoveredCommitIds ],
+            authorities:                   verified.authorities.map(a => ({ checkpointId: a.checkpointId, signedBy: sorted(a.signedBy), witnessedBy: sorted(a.witnessedBy) })),
+        };
+    }
+
     const reasonRe = (reason: string | undefined): RegExp =>
         new RegExp((reason ?? '').replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'), 'iu');
 
@@ -1903,6 +2032,38 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
             if (vector.expected === 'refused') {
                 expect(vector.control).toBeDefined();
                 if (vector.control !== undefined) runEvidenceVector(vector.control);
+                expect(run).toThrow(reasonRe(vector.reason));
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+    for (const vector of lifecycle.evidenceChains.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runChainVector(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runChainVector(vector.control);
+                expect(run).toThrow(reasonRe(vector.reason));
+                return;
+            }
+            expect(run()).toEqual(vector.result);
+        });
+
+    for (const vector of lifecycle.trustedArchiveSegments.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const run = (): JSONObject => runTrustedArchiveVector(vector);
+            if (deviates(vector)) {
+                if (vector.expected === 'accepted') expect(run).toThrow(); else run();
+                return;
+            }
+            if (vector.expected === 'refused') {
+                expect(vector.control).toBeDefined();
+                if (vector.control !== undefined) runTrustedArchiveVector(vector.control);
                 expect(run).toThrow(reasonRe(vector.reason));
                 return;
             }

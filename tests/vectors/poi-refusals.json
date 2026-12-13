@@ -180,6 +180,34 @@
     },
     {
       "expected": "refused",
+      "id": "commit-genesis-revision-not-zero",
+      "kind": "commit",
+      "reason": "A genesis commit must have revision 0!",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.1",
+      "description": "The genesis commit of revision 1, identified anew by its content: a genesis commit has revision 0.",
+      "document": {
+        "file": "published/QA-genesis.json",
+        "pointer": "/commit",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/revision",
+            "value": 1
+          },
+          {
+            "op": "replace",
+            "path": "/@id",
+            "value": "6be823bc8ff3396a3204fc3fd322e115c35110c0f225c52eb5472756fbca1bd2"
+          }
+        ]
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d30-genesis-revision"
+    },
+    {
+      "expected": "refused",
       "id": "commit-signature-other-property",
       "kind": "commit",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 5.4",
@@ -17958,6 +17986,52 @@
       },
       "checkpoint": {
         "file": "published/QA-checkpoint-1.json",
+        "pointer": ""
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "checkpointProof-commit-id-of-sha512-width",
+      "kind": "checkpointProof",
+      "reason": "The proof does not lead to the commits of the checkpoint!",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 10.4",
+      "description": "The commit of the leaf named by 128 hexadecimal digits in a checkpoint of SHA-256: an identification of another width does not lead to its commits.",
+      "document": {
+        "file": "published/QA-proof-revision-6.json",
+        "pointer": "",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/leaf/commitId",
+            "value": "c6a319fcdb2fec7c7093b9eed82985aa724445467692a8b2def6034b8afde1c2c6a319fcdb2fec7c7093b9eed82985aa724445467692a8b2def6034b8afde1c2"
+          }
+        ]
+      },
+      "checkpoint": {
+        "file": "published/QA-checkpoint-0.json",
+        "pointer": ""
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "checkpointProof-commit-id-of-sha384-width",
+      "kind": "checkpointProof",
+      "reason": "The proof does not lead to the commits of the checkpoint!",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 10.4",
+      "description": "The commit of the leaf named by 96 hexadecimal digits in a checkpoint of SHA-256.",
+      "document": {
+        "file": "published/QA-proof-revision-6.json",
+        "pointer": "",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/leaf/commitId",
+            "value": "c6a319fcdb2fec7c7093b9eed82985aa724445467692a8b2def6034b8afde1c2c6a319fcdb2fec7c7093b9eed82985aa"
+          }
+        ]
+      },
+      "checkpoint": {
+        "file": "published/QA-checkpoint-0.json",
         "pointer": ""
       }
     },

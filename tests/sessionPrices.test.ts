@@ -199,6 +199,15 @@ describe('Mandatory price publication', () => {
             .toContain('Required price publication evidence is incomplete');
         expect(assessSessionPriceEvidence(e.context, e.evidence, e.request, { requiredWitnesses: 1 }).diagnostics)
             .not.toContain('Required price publication evidence is incomplete');
+        // An unsupported profile reaches the end of the checks of WWCP_POI3 as well: named, besides its price failure.
+        const key = createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, 161)]), format: 'der', type: 'pkcs8' });
+        const agreement = e.evidence['agreement'] as JSONObject;
+        agreement['chargingMode'] = 'contract';
+        agreement['value'] = sign(null, SessionPriceAgreement.parse(agreement).signingBytes(), key).toString('base64');
+        const unsupported = assessSessionPriceEvidence(e.context, e.evidence, e.request, { requirePublication: true });
+        expect(unsupported.applicability).toBe('unsupported');
+        expect(unsupported.reasonCodes).toEqual(['PRICE_PROFILE_UNSUPPORTED', 'CHECKPOINT_MISSING']);
+        expect(unsupported.diagnostics).toContain('Required price publication evidence is incomplete');
     });
 
     test('does not release an early price result when authorization expires during evaluation', () => {

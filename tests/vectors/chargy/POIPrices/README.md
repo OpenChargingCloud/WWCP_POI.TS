@@ -7,8 +7,10 @@ them, of the same public seeds, on `POIHistory/archived-session.chargy` of its f
 deterministic: the readings of the meter are signed with a P-256 key of a seed of its own, with the nonces of RFC 6979,
 not with the published test key, whose ECDSA signatures differ every time. Each case is anchored first: made with the
 readings of its fixture, it is that fixture. `pqc-price.chargy` is not made here: node:crypto signs ML-DSA-65 with
-randomness. `flat-fee.chargy`, `contract-profile.chargy`, `adhoc-contract-profile.chargy` and
-`subscription-mode.chargy` are of no fixture, made here alone. What both WWCP_POI3 and WWCP_POI.TS give for each is
+randomness. `flat-fee.chargy`, `contract-profile.chargy`, `adhoc-contract-profile.chargy`,
+`subscription-mode.chargy`, `contract-mode-unpublished.chargy`, `price-sequence-advance.chargy` and
+`price-sequence-gap.chargy` are of no fixture, made
+here alone. What both WWCP_POI3 and WWCP_POI.TS give for each is
 in `poi-verifier.json` (`sessionPrice-*`).
 
 The fixed evaluation clock is **2026-11-01T00:16:21Z**; charging starts at 2026-06-01T10:00:00Z.
@@ -30,6 +32,7 @@ The fixed evaluation clock is **2026-11-01T00:16:21Z**; charging starts at 2026-
 | `consent-valid.chargy` | Pre-start bilateral customer consent receipt with a fresh ephemeral Ed25519 session key, countersigned by DE*POI before chargingStarted |
 | `consent-vectors.json` | Customer consent policies, EMSP-countersigned roaming offer receipt, and malformed consent receipt counterexamples (section 14.9) |
 | `consent-wrong-price.chargy` | Customer consented to 0.29 EUR/kWh while the session binds 0.35 EUR/kWh: rejected |
+| `contract-mode-unpublished.chargy` | The agreement of contract-mode.chargy, a session started through an e-mobility provider (contract) of the simple profile, its price statement not published in a checkpoint |
 | `contract-mode.chargy` | Contract mode requires an additional profile |
 | `contract-profile.chargy` | A session started through an e-mobility provider (contract) of the profile of contracts (chargy-contract-gross-rates/v1): the price the CPO charges the provider, bound |
 | `decimal-price.chargy` | Signed `0.3500` retained exactly through parse/display/export |
@@ -42,11 +45,15 @@ The fixed evaluation clock is **2026-11-01T00:16:21Z**; charging starts at 2026-
 | `meter-key-vectors.json` | Generalized meter-key binding and historical meter evidence fixtures across P-384, Brainpool P-256r1, secp192r1, Ed25519, ML-DSA-65, X.509 certificate chains, station-level meters and EDL40/OCMF signature methods (sections 8.8, 14.1 and 14.2) |
 | `missing-agreement.chargy` | Valid offer/inclusion, actual session assignment unproven |
 | `missing-publication.chargy` | Valid assignment, missing price inclusion |
+| `price-sequence-advance.chargy` | Two price statements of the EVSE, of sequence 1 and 1,000,001, the agreement of the later one: they advance by 1,000,000, as a server takes them |
+| `price-sequence-gap.chargy` | Two price statements of the EVSE, of sequence 1 and 2,000,000, the agreement of the later one: they advance by more than 1,000,000, which a server would not have taken |
 | `session-with-price.chargy` | Valid Ed25519 CPO assignment, original start, rate match and inclusion |
 | `signed-rate-conflict.chargy` | Genuine 65-cent OCMF start conflicts with genuine 35-cent CPO price |
 | `split-price-chain.chargy` | Genuine conflicting price statements at one sequence |
 | `subscription-mode.chargy` | A session of another charging mode (subscription) of the profile of contracts (chargy-contract-gross-rates/v1): no profile is the one of it, unsupported |
 | `tampered-publication.chargy` | Inclusion's embedded price signature is invalid |
+| `trust-transition-excessive.json` | policy-transition.json of POITrustTransitions, its next operator given customData of nested arrays of zeros, both quorums signing it again: within 2 MiB canonically, beyond 2,097,152 bytes indented by two spaces (written compactly) |
+| `trust-transition-padded.json` | The same of fewer zeros: within 2,097,152 bytes indented by two spaces (written compactly) |
 | `unauthorized-key.chargy` | RNO-authenticated CPO key without `priceStatements` usage |
 | `variable-binding.chargy` | Variable binding requires an additional profile |
 | `wrong-evse.chargy` | Genuine price signature for another EVSE |

@@ -117,6 +117,60 @@
       }
     },
     {
+      "id": "status-stmt-refuse-provider-id-star",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a reservation naming its e-mobility provider with a star, DE*EMP: it is written in canonical form, DE-EMP.",
+      "reason": "The eMobilityProviderId of a status reservation must be a canonical e-mobility provider identification!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"ES256\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"eMobilityProviderId\":\"DE*EMP\",\"expiresAt\":\"2026-10-17T18:30:00.000Z\",\"holderCommitment\":\"26cdf1ee130b89f5b4fa7d8f37b52e181057f109c9ce1fb891e853f59637d41d\",\"reservationId\":\"RES-2026-0042\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"rnStsokcvzXdm+WK3c/px1m1xCRkilAwMI2S6qsqlfUJSqlgvKuwtfovBzOUNsRXf6FRQ8Dvi2bVG6yEa1wnJA==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"ES256\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"eMobilityProviderId\":\"DE-EMP\",\"expiresAt\":\"2026-10-17T18:30:00.000Z\",\"holderCommitment\":\"26cdf1ee130b89f5b4fa7d8f37b52e181057f109c9ce1fb891e853f59637d41d\",\"reservationId\":\"RES-2026-0042\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"2eb6KyJOuH8IrsGq79oHWoAvj1zHk1BGGzlxLbzqHHQHDxChxqFJ37johirtJJ8j5ogv5jTNzsJ/CHeKIxWEiA==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d32-reservation-provider-canonical"
+    },
+    {
+      "id": "status-stmt-refuse-provider-id-without-separator",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a reservation naming its e-mobility provider without a separator, DEEMP: it is written in canonical form, DE-EMP.",
+      "reason": "The eMobilityProviderId of a status reservation must be a canonical e-mobility provider identification!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"ES256\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"eMobilityProviderId\":\"DEEMP\",\"expiresAt\":\"2026-10-17T18:30:00.000Z\",\"holderCommitment\":\"26cdf1ee130b89f5b4fa7d8f37b52e181057f109c9ce1fb891e853f59637d41d\",\"reservationId\":\"RES-2026-0042\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"zdbFJsNb0LEPL01roOhWnP9sDM1z/8AJthoGZnitRUiMqVATPzm+gXOoY7+sZiBd4TVVhpN7E2+kNwMIwbumrg==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"ES256\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"eMobilityProviderId\":\"DE-EMP\",\"expiresAt\":\"2026-10-17T18:30:00.000Z\",\"holderCommitment\":\"26cdf1ee130b89f5b4fa7d8f37b52e181057f109c9ce1fb891e853f59637d41d\",\"reservationId\":\"RES-2026-0042\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"2eb6KyJOuH8IrsGq79oHWoAvj1zHk1BGGzlxLbzqHHQHDxChxqFJ37johirtJJ8j5ogv5jTNzsJ/CHeKIxWEiA==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d32-reservation-provider-canonical"
+    },
+    {
       "id": "status-stmt-refuse-reservation-when-not-reserved",
       "expected": "refused",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",

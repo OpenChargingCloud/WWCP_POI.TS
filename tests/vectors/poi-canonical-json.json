@@ -798,5 +798,114 @@
       "expectedError": "duplicateProperty",
       "reason": "Invalid JSON at position 20: the property '�' is named twice!"
     }
+  ],
+  "invalidUTF8Inputs": [
+    {
+      "id": "refuse-utf8-lone-continuation",
+      "description": "A continuation byte 0x80 in a string, with no byte before it to continue.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "5b2280225d",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-overlong",
+      "description": "U+0000 written in two bytes, C0 80: an overlong form.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "5b22c080225d",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-overlong-3",
+      "description": "U+0000 written in three bytes, E0 80 80: an overlong form.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "5b22e08080225d",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-surrogate",
+      "description": "The surrogate U+D800 written in UTF-8, ED A0 80: UTF-8 carries no surrogates.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "5b22eda080225d",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-truncated",
+      "description": "The first two of the three bytes of U+20AC in a string, E2 82, then its closing quote.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "5b22e282225d",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-beyond-f4",
+      "description": "A lead byte F5, of no code point UTF-8 writes.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "5b22f5808080225d",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-above-10ffff",
+      "description": "F4 90 80 80, a code point above U+10FFFF.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "5b22f4908080225d",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-in-name",
+      "description": "A continuation byte 0x80 as the name of a property.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "7b2280223a317d",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-truncated-at-end",
+      "description": "A JSON text followed by the first two bytes of U+20AC, E2 82, at its very end.",
+      "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "5b2261225de282",
+      "expectedError": "utf8",
+      "reasons": {
+        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
+        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
+      }
+    },
+    {
+      "id": "refuse-utf8-byte-order-mark",
+      "description": "A JSON text after a byte order mark, EF BB BF: valid UTF-8, read as U+FEFF, which no JSON text begins with.",
+      "source": "RFC 8259, sections 2 and 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
+      "inputHex": "efbbbf7b7d",
+      "expectedError": "syntax",
+      "reason": "Invalid JSON at position 0: unexpected '﻿'!"
+    }
   ]
 }

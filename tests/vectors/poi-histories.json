@@ -138,7 +138,8 @@
         "created-at-with-an-offset-commit-as-written": "{\"@id\":\"cab1095444b4f1f1ce1071836be7a9399e43ec48a29da75693f359932edc9a9c\",\"changeSet\":{\"@id\":\"d0edf51431fb763c81b0dcd9d90c40e834524e27a267783193b7d3c6ae9d3c8e\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"c5629536e179c1824d6719cf597b653b999a41e6dea3fa2945f08c1917b3952d\"],[\"cbor\",\"sha256\",\"hex\",\"649af2d6044bda37f66bbaee8a4e2a21b1351dd6dfd12c23cfae7d97d11d6bb8\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"GraphDefined\"},\"oldValue\":{\"en\":\"GraphDefined Charging Solutions\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:25:00.000+00:00\",\"description\":{\"en\":\"DE*GEF names itself GraphDefined\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"gQdnMtS6f2UV+tH8FXsKv1DRMTyBL5JhRYLVz/d7Al+OuVJyy/4/IfPLK9hiBfiA3vQ+gBS3zUhyvHfXHR1ADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4e1de972ab12d40ec1bb7e33a3a87ca806bed25a5451d73f86a126e0b6f76a43\"]],\"parentIds\":[\"bc6469bf23ba45b8ea720d715573c293a07152b8428036e5c794c28f55476695\"],\"revision\":16,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:25:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"PkvTnEX1BBG3omDUcJ7V3FBRk1E55TKaxD4LHVsC65urNcEJbpAiMNGby5+HpwqoJu7AaRBu90V1eMrI8AZXCg==\"}]}",
         "roaming-network-as-a-number": "{\"@id\":\"a37ebd2ff5ef35bc76d4d3b717450d04c4e364bf49ae30157aac290991691bbd\",\"changeSet\":{\"@id\":\"d0edf51431fb763c81b0dcd9d90c40e834524e27a267783193b7d3c6ae9d3c8e\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"c5629536e179c1824d6719cf597b653b999a41e6dea3fa2945f08c1917b3952d\"],[\"cbor\",\"sha256\",\"hex\",\"649af2d6044bda37f66bbaee8a4e2a21b1351dd6dfd12c23cfae7d97d11d6bb8\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"GraphDefined\"},\"oldValue\":{\"en\":\"GraphDefined Charging Solutions\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:25:00.000Z\",\"description\":{\"en\":\"DE*GEF names itself GraphDefined\"},\"roamingNetworkId\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"gQdnMtS6f2UV+tH8FXsKv1DRMTyBL5JhRYLVz/d7Al+OuVJyy/4/IfPLK9hiBfiA3vQ+gBS3zUhyvHfXHR1ADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4e1de972ab12d40ec1bb7e33a3a87ca806bed25a5451d73f86a126e0b6f76a43\"]],\"parentIds\":[\"bc6469bf23ba45b8ea720d715573c293a07152b8428036e5c794c28f55476695\"],\"revision\":16,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:25:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"9B4owC6ztUNCX9qxmzJP5SODgrM2yobTc3LPXU1VdiK7Hlk5SVR4zFgrdnMBGlJXwVWnVcQtkY/cqsekN8HfBg==\"}]}",
         "roaming-network-as-a-number-commit-as-written": "{\"@id\":\"cab1095444b4f1f1ce1071836be7a9399e43ec48a29da75693f359932edc9a9c\",\"changeSet\":{\"@id\":\"d0edf51431fb763c81b0dcd9d90c40e834524e27a267783193b7d3c6ae9d3c8e\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"c5629536e179c1824d6719cf597b653b999a41e6dea3fa2945f08c1917b3952d\"],[\"cbor\",\"sha256\",\"hex\",\"649af2d6044bda37f66bbaee8a4e2a21b1351dd6dfd12c23cfae7d97d11d6bb8\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"GraphDefined\"},\"oldValue\":{\"en\":\"GraphDefined Charging Solutions\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:25:00.000Z\",\"description\":{\"en\":\"DE*GEF names itself GraphDefined\"},\"roamingNetworkId\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"gQdnMtS6f2UV+tH8FXsKv1DRMTyBL5JhRYLVz/d7Al+OuVJyy/4/IfPLK9hiBfiA3vQ+gBS3zUhyvHfXHR1ADg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4e1de972ab12d40ec1bb7e33a3a87ca806bed25a5451d73f86a126e0b6f76a43\"]],\"parentIds\":[\"bc6469bf23ba45b8ea720d715573c293a07152b8428036e5c794c28f55476695\"],\"revision\":16,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:25:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"PkvTnEX1BBG3omDUcJ7V3FBRk1E55TKaxD4LHVsC65urNcEJbpAiMNGby5+HpwqoJu7AaRBu90V1eMrI8AZXCg==\"}]}",
-        "precondition-unread-property": "{\"@id\":\"1423953cca7bc725dc2508b4b2424f50e842c3f6715e88aab11bbb384524ee39\",\"changeSet\":{\"@id\":\"d6afbe7b896159fe82275d3919e554cf85d6c10d51418018798901c49c886fa7\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"c5629536e179c1824d6719cf597b653b999a41e6dea3fa2945f08c1917b3952d\"],[\"cbor\",\"sha256\",\"hex\",\"649af2d6044bda37f66bbaee8a4e2a21b1351dd6dfd12c23cfae7d97d11d6bb8\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"GraphDefined\"},\"oldValue\":{\"en\":\"GraphDefined Charging Solutions\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:25:00.000Z\",\"description\":{\"en\":\"DE*GEF names itself GraphDefined\"},\"preconditions\":[{\"eTag\":[\"json\",\"sha256\",\"hex\",\"e87a69af9c74d7d6b3d106f199e5fde518ec7e6fd82594877c3cff7d62edfeb2\"],\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"note\":\"left out as it is written again\"},{\"eTag\":[\"json\",\"sha256\",\"hex\",\"c5629536e179c1824d6719cf597b653b999a41e6dea3fa2945f08c1917b3952d\"],\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\"}],\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"UuHZf01eXRp2srBWA22gcN5pmBk6/9QsT6eV/+PvYtuS9KjVK5k4Xnk9KSKVocbkOqhlAcrdVRsQ2KyRDCHDCw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4e1de972ab12d40ec1bb7e33a3a87ca806bed25a5451d73f86a126e0b6f76a43\"]],\"parentIds\":[\"bc6469bf23ba45b8ea720d715573c293a07152b8428036e5c794c28f55476695\"],\"revision\":16,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:25:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"TJ5GQhogXcjZURmvKvSDjGuTm6L+Dsr0jrl4Z+SLZxegVc5gChMJC7hDqwW3BaosJoIrtuSjfC9XBAvr1nBrAA==\"}]}"
+        "precondition-unread-property": "{\"@id\":\"1423953cca7bc725dc2508b4b2424f50e842c3f6715e88aab11bbb384524ee39\",\"changeSet\":{\"@id\":\"d6afbe7b896159fe82275d3919e554cf85d6c10d51418018798901c49c886fa7\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"c5629536e179c1824d6719cf597b653b999a41e6dea3fa2945f08c1917b3952d\"],[\"cbor\",\"sha256\",\"hex\",\"649af2d6044bda37f66bbaee8a4e2a21b1351dd6dfd12c23cfae7d97d11d6bb8\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"GraphDefined\"},\"oldValue\":{\"en\":\"GraphDefined Charging Solutions\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:25:00.000Z\",\"description\":{\"en\":\"DE*GEF names itself GraphDefined\"},\"preconditions\":[{\"eTag\":[\"json\",\"sha256\",\"hex\",\"e87a69af9c74d7d6b3d106f199e5fde518ec7e6fd82594877c3cff7d62edfeb2\"],\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"note\":\"left out as it is written again\"},{\"eTag\":[\"json\",\"sha256\",\"hex\",\"c5629536e179c1824d6719cf597b653b999a41e6dea3fa2945f08c1917b3952d\"],\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\"}],\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"UuHZf01eXRp2srBWA22gcN5pmBk6/9QsT6eV/+PvYtuS9KjVK5k4Xnk9KSKVocbkOqhlAcrdVRsQ2KyRDCHDCw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4e1de972ab12d40ec1bb7e33a3a87ca806bed25a5451d73f86a126e0b6f76a43\"]],\"parentIds\":[\"bc6469bf23ba45b8ea720d715573c293a07152b8428036e5c794c28f55476695\"],\"revision\":16,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:25:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"TJ5GQhogXcjZURmvKvSDjGuTm6L+Dsr0jrl4Z+SLZxegVc5gChMJC7hDqwW3BaosJoIrtuSjfC9XBAvr1nBrAA==\"}]}",
+        "precondition-effective-tree": "{\"@id\":\"06bc35d64583e8162d2bf95855a890aa283e2ebaa730804e29fa8df58c7decd6\",\"changeSet\":{\"@id\":\"3d0fc34eaf23e3e7815d2abd660f4a5fa69d9b983d2d49c89e7ee1346d1e42b7\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"c5629536e179c1824d6719cf597b653b999a41e6dea3fa2945f08c1917b3952d\"],[\"cbor\",\"sha256\",\"hex\",\"649af2d6044bda37f66bbaee8a4e2a21b1351dd6dfd12c23cfae7d97d11d6bb8\"]],\"changes\":[{\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"GraphDefined\"},\"oldValue\":{\"en\":\"GraphDefined Charging Solutions\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:25:00.000Z\",\"description\":{\"en\":\"DE*GEF names itself GraphDefined\"},\"preconditions\":[{\"eTag\":[\"effectiveTree\",\"sha256\",\"hex\",\"e87a69af9c74d7d6b3d106f199e5fde518ec7e6fd82594877c3cff7d62edfeb2\"],\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\"}],\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"44c0e74e71f7689798503a303680838c1b33c4aeb51cde483be63360071809e2\",\"value\":\"UwbuIwNDksoSGcXEbA4yQoSq1B0xAhnVvSH0fWIWupKqOSFPRnagk2pzpksyqa/twa0/neZOPF/5fejMr7qfBA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"57d73a736dc81821dd096ac9c032bc873ae1161b5d7903de3cd1f18858c231bb\"],[\"cbor\",\"sha256\",\"hex\",\"7e708a368e0594abb3182b755a32307171efb9e107347a01e08e4916d942db0e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4e1de972ab12d40ec1bb7e33a3a87ca806bed25a5451d73f86a126e0b6f76a43\"]],\"parentIds\":[\"bc6469bf23ba45b8ea720d715573c293a07152b8428036e5c794c28f55476695\"],\"revision\":16,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:25:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"GEgBOW6cr/y49+XBfZlWGznjTjGuzt/Xnu4TtyLKK/tFObse5J7V7iWsy84EOf69epDDWBX58RQAmDVyfQOvCA==\"}]}"
       }
     },
     {
@@ -7637,6 +7638,90 @@
       ],
       "control": "preconditions-held",
       "reason": "Invalid precondition 0!"
+    },
+    {
+      "id": "precondition-effective-tree",
+      "description": "A change set naming as its precondition an effectiveTree ETag of DE*GEF, the digest of its canonical JSON as rn1 embeds it: an entity has no effectiveTree ETag.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 8.3; libs/WWCP_POI/SPECIFICATION.md, 4",
+      "history": "history-parties",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "commit-1"
+        },
+        {
+          "op": "append",
+          "document": "commit-2"
+        },
+        {
+          "op": "append",
+          "document": "commit-3"
+        },
+        {
+          "op": "append",
+          "document": "commit-4"
+        },
+        {
+          "op": "append",
+          "document": "commit-5"
+        },
+        {
+          "op": "append",
+          "document": "commit-6"
+        },
+        {
+          "op": "append",
+          "document": "commit-7"
+        },
+        {
+          "op": "append",
+          "document": "commit-8"
+        },
+        {
+          "op": "append",
+          "document": "commit-9"
+        },
+        {
+          "op": "append",
+          "document": "commit-10"
+        },
+        {
+          "op": "append",
+          "document": "evtaler-key"
+        },
+        {
+          "op": "append",
+          "document": "evtaler-both"
+        },
+        {
+          "op": "append",
+          "document": "embedded-setup"
+        },
+        {
+          "op": "append",
+          "document": "offer-highway"
+        },
+        {
+          "op": "append",
+          "document": "web-payment-key"
+        },
+        {
+          "op": "append",
+          "document": "precondition-effective-tree"
+        }
+      ],
+      "control": "preconditions-held",
+      "reason": "Invalid precondition 0!",
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d29-precondition-effective-tree"
     },
     {
       "id": "urls-named",

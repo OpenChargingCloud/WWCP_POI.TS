@@ -20,10 +20,10 @@ import { clone, isArray, isObject, type JSONObject, type JSONValue } from '../sr
 export const IMPLEMENTATION_NAME = 'wwcp-poi.ts';
 
 /** The capabilities this library provides ("requires" of vectors): it verifies, it does not sign. */
-const CAPABILITIES: ReadonlySet<string> = new Set<string>();
+const CAPABILITIES: ReadonlySet<string> = new Set([ 'evidenceChain', 'trustedArchive' ]);
 
 /** Every capability the vector format knows: a vector requiring another one is newer than these tests. */
-const KNOWN_CAPABILITIES: ReadonlySet<string> = new Set([ 'signing' ]);
+const KNOWN_CAPABILITIES: ReadonlySet<string> = new Set([ 'signing', 'evidenceChain', 'trustedArchive' ]);
 
 const VECTORS = join(import.meta.dirname, 'vectors');
 
@@ -85,6 +85,8 @@ export const canonical = load('poi-canonical-json.json') as {
     /** Every refusal names the `reason` both implementations give, a syntax error included; only one this library is
      *  known to take (knownDeviations) names none for it. */
     readonly invalidInputs:  ReadonlyArray<Vector & { input: string, expectedError: string, reason: string }>;
+    /** Bytes that are no UTF-8 (RFC 8259, 8.1), and a byte order mark: refused as a body is read. */
+    readonly invalidUTF8Inputs: ReadonlyArray<Vector & { inputHex: string, expectedError: string, reason: string }>;
 };
 
 export const encodings = load('poi-encodings.json') as {
@@ -559,6 +561,8 @@ export interface TrustCase {
     readonly at:            string;
     /** A context of now, or a historical one of a key statement saved before (HistoricalTrustContext). */
     readonly context:       'current' | 'historical';
+    /** The clock of the operation a historical context bounds to 60 s from `at`: `at` where not given. */
+    readonly clock?:        string;
 }
 
 export interface VerifierRequest {
@@ -610,7 +614,7 @@ export interface VerifierCase {
 }
 
 export interface VerifierVector extends Vector, VerifierCase {
-    readonly kind:         'meterKey' | 'historicalMeterEvidence' | 'sessionPrice' | 'trustTransition' | 'chargingDocumentKeys' | 'trustPolicyId' | 'keyStatementDigest' | 'offerHashes'
+    readonly kind:         'meterKey' | 'meterKeyValidity' | 'historicalMeterEvidence' | 'sessionPrice' | 'trustTransition' | 'chargingDocumentKeys' | 'trustPolicyId' | 'keyStatementDigest' | 'offerHashes'
                          | 'publicationReceipt' | 'customerConsentReceipt' | 'customerConsentVerification';
     readonly basis:        string;
     readonly expected:     'accepted' | 'refused';
@@ -842,11 +846,70 @@ export interface LifecycleRecoveryVector extends Vector, LifecycleRecoveryCase {
     readonly result?:  JSONObject;
 }
 
+// Long-term checkpoint evidence chains and trusted archive segments (P9 and P10 of docs/parity-decisions-0.8.0.md): no
+// part of the specification yet, their vectors require the capabilities evidenceChain and trustedArchive. Times are
+// ISO 8601 in the vectors, milliseconds in the API.
+
+export interface LifetimeText {
+    readonly from:        string;
+    readonly until:       string;
+    readonly renewBefore: string;
+}
+
+export interface WitnessText {
+    readonly witness: string;
+    readonly key:     string;
+}
+
+export interface RevocationText {
+    readonly keyId:       string;
+    readonly invalidFrom: string;
+}
+
+export interface LifecycleChainCase {
+    readonly trustAnchor:  string;
+    readonly operator:     string;
+    readonly at:           string;
+    readonly checkpoints:  readonly string[];
+    readonly chain:        readonly string[];
+    readonly observations: readonly { readonly observedAt: string, readonly fullRecordSHA512: string }[];
+    readonly policy: {
+        readonly version:            string;
+        readonly hashes:             Readonly<Record<string, LifetimeText>>;
+        readonly signatures:         Readonly<Record<string, LifetimeText & { readonly minPublicKeyBytes: number }>>;
+        readonly recordAlgorithms:   readonly string[];
+        readonly witnesses?:         readonly WitnessText[];
+        readonly requiredWitnesses?: number;
+        readonly revocations?:       readonly RevocationText[];
+    };
+}
+
+export interface LifecycleTrustedArchiveCase {
+    readonly trustAnchor:       string;
+    readonly operator:          string;
+    readonly at:                string;
+    readonly segment:           string;
+    readonly evidence:          readonly string[];
+    readonly witnesses:         readonly WitnessText[];
+    readonly requiredWitnesses: number;
+    readonly revocations?:      readonly RevocationText[];
+}
+
+export interface LifecycleVectorOf<C> extends Vector {
+    readonly description: string;
+    readonly expected:    'accepted' | 'refused';
+    readonly reason?:     string;
+    readonly control?:    C;
+    readonly result?:     JSONObject;
+}
+
 export const lifecycle = load('poi-lifecycle.json') as {
-    readonly absenceProofs:   readonly LifecycleAbsenceVector[];
-    readonly archiveSegments: readonly LifecycleArchiveVector[];
-    readonly evidenceRecords: readonly LifecycleEvidenceVector[];
-    readonly epochRecoveries: readonly LifecycleRecoveryVector[];
+    readonly absenceProofs:          readonly LifecycleAbsenceVector[];
+    readonly archiveSegments:        readonly LifecycleArchiveVector[];
+    readonly evidenceRecords:        readonly LifecycleEvidenceVector[];
+    readonly epochRecoveries:        readonly LifecycleRecoveryVector[];
+    readonly evidenceChains:         readonly (LifecycleChainCase & LifecycleVectorOf<LifecycleChainCase>)[];
+    readonly trustedArchiveSegments: readonly (LifecycleTrustedArchiveCase & LifecycleVectorOf<LifecycleTrustedArchiveCase>)[];
 };
 
 /** The vendored fixtures of ChargyWebApp: next to the vector files, by their name. */

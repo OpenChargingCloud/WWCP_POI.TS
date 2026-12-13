@@ -159,7 +159,7 @@ Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidun
 - **Aufgaben:** TS: Diagnosetext und -pfade wie C#, Reihenfolge der Throws · Vektoren mit `requirePublication` oder
   `requiredWitnesses` (bisher hat keiner der 17 Session-Preis-Vektoren eine solche Policy).
 - **Entscheidung:** `verify…` wirft weiter, aber einen gleichzeitigen Preisfehler zuerst. `assess…` gibt dieselbe Diagnose auf denselben Pfaden wie C#. Dazu Vektoren mit einer Policy zur Veröffentlichung (2026-12-13).
-- **TS umgesetzt:** Ein Preisfehler wird zuerst gemeldet, `verify…` wirft für die Veröffentlichung nur noch, wenn der Preis hält. Die Diagnose wie in C# gibt es nur bei `requirePublication` und nur, wenn der Preis hält.
+- **TS umgesetzt:** Ein Preisfehler wird zuerst gemeldet, `verify…` wirft für die Veröffentlichung nur noch, wenn der Preis hält. Die Diagnose wie in C# gibt es nur bei `requirePublication`, auf den Pfaden, auf denen C# bis zum Ende prüft: ein Preis ist ausgewählt, auch bei einem nicht unterstützten Profil (Vektor `sessionPrice-publication-required-unsupported`, D36).
 
 ### P12 Widersprüchliches Feld `algorithm` eines Messschlüssels
 - **TS:** `src/verifier/measurementKeys.ts:1128` lehnt ein `algorithm` ab, das nicht zum Schlüssel passt.

@@ -627,6 +627,281 @@
     },
     {
       "expected": "accepted",
+      "id": "meterKey-composite-mldsa44-ed25519-sha512",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; RFC 10073",
+      "description": "A composite MLDSA44-Ed25519-SHA512 measurement SubjectPublicKeyInfo (RFC 10073), of the public seeds of WWCP_POI.TS: identified by the SHA-256 of its DER.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/compositeProofs/MLDSA44-Ed25519-SHA512"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "2d60f410360ea768395edc0d6960d9b946a2e83d1186a0d412c2d17a57558846",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "2d60f410360ea768395edc0d6960d9b946a2e83d1186a0d412c2d17a57558846",
+        "algorithm": "MLDSA44-Ed25519-SHA512",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-composite-mldsa65-ecdsa-p384-sha512",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; RFC 10073",
+      "description": "A composite MLDSA65-ECDSA-P384-SHA512 measurement SubjectPublicKeyInfo (RFC 10073), of the public seeds of WWCP_POI.TS: identified by the SHA-256 of its DER.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/compositeProofs/MLDSA65-ECDSA-P384-SHA512"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "113665785b73a6bc12368738470a62e05aa063a862e515a95baeadc9cc4f786c",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "113665785b73a6bc12368738470a62e05aa063a862e515a95baeadc9cc4f786c",
+        "algorithm": "MLDSA65-ECDSA-P384-SHA512",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-composite-mldsa65-ed25519-sha512",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; RFC 10073",
+      "description": "A composite MLDSA65-Ed25519-SHA512 measurement SubjectPublicKeyInfo (RFC 10073), of the public seeds of WWCP_POI.TS: identified by the SHA-256 of its DER.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/compositeProofs/MLDSA65-Ed25519-SHA512"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "33e55930c520f9de301dfed979226030e305f69977b7863d379072044fc0dd15",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "33e55930c520f9de301dfed979226030e305f69977b7863d379072044fc0dd15",
+        "algorithm": "MLDSA65-Ed25519-SHA512",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-composite-mldsa87-ecdsa-p384-sha512",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; RFC 10073",
+      "description": "A composite MLDSA87-ECDSA-P384-SHA512 measurement SubjectPublicKeyInfo (RFC 10073), of the public seeds of WWCP_POI.TS: identified by the SHA-256 of its DER.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/compositeProofs/MLDSA87-ECDSA-P384-SHA512"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "4698d4003745307e7fc0d67a4dfaa98a421f6419fcaf2d40d08748c7393862bf",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "4698d4003745307e7fc0d67a4dfaa98a421f6419fcaf2d40d08748c7393862bf",
+        "algorithm": "MLDSA87-ECDSA-P384-SHA512",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-composite-mldsa87-ed448-shake256",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; RFC 10073",
+      "description": "A composite MLDSA87-Ed448-SHAKE256 measurement SubjectPublicKeyInfo (RFC 10073), of the public seeds of WWCP_POI.TS: identified by the SHA-256 of its DER.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/compositeProofs/MLDSA87-Ed448-SHAKE256"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "ad127de2c91a4161529e181545a554d23230de1fbe5550455bd855cf579cde66",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "ad127de2c91a4161529e181545a554d23230de1fbe5550455bd855cf579cde66",
+        "algorithm": "MLDSA87-Ed448-SHAKE256",
+        "encodings": [
+          "SubjectPublicKeyInfo",
+          "DER",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d38-composite-meter-keys"
+    },
+    {
+      "expected": "accepted",
       "id": "meterKey-mldsa65-cose",
       "kind": "meterKey",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
@@ -943,6 +1218,57 @@
     },
     {
       "expected": "accepted",
+      "id": "historical-archived-saved-statement-within-deadline",
+      "kind": "historicalMeterEvidence",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "description": "The same, verified 59.999 s after its historical trust context was evaluated: within the 60 s of its operation deadline.",
+      "trust": {
+        "anchor": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/historicalEvidence/versions/0/chargingStationProof/roamingNetwork/operator/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical",
+        "clock": "2026-11-01T00:17:20.999Z"
+      },
+      "evidence": {
+        "file": "POIHistory/archived-session.chargy",
+        "pointer": "/poiEvidence/historicalEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "measurementTimes": [
+          "2026-06-01T10:00:00.000Z",
+          "2026-06-01T10:30:00.000Z"
+        ],
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "bindings": [
+          {
+            "meterId": "DE*POI*M1",
+            "keyId": "0cfefc81f7537db1d2b85ae423bfa45835e664d6f4e77021f6adbc5b83c7e89c",
+            "association": "historical-attestation"
+          },
+          {
+            "meterId": "DE*POI*M1",
+            "keyId": "0cfefc81f7537db1d2b85ae423bfa45835e664d6f4e77021f6adbc5b83c7e89c",
+            "association": "historical-attestation"
+          }
+        ],
+        "publications": [
+          "rno-checkpoint"
+        ],
+        "independentTime": "not-proven"
+      }
+    },
+    {
+      "expected": "accepted",
       "id": "historical-expired-bootstrap",
       "kind": "historicalMeterEvidence",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
@@ -1199,7 +1525,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1243,7 +1570,8 @@
           "algorithm": "ML-DSA-65",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1290,7 +1618,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.3500"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1333,7 +1662,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1380,7 +1710,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": null
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1427,7 +1758,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1470,7 +1802,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1513,7 +1846,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1556,7 +1890,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1599,7 +1934,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1642,7 +1978,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1689,7 +2026,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1736,7 +2074,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1783,7 +2122,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1830,7 +2170,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1877,7 +2218,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1920,7 +2262,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -1963,7 +2306,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2006,7 +2350,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2046,7 +2391,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2086,7 +2432,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2129,7 +2476,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2176,7 +2524,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": null
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2223,8 +2572,258 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
+    },
+    {
+      "expected": "accepted",
+      "id": "sessionPrice-publication-required-published",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; libs/WWCP_POI/SPECIFICATION.md, 14.5",
+      "description": "Valid Ed25519 CPO assignment, original start, rate match and inclusion, a publication required: it is published.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/session-with-price.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/session-with-price.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/session-with-price.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "policy": {
+        "requirePublication": true
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "valid",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "not-proven",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": [],
+        "requiredPublicationIncomplete": false
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "sessionPrice-publication-required-missing",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; libs/WWCP_POI/SPECIFICATION.md, 14.5",
+      "description": "Valid assignment, missing price inclusion, a publication required: the result names it missing.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/missing-publication.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/missing-publication.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/missing-publication.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "policy": {
+        "requirePublication": true
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "missing",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "not-proven",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": [],
+        "requiredPublicationIncomplete": true
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "sessionPrice-publication-required-unsupported",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; libs/WWCP_POI/SPECIFICATION.md, 14.5",
+      "description": "The agreement of contract-mode.chargy, a session started through an e-mobility provider (contract) of the simple profile, its price statement not published in a checkpoint, a publication required: the price unsupported, the publication missing.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/contract-mode-unpublished.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/contract-mode-unpublished.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/contract-mode-unpublished.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "policy": {
+        "requirePublication": true
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "unsupported",
+        "publication": "missing",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "not-proven",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "e3581482ba56a562f612a0f70fa08be468e32d74bed90072d6f4e55a746259ac",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": [],
+        "requiredPublicationIncomplete": true
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "sessionPrice-sequence-advance-1000000",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "description": "Two price statements of the EVSE, of sequence 1 and 1,000,001, the agreement of the later one: they advance by 1,000,000, as a server takes them: the later one is selected, agreed and bound.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/price-sequence-advance.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/price-sequence-advance.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/price-sequence-advance.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "valid",
+        "applicability": "bound",
+        "publication": "missing",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "not-proven",
+        "witnessedBy": [],
+        "selected": {
+          "digest": "f0cd9235e7b2bc5aa2dbce916a37648b56d80ee67e7204931d74b4778a40704a",
+          "algorithm": "Ed25519",
+          "energyPerKWh": "0.35"
+        },
+        "organizations": [],
+        "requiredPublicationIncomplete": false
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "sessionPrice-sequence-gap",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "description": "Two price statements of the EVSE, of sequence 1 and 2,000,000, the agreement of the later one: they advance by more than 1,000,000, which a server would not have taken: none of them is current, so none is selected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/price-sequence-gap.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/price-sequence-gap.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/price-sequence-gap.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "missing",
+        "applicability": "invalid",
+        "publication": "missing",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "not-proven",
+        "witnessedBy": [],
+        "selected": null,
+        "organizations": null,
+        "requiredPublicationIncomplete": false
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d35-price-sequence-gap"
     },
     {
       "expected": "accepted",
@@ -2270,7 +2869,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2317,7 +2917,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2364,7 +2965,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2408,7 +3010,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2461,7 +3064,8 @@
         "organizations": [
           "Demo independent organization A",
           "Demo independent organization B"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2505,7 +3109,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2555,7 +3160,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2599,7 +3205,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2651,7 +3258,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2695,7 +3303,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2747,7 +3356,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2791,7 +3401,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2843,7 +3454,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2887,7 +3499,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2939,7 +3552,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -2983,7 +3597,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3035,7 +3650,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3079,7 +3695,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3131,7 +3748,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3175,7 +3793,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3227,7 +3846,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3271,7 +3891,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3323,7 +3944,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3367,7 +3989,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3419,7 +4042,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3463,7 +4087,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3515,7 +4140,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3559,7 +4185,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3611,7 +4238,8 @@
         },
         "organizations": [
           "Demo independent organization A"
-        ]
+        ],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3658,7 +4286,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3712,7 +4341,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3766,7 +4396,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3820,7 +4451,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3867,7 +4499,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3914,7 +4547,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -3961,7 +4595,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -4008,7 +4643,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -4055,7 +4691,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -4102,7 +4739,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -4149,7 +4787,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -4196,7 +4835,8 @@
           "algorithm": "Ed25519",
           "energyPerKWh": "0.35"
         },
-        "organizations": []
+        "organizations": [],
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -4341,6 +4981,43 @@
         "signedByNext": 2,
         "policyId": "c4ce17559f5bf995b414ca03428b20d2012d181defecd82cd87b946b16d697dd",
         "epoch": 2
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "trustTransition-policy-padded",
+      "kind": "trustTransition",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
+      "description": "The same of fewer zeros: within 2,097,152 bytes indented by two spaces (written compactly): taken.",
+      "trust": {
+        "anchor": {
+          "file": "POITrustTransitions/vectors.json",
+          "pointer": "/anchor"
+        },
+        "keyStatement": {
+          "file": "POITrustTransitions/vectors.json",
+          "pointer": "/operator/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "operator": {
+        "file": "POITrustTransitions/vectors.json",
+        "pointer": "/operator"
+      },
+      "transition": {
+        "documents": "chargy",
+        "file": "POIPrices/trust-transition-padded.json",
+        "pointer": ""
+      },
+      "acceptedAt": "2026-11-01T00:16:21.000Z",
+      "sequence": 0,
+      "result": {
+        "requiredConsensus": 2,
+        "signedByOld": 2,
+        "signedByNext": 2,
+        "policyId": "bc38a6480af8c44eb81b8b80f39cd76f87777f3da2f967df6bb6a91e0b37c700",
+        "epoch": 1
       }
     },
     {
@@ -5816,6 +6493,118 @@
         ],
         "association": "current-snapshot"
       }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-cert-validity-chain",
+      "kind": "meterKeyValidity",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "The validity of the certificates of a chain of the meter certificate and its root: from the later notBefore to the earlier notAfter of both.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-certificate-chains.json",
+        "pointer": "/proofs/valid"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "certificateTrust": "chain-verified",
+        "certificateNotBefore": "2026-01-01T00:00:00.000Z",
+        "certificateNotAfter": "2028-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-cert-validity-anchor-not-after",
+      "kind": "meterKeyValidity",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "The meter certificate alone, issued by a caller-trusted root valid until 2027-06-01, before the meter certificate expires: the validity ends with the anchor.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-certificate-chains.json",
+        "pointer": "/proofs/leafOnly"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "trustedCertificates": [
+          "MIIBCDCBu6ADAgECAgIAjTAFBgMrZXAwGzEZMBcGA1UEAwwQUE9JIFRlc3QgUm9vdCBDQTAeFw0yNjAxMDEwMDAwMDBaFw0yNzA2MDEwMDAwMDBaMBsxGTAXBgNVBAMMEFBPSSBUZXN0IFJvb3QgQ0EwKjAFBgMrZXADIQAlkUWtJlUhm3aDdna6Mbl3kDX/qojEV6WV0i5KN0UnwqMjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EAU2JRV7XV4cRdx/ojGtj3kKzS19AGOi7+fNSuBTjGZFMK/FeWWR2NZv3H3HVLMJAKnNjrUgstxhlNo7K/lunvCA=="
+        ]
+      },
+      "result": {
+        "certificateTrust": "ca-anchored",
+        "certificateNotBefore": "2026-01-01T00:00:00.000Z",
+        "certificateNotAfter": "2027-06-01T00:00:00.000Z"
+      }
+    },
+    {
+      "expected": "accepted",
+      "id": "meterKey-cert-validity-anchor-not-before",
+      "kind": "meterKeyValidity",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
+      "description": "The meter certificate alone, issued by a caller-trusted root valid from 2026-06-01, after the meter certificate begins: the validity begins with the anchor.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-certificate-chains.json",
+        "pointer": "/proofs/leafOnly"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der",
+        "trustedCertificates": [
+          "MIIBCDCBu6ADAgECAgIAjDAFBgMrZXAwGzEZMBcGA1UEAwwQUE9JIFRlc3QgUm9vdCBDQTAeFw0yNjA2MDEwMDAwMDBaFw0zMDAxMDEwMDAwMDBaMBsxGTAXBgNVBAMMEFBPSSBUZXN0IFJvb3QgQ0EwKjAFBgMrZXADIQAlkUWtJlUhm3aDdna6Mbl3kDX/qojEV6WV0i5KN0UnwqMjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwBQYDK2VwA0EA8vPrdNp0uiTE1P/iYYMocJot8x2MvNSHMb1Rukb/mKASx4/MB1Z/uMXJIA53LZhSj0jSytlCbY6Ht+lBhdOuAw=="
+        ]
+      },
+      "result": {
+        "certificateTrust": "ca-anchored",
+        "certificateNotBefore": "2026-06-01T00:00:00.000Z",
+        "certificateNotAfter": "2028-01-01T00:00:00.000Z"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d34-anchor-not-before"
     },
     {
       "expected": "accepted",
@@ -7837,6 +8626,144 @@
     },
     {
       "expected": "refused",
+      "id": "historical-operation-deadline",
+      "kind": "historicalMeterEvidence",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "description": "archived-session.chargy, from a historical trust context of the key statement of that time, verified 60 s after the context was evaluated: at its operation deadline.",
+      "trust": {
+        "anchor": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/historicalEvidence/versions/0/chargingStationProof/roamingNetwork/operator/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical",
+        "clock": "2026-11-01T00:17:21.000Z"
+      },
+      "evidence": {
+        "file": "POIHistory/archived-session.chargy",
+        "pointer": "/poiEvidence/historicalEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "measurementTimes": [
+          "2026-06-01T10:00:00.000Z",
+          "2026-06-01T10:30:00.000Z"
+        ],
+        "keyFormat": "spki-der"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d33-historical-operation-deadline",
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POIHistory/archived-session.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POIHistory/archived-session.chargy",
+            "pointer": "/poiEvidence/historicalEvidence/versions/0/chargingStationProof/roamingNetwork/operator/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "historical",
+          "clock": "2026-11-01T00:17:20.999Z"
+        },
+        "evidence": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/historicalEvidence"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "measurementTimes": [
+            "2026-06-01T10:00:00.000Z",
+            "2026-06-01T10:30:00.000Z"
+          ],
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "Historical authorization is outside its operation deadline",
+      "changes": [
+        "/trust/clock"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "historical-operation-before-evaluation",
+      "kind": "historicalMeterEvidence",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
+      "description": "archived-session.chargy, from a historical trust context of the key statement of that time, verified 1 ms before the context was evaluated.",
+      "trust": {
+        "anchor": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/historicalEvidence/versions/0/chargingStationProof/roamingNetwork/operator/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical",
+        "clock": "2026-11-01T00:16:20.999Z"
+      },
+      "evidence": {
+        "file": "POIHistory/archived-session.chargy",
+        "pointer": "/poiEvidence/historicalEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "measurementTimes": [
+          "2026-06-01T10:00:00.000Z",
+          "2026-06-01T10:30:00.000Z"
+        ],
+        "keyFormat": "spki-der"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d33-historical-operation-deadline",
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POIHistory/archived-session.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POIHistory/archived-session.chargy",
+            "pointer": "/poiEvidence/historicalEvidence/versions/0/chargingStationProof/roamingNetwork/operator/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "historical",
+          "clock": "2026-11-01T00:17:20.999Z"
+        },
+        "evidence": {
+          "file": "POIHistory/archived-session.chargy",
+          "pointer": "/poiEvidence/historicalEvidence"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "measurementTimes": [
+            "2026-06-01T10:00:00.000Z",
+            "2026-06-01T10:30:00.000Z"
+          ],
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "Historical authorization is outside its operation deadline",
+      "changes": [
+        "/trust/clock"
+      ]
+    },
+    {
+      "expected": "refused",
       "id": "historical-before-statement",
       "kind": "historicalMeterEvidence",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.2; libs/WWCP_POI.TS/README.md, Historical meter evidence; WWCP_POI3/Verifier/HistoricalMeterEvidence.cs",
@@ -8088,6 +9015,75 @@
       ]
     },
     {
+      "expected": "refused",
+      "id": "sessionPrice-operation-deadline",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs",
+      "description": "The price of session-with-price.chargy, verified 60 s after its historical trust context was evaluated: at its operation deadline.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/session-with-price.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/session-with-price.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical",
+        "clock": "2026-11-01T00:17:21.000Z"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/session-with-price.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d33-historical-operation-deadline",
+      "control": {
+        "trust": {
+          "anchor": {
+            "documents": "chargy",
+            "file": "POIPrices/session-with-price.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "documents": "chargy",
+            "file": "POIPrices/session-with-price.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "historical",
+          "clock": "2026-11-01T00:16:21.000Z"
+        },
+        "evidence": {
+          "documents": "chargy",
+          "file": "POIPrices/session-with-price.chargy",
+          "pointer": "/poiEvidence/priceEvidence"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "chargingStarted": "2026-06-01T10:00:00.000Z",
+          "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+        }
+      },
+      "reason": "Historical authorization is outside its operation deadline",
+      "changes": [
+        "/trust/clock"
+      ]
+    },
+    {
       "expected": "accepted",
       "id": "sessionPrice-other-meter",
       "kind": "sessionPrice",
@@ -8127,7 +9123,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -8170,7 +9167,8 @@
         "customerConsent": "not-proven",
         "witnessedBy": [],
         "selected": null,
-        "organizations": null
+        "organizations": null,
+        "requiredPublicationIncomplete": false
       }
     },
     {
@@ -8533,6 +9531,73 @@
       ],
       "documentChanges": [
         "/epochChange/genesis",
+        "/signatures"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "trustTransition-excessive",
+      "kind": "trustTransition",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 13.3; libs/WWCP_POI.TS/README.md, CPO envelope authority and compact trust succession; WWCP_POI3/Verifier/TrustTransition.cs",
+      "description": "policy-transition.json of POITrustTransitions, its next operator given customData of nested arrays of zeros, both quorums signing it again: within 2 MiB canonically, beyond 2,097,152 bytes indented by two spaces (written compactly).",
+      "trust": {
+        "anchor": {
+          "file": "POITrustTransitions/vectors.json",
+          "pointer": "/anchor"
+        },
+        "keyStatement": {
+          "file": "POITrustTransitions/vectors.json",
+          "pointer": "/operator/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "operator": {
+        "file": "POITrustTransitions/vectors.json",
+        "pointer": "/operator"
+      },
+      "transition": {
+        "documents": "chargy",
+        "file": "POIPrices/trust-transition-excessive.json",
+        "pointer": ""
+      },
+      "acceptedAt": "2026-11-01T00:16:21.000Z",
+      "sequence": 0,
+      "knownDeviations": [
+        "wwcp-poi3"
+      ],
+      "deviation": "docs/implementation-deviations.md#d37-trust-transition-indented-size",
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POITrustTransitions/vectors.json",
+            "pointer": "/anchor"
+          },
+          "keyStatement": {
+            "file": "POITrustTransitions/vectors.json",
+            "pointer": "/operator/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "operator": {
+          "file": "POITrustTransitions/vectors.json",
+          "pointer": "/operator"
+        },
+        "transition": {
+          "documents": "chargy",
+          "file": "POIPrices/trust-transition-padded.json",
+          "pointer": ""
+        },
+        "acceptedAt": "2026-11-01T00:16:21.000Z",
+        "sequence": 0
+      },
+      "reason": "Unsupported or excessive trust transition",
+      "changes": [
+        "/transition/file"
+      ],
+      "documentChanges": [
+        "/toOperator/customData/padding",
         "/signatures"
       ]
     },

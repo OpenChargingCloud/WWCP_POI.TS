@@ -337,9 +337,11 @@ function priceReport(
     const reasonCodes: POIErrorCode[] = [ ...priceFailures ];
     if (report.customerConsent === 'invalid') reasonCodes.push('CONSENT_INVALID');
     if (!checkpointPolicy.satisfied) reasonCodes.push(publicationCode);
-    // WWCP_POI3 (SessionPriceEvidence) adds it where its checks reach their end, for requirePublication only.
+    // WWCP_POI3 (SessionPriceEvidence) adds it where its checks reach their end, a price selected, an unsupported profile
+    // included, for requirePublication only.
+    const reachedEnd = report.applicability === 'bound' || report.applicability === 'unbound' || report.applicability === 'unsupported';
     const diagnostics =
-        policy.requirePublication === true && report.publication !== 'valid' && priceFailures.length === 0
+        policy.requirePublication === true && report.publication !== 'valid' && reachedEnd
             ? [...report.diagnostics, 'Required price publication evidence is incomplete']
             : report.diagnostics;
 

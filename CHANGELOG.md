@@ -13,8 +13,8 @@ decision on each. This library returns to WWCP_POI3 in these:
   to the commits of the checkpoint (P6), no longer refused as it is read.
 - `verifySessionPriceEvidence` reports a price that fails, with its reason codes, before a missed required publication,
   which it refuses only where the price holds; the publication is named last among the reason codes. "Required price
-  publication evidence is incomplete" is a diagnostic only for `requirePublication`, where the price holds, as
-  WWCP_POI3 adds it (P11).
+  publication evidence is incomplete" is a diagnostic only for `requirePublication`, where the checks reach their end
+  as in WWCP_POI3: a price selected, of an unsupported profile as well (P11).
 - An epoch recovery is read in the order of WWCP_POI3: the new key statement at `signedAt`, or now where it names none,
   then the reason, then the `signedAt` / `validUntil` window (P15).
 - The holder renewing its own signing key certificates is found as WWCP_POI3 finds it: what a change adds and removes,
@@ -25,6 +25,14 @@ decision on each. This library returns to WWCP_POI3 in these:
 
 The composite measurement keys (P8) remain a deviation from WWCP_POI3 until it takes them; the specification and
 WWCP_POI3 follow, with vectors of WWCPPOIConformanceTests.
+
+The vectors of these decisions, of WWCPPOIConformanceTests `5c43f08` (D29 to D38, each pinned on the side that deviates;
+none on this one), are mirrored. The harness passes the clock of the operation of a historical trust context
+(`trust.clock`), checks `meterKeyValidity`, reads session prices as WWCP_POI3 reports them (`assessSessionPriceEvidence`,
+`requiredPublicationIncomplete`), refuses `invalidUTF8Inputs` as bytes and verifies the `evidenceChains` and
+`trustedArchiveSegments` of `poi-lifecycle.json`, of the capabilities `evidenceChain` and `trustedArchive`. With them,
+"Required price publication evidence is incomplete" is also named for a price of an unsupported profile, as WWCP_POI3
+names it (D36, P11).
 
 - Add `entityETags` for standalone representations and reject `effectiveTree` in
   entity preconditions in accordance with section 8.3. This tightens legacy reader behavior.
