@@ -297,14 +297,12 @@ export class CheckpointProof {
 
         onlyProperties(leaf, [ 'commitId', 'eTags', 'revision' ], 'The leaf of a proof of a commit');
 
-        const commitId = requireString(leaf, 'commitId', 'The commit of a proof');
-        if (!isLowerHex(checkpointId) || !isLowerHex(commitId) || commitId.length !== checkpointId.length)
-            throw new POIError('The checkpoint and commit identifiers must use the same epoch hash!', { code: 'CHECKPOINT_INVALID' });
-
         return new CheckpointProof(
                    checkpointId,
                    leaf,
-                   commitId,
+                   // The identification of the commit is read as WWCP_POI3 reads it: one of another width or spelling
+                   // does not lead to the commits of the checkpoint (verify).
+                   requireString (leaf, 'commitId', 'The commit of a proof'),
                    requireInteger(leaf, 'revision', 0, Number.MAX_SAFE_INTEGER, 'The revision of a proof'),
                    parseETags(get(leaf, 'eTags'), true, 'The ETags of the leaf of a proof'),
                    requireInteger(json, '@index', 0, Number.MAX_SAFE_INTEGER, 'The @index of a proof'),

@@ -287,15 +287,12 @@ export class EpochRecovery {
         if (parsedOp.keyStatement === undefined)
             throw new POIError('Epoch recovery newOperator keyStatement does not satisfy newAnchor quorum!');
 
-        const signedAt   = timestampAt(json, 'signedAt');
-        const validUntil = timestampAt(json, 'validUntil');
-        if (signedAt === undefined || validUntil === undefined || validUntil <= signedAt)
-            throw new POIError('Invalid signedAt / validUntil window on epoch recovery document!');
-
+        // At the signedAt of the recovery, or now where it names none as POI writes it, as WWCP_POI3 asks; the window
+        // of the document is checked after its reason, in the order of WWCP_POI3 (EpochRecovery.TryParse).
         TrustContext.create(newAnchor, parsedOp.keyStatement, {
             trustedIdentityKeyIds: newAnchor.keys,
             otherIdentityKeys:     parsedOp.identityKeys,
-            at:                    signedAt,
+            at:                    timestampAt(json, 'signedAt') ?? Date.now(),
         });
 
         // newOperator is the operator of the recovery genesis, so as with every version a commit of newEpoch carries, its
@@ -311,6 +308,11 @@ export class EpochRecovery {
         const reason = textOf(json, 'reason');
         if (!isValidPublicationId(reason, 1024))
             throw new POIError('Epoch recovery reason must be a non-empty trimmed string!');
+
+        const signedAt   = timestampAt(json, 'signedAt');
+        const validUntil = timestampAt(json, 'validUntil');
+        if (signedAt === undefined || validUntil === undefined || validUntil <= signedAt)
+            throw new POIError('Invalid signedAt / validUntil window on epoch recovery document!');
 
         const surviving: SurvivingHolderSignature[] = [];
         const shArr = get(json, 'survivingHolderSignatures');

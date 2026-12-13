@@ -43,7 +43,8 @@ describe.each(profiles)('RFC 10073 id-alg-%i %s', (oid, algorithm, pq, curve) =>
         });
         expect(() => signatureAlgorithm(algorithm)).toThrow();
         expect(() => parseMeasurementPublicKey(key, 'cose-key')).toThrow();
-        expect(() => parseMeasurementPublicKey({ ...key, algorithm: 'ML-DSA-44' }, 'spki-der')).toThrow();
+        // A declared 'algorithm' is not read, as WWCP_POI3 reads it: the key decides it.
+        expect(parseMeasurementPublicKey({ ...key, algorithm: 'ML-DSA-44' }, 'spki-der')).toMatchObject({ algorithm });
     });
 
     test('rejects malformed DER and component encodings even with a recomputed fingerprint', () => {
@@ -60,6 +61,9 @@ describe.each(profiles)('RFC 10073 id-alg-%i %s', (oid, algorithm, pq, curve) =>
             expect(measurementKeyError(bad, [])).toBeDefined();
             expect(() => parseMeasurementPublicKey(json(bad), 'spki-der')).toThrow();
         }
+        // A low tag number written in the high form is refused as BouncyCastle refuses it.
+        expect(measurementKeyError(highTag, [])).toBe(
+            'A measurement public key must be a SubjectPublicKeyInfo: corrupted stream - high tag number < 31 found');
     });
 
     test('neither component may change under the original ID', () => {

@@ -15,7 +15,7 @@ Die geltenden Conformance-Vektoren decken keine davon ab, deshalb ist CI grün.
   C#-Seite drin, so wie es bei D25 bis D28 war.
 - **TS**: Änderung hier.
 
-Das Feld **Entscheidung** ist leer, bis du es füllst.
+Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidung**.
 
 ---
 
@@ -34,7 +34,7 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
   das Ende der Frist geprüft wird, wenn eine Operation beginnt oder bei jeder Teilprüfung.
 - **Aufgaben:** Spec präzisieren · C#-Patch · Vektor (beide Harnesses brauchen dafür eine eingespeiste Uhr) · in TS
   nichts, außer der Wortlaut ändert sich.
-- **Entscheidung:**
+- **Entscheidung:** C# zieht nach (2026-12-13). Die Spec präzisiert: MUST refuse, Wortlaut, Zeitpunkt der Prüfung. C# prüft die Frist wie TS, Vektor mit eingespeister Uhr.
 
 ### P2 Grenze von 2 MiB für eine Trust Transition
 - **TS:** `src/verifier/trustTransitions.ts:95`. Gemessen wird die eingerückte UTF-8-Größe, die Meldung lautet
@@ -44,7 +44,7 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **Spec:** Zeile 2541, „an indented UTF-8 representation exceeding 2 MiB“.
 - **Vorschlag:** C# misst eingerückt, wie die Spec es verlangt. Beide nehmen denselben Text.
 - **Aufgaben:** C#-Patch · Vektor: eine Transition, kanonisch ≤ 2 MiB und eingerückt > 2 MiB · Wortlaut abgleichen.
-- **Entscheidung:**
+- **Entscheidung:** C# zieht nach (2026-12-13). C# misst eingerückt wie die Spec, der Wortlaut wird abgeglichen, dazu ein Vektor.
 
 ### P3 `effectiveTree` in einer Precondition
 - **TS:** `src/history/preconditions.ts:76` lehnt ab.
@@ -55,7 +55,7 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **Vorschlag:** In die Spec „a reader MUST refuse a precondition naming an `effectiveTree` ETag“ schreiben. C# lehnt
   dann ab, mit gemeinsamem Wortlaut.
 - **Aufgaben:** Spec · C#-Patch · Vektor: ein Change Set oder Commit mit einer solchen Precondition.
-- **Entscheidung:**
+- **Entscheidung:** MUST in der Spec, C# lehnt ab (2026-12-13), gemeinsamer Wortlaut, Vektor.
 
 ### P4 Epoch-Recovery: was am Operator sich ändern darf
 - **TS:** `src/verifier/epochRecovery.ts:132-138` vergleicht die Operator-Felder bis auf `identityKeys`,
@@ -66,7 +66,7 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
   `lastChange`)“.
 - **Vorschlag:** C# nur die genannten Felder entfernen lassen.
 - **Aufgaben:** C#-Patch · Vektor: eine Recovery, die `operator.name` ändert.
-- **Entscheidung:**
+- **Entscheidung:** C# zieht nach (2026-12-13), entfernt nur die genannten Operator-Felder, dazu ein Vektor.
 
 ### P5 `eMobilityProviderId` einer Reservierung in kanonischer Form
 - **TS:** `src/proofs/statusStatement.ts:144` lehnt `DE*EMP` und `DEEMP` ab.
@@ -75,7 +75,7 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **Spec:** Zeile 2400, „written in canonical form (`DE-EMP`)“.
 - **Vorschlag:** C# gegen die kanonische Schreibweise vergleichen.
 - **Aufgaben:** C#-Patch (eventuell in Styx/WWCP für `EMobilityProvider_Id`) · Vektoren `DE*EMP` und `DEEMP`.
-- **Entscheidung:**
+- **Entscheidung:** C# zieht nach (2026-12-13), vergleicht mit der kanonischen Schreibweise, dazu Vektoren.
 
 ### P6 Revision 0 einer Genesis, Länge der IDs im Checkpoint-Beweis
 - **TS:** `src/history/commit.ts:351-352` lehnt eine Genesis mit einer anderen Revision als 0 schon beim Lesen ab.
@@ -87,7 +87,8 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **Vorschlag:** Revision 0 in C# beim Lesen prüfen. Für die Länge der IDs entweder C# beim Lesen prüfen lassen oder
   TS die Ablehnung bis `Verify` aufschieben lassen, mit dem C#-Text.
 - **Aufgaben:** C#-Patch · Vektoren · bei der Länge der IDs eventuell TS.
-- **Entscheidung:**
+- **Entscheidung:** Revision 0 prüft C# beim Lesen. TS schiebt die Ablehnung falscher ID-Längen bis `Verify` auf, mit dem C#-Text (2026-12-13).
+- **TS umgesetzt:** Die Ablehnung beim Lesen ist entfernt. Eine ID anderer Länge oder Schreibweise führt bei `verify` zu „The proof does not lead to the commits of the checkpoint!“.
 
 ---
 
@@ -104,7 +105,7 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **Vorschlag:** Die Regel in die Spec beim Stationsbeweis aufnehmen. C# prüft ebenso, Vorlage für den Wortlaut ist
   `History.PriceStatements.cs:682`. Außerdem prüfen, ob dasselbe für Status-Statements gelten soll (Spec Zeile 2410).
 - **Aufgaben:** Spec · C#-Patch · Vektor (Sequenz 1 und 2.000.000) · TS-Wortlaut an C# anpassen.
-- **Entscheidung:**
+- **Entscheidung:** Spec und C# ziehen nach (2026-12-13). Die Regel kommt in die Spec beim Stationsbeweis, C# prüft ebenso, der Wortlaut folgt `History.PriceStatements.cs:682`, TS übernimmt ihn. Status-Statements werden mitgeprüft.
 
 ### P8 Composite-Meter-Schlüssel (RFC 10073)
 - **TS:** `src/crypto/publicKeys.ts:298-300` und `src/verifier/measurementKeys.ts:387-395` nehmen die fünf Profile an
@@ -119,7 +120,8 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **Vorschlag:** Spec und C# nachziehen. Bis dahin Conformance-Vektoren mit `knownDeviations` der C#-Seite und eine
   Notiz im CHANGELOG.
 - **Aufgaben:** Spec (Schlüsselarten bei Messschlüsseln) · C#-Implementierung · Vektoren in der Conformance.
-- **Entscheidung:**
+- **Entscheidung:** Spec und C# ziehen nach (2026-12-13). Bis dahin Conformance-Vektoren mit `knownDeviations` der C#-Seite und eine Notiz im CHANGELOG.
+- **TS umgesetzt:** Die Notiz im CHANGELOG ist eingetragen.
 
 ### P9 Long-term checkpoint evidence (`verifyCheckpointEvidenceChain`)
 - **TS:** `src/verifier/longTermEvidence.ts`, dazu fünf neue Fehlercodes in `src/errors.ts:42-43`, opt-in.
@@ -130,7 +132,7 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **TS-Fehler, behoben:** `decide` in `longTermEvidence.ts` hat jeden Quorum-Fehler zu `EVIDENCE_*` umgeschrieben,
   sobald die Policy eine Signatur verworfen hatte. Jetzt nennt es die Policy nur noch, wenn das Quorum ohne sie erreicht
   worden wäre. Sonst bleibt `CHECKPOINT_QUORUM_NOT_REACHED` bzw. `WITNESS_QUORUM_NOT_REACHED` stehen.
-- **Entscheidung:**
+- **Entscheidung:** Spec und C# ziehen nach (2026-12-13), mit Conformance-Vektoren.
 
 ### P10 `verifyTrustedArchiveSegment` und Coverage-Felder
 - **TS:** `src/verifier/archiveRedaction.ts:383` ff., mit vier eigenen Meldungen.
@@ -141,7 +143,7 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
   `verifiedCheckpointIds`. Das ist so gewollt: `verifiedCheckpointIds` nennt die Checkpoints, deren Merkle-Baum mit den
   Commits des Segments abgeglichen wurde. Für den Base-Boundary-Checkpoint baut der Code den früheren Baum ausdrücklich
   nicht nach. `TrustedArchiveSegment.authorities` sagt das jetzt in seinem Kommentar.
-- **Entscheidung:**
+- **Entscheidung:** Spec und C# ziehen nach (2026-12-13), mit Conformance-Vektoren.
 
 ### P11 Verlangte Preis-Veröffentlichung bei Session-Preisen
 - **TS:** `verifySessionPriceEvidence` wirft „Required price publication evidence is missing|incomplete|invalid“
@@ -156,7 +158,8 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
   den Preisfehler zu werfen.
 - **Aufgaben:** TS: Diagnosetext und -pfade wie C#, Reihenfolge der Throws · Vektoren mit `requirePublication` oder
   `requiredWitnesses` (bisher hat keiner der 17 Session-Preis-Vektoren eine solche Policy).
-- **Entscheidung:**
+- **Entscheidung:** `verify…` wirft weiter, aber einen gleichzeitigen Preisfehler zuerst. `assess…` gibt dieselbe Diagnose auf denselben Pfaden wie C#. Dazu Vektoren mit einer Policy zur Veröffentlichung (2026-12-13).
+- **TS umgesetzt:** Ein Preisfehler wird zuerst gemeldet, `verify…` wirft für die Veröffentlichung nur noch, wenn der Preis hält. Die Diagnose wie in C# gibt es nur bei `requirePublication` und nur, wenn der Preis hält.
 
 ### P12 Widersprüchliches Feld `algorithm` eines Messschlüssels
 - **TS:** `src/verifier/measurementKeys.ts:1128` lehnt ein `algorithm` ab, das nicht zum Schlüssel passt.
@@ -165,29 +168,34 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **Risiko:** C# schreibt eigene Namen (`MeasurementPublicKey.AlgorithmOf`, z. B. `secp256r1`), TS erwartet
   `ECDSA-P256`. Ein Erzeuger mit C#-Namen würde in TS abgelehnt.
 - **Vorschlag:** Erst in der Spec die Namen festlegen. Bis dahin baut TS die Prüfung zurück.
-- **Entscheidung:**
+- **Entscheidung:** Erst legt die Spec die Namen fest, bis dahin prüft TS das Feld nicht, wie C# (2026-12-13). Danach prüfen beide.
+- **TS umgesetzt:** Die Prüfung ist entfernt.
 
 ### P13 Gültigkeit des Anker-Zertifikats in `certificateNotBefore`
 - **TS:** `src/verifier/measurementKeys.ts:974-975` nimmt `notBefore` des Ankers hinein.
 - **C#:** `VerifiedMeterKeyBinding.cs:1231-1234` berücksichtigt nur `notAfter`.
 - **Folge:** Nur der ausgegebene Wert unterscheidet sich, nicht das Urteil.
 - **Vorschlag:** C# nachziehen (der CHANGELOG nennt es als Absicht) oder TS zurück.
-- **Entscheidung:**
+- **Entscheidung:** C# zieht nach (2026-12-13): Beide Grenzen schließen den externen Aussteller ein.
 
 ---
 
 ## C. TS zurück zu C#
 
+P14 bis P16 baut TS wie vorgeschlagen zurück. Dafür gab es keine eigene Rückfrage, weil C# hier schon die Spec trifft oder die Spec nichts sagt.
+
 ### P14 BER: high tag number < 31
 - **TS:** `src/crypto/ber.ts:136-138` setzt nur `der = false`, die Meldung lautet dann „…must be DER encoded!“.
 - **C#:** BouncyCastle wirft „corrupted stream - high tag number < 31 found“.
 - **Vorschlag:** einen `BERError` mit dem BC-Text werfen, wie Zeile 129 es schon für „invalid high tag“ tut.
+- **TS umgesetzt:** wie vorgeschlagen.
 
 ### P15 Reihenfolge der Prüfungen bei der Epoch-Recovery
 - **TS:** `src/verifier/epochRecovery.ts:290-293` prüft das Zeitfenster jetzt vor `TrustContext.create` und `reason`.
 - **C#:** `EpochRecovery.cs:366-410` prüft es danach.
 - **Folge:** Ein Dokument mit mehreren Fehlern bekommt eine andere Begründung.
 - **Vorschlag:** die C#-Reihenfolge wiederherstellen.
+- **TS umgesetzt:** wie vorgeschlagen.
 
 ### P16 Erneuern eigener Zertifikate: Fehler beim Lesen (plausibel, nachprüfen)
 - **TS:** `src/history/apply.ts:2078/2088`. `SigningKeyCertificate.parse` und `cert.verify(rnoIdentity)` werfen eigene
@@ -195,13 +203,14 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **C#:** `OwnSigningKeysHolderOf` liefert dann `null`, also gilt die Quorum-Regel mit „needs signatures by …“.
   `RemoveProperty` behandelt C# als eigene Änderung, TS nicht. Nur TS prüft zusätzlich `roamingNetworkOperatorId`.
 - **Vorschlag:** wie C#.
+- **TS umgesetzt:** Bestätigt: Ein gefälschtes Zertifikat lehnt erst das Lesen der Version ab, wie in C#.
 
 ### P17 Ungültiges UTF-8 in einem JSON-Body
 - **TS:** `src/json/parse.ts:98-104` lehnt ab mit „Invalid UTF-8 in JSON document“.
 - **C#:** liest Bodies mit `Encoding.UTF8.GetString` (U+FFFD), z. B. `POI_API.Checkpoints.cs:648`.
 - **Vorschlag:** passend zu D26 bis D28 entscheiden, entweder TS liest U+FFFD wie Json.NET, oder Spec und C# lehnen ab.
   Ablehnen ist für signierte Daten das Sicherere.
-- **Entscheidung:**
+- **Entscheidung:** Spec und C# lehnen ab (2026-12-13). Die Spec schreibt MUST refuse, C# dekodiert strikt, dazu Vektoren. TS bleibt, nur der Wortlaut wird abgeglichen.
 
 ---
 
@@ -214,7 +223,11 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 | `src/proofs/priceStatement.ts:395` | eigener | „The price statement {Digest} is one of the roaming network '{id}'!“ (`History.PriceStatements.cs:978`) |
 | `src/proofs/statusStatement.ts:454` | eigener | „The status statement {Digest} is one of the roaming network '{id}'!“ (`History.StatusStatements.cs:968`) |
 
-**Vorschlag:** TS übernimmt die C#-Texte. Bei den beiden ArgumentException-Texten mit „(Parameter '…')“ wäre es
+**Entscheidung (2026-12-13):** C# liefert für die beiden ArgumentException-Fälle eine eigene Meldung ohne den Zusatz „(Parameter '…')“, TS übernimmt alle vier C#-Texte.
+
+**TS umgesetzt:** die Texte für Preis- und Status-Statements. Doppelter Parent und Checkpoint-Größe warten auf die neuen C#-Meldungen.
+
+**Vorschlag war:** TS übernimmt die C#-Texte. Bei den beiden ArgumentException-Texten mit „(Parameter '…')“ wäre es
 sauberer, wenn C# eine eigene Meldung ohne den Parameter-Zusatz liefert und TS diese übernimmt.
 
 ---
@@ -257,5 +270,5 @@ sauberer, wenn C# eine eigene Meldung ohne den Parameter-Zusatz liefert und TS d
 2. Spec-Texte (A, B) in WWCP_POI.
 3. Die Conformance legt Vektoren an, mit `knownDeviations` für die Seite, die noch nicht nachgezogen hat.
 4. C#-Patches. Die Vektoren verlieren ihre `knownDeviations` auf der C#-Seite.
-5. TS: C und D, dann die Vektoren spiegeln.
+5. TS: C, P6, P11, P12 und der Wortlaut bei Preis- und Status-Statements sind erledigt. Offen bleiben die Texte nach den C#-Patches (D, P7) und das Spiegeln der Vektoren.
 6. E, danach Release 0.8.0.

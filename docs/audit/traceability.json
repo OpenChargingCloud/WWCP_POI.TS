@@ -366,7 +366,7 @@
     ],
     "positive": {
       "file": "tests/sessionPrices.test.ts",
-      "test": "enforces publication even on early returns and reports success for verified inclusion",
+      "test": "reports a failed price before a missed publication and reports success for verified inclusion",
       "expected": "Verified inclusion satisfies the required policy."
     },
     "negative": {

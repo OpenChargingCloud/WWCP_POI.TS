@@ -260,7 +260,7 @@ export interface SessionPricePolicy extends HistoricalMeterPolicy {
     readonly relatedCheckpoints?: readonly { readonly checkpoint: JSONValue; readonly operator: JSONValue }[];
 }
 
-/** Enforce mandatory checkpoint publication on every path, including early price failures. */
+/** Refuses a mandatory publication that is not proven; a price that fails is reported first, with its reason codes. */
 export function verifySessionPriceEvidence(
     current: TrustContext | HistoricalTrustContext,
     value: JSONValue,
@@ -320,25 +320,28 @@ function priceReport(
     const report = evaluateSessionPrice(current, value, request, policy, trace);
     if (current instanceof HistoricalTrustContext) current.assertActive();
     const checkpointPolicy = checkpointPolicyResult(policy, report.publication);
-    const diagnostics =
-        checkpointPolicy.required && !checkpointPolicy.satisfied
-            ? [...report.diagnostics, 'Required price publication evidence is incomplete']
-            : report.diagnostics;
     const publicationCode =
         report.publication === 'missing'
             ? 'CHECKPOINT_MISSING'
             : report.publication === 'incomplete'
               ? 'CHECKPOINT_INCOMPLETE'
               : 'CHECKPOINT_INVALID';
-    const reasonCodes: POIErrorCode[] = [];
-    if (!checkpointPolicy.satisfied) reasonCodes.push(publicationCode);
-    if (report.agreement === 'invalid') reasonCodes.push('PRICE_AGREEMENT_INVALID');
-    if (report.applicability === 'missing') reasonCodes.push('PRICE_MISSING');
-    if (report.applicability === 'ambiguous') reasonCodes.push('PRICE_AMBIGUOUS');
-    if (report.applicability === 'unsupported') reasonCodes.push('PRICE_PROFILE_UNSUPPORTED');
-    if (report.applicability === 'invalid') reasonCodes.push('PRICE_INVALID');
-    if (report.publicationBeforeStart === 'invalid') reasonCodes.push('PRICE_PUBLICATION_INVALID');
+    // The price comes first: a missed publication is named after it, as WWCP_POI3 refuses the price before it.
+    const priceFailures: POIErrorCode[] = [];
+    if (report.agreement === 'invalid') priceFailures.push('PRICE_AGREEMENT_INVALID');
+    if (report.applicability === 'missing') priceFailures.push('PRICE_MISSING');
+    if (report.applicability === 'ambiguous') priceFailures.push('PRICE_AMBIGUOUS');
+    if (report.applicability === 'unsupported') priceFailures.push('PRICE_PROFILE_UNSUPPORTED');
+    if (report.applicability === 'invalid') priceFailures.push('PRICE_INVALID');
+    if (report.publicationBeforeStart === 'invalid') priceFailures.push('PRICE_PUBLICATION_INVALID');
+    const reasonCodes: POIErrorCode[] = [ ...priceFailures ];
     if (report.customerConsent === 'invalid') reasonCodes.push('CONSENT_INVALID');
+    if (!checkpointPolicy.satisfied) reasonCodes.push(publicationCode);
+    // WWCP_POI3 (SessionPriceEvidence) adds it where its checks reach their end, for requirePublication only.
+    const diagnostics =
+        policy.requirePublication === true && report.publication !== 'valid' && priceFailures.length === 0
+            ? [...report.diagnostics, 'Required price publication evidence is incomplete']
+            : report.diagnostics;
 
     trace?.record('price.signatures', report.signatures);
     trace?.record('price.agreement', report.agreement);
@@ -366,7 +369,7 @@ function priceReport(
             ? report.customerConsent
             : 'valid',
     );
-    if (strict && checkpointPolicy.required && !checkpointPolicy.satisfied)
+    if (strict && checkpointPolicy.required && !checkpointPolicy.satisfied && priceFailures.length === 0)
         throw new POIError('Required price publication evidence is ' + report.publication, { code: publicationCode });
     return { ...report, checkpointPolicy, diagnostics, reasonCodes: Object.freeze(reasonCodes) };
 }

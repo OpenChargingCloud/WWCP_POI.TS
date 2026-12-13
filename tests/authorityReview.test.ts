@@ -191,8 +191,12 @@ test('rejects invalid recovery windows and non-public or self-describing new anc
         expect(() => EpochRecovery.parse({ ...raw, newAnchor: { ...newAnchor, urls } })).toThrow(/https/i);
     expect(() => EpochRecovery.parse({ ...raw, newAnchor: { ...newAnchor, '@context': 'other' } })).toThrow(/@context/);
     expect(() => EpochRecovery.parse({ ...raw, validUntil: raw['signedAt'] as string })).toThrow(/window/);
+    // The reason is read before the window, in the order of WWCP_POI3.
+    expect(() => EpochRecovery.parse({ ...raw, reason: ' ', validUntil: raw['signedAt'] as string }))
+        .toThrow('Epoch recovery reason must be a non-empty trimmed string!');
     delete raw['signedAt'];
-    expect(() => EpochRecovery.parse(raw)).toThrow(/window/);
+    // Without signedAt, WWCP_POI3 checks the new key statement now, before the window: whichever fails first refuses it.
+    expect(() => EpochRecovery.parse(raw)).toThrow(/is not valid at|window/);
 });
 
 test('requires a valid new operator statement quorum even with an unchanged proposed anchor', () => {

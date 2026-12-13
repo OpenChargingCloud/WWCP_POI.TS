@@ -263,7 +263,7 @@ WWCP/POI 14.5 · [THR-008](threat-model.md#thr-008), [THR-013](threat-model.md#t
 
 | Case | Test | Expected observation |
 | --- | --- | --- |
-| Positive | [`sessionPrices.test.ts`](../../tests/sessionPrices.test.ts) — enforces publication even on early returns and reports success for verified inclusion | Verified inclusion satisfies the required policy. |
+| Positive | [`sessionPrices.test.ts`](../../tests/sessionPrices.test.ts) — reports a failed price before a missed publication and reports success for verified inclusion | Verified inclusion satisfies the required policy. |
 | Negative | [`sessionPrices.test.ts`](../../tests/sessionPrices.test.ts) — retains the selection for diagnostics but refuses a mandatory missing checkpoint | The report keeps the selection and identifies missing publication. Strict verification throws. |
 
 ## REQ-PRICE-003

@@ -156,8 +156,10 @@ test('checks commit membership against the checkpoint hash width, size, leaf and
     expect(proof.eTags.map(tag => tag.format)).toEqual(['json', 'cbor', 'effectiveTree']);
     const check = (changed: JSONObject): void => { CheckpointProof.parse({ ...raw, ...changed }).verify(cp); };
     for (const commitId of ['A'.repeat(64), '0'.repeat(96), 'z'.repeat(64)])
-        expect(() => CheckpointProof.parse({ ...raw, leaf: { ...leaf, commitId } })).toThrow(/epoch hash/);
-    expect(() => CheckpointProof.parse({ ...raw, checkpointId: cp.id.toUpperCase() })).toThrow();
+        // Read as WWCP_POI3 reads it, a commit identification of another width or spelling leads to another root.
+        expect(() => { check({ leaf: { ...leaf, commitId } }); }).toThrow('The proof does not lead to the commits of the checkpoint!');
+    expect(() => { check({ checkpointId: cp.id.toUpperCase() }); })
+        .toThrow(`The proof is for the checkpoint '${cp.id.toUpperCase()}', not for '${cp.id}'!`);
     expect(() => { check({ '@size': proof.size + 1 }); }).toThrow();
     expect(() => { check({ '@index': proof.size }); }).toThrow();
     expect(() => { check({ leaf: { ...leaf, extra: true } }); }).toThrow();

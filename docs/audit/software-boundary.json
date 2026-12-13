@@ -1288,7 +1288,9 @@
         "src/verifier/pricePublication.ts",
         "src/verifier/trustTransitions.ts"
       ],
-      "ambient": []
+      "ambient": [
+        "Date.now"
+      ]
     },
     {
       "file": "src/verifier/evTaler.ts",

@@ -176,14 +176,29 @@ describe('Mandatory price publication', () => {
         expect(() => verifySessionPriceEvidence(e.context, e.evidence, e.request, { requiredWitnesses: -1 })).toThrow(/witness policy/);
     });
 
-    test('enforces publication even on early returns and reports success for verified inclusion', () => {
+    test('reports a failed price before a missed publication and reports success for verified inclusion', () => {
         const e = example();
         const policy = { requirePublication: true };
         expect(verifySessionPriceEvidence(e.context, e.evidence, e.request, policy).checkpointPolicy)
             .toEqual({ required: true, requiredWitnesses: 0, satisfied: true });
         e.evidence['priceStatements'] = [];
-        expect(assessSessionPriceEvidence(e.context, e.evidence, e.request, policy).checkpointPolicy.satisfied).toBe(false);
-        expect(() => verifySessionPriceEvidence(e.context, e.evidence, e.request, policy)).toThrow(/publication evidence is missing/);
+        const report = assessSessionPriceEvidence(e.context, e.evidence, e.request, policy);
+        expect(report.checkpointPolicy.satisfied).toBe(false);
+        expect(report.reasonCodes).toEqual(['PRICE_MISSING', 'CHECKPOINT_MISSING']);
+        expect(report.diagnostics).not.toContain('Required price publication evidence is incomplete');
+        // The price is refused first, so verify reports it instead of throwing for the publication.
+        expect(verifySessionPriceEvidence(e.context, e.evidence, e.request, policy).reasonCodes)
+            .toEqual(['PRICE_MISSING', 'CHECKPOINT_MISSING']);
+    });
+
+    test('names a missed required publication in the diagnostics of WWCP_POI3, for requirePublication only', () => {
+        const e = example();
+        delete e.evidence['priceStatementProofs'];
+        delete e.evidence['checkpoints'];
+        expect(assessSessionPriceEvidence(e.context, e.evidence, e.request, { requirePublication: true }).diagnostics)
+            .toContain('Required price publication evidence is incomplete');
+        expect(assessSessionPriceEvidence(e.context, e.evidence, e.request, { requiredWitnesses: 1 }).diagnostics)
+            .not.toContain('Required price publication evidence is incomplete');
     });
 
     test('does not release an early price result when authorization expires during evaluation', () => {

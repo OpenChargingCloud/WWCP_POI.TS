@@ -2060,36 +2060,46 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
                     .filter(signedValid)
                     .map(key => key.holderOrUnnamed));
 
-    // Section 4.1 permits one identity holder to renew only its own certificates.
-    // Compare both sides with the authenticated version, never with a caller-provided oldValue.
+    // Section 4.1 permits one identity holder to renew only its own certificates, as WWCP_POI3 decides it
+    // (RoamingNetwork.OwnSigningKeysHolderOf): what the change adds and removes, compared with the authenticated version as
+    // multisets of certificates, are certificates of one holder only, whose identity key signed it. A certificate it can
+    // not read names no holder, and the quorum of the roaming network operator is needed.
     function renewsOwnCertificates(change: Change): boolean {
-        if (rno === undefined || change.entityType !== 'RoamingNetworkOperator' || !sameId(change.entityId, rno.id) ||
-            change.kind !== 'UpdateProperty' || change.propertyName !== 'signingKeyCertificates' ||
-            !isArray(change.newValue) || change.newValue.length === 0)
+        if (rno === undefined || change.entityType !== 'RoamingNetworkOperator' || change.propertyName !== 'signingKeyCertificates' ||
+            (change.kind !== 'UpdateProperty' && change.kind !== 'RemoveProperty') || !sameId(change.entityId, rno.id))
             return false;
 
-        const signers = rnoHolders('identity');
-        if (signers.size === 0)
+        const changed = change.kind === 'RemoveProperty'
+                            ? []
+                            : isArray(change.newValue) && change.newValue.every(isObject) ? [ ...change.newValue ] : undefined;
+        if (changed === undefined)
             return false;
 
-        const changed = new Set<string>();
-        const previous = new Map(rno.signingKeyCertificates.map(cert => [cert.signingKey.id + '/' + cert.keyId, cert]));
-        for (const raw of change.newValue) {
-            const cert = SigningKeyCertificate.parse(raw);
-            const id = cert.signingKey.id + '/' + cert.keyId;
-            const old = previous.get(id);
-            previous.delete(id);
-            if (old !== undefined && sameValue(old.json, cert.json))
-                continue;
-            if (old !== undefined)
-                changed.add(old.signingKey.holderOrUnnamed);
-            if (!sameId(cert.roamingNetworkOperatorId, rno.id))
-                return false;
-            changed.add(cert.verify(rnoIdentity).holderOrUnnamed);
+        const added   = [ ...changed ];
+        const removed: JSONValue[] = [];
+        for (const certificate of rno.signingKeyCertificates) {
+            const same = added.findIndex(entry => sameValue(entry, certificate.json));
+            if (same >= 0)
+                added.splice(same, 1);
+            else
+                removed.push(certificate.json);
         }
-        for (const removed of previous.values())
-            changed.add(removed.signingKey.holderOrUnnamed);
-        return changed.size === 1 && [...changed].every(holder => signers.has(holder));
+
+        let holder: string | undefined;
+        for (const entry of [ ...added, ...removed ]) {
+            let entryHolder: string;
+            try {
+                entryHolder = SigningKeyCertificate.parse(entry).signingKey.holderOrUnnamed;
+            }
+            catch {
+                return false;
+            }
+            if (holder !== undefined && holder !== entryHolder)
+                return false;
+            holder = entryHolder;
+        }
+
+        return holder !== undefined && rnoHolders('identity').has(holder);
     }
 
     // Whether an owner signed a change: by as many holders of its keys of the kinds named as its quorum needs, its signing

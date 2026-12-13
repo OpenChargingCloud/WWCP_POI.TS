@@ -716,8 +716,11 @@ it('rejects foreign price and status statements even when their own digests matc
             verifyCheckpointPriceStatements(cp, [ item ]);
             verifyCheckpointStatusStatements(cp, [ status ]);
         } else {
-            expect(() => { verifyCheckpointPriceStatements(cp, [ item ]); }).toThrow(/another roaming network/u);
-            expect(() => { verifyCheckpointStatusStatements(cp, [ status ]); }).toThrow(/another roaming network/u);
+            // In the words of WWCP_POI3, RoamingNetworkHistory.PriceStatements and .StatusStatements.
+            expect(() => { verifyCheckpointPriceStatements(cp, [ item ]); })
+                .toThrow(`The price statement ${item.digestHex()} is one of the roaming network 'other'!`);
+            expect(() => { verifyCheckpointStatusStatements(cp, [ status ]); })
+                .toThrow(`The status statement ${status.digestHex()} is one of the roaming network 'other'!`);
         }
     }
 });

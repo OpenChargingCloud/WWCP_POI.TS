@@ -392,7 +392,7 @@ export function verifyCheckpointPriceStatements(checkpoint: Checkpoint, statemen
     for (const statement of ordered) {
 
         if (statement.roamingNetworkId !== checkpoint.roamingNetworkId)
-            throw new POIError('The price statement is one of another roaming network!');
+            throw new POIError(`The price statement ${statement.digestHex()} is one of the roaming network '${statement.roamingNetworkId}'!`);
 
         // Two of one entity and sequence, in any spelling, are a split view a checkpoint does not name.
         const chain  = `${statement.chain}#${statement.sequence}`;

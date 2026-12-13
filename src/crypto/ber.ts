@@ -133,9 +133,9 @@ function readAt(bytes: Uint8Array, start: number, end: number, limit: number): {
             part = octet(true);
         }
         tagNumber = tagNumber * 128 + part;
-        // Low tag numbers have a one-octet identifier in DER (X.690, 8.1.2).
+        // A low tag number has a one-octet identifier (X.690, 8.1.2), and BouncyCastle refuses another in BER too.
         if (tagNumber < 31)
-            der = false;
+            throw new BERError('corrupted stream - high tag number < 31 found');
     }
 
     const first = octet(false);

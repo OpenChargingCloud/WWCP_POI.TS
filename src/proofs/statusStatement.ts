@@ -451,7 +451,7 @@ export function verifyCheckpointStatusStatements(checkpoint: Checkpoint, stateme
     for (const statement of ordered) {
 
         if (statement.roamingNetworkId !== checkpoint.roamingNetworkId)
-            throw new POIError('The status statement is one of another roaming network!');
+            throw new POIError(`The status statement ${statement.digestHex()} is one of the roaming network '${statement.roamingNetworkId}'!`);
 
         const chain = `${statement.chain}#${statement.sequence}`;
         const other = ofChains.get(chain);

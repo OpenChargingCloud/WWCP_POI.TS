@@ -239,7 +239,15 @@ describe('holder-scoped renewal and party recovery under a two-holder quorum', (
         expect(() => { verify(both, IDENTITY); }).toThrow(/2 holders/);
         expect(() => { verify(rotation([renewed]), IDENTITY); }).toThrow(/2 holders/);
         expect(() => { verify(rotation([alphaCert, betaCert]), IDENTITY); }).toThrow(/2 holders/);
-        expect(() => { verify(rotation([{ ...renewed, value: 'AA==' }, betaCert]), IDENTITY); }).toThrow();
+        // Its holder decides it, as WWCP_POI3 reads it (OwnSigningKeysHolderOf); the signature of a certificate is checked
+        // where the version is read, which refuses a forged one.
+        const forged = { ...renewed, value: 'AA==' };
+        verify(rotation([forged, betaCert]), IDENTITY);
+        expect(() => RoamingNetwork.parse({
+            ...before.content, lastChange: T0,
+            operator: { ...(before.content['operator'] as JSONObject), lastChange: T0, signingKeyCertificates: [forged, betaCert] },
+        })).toThrow();
+        expect(() => { verify({ kind: 'RemoveProperty', entityType: 'RoamingNetworkOperator', entityId: 'DE*RNO', propertyName: 'signingKeyCertificates' }, IDENTITY); }).toThrow(/2 holders/);
         expect(() => { verify(rotation([certify('Beta', IDENTITY, replacement), betaCert]), IDENTITY); }).toThrow();
     });
 
