@@ -45,6 +45,20 @@ it('enforces minimum key bytes on actual operator signatures before counting', (
     }));
 });
 
+it('names the missing quorum, not the algorithm policy, where the quorum fails without the policy as well', () => {
+    // The checkpoints carry no witness signature. Where the policy denies an RNO holder of them (Ed25519, ES256),
+    // that quorum fails first; the ML-DSA keys sign only the records.
+    const missed = { 'Ed25519': 'CHECKPOINT_QUORUM_NOT_REACHED', 'ES256': 'CHECKPOINT_QUORUM_NOT_REACHED',
+                     'ML-DSA-65': 'WITNESS_QUORUM_NOT_REACHED', 'ML-DSA-87': 'WITNESS_QUORUM_NOT_REACHED' } as const;
+    for (const [ algorithm, reasonCode ] of Object.entries(missed)) {
+        const rule = defined(policy.signatures[algorithm as keyof typeof missed]);
+        const signatures = { ...policy.signatures, [algorithm]: { ...rule, minPublicKeyBytes: rule.minPublicKeyBytes + 1 } };
+        expect(() => replay({ ...policy, signatures, requiredWitnesses: 1 })).toThrow(expect.objectContaining({
+            stage: 'checkpoint', index: 0, reasonCode,
+        }));
+    }
+});
+
 it('refuses missing, reordered, future and mismatched observations', () => {
     for (const pins of [
         [], [...observations].reverse(),

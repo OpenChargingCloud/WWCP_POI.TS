@@ -127,9 +127,9 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **Spec:** nichts.
 - **Vorschlag:** Entweder Spec und C# nachziehen, oder es im README und im CHANGELOG ausdrücklich als TS-Erweiterung
   kennzeichnen, außerhalb der Parität.
-- **TS-Fehler, unabhängig davon:** `longTermEvidence.ts:397-405` schreibt jeden Quorum-Fehler zu `EVIDENCE_*` um,
-  sobald eine Signatur von der Policy verworfen wurde. Wenn das Quorum ohnehin fehlt, sollte
-  `CHECKPOINT_QUORUM_NOT_REACHED` bleiben.
+- **TS-Fehler, behoben:** `decide` in `longTermEvidence.ts` hat jeden Quorum-Fehler zu `EVIDENCE_*` umgeschrieben,
+  sobald die Policy eine Signatur verworfen hatte. Jetzt nennt es die Policy nur noch, wenn das Quorum ohne sie erreicht
+  worden wäre. Sonst bleibt `CHECKPOINT_QUORUM_NOT_REACHED` bzw. `WITNESS_QUORUM_NOT_REACHED` stehen.
 - **Entscheidung:**
 
 ### P10 `verifyTrustedArchiveSegment` und Coverage-Felder
@@ -137,9 +137,10 @@ Das Feld **Entscheidung** ist leer, bis du es füllst.
 - **C#:** `ArchiveRedaction.cs` hat nur `TryRedact` und `TryVerify`.
 - **Spec:** nichts.
 - **Vorschlag:** wie bei P9.
-- **TS-Fehler, unabhängig davon:** Der Base-Boundary-Checkpoint springt in `archiveRedaction.ts:599-602` per `continue`
-  an `verifiedCheckpointIds.push` (Zeile 647) vorbei. Er steht in `authorities`, fehlt aber in
-  `verifiedCheckpointIds`.
+- **Kein Fehler, nur dokumentiert:** Der Base-Boundary-Checkpoint steht in `authorities`, fehlt aber in
+  `verifiedCheckpointIds`. Das ist so gewollt: `verifiedCheckpointIds` nennt die Checkpoints, deren Merkle-Baum mit den
+  Commits des Segments abgeglichen wurde. Für den Base-Boundary-Checkpoint baut der Code den früheren Baum ausdrücklich
+  nicht nach. `TrustedArchiveSegment.authorities` sagt das jetzt in seinem Kommentar.
 - **Entscheidung:**
 
 ### P11 Verlangte Preis-Veröffentlichung bei Session-Preisen
@@ -256,5 +257,5 @@ sauberer, wenn C# eine eigene Meldung ohne den Parameter-Zusatz liefert und TS d
 2. Spec-Texte (A, B) in WWCP_POI.
 3. Die Conformance legt Vektoren an, mit `knownDeviations` für die Seite, die noch nicht nachgezogen hat.
 4. C#-Patches. Die Vektoren verlieren ihre `knownDeviations` auf der C#-Seite.
-5. TS: C und D sowie die TS-Fehler bei P9 und P10, dann die Vektoren spiegeln.
+5. TS: C und D, dann die Vektoren spiegeln.
 6. E, danach Release 0.8.0.

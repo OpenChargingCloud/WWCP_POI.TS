@@ -120,9 +120,27 @@ function decide(policy: EvidenceChainPolicy, algorithm: HashAlgorithm, createdAt
         return { hashAlgorithm: algorithm, protectedThrough: through, signatures: decisions, ...verify(constraint) };
     } catch (error) {
         const denial = decisions.find(d => d.result !== 'eligible');
-        if (error instanceof POIError && denial && denial.result !== 'eligible' &&
-            (error.reasonCode === 'CHECKPOINT_QUORUM_NOT_REACHED' || error.reasonCode === 'WITNESS_QUORUM_NOT_REACHED'))
+        if (denial && denial.result !== 'eligible' && missesQuorum(error) && reachesQuorumWithoutPolicy(verify))
             throw new POIError('Quorum failed after algorithm policy filtering', { code: denial.result, cause: error });
+        throw error;
+    }
+}
+
+function missesQuorum(error: unknown): error is POIError {
+    return error instanceof POIError &&
+        (error.reasonCode === 'CHECKPOINT_QUORUM_NOT_REACHED' || error.reasonCode === 'WITNESS_QUORUM_NOT_REACHED');
+}
+
+/** The policy is blamed only where the signatures it denied would have reached the quorum. The signatures that
+ *  verified are taken from the signature cache of the operation; a limit it reaches ends the operation. */
+function reachesQuorumWithoutPolicy(verify: (constraint: SignatureConstraint) => unknown): boolean {
+    try {
+        verify(() => true);
+        return true;
+    }
+    catch (error) {
+        if (missesQuorum(error))
+            return false;
         throw error;
     }
 }

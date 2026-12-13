@@ -36,6 +36,10 @@
 - Exercise Merkle paths, absence, JSON, signed fields, policy deadlines and resource
   limits with reproducible generated tests. Reject fractional Merkle indices and report
   malformed UTF-8 as `INVALID_JSON`. Report broken renewal links as `EVIDENCE_CHAIN_INVALID`.
+- A quorum missed under the algorithm policy of `verifyCheckpointEvidenceChain` names the policy (`EVIDENCE_KEY_TOO_SMALL`,
+  `EVIDENCE_ALGORITHM_INVALID`, `EVIDENCE_RENEWAL_OVERDUE`) only where the signatures it denied would have reached it;
+  otherwise it stays `CHECKPOINT_QUORUM_NOT_REACHED` or `WITNESS_QUORUM_NOT_REACHED`. The signatures are counted again
+  without the policy, the verified ones from the signature cache of the operation.
 
 - Pin the WWCP/POI specification for offline review.
   Link frozen acceptance and refusal vectors to requirements and list partial evidence separately.

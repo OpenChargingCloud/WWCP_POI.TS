@@ -59,6 +59,11 @@ export interface ArchiveCheckpointEvidence {
 }
 
 export interface TrustedArchiveSegment extends VerifiedArchiveSegment {
+    /**
+     * Every checkpoint given, by the holders and witnesses its signatures were counted for. A checkpoint whose head is
+     * the base of a later segment stands here but not among `verifiedCheckpointIds`: its signed head authenticates the
+     * base, but the commits Merkle tree of the commits before it is not rebuilt.
+     */
     readonly authorities: readonly {
         readonly checkpointId: string;
         readonly signedBy: readonly string[];
