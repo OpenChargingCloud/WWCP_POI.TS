@@ -177,6 +177,16 @@ names it (D36, P11).
   certificates with its own X.509 rules and passes on the words of a COSE key cose refuses, which 0.17.0 keeps (only
   the class is now `CoseError`), so none of its verdicts or words change; the vectors of WWCPPOIConformanceTests and all tests pass
   unchanged. Code that imports both packages itself takes the minors with this release.
+- Three refusals at epoch boundaries take the words of WWCP_POI3 `28785d2`. The first checkpoint of an epoch naming
+  another final checkpoint of the epoch before is refused with both identifications, "The checkpoint names the final
+  checkpoint '…' of the epoch before, but this epoch starts from '…'!", and the same final checkpoint with other ETags
+  as "The checkpoint names the final checkpoint '…' of the epoch before with other ETags than this epoch starts
+  from!"; both were "names another final checkpoint of the epoch before than this history started from!". The next
+  epoch of a final checkpoint is refused as "Invalid next epoch of the final checkpoint: …", and a signature
+  algorithm the profiles of an epoch name, unknown or noncanonical, as "'…' is no signature algorithm this
+  implementation signs with!". The verdicts stay. In the vectors of `poi-histories.json` the reasons of this library
+  for the three replays are those of WWCP_POI3; four other replays of epoch boundaries still have reasons of their own
+  until WWCP_POI3 takes the words of this library.
 
 ## 0.7.0 (2026-12-09)
 

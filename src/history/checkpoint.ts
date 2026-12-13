@@ -142,7 +142,13 @@ export class Checkpoint {
         if (get(json, 'final') !== undefined) {
             if (get(json, 'final') !== true || get(json, 'next') === undefined)
                 throw new POIError('A final checkpoint is "final": true, with the next epoch as "next"!', { code: 'CHECKPOINT_INVALID' });
-            next = parseEpoch(get(json, 'next'), 'The next epoch');
+            try {
+                next = parseEpoch(get(json, 'next'), 'The next epoch');
+            }
+            catch (e) {
+                throw new POIError(`Invalid next epoch of the final checkpoint: ${e instanceof Error ? e.message : String(e)}`,
+                                   { code: e instanceof POIError ? e.reasonCode : 'CHECKPOINT_INVALID', cause: e });
+            }
             if (next.number !== epoch + 1)
                 throw new POIError(`The final checkpoint '${id}' of the epoch ${epoch} names the epoch ${next.number}, not the next one!`, { code: 'CHECKPOINT_INVALID' });
         }

@@ -9152,7 +9152,7 @@
       "control": "epoch-1-checkpoint-0",
       "reasons": {
         "wwcp-poi3": "Invalid next epoch of the final checkpoint: 'RS1' is no signature algorithm this implementation signs with!",
-        "wwcp-poi.ts": "Unknown or noncanonical signature algorithm 'RS1'!"
+        "wwcp-poi.ts": "Invalid next epoch of the final checkpoint: 'RS1' is no signature algorithm this implementation signs with!"
       }
     },
     {
@@ -9219,7 +9219,7 @@
       "control": "epoch-2-checkpoint-0",
       "reasons": {
         "wwcp-poi3": "The checkpoint names the final checkpoint 'abababababababababababababababababababababababababababababababab' of the epoch before, but this epoch starts from 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc'!",
-        "wwcp-poi.ts": "names another final checkpoint of the epoch before than this history started from!"
+        "wwcp-poi.ts": "The checkpoint names the final checkpoint 'abababababababababababababababababababababababababababababababab' of the epoch before, but this epoch starts from 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc'!"
       }
     },
     {
@@ -9289,7 +9289,7 @@
       "control": "epoch-2-checkpoint-0",
       "reasons": {
         "wwcp-poi3": "The checkpoint names the final checkpoint 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc' of the epoch before with other ETags than this epoch starts from!",
-        "wwcp-poi.ts": "names another final checkpoint of the epoch before than this history started from!"
+        "wwcp-poi.ts": "The checkpoint names the final checkpoint 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc' of the epoch before with other ETags than this epoch starts from!"
       }
     },
     {

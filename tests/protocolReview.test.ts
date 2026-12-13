@@ -228,7 +228,7 @@ test('accepts supported epoch profiles and rejects unknown hashes, contexts and 
         expect(() => EpochProfiles.parse({ ...profiles, [field]: 'unknown' })).toThrow(reason);
     const names = 'The signature algorithms of an epoch must be a JSON array of COSE names!';
     for (const [ signatureAlgorithms, reason ] of [
-        [ 'Ed25519', names ], [ ['unknown'], "Unknown or noncanonical signature algorithm 'unknown'!" ],
+        [ 'Ed25519', names ], [ ['unknown'], "'unknown' is no signature algorithm this implementation signs with!" ],
         [ ['Ed25519', 42], names ], [ null, names ]] as Array<[ JSONValue, string ]>)
         expect(() => EpochProfiles.parse({ ...profiles, signatureAlgorithms })).toThrow(reason);
 });

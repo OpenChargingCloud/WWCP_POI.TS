@@ -90,7 +90,12 @@ export class EpochProfiles {
 
             // As given, in their order, as WWCP_POI3 keeps and writes them again, also where one is named twice.
             for (const name of algorithmsJSON) {
-                signatureAlgorithm(name);
+                try {
+                    signatureAlgorithm(name);
+                }
+                catch {
+                    throw new POIError(`'${name}' is no signature algorithm this implementation signs with!`, { code: 'UNSUPPORTED_ALGORITHM' });
+                }
                 algorithms.push(name);
             }
 

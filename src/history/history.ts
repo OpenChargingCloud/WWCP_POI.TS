@@ -606,11 +606,14 @@ export class History {
         if (checkpoint.identificationHash !== this.epoch.profiles.identificationHash)
             throw new POIError(`The checkpoint '${checkpoint.id}' is not identified with the identification hash of the epoch ${this.epoch.number}!`);
 
+        // The same final checkpoint with other ETags is told as such, not by naming one id twice, as WWCP_POI3 tells it.
         if (checkpoint.previous !== undefined && this.previousEpoch !== undefined &&
            (checkpoint.previous.epoch        !== this.previousEpoch.epoch        ||
             checkpoint.previous.checkpointId !== this.previousEpoch.checkpointId ||
             !sameETags(checkpoint.previous.eTags, this.previousEpoch.eTags)))
-            throw new POIError(`The checkpoint '${checkpoint.id}' names another final checkpoint of the epoch before than this history started from!`);
+            throw new POIError(checkpoint.previous.checkpointId === this.previousEpoch.checkpointId
+                                   ? `The checkpoint names the final checkpoint '${checkpoint.previous.checkpointId}' of the epoch before with other ETags than this epoch starts from!`
+                                   : `The checkpoint names the final checkpoint '${checkpoint.previous.checkpointId}' of the epoch before, but this epoch starts from '${this.previousEpoch.checkpointId}'!`);
 
         for (const signature of checkpoint.signatures)
             this.checkCheckpointAlgorithm(checkpoint.previous !== undefined, signature.algorithm, `a signature of the checkpoint '${checkpoint.id}'`);
