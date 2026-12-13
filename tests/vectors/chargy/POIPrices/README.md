@@ -8,8 +8,8 @@ deterministic: the readings of the meter are signed with a P-256 key of a seed o
 not with the published test key, whose ECDSA signatures differ every time. Each case is anchored first: made with the
 readings of its fixture, it is that fixture. `pqc-price.chargy` is not made here: node:crypto signs ML-DSA-65 with
 randomness. `flat-fee.chargy`, `contract-profile.chargy`, `adhoc-contract-profile.chargy`,
-`subscription-mode.chargy`, `contract-mode-unpublished.chargy`, `price-sequence-advance.chargy` and
-`price-sequence-gap.chargy` are of no fixture, made
+`subscription-mode.chargy`, `contract-mode-unpublished.chargy`, `price-sequence-advance.chargy`,
+`price-sequence-gap.chargy` and `price-sequence-gap-1000001.chargy` are of no fixture, made
 here alone. What both WWCP_POI3 and WWCP_POI.TS give for each is
 in `poi-verifier.json` (`sessionPrice-*`).
 
@@ -46,6 +46,7 @@ The fixed evaluation clock is **2026-11-01T00:16:21Z**; charging starts at 2026-
 | `missing-agreement.chargy` | Valid offer/inclusion, actual session assignment unproven |
 | `missing-publication.chargy` | Valid assignment, missing price inclusion |
 | `price-sequence-advance.chargy` | Two price statements of the EVSE, of sequence 1 and 1,000,001, the agreement of the later one: they advance by 1,000,000, as a server takes them |
+| `price-sequence-gap-1000001.chargy` | Two price statements of the EVSE, of sequence 1 and 1,000,002, the agreement of the later one: they advance by 1,000,001, one more than a server takes |
 | `price-sequence-gap.chargy` | Two price statements of the EVSE, of sequence 1 and 2,000,000, the agreement of the later one: they advance by more than 1,000,000, which a server would not have taken |
 | `session-with-price.chargy` | Valid Ed25519 CPO assignment, original start, rate match and inclusion |
 | `signed-rate-conflict.chargy` | Genuine 65-cent OCMF start conflicts with genuine 35-cent CPO price |

@@ -2854,6 +2854,50 @@
     },
     {
       "expected": "accepted",
+      "id": "sessionPrice-sequence-gap-1000001",
+      "kind": "sessionPrice",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "description": "Two price statements of the EVSE, of sequence 1 and 1,000,002, the agreement of the later one: they advance by 1,000,001, one more than a server takes: the evidence fails, no price applies, none is selected.",
+      "trust": {
+        "anchor": {
+          "documents": "chargy",
+          "file": "POIPrices/price-sequence-gap-1000001.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "documents": "chargy",
+          "file": "POIPrices/price-sequence-gap-1000001.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "historical"
+      },
+      "evidence": {
+        "documents": "chargy",
+        "file": "POIPrices/price-sequence-gap-1000001.chargy",
+        "pointer": "/poiEvidence/priceEvidence"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "chargingStarted": "2026-06-01T10:00:00.000Z",
+        "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
+      },
+      "result": {
+        "signatures": "valid",
+        "agreement": "missing",
+        "applicability": "invalid",
+        "publication": "missing",
+        "publicationBeforeStart": "not-proven",
+        "customerConsent": "not-proven",
+        "witnessedBy": [],
+        "selected": null,
+        "organizations": null,
+        "requiredPublicationIncomplete": false
+      }
+    },
+    {
+      "expected": "accepted",
       "id": "sessionPrice-contract-profile",
       "kind": "sessionPrice",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; WWCP_POI b414296",
