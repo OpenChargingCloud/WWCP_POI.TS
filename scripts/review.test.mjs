@@ -15,9 +15,9 @@ test('the offline baseline is pinned, covers every heading and partitions the en
     const input = specificationInputs();
     const result = reviewSpecification(requirements, input);
     assert.equal(result.sections, 77);
-    assert.equal(result.markers.length, 360);
+    assert.equal(result.markers.length, 363);
     assert.equal(result.blocks[0].from, 1);
-    assert.equal(result.blocks.at(-1).to, 3629);
+    assert.equal(result.blocks.at(-1).to, 3727);
     for (const marker of result.markers)
         assert.equal(result.blocks.filter(row => row.from <= marker.line && marker.line <= row.to).length, 1);
     input.bytes[0] ^= 1;

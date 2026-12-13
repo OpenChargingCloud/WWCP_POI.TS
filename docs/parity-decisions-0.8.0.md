@@ -264,10 +264,14 @@ Umgesetzt (2026-12-13):
 - **CHANGELOG:** Von A bis C ist nichts mehr offen; P8 ist seit WWCP_POI3 aa474ac keine Abweichung mehr. Die Einträge zu U+FFFD und zu den Vektoren
   sind auf den Stand gegenüber 0.7.0 gekürzt.
 
-Spezifikation im Audit (2026-12-13): Die Offline-Kopie ist `SPECIFICATION.md` von WWCP_POI 62ca911. Die Prüfbereiche
+Spezifikation im Audit (2026-12-13): Die Offline-Kopie ist `SPECIFICATION.md` von WWCP_POI c688bcc, mit den von dir
+freigegebenen Texten zu P8 bis P10. Die Prüfbereiche
 sind verschoben. Die neuen Regeln sind verknüpft: REQ-JSON-001 (Abschnitt 1), REQ-TREE-010 (4), REQ-PRICE-047 (12.4),
 REQ-TIME-001 (13.2) und REQ-TRUST-013 (13.3), dazu neu REQ-METER-073 (14.1, deklarierter Algorithmus) und
-REQ-STATUS-023 (14.11, Lücke bei Status-Statements). Der Nightly-Job `specification-drift` meldet die nächste
+REQ-STATUS-023 (14.11, Lücke bei Status-Statements). Zu P8 bis P10 sind REQ-CRYPTO-001 (14.1, Composite-Schlüssel),
+REQ-ARCHIVE-001 bis -004 (10.6) und REQ-LTV-001 bis -008 (14.13) verknüpft; REQ-CRYPTO-001 und REQ-LTV-001 bis -006
+nennen jetzt die Spezifikation als Quelle, das Ressourcenbudget (-007) und die erneute Prüfung der Ziel-Epoche (-008)
+bleiben lokale Ergänzungen. Der Nightly-Job `specification-drift` meldet die nächste
 Abweichung.
 
 ---

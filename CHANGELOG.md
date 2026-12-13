@@ -85,10 +85,11 @@ names it (D36, P11).
   otherwise it stays `CHECKPOINT_QUORUM_NOT_REACHED` or `WITNESS_QUORUM_NOT_REACHED`. The signatures are counted again
   without the policy, the verified ones from the signature cache of the operation.
 
-- Pin the WWCP/POI specification for offline review, `SPECIFICATION.md` of WWCP_POI `62ca911`, with the rules of the
+- Pin the WWCP/POI specification for offline review, `SPECIFICATION.md` of WWCP_POI `c688bcc`, with the rules of the
   decisions since 0.7.0: invalid UTF-8 (section 1), `effectiveTree` preconditions (4, 8.3), price and status statements
   more than 1,000,000 beyond the one before (12.4, 14.11), the operation deadline (13.2), the indented size of a trust
-  transition (13.3) and the declared algorithm of a measurement key (14.1), each linked to a requirement.
+  transition (13.3), the declared algorithm of a measurement key (14.1), composite ML-DSA measurement keys (14.1),
+  verified and trusted archive segments (10.6) and long-term evidence chains (14.13), each linked to a requirement.
   Link frozen acceptance and refusal vectors to requirements and list partial evidence separately.
 - Check the source dependency boundary and compare two offline builds, their npm archives
   and the tested distribution. Include both reports in audit packages. Support detached

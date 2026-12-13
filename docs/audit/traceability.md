@@ -345,7 +345,7 @@ WWCP/POI 14.10 · [THR-002](threat-model.md#thr-002), [THR-014](threat-model.md#
 
 Keep the complete composite DER public key as one identity and enforce component encodings.
 
-Implementation profile · [THR-002](threat-model.md#thr-002), [THR-010](threat-model.md#thr-010)
+WWCP/POI 14.1 · [THR-002](threat-model.md#thr-002), [THR-010](threat-model.md#thr-010)
 
 - Implementation [`compositePublicKeyOf`](../../src/crypto/publicKeys.ts)
 - Required suites `RFC 10073 id-alg-39 MLDSA44-Ed25519-SHA512`, `RFC 10073 id-alg-46 MLDSA65-ECDSA-P384-SHA512`, `RFC 10073 id-alg-48 MLDSA65-Ed25519-SHA512`, `RFC 10073 id-alg-49 MLDSA87-ECDSA-P384-SHA512`, `RFC 10073 id-alg-51 MLDSA87-Ed448-SHAKE256`
@@ -1531,7 +1531,7 @@ WWCP/POI 14.9 · [THR-013](threat-model.md#thr-013)
 
 Bind each full signed record to an independent, ordered observation no later than evaluation.
 
-Local policy · [THR-004](threat-model.md#thr-004), [THR-007](threat-model.md#thr-007)
+WWCP/POI 14.13 · [THR-004](threat-model.md#thr-004), [THR-007](threat-model.md#thr-007)
 
 - Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
 - Trace `checkpoint.verify`, `checkpoint.record`
@@ -1546,7 +1546,7 @@ Local policy · [THR-004](threat-model.md#thr-004), [THR-007](threat-model.md#th
 
 Require each protection interval to end before the applicable renewal deadline.
 
-Local policy · [THR-007](threat-model.md#thr-007), [THR-010](threat-model.md#thr-010)
+WWCP/POI 14.13 · [THR-007](threat-model.md#thr-007), [THR-010](threat-model.md#thr-010)
 
 - Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
 - Trace `checkpoint.verify`, `checkpoint.record`
@@ -1561,7 +1561,7 @@ Local policy · [THR-007](threat-model.md#thr-007), [THR-010](threat-model.md#th
 
 Require a locally permitted algorithm and sufficient public key length before counting each signature.
 
-Local policy · [THR-006](threat-model.md#thr-006), [THR-010](threat-model.md#thr-010)
+WWCP/POI 14.13 · [THR-006](threat-model.md#thr-006), [THR-010](threat-model.md#thr-010)
 
 - Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
 - Trace `checkpoint.verify`, `checkpoint.record`
@@ -1576,7 +1576,7 @@ Local policy · [THR-006](threat-model.md#thr-006), [THR-010](threat-model.md#th
 
 Reverify each operator quorum including earlier signatures outside the predecessor digest.
 
-Local policy · [THR-003](threat-model.md#thr-003), [THR-006](threat-model.md#thr-006)
+WWCP/POI 14.13 · [THR-003](threat-model.md#thr-003), [THR-006](threat-model.md#thr-006)
 
 - Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
 - Trace `checkpoint.verify`, `checkpoint.record`
@@ -1591,7 +1591,7 @@ Local policy · [THR-003](threat-model.md#thr-003), [THR-006](threat-model.md#th
 
 Maintain continuous, unambiguous local authority from the first checkpoint through evaluation.
 
-Local policy · [THR-001](threat-model.md#thr-001), [THR-003](threat-model.md#thr-003)
+WWCP/POI 14.13 · [THR-001](threat-model.md#thr-001), [THR-003](threat-model.md#thr-003)
 
 - Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
 - Trace `checkpoint.verify`, `checkpoint.record`
@@ -1606,7 +1606,7 @@ Local policy · [THR-001](threat-model.md#thr-001), [THR-003](threat-model.md#th
 
 Check every renewal link and the signed contents of the new record.
 
-Local policy · [THR-004](threat-model.md#thr-004), [THR-005](threat-model.md#thr-005)
+WWCP/POI 14.13 · [THR-004](threat-model.md#thr-004), [THR-005](threat-model.md#thr-005)
 
 - Implementation [`verifyCheckpointEvidenceChain`](../../src/verifier/longTermEvidence.ts)
 - Trace `checkpoint.verify`, `checkpoint.record`

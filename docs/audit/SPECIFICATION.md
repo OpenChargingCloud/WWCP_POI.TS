@@ -2085,7 +2085,39 @@ identification, version ETag and checkpoint Merkle proof:
   keeping `"@id"` (`commitId`), `"roamingNetworkId"`, `"revision"`, `"eTags"` and `"parentIds"` unchanged. Because a
   checkpoint's `commits` Merkle tree (10.4) hashes leaves `{ commitId, eTags, revision }` without `changeSet`, every
   redacted commit's `@id`, `revision` and `eTags` remain cryptographically verifiable against the signed checkpoint's
-  `commits` root (`verifyArchiveSegment` / `RoamingNetworkArchiveSegment.TryVerify`).
+  `commits` root (`verifyArchiveSegment` / `ArchiveSegmentRedactor.TryVerify`).
+
+**Verifying a segment** (`verifyArchiveSegment` / `ArchiveSegmentRedactor.TryVerify`): its commits, redacted or not,
+follow each other from the root on, each of the network of the root, of the revision after the one before and naming
+it among its `parentIds`; the last is `endId` at `toRevision`. The result counts, for the archived price and for the
+status statements, the batches supplied, read and matching the root of a checkpoint given (`priceCoverage`,
+`statusCoverage`: `supplied`, `parsed`, `integrityVerified`, `authorityVerified`, `missingCheckpointIds` of the batches
+whose checkpoint was not given), and names the commits, the root included, no checkpoint given proves
+(`uncoveredCommitIds`). Checkpoints merely given authenticate nothing: `authorityVerified` is `0` there.
+
+**Trusted archive segments** (`verifyTrustedArchiveSegment` / `TrustedArchiveSegment.TryVerify`) verify a segment
+against an authenticated checkpoint line, with the witnesses, the number of witnesses required and the revocations of
+the verifier (14.2, no publication required):
+
+1. A trusted archive takes at least one checkpoint, each with the roaming network operator of its time; none is refused
+   ("A trusted archive requires authenticated checkpoints").
+2. Each checkpoint is authorized as historical meter evidence checkpoints are (14.2): of the network, signed by the RNO
+   quorum and as many trusted witnesses as required, each signature under the operator at its `signedAt`. Ordered by
+   their `sequence`, the checkpoints form a line (14.5); the same checkpoint twice does not follow itself.
+3. Every commit of the segment is of the epoch of its root ("Archive commits must belong to the same epoch"), and the
+   head of every checkpoint is a commit of the segment, of its network and epoch, with the revision and the ETags of that
+   commit ("Authenticated checkpoint head does not match the archive segment").
+4. A segment beginning after revision 0 may begin with the head of the checkpoint before: the first checkpoint, where
+   its commit is the root, authenticates the root directly. It stands among the `authorities` but not among the
+   `verifiedCheckpointIds`, as the commits Merkle tree of the commits before the root is not rebuilt.
+5. The checkpoints prove the root and every commit ("The authenticated checkpoint line does not cover every archive
+   commit"), and every archived statement batch names one of them ("An archived statement batch lacks an authenticated
+   checkpoint").
+
+The result is that of verifying the segment, with `authorityVerified` counting the batches the checkpoints cover, and
+`authorities`: per checkpoint, in the order of their `sequence`, its `checkpointId`, the holders it was `signedBy` and
+the witnesses it was `witnessedBy`. The signatures of the statements, whether the batches supplied are all there are,
+and whether a price applied, remain checks of their own.
 
 ### 10.7 Open points
 
@@ -2789,6 +2821,18 @@ meter sources or party keys, or trying keys until a signature verifies:
       `"EdDSA-Ed448"`);
     - **ML-DSA** (`2.16.840.1.101.3.4.3.17` `"ML-DSA-44"` of 1312 bytes, `2.16.840.1.101.3.4.3.18` `"ML-DSA-65"` of
       1952 bytes, `2.16.840.1.101.3.4.3.19` `"ML-DSA-87"` of 2592 bytes), with absent algorithm parameters;
+    - **Composite ML-DSA** [RFC 10073] (`1.3.6.1.5.5.7.6.39` `"MLDSA44-Ed25519-SHA512"`, `1.3.6.1.5.5.7.6.46`
+      `"MLDSA65-ECDSA-P384-SHA512"`, `1.3.6.1.5.5.7.6.48` `"MLDSA65-Ed25519-SHA512"`, `1.3.6.1.5.5.7.6.49`
+      `"MLDSA87-ECDSA-P384-SHA512"`, `1.3.6.1.5.5.7.6.51` `"MLDSA87-Ed448-SHAKE256"`), with absent algorithm parameters
+      and a public key of exactly the ML-DSA public key of its profile (1312, 1952 or 2592 bytes) followed by its
+      traditional key (32 bytes of Ed25519, an uncompressed P-384 point `0x04 || X || Y` of 97 bytes, 57 bytes of
+      Ed448). The ML-DSA key MUST NOT be all zero bytes; the P-384 point MUST be uncompressed and on the curve; an
+      Edwards key MUST be a canonically encoded point of prime order other than the neutral element. Otherwise the key
+      is refused as `invalid-key` with "Invalid measurement key: " and "Composite SPKI requires DER, absent parameters
+      and zero unused bits", "Invalid composite public key length", "Empty ML-DSA component" or "Invalid Ed25519
+      component" (`P384`, `Ed448`). A composite key has no `cose-key` form, is one key of one `SubjectPublicKeyInfo`
+      identified by the SHA-256 of its DER, and its components are never used on their own (`algorithm`: the name of
+      its profile);
     - any other algorithm or curve OID is refused as `unsupported-key`.
   - **`cose-key`:** `key` is canonical Base64 of the deterministic CBOR of a public `COSE_Key` without private parts of
     one of the COSE-representable curves or ML-DSA parameter sets above (`EC2` on COSE curves `1, 2, 3, 8, 256..259`
@@ -2799,9 +2843,10 @@ meter sources or party keys, or trying keys until a signature verifies:
   Any malformed encoding, hybrid/infinity/off-curve point or `@id` mismatch is refused as `invalid-key`.
 - **Declared `algorithm`:** the selected key MAY name its algorithm in `algorithm`, in the names above (`"ECDSA-<curve>"`
   with the curve names above, e.g. `"ECDSA-secp256r1"` or `"ECDSA-brainpoolP256r1"`, `"EdDSA-Ed25519"`, `"EdDSA-Ed448"`,
-  `"ML-DSA-44"`, `"ML-DSA-65"`, `"ML-DSA-87"`), compared ordinally. A writer that names it MUST use these names. When
+  `"ML-DSA-44"`, `"ML-DSA-65"`, `"ML-DSA-87"`, or the name of a composite profile, e.g. `"MLDSA44-Ed25519-SHA512"`),
+  compared ordinally. A writer that names it MUST use these names. When
   `algorithm` is present and is not a string equal to the algorithm of the key, a verifier MUST refuse the key as
-  `invalid-key` with "The declared measurement key algorithm does not match the key!", before it reads
+  `invalid-key` with "The declared measurement key algorithm does not match the key", before it reads
   `certificateChain`.
 - **X.509 `certificateChain` and optional CA anchoring:** when `certificateChain` is present on the selected key, it
   MUST be a non-empty array of at most **4** canonical Base64 strings of strict DER X.509 certificates, none of them
@@ -2850,7 +2895,8 @@ meter sources or party keys, or trying keys until a signature verifies:
   (`encodings: ["COSE_Key", "CBOR", "base64"]`), with `canonicalId` its lowercase hex RFC 9679 SHA-256 thumbprint
   (identical for `"spki-der"` and `"cose-key"`); for non-COSE metrology `EC` curves, the canonical DER
   `SubjectPublicKeyInfo` with uncompressed point `0x04 || X || Y` as Base64
-  (`encodings: ["SubjectPublicKeyInfo", "DER", "base64"]`), with `canonicalId` its lowercase hex SHA-256; and
+  (`encodings: ["SubjectPublicKeyInfo", "DER", "base64"]`), with `canonicalId` its lowercase hex SHA-256; for composite
+  ML-DSA keys, their DER `SubjectPublicKeyInfo` as given, with `canonicalId` equal to `@id`; and
   `association: "current-snapshot"`.
 
 ### 14.2 Historical meter evidence and authorized checkpoints
@@ -3529,6 +3575,58 @@ re-attest historical checkpoints in a **checkpoint evidence record** (after RFC 
     over without spoiling a valid quorum (10.2).
   - A record MUST carry at least one valid signature of an RNO holder or of a trusted witness, also where
     `requireOperatorQuorum` is `false` and `requiredWitnesses` is `0`; one without is refused, as anybody could make it.
+- **Long-term evidence chains** (`verifyCheckpointEvidenceChain` / `CheckpointEvidenceChain.TryVerify`): a verifier
+  replays the whole chain of evidence records of the checkpoints it keeps, from `sequence` 0 on, under its local
+  authority (which fixes `evaluatedAt` and the authority lineage) and a versioned local **long-term verification
+  policy**:
+
+  ```json
+  { "version": "2026-12",
+    "hashes":     { "sha512":    { "from": "…", "until": "…", "renewBefore": "…" } },
+    "signatures": { "ML-DSA-65": { "from": "…", "until": "…", "renewBefore": "…", "minPublicKeyBytes": 1952 } },
+    "recordAlgorithms": [ "ML-DSA-65" ],
+    "witnesses": [ … ], "requiredWitnesses": 0, "revocations": [ { "keyId": "…", "invalidFrom": "…" } ] }
+  ```
+
+  An algorithm makes evidence from `from` on and before `until`; evidence made with it holds while it is renewed before
+  `renewBefore`. A policy is refused ("Invalid long-term verification policy") without a `version`, where a lifetime
+  does not have `from < until ≤ renewBefore`, a hash is not `sha256`, `sha384` or `sha512`, a signature algorithm is not
+  one of `Ed25519`, `Ed448`, `EdDSA`, `ES256`, `ES384`, `ES512`, `ES256K`, `ESP256`, `ESP384`, `ESP512`, `ESB256`,
+  `ESB320`, `ESB384`, `ESB512`, `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87` or asks for keys of less than one byte,
+  `recordAlgorithms` is empty or names an algorithm without a lifetime, `requiredWitnesses` is negative, or a revoked
+  `keyId` is not 64 lowercase hex digits.
+
+  Each record comes with an **independent observation**, `{ observedAt, fullRecordSHA512 }`: when the verifier, or
+  whoever it trusts for that, saw the record, and the lowercase hex SHA-512 of its full canonical JSON. An observation
+  is never taken from the chain itself. The replay:
+
+  1. Without checkpoints, without records or without one observation per record, the chain is refused ("Expected
+     checkpoints and one trusted observation per record").
+  2. The checkpoints form a line (14.5); under a historical trust context, its authorities cover the time from the
+     first checkpoint to `evaluatedAt` without gap or overlap.
+  3. Record `i` has `sequence == i` ("Expected uninterrupted evidence starting at sequence zero"); its observation is
+     not after `evaluatedAt`, not before the record's `createdAt`, not before the observation before, and names the
+     SHA-512 of the record ("Missing or contradictory independent observation").
+  4. No checkpoint is younger than the first record ("Evidence predates the checkpoint"). Each checkpoint is
+     authorized as in 14.2 with the witnesses and revocations of the policy, its identification hash and its
+     signatures made at its `createdAt` and protected through the first observation.
+  5. Each record is verified as above, at its observation, with the RNO quorum required, counting signatures of
+     `recordAlgorithms` only, and chaining from the record before; its hash made at its `createdAt`, its signatures
+     made by its observation, both protected through the next observation (`evaluatedAt` for the last).
+
+  The policy decides on every signature the checkpoint or record verified, before its quorum is counted: signed after
+  the evidence was to be made (a checkpoint by the first record, a record by its observation), or of an algorithm
+  without a lifetime or outside it, `EVIDENCE_ALGORITHM_INVALID`; protected through `renewBefore` or later,
+  `EVIDENCE_RENEWAL_OVERDUE`; of a public key shorter than `minPublicKeyBytes` (EC2: `1 + |x| + |y|`, OKP: `|x|`, AKP:
+  `|pub|`), `EVIDENCE_KEY_TOO_SMALL`; else `eligible`. A hash outside its lifetime refuses the checkpoint or record
+  ("Hash outside its permitted lifetime"). Where the quorum is missed after the policy denied a signature, the policy
+  is named ("Quorum failed after algorithm policy filtering") only if the quorum is reached without it; otherwise what
+  refused it stands. A refusal in step 4 or 5 names the checkpoint or record: "checkpoint 0: …", "record 1: …".
+
+  The result names the `policyVersion`, `evaluatedAt` and, per checkpoint (`checkpointId`) and per record
+  (`sequence`, `recordDigest`, `observedAt`, `fullRecordSHA512`), its `hashAlgorithm`, until when it is
+  `protectedThrough`, its `holders` and `witnesses`, and the decision on each of its `signatures` (`algorithm`,
+  `keyId`, `signedAt`, `publicKeyBytes`, `result`).
 
 ### 14.14 Emergency epoch recovery
 

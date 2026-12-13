@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { sha256 } from './verify-audit.mjs';
 
 export const baseline = {
-    commit: '62ca911323638a9923e2560c7d8f27e89ef199e1',
-    sha256: '83bc123af32d54122a503b30d38d4ea9a70ec227749a3b8c186e6f31151c9c05',
+    commit: 'c688bcce6440786b4e5d00ebfdcd02a16109b9d8',
+    sha256: 'a83681da300616f4654f7381be585299908dbcb93f28ab2651dd8b7e255e38ba',
 };
 
 export function specificationInputs() {

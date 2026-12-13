@@ -211,7 +211,7 @@
   {
     "id": "REQ-CRYPTO-001",
     "status": "implemented",
-    "source": "Implementation profile",
+    "source": "WWCP/POI 14.1",
     "rule": "Keep the complete composite DER public key as one identity and enforce component encodings.",
     "threats": [
       "THR-002",
@@ -925,7 +925,7 @@
   {
     "id": "REQ-LTV-001",
     "status": "implemented",
-    "source": "Local policy",
+    "source": "WWCP/POI 14.13",
     "rule": "Bind each full signed record to an independent, ordered observation no later than evaluation.",
     "threats": [
       "THR-004",
@@ -935,7 +935,7 @@
   {
     "id": "REQ-LTV-002",
     "status": "implemented",
-    "source": "Local policy",
+    "source": "WWCP/POI 14.13",
     "rule": "Require each protection interval to end before the applicable renewal deadline.",
     "threats": [
       "THR-007",
@@ -945,7 +945,7 @@
   {
     "id": "REQ-LTV-003",
     "status": "implemented",
-    "source": "Local policy",
+    "source": "WWCP/POI 14.13",
     "rule": "Require a locally permitted algorithm and sufficient public key length before counting each signature.",
     "threats": [
       "THR-006",
@@ -955,7 +955,7 @@
   {
     "id": "REQ-LTV-004",
     "status": "implemented",
-    "source": "Local policy",
+    "source": "WWCP/POI 14.13",
     "rule": "Reverify each operator quorum including earlier signatures outside the predecessor digest.",
     "threats": [
       "THR-003",
@@ -965,7 +965,7 @@
   {
     "id": "REQ-LTV-005",
     "status": "implemented",
-    "source": "Local policy",
+    "source": "WWCP/POI 14.13",
     "rule": "Maintain continuous, unambiguous local authority from the first checkpoint through evaluation.",
     "threats": [
       "THR-001",
@@ -975,7 +975,7 @@
   {
     "id": "REQ-LTV-006",
     "status": "implemented",
-    "source": "Local policy",
+    "source": "WWCP/POI 14.13",
     "rule": "Check every renewal link and the signed contents of the new record.",
     "threats": [
       "THR-004",
