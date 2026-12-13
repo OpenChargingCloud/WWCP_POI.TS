@@ -172,6 +172,11 @@ names it (D36, P11).
   them rollup 4.70.2, minimatch 11.0.12, brace-expansion 5.1.4, ws 8.23.2 and acorn 8.19.2.
 - For development, ESLint 10.17.0. Beneath it eslint-scope 9.1.3, and esrecurse with its types is no longer needed.
 - For development, tsx 4.23.16, and beneath it @babel/parser 7.29.19, minimatch 11.0.13 and postcss 8.5.35.
+- The dependencies are `@vanaheimr/cose` ^0.17.0 and `@vanaheimr/metrological-cbor` ^0.13.0, where 0.7.0 had ^0.16.1
+  and ^0.12.0; `@noble/curves`, `@noble/hashes` and `@noble/post-quantum` stay as they were. This library verifies
+  certificates with its own X.509 rules and passes on the words of a COSE key cose refuses, which 0.17.0 keeps (only
+  the class is now `CoseError`), so none of its verdicts or words change; the vectors of WWCPPOIConformanceTests and all tests pass
+  unchanged. Code that imports both packages itself takes the minors with this release.
 
 ## 0.7.0 (2026-12-09)
 
