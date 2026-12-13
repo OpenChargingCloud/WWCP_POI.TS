@@ -225,7 +225,7 @@ export class HistoricalTrustContext {
     public assertActive(): void {
         const at = this.clock();
         if (!Number.isFinite(at) || at < this.evaluatedAt || at >= this.validUntil)
-            throw new POIError('Historical authorization is outside its operation deadline', {
+            throw new POIError('Historical authorization is outside its operation deadline!', {
                 code: 'AUTHORIZATION_DEADLINE',
             });
     }

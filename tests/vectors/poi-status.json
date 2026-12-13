@@ -137,11 +137,7 @@
           "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
           "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
         ]
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d32-reservation-provider-canonical"
+      }
     },
     {
       "id": "status-stmt-refuse-provider-id-without-separator",
@@ -164,11 +160,7 @@
           "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
           "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
         ]
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d32-reservation-provider-canonical"
+      }
     },
     {
       "id": "status-stmt-refuse-reservation-when-not-reserved",

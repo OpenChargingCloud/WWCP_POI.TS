@@ -5,8 +5,6 @@
 Where this library and WWCP_POI3 decided differently since 0.7.0, `docs/parity-decisions-0.8.0.md` records the
 decision on each. This library returns to WWCP_POI3 in these:
 
-- A declared `algorithm` of a measurement key is not read, as WWCP_POI3 does not read it, until the specification names
-  the algorithms (P12).
 - A low tag number written in the high form is refused in the words of BouncyCastle, "corrupted stream - high tag number
   < 31 found", in BER as well (P14).
 - The commit identification of a proof of a commit is read as written: one of another width or spelling does not lead
@@ -23,11 +21,25 @@ decision on each. This library returns to WWCP_POI3 in these:
 - A price or status statement of another roaming network in the statements of a checkpoint is refused in the words of
   WWCP_POI3, "The price statement {digest} is one of the roaming network '{id}'!" (D).
 
+WWCP_POI3 `62ca911` takes the decisions where it follows this library (D, P1 to P7, P12, P13, P17). With it:
+
+- A declared `algorithm` of a measurement key must be the one of the key, in the names of the specification as
+  WWCP_POI3 names them (`ECDSA-secp384r1`, `EdDSA-Ed25519`, `ML-DSA-65`, ...); any other text, number or `null` is
+  refused as `invalid-key`, "The declared measurement key algorithm does not match the key!", before the certificate
+  chain (P12).
+- Price and status statements of a charging station lying more than 1,000,000 beyond the one before are refused in the
+  words of WWCP_POI3, "The price statement {n} of the {type} '{id}' lies more than 1000000 beyond the one before, {m}!",
+  status statements as well, each pair before it is followed (P7).
+- A commit naming a parent twice is refused with "A commit must not name a parent twice.", a checkpoint of no commits
+  with "A checkpoint has at least its own commit." (D).
+- "Historical authorization is outside its operation deadline!" (P1) and "Invalid UTF-8 in JSON document!" (P17) end
+  as WWCP_POI3 ends them.
+
 The composite measurement keys (P8) remain a deviation from WWCP_POI3 until it takes them; the specification and
 WWCP_POI3 follow, with vectors of WWCPPOIConformanceTests.
 
-The vectors of these decisions, of WWCPPOIConformanceTests `5c43f08` (D29 to D38, each pinned on the side that deviates;
-none on this one), are mirrored. The harness passes the clock of the operation of a historical trust context
+The vectors of these decisions, of WWCPPOIConformanceTests `9cf04ce` (D29 to D39, none a deviation of this library any
+more), are mirrored. The harness passes the clock of the operation of a historical trust context
 (`trust.clock`), checks `meterKeyValidity`, reads session prices as WWCP_POI3 reports them (`assessSessionPriceEvidence`,
 `requiredPublicationIncomplete`), refuses `invalidUTF8Inputs` as bytes and verifies the `evidenceChains` and
 `trustedArchiveSegments` of `poi-lifecycle.json`, of the capabilities `evidenceChain` and `trustedArchive`. With them,

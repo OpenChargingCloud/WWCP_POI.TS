@@ -806,10 +806,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "5b2280225d",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-overlong",
@@ -817,10 +814,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "5b22c080225d",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-overlong-3",
@@ -828,10 +822,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "5b22e08080225d",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-surrogate",
@@ -839,10 +830,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "5b22eda080225d",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-truncated",
@@ -850,10 +838,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "5b22e282225d",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-beyond-f4",
@@ -861,10 +846,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "5b22f5808080225d",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-above-10ffff",
@@ -872,10 +854,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "5b22f4908080225d",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-in-name",
@@ -883,10 +862,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "7b2280223a317d",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-truncated-at-end",
@@ -894,10 +870,7 @@
       "source": "RFC 8259, section 8.1; libs/WWCP_POI/SPECIFICATION.md, section 1",
       "inputHex": "5b2261225de282",
       "expectedError": "utf8",
-      "reasons": {
-        "wwcp-poi3": "The encoded data was not valid for encoding utf-8",
-        "wwcp-poi.ts": "Invalid UTF-8 in JSON document"
-      }
+      "reason": "Invalid UTF-8 in JSON document"
     },
     {
       "id": "refuse-utf8-byte-order-mark",

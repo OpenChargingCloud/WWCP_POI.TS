@@ -179,7 +179,7 @@ test('requires a nonempty checkpoint interval and coherent final and previous ep
     const raw = identify(checkpoint);
     expect(Checkpoint.parse(raw).id).toBe(checkpoint['@id']);
     const empty = { '@size': 0, '@merkleRoot': digest('sha256', Buffer.alloc(0)).toString('hex') };
-    expect(() => Checkpoint.parse(identify({ ...raw, commits: empty }))).toThrow(/head commit/);
+    expect(() => Checkpoint.parse(identify({ ...raw, commits: empty }))).toThrow('A checkpoint has at least its own commit.');
     const next = published('epoch-2-genesis')['epoch'] as JSONObject;
     const final = identify({ ...raw, final: true, next: { epoch: 2, profiles: defined(next['profiles']) } });
     expect(Checkpoint.parse(final).next?.number).toBe(2);
@@ -208,7 +208,7 @@ test('rejects invalid genesis revisions and repeated or malformed commit parents
     expect(Commit.parse(first).parentIds).toEqual([root['@id']]);
     expect(() => Commit.parse(identify({ ...root, '@context': COMMIT_CONTEXT, revision: 1 }))).toThrow(/revision 0/);
     const id = defined(root['@id']);
-    expect(() => Commit.parse({ ...first, parentIds: [id, id] })).toThrow(/distinct parents/);
+    expect(() => Commit.parse({ ...first, parentIds: [id, id] })).toThrow('A commit must not name a parent twice.');
     for (const parentIds of [[], [id, id, id], [null], ['F'.repeat(64)], ['ab'.repeat(48)]])
         expect(() => Commit.parse({ ...first, parentIds })).toThrow();
     expect(() => Commit.parse(without(first, 'parentIds'))).toThrow();

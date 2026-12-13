@@ -494,6 +494,21 @@ describe('Operational status statements, reservation commitments and AFIR availa
         const at57 = verifyStatusStatements(station, [ s0, s1, s2, s3 ], { at: '2026-10-20T10:57:00.000Z' });
         expect(at57.has('EVSE:DE*GEF*E2*1')).toBe(false);
 
+        // At most 1,000,000 beyond the one before, as a server takes it, checked before the chain (P7); within it, the chain
+        // refuses what does not follow.
+        const after = (sequence: number): StatusStatement => StatusStatement.parse(makeStatementJSON(CPO_STATUS_KEY, {
+            status:      'charging',
+            adminStatus: 'operational',
+            signedAt:    '2026-10-20T10:51:00.000Z',
+            validFrom:   '2026-10-20T10:51:00.000Z',
+            sequence,
+            previous:    s3.digestHex(),
+        }));
+        expect(() => verifyStatusStatements(station, [ s3, after(1_000_003) ], { at: '2026-10-20T10:52:00.000Z' }))
+            .toThrow("The status statement 1000003 of the EVSE 'DE*GEF*E2*1' does not follow the one before!");
+        expect(() => verifyStatusStatements(station, [ after(1_000_004), s3 ], { at: '2026-10-20T10:52:00.000Z' }))
+            .toThrow("The status statement 1000004 of the EVSE 'DE*GEF*E2*1' lies more than 1000000 beyond the one before, 3!");
+
         // Windowed AFIR audit with checkpoint + witness quorum
         const audit = verifyStatusAvailability({
             station,
@@ -634,7 +649,9 @@ it('bounds price sequence advances per entity and distinguishes sparse observati
     expect(verifyPriceStatements(station, [ first.json, last.json ], { at: start })
         .get('EVSE:DE*GEF*E2*1')?.digest).toBe(last.digestHex());
     expect(() => { verifyPriceStatementChain([ first, last ]); }).toThrow(/does not follow/u);
-    expect(() => verifyPriceStatements(station, [ at(1_000_008).json, first.json ], { at: start })).toThrow(/1,000,000/u);
+    // In the words of WWCP_POI3 (VerifiedChargingStation, MaxPriceStatementSequenceGap), P7.
+    expect(() => verifyPriceStatements(station, [ at(1_000_008).json, first.json ], { at: start }))
+        .toThrow("The price statement 1000008 of the EVSE 'DE*GEF*E2*1' lies more than 1000000 beyond the one before, 7!");
     expect(verifyPriceStatements(station, [ at(Number.MAX_SAFE_INTEGER).json ], { at: start }).size).toBe(1);
     expect(() => PriceStatement.parse({ ...last.json, sequence: Number.MAX_SAFE_INTEGER + 1 })).toThrow(/sequence/u);
 });

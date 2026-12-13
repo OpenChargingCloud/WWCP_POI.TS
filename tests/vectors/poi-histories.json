@@ -7717,11 +7717,7 @@
         }
       ],
       "control": "preconditions-held",
-      "reason": "Invalid precondition 0!",
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d29-precondition-effective-tree"
+      "reason": "Invalid precondition 0!"
     },
     {
       "id": "urls-named",

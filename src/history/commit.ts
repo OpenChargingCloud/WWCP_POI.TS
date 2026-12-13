@@ -267,7 +267,7 @@ export class Commit {
             throw new POIError('A commit has one parent, or two for a merge!');
 
         if (parentIds.length === 2 && parentIds[0] === parentIds[1])
-            throw new POIError('A merge commit requires two distinct parents!');
+            throw new POIError('A commit must not name a parent twice.');
 
         const changeSet = get(json, 'changeSet');
 

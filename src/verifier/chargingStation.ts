@@ -135,6 +135,9 @@ export interface NamedTransparencySoftware {
 
 const STATION_BASIS = new WeakMap<VerifiedChargingStation, TrustAnchor | TrustContext>();
 
+/** How far a price or status statement may lie beyond the one before, as a server takes it (12.2, 12.6; `MaxPriceStatementSequenceGap`, `MaxStatusStatementSequenceGap`). */
+const MAX_STATEMENT_SEQUENCE_GAP = 1_000_000;
+
 /** Internal accessor returning the trust anchor or trust context that verified `station`. */
 export function stationBasisOf(station: VerifiedChargingStation): TrustAnchor | TrustContext | undefined {
     return STATION_BASIS.get(station);
@@ -499,8 +502,8 @@ export function verifyPriceStatements(station:     VerifiedChargingStation,
             const before = chain[index - 1];
             if (before === undefined) return;
             const advance = statement.sequence - before.sequence;
-            if (advance > 1_000_000)
-                throw new POIError(`The price statement sequence of '${key}' advances by more than 1,000,000!`);
+            if (advance > MAX_STATEMENT_SEQUENCE_GAP)
+                throw new POIError(`The price statement ${statement.sequence} of the ${statement.entityType} '${statement.entityId}' lies more than ${MAX_STATEMENT_SEQUENCE_GAP} beyond the one before, ${before.sequence}!`);
             if (advance === 1)
                 verifyPriceStatementChain([ before, statement ]);
         });
@@ -530,7 +533,7 @@ export interface VerifiedStatus {
  * Verifies operational status statements (12.6, 14.11) against a verified proof of a charging station: each one of its
  * pool, the station or one of its EVSEs in exact spelling, signed by a signing key of the operator that may sign
  * `statusStatements` and was valid when it signed, forming a contiguous `follows` chain with non-decreasing `validFrom`
- * per entity. Returns the active statement of each entity at `options.at` (`station.verification.at` by default).
+ * per entity, between supplied observations advancing by at most 1,000,000 (12.6). Returns the active statement of each entity at `options.at` (`station.verification.at` by default).
  */
 export function verifyStatusStatements(station:     VerifiedChargingStation,
                                        statements:  JSONValue | readonly StatusStatement[],
@@ -586,7 +589,14 @@ export function verifyStatusStatements(station:     VerifiedChargingStation,
         if (new Set(chain.map(statement => statement.sequence)).size !== chain.length)
             throw new POIError(`Two status statements of one sequence of '${chain[0]?.chain ?? key}': a split view!`);
 
-        verifyStatusStatementChain(chain);
+        // No gap a server would not have taken (12.6), before the chain is followed, pair by pair as WWCP_POI3 checks it (P7).
+        chain.forEach((statement, index) => {
+            const before = chain[index - 1];
+            if (before === undefined) return;
+            if (statement.sequence - before.sequence > MAX_STATEMENT_SEQUENCE_GAP)
+                throw new POIError(`The status statement ${statement.sequence} of the ${statement.entityType} '${statement.entityId}' lies more than ${MAX_STATEMENT_SEQUENCE_GAP} beyond the one before, ${before.sequence}!`);
+            verifyStatusStatementChain([ before, statement ]);
+        });
 
         const valid = [ ...chain ].reverse().find(statement => statement.validFrom <= time);
 

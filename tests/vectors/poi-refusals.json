@@ -200,11 +200,7 @@
             "value": "6be823bc8ff3396a3204fc3fd322e115c35110c0f225c52eb5472756fbca1bd2"
           }
         ]
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d30-genesis-revision"
+      }
     },
     {
       "expected": "refused",

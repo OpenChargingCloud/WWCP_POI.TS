@@ -35,6 +35,7 @@ Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidun
 - **Aufgaben:** Spec präzisieren · C#-Patch · Vektor (beide Harnesses brauchen dafür eine eingespeiste Uhr) · in TS
   nichts, außer der Wortlaut ändert sich.
 - **Entscheidung:** C# zieht nach (2026-12-13). Die Spec präzisiert: MUST refuse, Wortlaut, Zeitpunkt der Prüfung. C# prüft die Frist wie TS, Vektor mit eingespeister Uhr.
+- **TS umgesetzt:** Der Wortlaut endet wie in WWCP_POI3 62ca911 mit „!“: „Historical authorization is outside its operation deadline!“.
 
 ### P2 Grenze von 2 MiB für eine Trust Transition
 - **TS:** `src/verifier/trustTransitions.ts:95`. Gemessen wird die eingerückte UTF-8-Größe, die Meldung lautet
@@ -56,6 +57,7 @@ Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidun
   dann ab, mit gemeinsamem Wortlaut.
 - **Aufgaben:** Spec · C#-Patch · Vektor: ein Change Set oder Commit mit einer solchen Precondition.
 - **Entscheidung:** MUST in der Spec, C# lehnt ab (2026-12-13), gemeinsamer Wortlaut, Vektor.
+- **TS umgesetzt:** Keine Änderung nötig. Im Change Set lehnen TS und WWCP_POI3 62ca911 mit „Invalid precondition {n}!“ ab. Den inneren Text „A precondition names no effectiveTree ETag: an entity has none!“ gibt C# nur beim einzelnen Lesen aus, das TS nicht anbietet.
 
 ### P4 Epoch-Recovery: was am Operator sich ändern darf
 - **TS:** `src/verifier/epochRecovery.ts:132-138` vergleicht die Operator-Felder bis auf `identityKeys`,
@@ -106,6 +108,7 @@ Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidun
   `History.PriceStatements.cs:682`. Außerdem prüfen, ob dasselbe für Status-Statements gelten soll (Spec Zeile 2410).
 - **Aufgaben:** Spec · C#-Patch · Vektor (Sequenz 1 und 2.000.000) · TS-Wortlaut an C# anpassen.
 - **Entscheidung:** Spec und C# ziehen nach (2026-12-13). Die Regel kommt in die Spec beim Stationsbeweis, C# prüft ebenso, der Wortlaut folgt `History.PriceStatements.cs:682`, TS übernimmt ihn. Status-Statements werden mitgeprüft.
+- **TS umgesetzt:** Die Wortlaute stammen aus WWCP_POI3 62ca911, „The price statement {n} of the {type} '{id}' lies more than 1000000 beyond the one before, {m}!“, für Status-Statements entsprechend. TS prüft jedes Paar wie C#: zuerst die Lücke, dann die Verkettung. D35 ist keine Abweichung, die Session-Preise wählen bei der Lücke in beiden keinen Preis.
 
 ### P8 Composite-Meter-Schlüssel (RFC 10073)
 - **TS:** `src/crypto/publicKeys.ts:298-300` und `src/verifier/measurementKeys.ts:387-395` nehmen die fünf Profile an
@@ -169,7 +172,7 @@ Die Entscheidungen sind am 2026-12-13 getroffen und stehen im Feld **Entscheidun
   `ECDSA-P256`. Ein Erzeuger mit C#-Namen würde in TS abgelehnt.
 - **Vorschlag:** Erst in der Spec die Namen festlegen. Bis dahin baut TS die Prüfung zurück.
 - **Entscheidung:** Erst legt die Spec die Namen fest, bis dahin prüft TS das Feld nicht, wie C# (2026-12-13). Danach prüfen beide.
-- **TS umgesetzt:** Die Prüfung ist entfernt.
+- **TS umgesetzt:** WWCP_POI3 62ca911 nennt die Algorithmen so, wie die Spec es tut (`ECDSA-<curve>`, `EdDSA-Ed25519`, `EdDSA-Ed448`, `ML-DSA-44/65/87`). Damit prüft TS das Feld wieder: Ein anderer Text, eine Zahl oder `null` werden vor der Zertifikatskette als `invalid-key` abgelehnt, mit „The declared measurement key algorithm does not match the key!“ (Vektoren `meterKey-declared-algorithm-*`, D39). Der Text der Spec ist noch Entwurf.
 
 ### P13 Gültigkeit des Anker-Zertifikats in `certificateNotBefore`
 - **TS:** `src/verifier/measurementKeys.ts:974-975` nimmt `notBefore` des Ankers hinein.
@@ -211,6 +214,7 @@ P14 bis P16 baut TS wie vorgeschlagen zurück. Dafür gab es keine eigene Rückf
 - **Vorschlag:** passend zu D26 bis D28 entscheiden, entweder TS liest U+FFFD wie Json.NET, oder Spec und C# lehnen ab.
   Ablehnen ist für signierte Daten das Sicherere.
 - **Entscheidung:** Spec und C# lehnen ab (2026-12-13). Die Spec schreibt MUST refuse, C# dekodiert strikt, dazu Vektoren. TS bleibt, nur der Wortlaut wird abgeglichen.
+- **TS umgesetzt:** Der Wortlaut endet wie in WWCP_POI3 62ca911 mit „!“: „Invalid UTF-8 in JSON document!“.
 
 ---
 
@@ -225,7 +229,7 @@ P14 bis P16 baut TS wie vorgeschlagen zurück. Dafür gab es keine eigene Rückf
 
 **Entscheidung (2026-12-13):** C# liefert für die beiden ArgumentException-Fälle eine eigene Meldung ohne den Zusatz „(Parameter '…')“, TS übernimmt alle vier C#-Texte.
 
-**TS umgesetzt:** die Texte für Preis- und Status-Statements. Doppelter Parent und Checkpoint-Größe warten auf die neuen C#-Meldungen.
+**TS umgesetzt:** alle vier Texte. Für doppelte Parents und die Größe des Checkpoints gelten die Meldungen aus WWCP_POI3 62ca911, „A commit must not name a parent twice.“ und „A checkpoint has at least its own commit.“
 
 **Vorschlag war:** TS übernimmt die C#-Texte. Bei den beiden ArgumentException-Texten mit „(Parameter '…')“ wäre es
 sauberer, wenn C# eine eigene Meldung ohne den Parameter-Zusatz liefert und TS diese übernimmt.
@@ -270,5 +274,5 @@ sauberer, wenn C# eine eigene Meldung ohne den Parameter-Zusatz liefert und TS d
 2. Spec-Texte (A, B) in WWCP_POI.
 3. Die Conformance legt Vektoren an, mit `knownDeviations` für die Seite, die noch nicht nachgezogen hat.
 4. C#-Patches. Die Vektoren verlieren ihre `knownDeviations` auf der C#-Seite.
-5. TS: C, P6, P11, P12 und der Wortlaut bei Preis- und Status-Statements sind erledigt. Offen bleiben die Texte nach den C#-Patches (D, P7) und das Spiegeln der Vektoren.
+5. TS: C, D, P1, P3, P6, P7, P11, P12 und P17 sind erledigt, die Vektoren von WWCPPOIConformanceTests 9cf04ce sind gespiegelt.
 6. E, danach Release 0.8.0.

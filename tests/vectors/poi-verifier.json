@@ -359,6 +359,57 @@
     },
     {
       "expected": "accepted",
+      "id": "meterKey-declared-algorithm",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; libs/WWCP_POI/SPECIFICATION.md, 14.1",
+      "description": "The P-384 SubjectPublicKeyInfo of meterKey-p384-spki, declaring its algorithm as the specification names it, ECDSA-secp384r1.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/declaredAlgorithmProofs/matching"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "result": {
+        "evseId": "DE*POI*E1*1",
+        "chargingStationId": "DE*POI*S1",
+        "meterSource": "evse-meter",
+        "meterId": "DE*POI*M1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "signatureMethods": [
+          "OCMF"
+        ],
+        "signatureMethod": null,
+        "certificateTrust": "none",
+        "keyId": "56b739a978d954c9b98d2645902fc41492a3c637c367d07b897be2b91131240a",
+        "keyIdScheme": "sha256-spki",
+        "canonicalKeyId": "1e457fce112f95c1a8cf45b50834f133fbcca398b45b1b4057187d8f2e4a418b",
+        "algorithm": "ECDSA-secp384r1",
+        "encodings": [
+          "COSE_Key",
+          "CBOR",
+          "base64"
+        ],
+        "association": "current-snapshot"
+      }
+    },
+    {
+      "expected": "accepted",
       "id": "meterKey-station-meter-brainpool-edl40",
       "kind": "meterKey",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
@@ -2782,7 +2833,7 @@
       "id": "sessionPrice-sequence-gap",
       "kind": "sessionPrice",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.5; libs/WWCP_POI.TS/README.md, Session-bound prices; WWCP_POI3/Verifier/SessionPriceEvidence.cs; libs/WWCP_POI/SPECIFICATION.md, 12.2",
-      "description": "Two price statements of the EVSE, of sequence 1 and 2,000,000, the agreement of the later one: they advance by more than 1,000,000, which a server would not have taken: none of them is current, so none is selected.",
+      "description": "Two price statements of the EVSE, of sequence 1 and 2,000,000, the agreement of the later one: they advance by more than 1,000,000, which a server would not have taken: the evidence fails, no price applies, none is selected.",
       "trust": {
         "anchor": {
           "documents": "chargy",
@@ -2819,11 +2870,7 @@
         "selected": null,
         "organizations": null,
         "requiredPublicationIncomplete": false
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d35-price-sequence-gap"
+      }
     },
     {
       "expected": "accepted",
@@ -5530,6 +5577,254 @@
     },
     {
       "expected": "refused",
+      "id": "meterKey-declared-algorithm-other-curve",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; libs/WWCP_POI/SPECIFICATION.md, 14.1",
+      "description": "The P-384 SubjectPublicKeyInfo of meterKey-declared-algorithm, declaring as its algorithm ECDSA-secp256r1, another curve: not the one of the key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/declaredAlgorithmProofs/other-curve"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/declaredAlgorithmProofs/matching"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The declared measurement key algorithm does not match the key",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/algorithm",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-declared-algorithm-other-name",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; libs/WWCP_POI/SPECIFICATION.md, 14.1",
+      "description": "The P-384 SubjectPublicKeyInfo of meterKey-declared-algorithm, declaring as its algorithm ECDSA-P384, the curve named otherwise than the specification names it: not the one of the key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/declaredAlgorithmProofs/other-name"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/declaredAlgorithmProofs/matching"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The declared measurement key algorithm does not match the key",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/algorithm",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-declared-algorithm-number",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; libs/WWCP_POI/SPECIFICATION.md, 14.1",
+      "description": "The P-384 SubjectPublicKeyInfo of meterKey-declared-algorithm, declaring as its algorithm the number 384, no name: not the one of the key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/declaredAlgorithmProofs/number"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/declaredAlgorithmProofs/matching"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The declared measurement key algorithm does not match the key",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/algorithm",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
+      "id": "meterKey-declared-algorithm-null",
+      "kind": "meterKey",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs; libs/WWCP_POI/SPECIFICATION.md, 14.1",
+      "description": "The P-384 SubjectPublicKeyInfo of meterKey-declared-algorithm, declaring as its algorithm null: not the one of the key.",
+      "trust": {
+        "anchor": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/trustAnchor"
+        },
+        "keyStatement": {
+          "file": "POISession/completed-session-with-evse-proof.chargy",
+          "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+        },
+        "at": "2026-11-01T00:16:21.000Z",
+        "context": "current"
+      },
+      "proof": {
+        "documents": "chargy",
+        "file": "POIPrices/meter-key-vectors.json",
+        "pointer": "/declaredAlgorithmProofs/null"
+      },
+      "request": {
+        "evseId": "DE*POI*E1*1",
+        "meterSerialNumber": "CHARGY-POI-METER-001",
+        "keyFormat": "spki-der"
+      },
+      "control": {
+        "trust": {
+          "anchor": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/trustAnchor"
+          },
+          "keyStatement": {
+            "file": "POISession/completed-session-with-evse-proof.chargy",
+            "pointer": "/poiEvidence/bootstrap/keyStatement/keyStatement"
+          },
+          "at": "2026-11-01T00:16:21.000Z",
+          "context": "current"
+        },
+        "proof": {
+          "documents": "chargy",
+          "file": "POIPrices/meter-key-vectors.json",
+          "pointer": "/declaredAlgorithmProofs/matching"
+        },
+        "request": {
+          "evseId": "DE*POI*E1*1",
+          "meterSerialNumber": "CHARGY-POI-METER-001",
+          "keyFormat": "spki-der"
+        }
+      },
+      "reason": "The declared measurement key algorithm does not match the key",
+      "changes": [
+        "/proof/pointer"
+      ],
+      "documentChanges": [
+        "/roamingNetwork/chargingStationOperators/0/chargingPools/0/chargingStations/@leaves/0/@entity/EVSEs/0/energyMeter/publicKeys/0/algorithm",
+        "/commitId",
+        "/attestations"
+      ]
+    },
+    {
+      "expected": "refused",
       "id": "meterKey-no-cross-source-fallback",
       "kind": "meterKey",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, section 14.1; libs/WWCP_POI.TS/README.md, Meter-key association; WWCP_POI3/Verifier/VerifiedMeterKeyBinding.cs",
@@ -6600,11 +6895,7 @@
         "certificateTrust": "ca-anchored",
         "certificateNotBefore": "2026-06-01T00:00:00.000Z",
         "certificateNotAfter": "2028-01-01T00:00:00.000Z"
-      },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d34-anchor-not-before"
+      }
     },
     {
       "expected": "accepted",
@@ -8656,10 +8947,6 @@
         ],
         "keyFormat": "spki-der"
       },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d33-historical-operation-deadline",
       "control": {
         "trust": {
           "anchor": {
@@ -8725,10 +9012,6 @@
         ],
         "keyFormat": "spki-der"
       },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d33-historical-operation-deadline",
       "control": {
         "trust": {
           "anchor": {
@@ -9046,10 +9329,6 @@
         "chargingStarted": "2026-06-01T10:00:00.000Z",
         "startDocumentSHA256": "adf1ee0f84eae46cd6233a4580ed21b177e89e151564884b0590ea71daf8ae34"
       },
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d33-historical-operation-deadline",
       "control": {
         "trust": {
           "anchor": {
@@ -9563,10 +9842,6 @@
       },
       "acceptedAt": "2026-11-01T00:16:21.000Z",
       "sequence": 0,
-      "knownDeviations": [
-        "wwcp-poi3"
-      ],
-      "deviation": "docs/implementation-deviations.md#d37-trust-transition-indented-size",
       "control": {
         "trust": {
           "anchor": {

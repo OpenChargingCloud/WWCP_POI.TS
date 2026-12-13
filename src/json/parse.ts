@@ -73,7 +73,7 @@ export function parseJSONBytes(bytes: Uint8Array): JSONValue {
         text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
     } catch (cause) {
         if (!(cause instanceof TypeError)) throw cause;
-        throw new POIError('Invalid UTF-8 in JSON document', { code: 'INVALID_JSON', cause });
+        throw new POIError('Invalid UTF-8 in JSON document!', { code: 'INVALID_JSON', cause });
     }
     return parseJSON(text);
 }

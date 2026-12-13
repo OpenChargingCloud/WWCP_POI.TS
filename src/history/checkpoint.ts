@@ -179,7 +179,7 @@ export class Checkpoint {
 
         // Even a final checkpoint repeating the last head commits to that single leaf (11.2).
         if (checkpoint.commits.size === 0)
-            throw new POIError('A checkpoint must include its head commit!', { code: 'CHECKPOINT_INVALID' });
+            throw new POIError('A checkpoint has at least its own commit.', { code: 'CHECKPOINT_INVALID' });
 
         const computed = toHex(hash(identificationHash, canonicalJSONBytes(checkpoint.identificationContent())));
 

@@ -1125,7 +1125,10 @@ export function parseMeasurementPublicKey(value: JSONValue,
         throw new MeasurementKeyError('invalid-key', `Invalid measurement key: ${error instanceof Error ? error.message : String(error)}`);
     }
 
-    // A declared 'algorithm' is not read, as WWCP_POI3 reads it: the specification names no algorithm names for it yet.
+    // A declared algorithm must be the one of the key, in the names of the specification, before the certificate chain is
+    // read, as WWCP_POI3 refuses it (P12): a text other than the key's, and any other value, null as well.
+    if (json['algorithm'] !== undefined && json['algorithm'] !== algorithm)
+        throw new MeasurementKeyError('invalid-key', 'The declared measurement key algorithm does not match the key!');
 
     const chainInfo = verifyCertificateChain(json['certificateChain'], format, bytes, canonicalId, options);
 

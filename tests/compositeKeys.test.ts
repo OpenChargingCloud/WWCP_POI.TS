@@ -43,8 +43,10 @@ describe.each(profiles)('RFC 10073 id-alg-%i %s', (oid, algorithm, pq, curve) =>
         });
         expect(() => signatureAlgorithm(algorithm)).toThrow();
         expect(() => parseMeasurementPublicKey(key, 'cose-key')).toThrow();
-        // A declared 'algorithm' is not read, as WWCP_POI3 reads it: the key decides it.
-        expect(parseMeasurementPublicKey({ ...key, algorithm: 'ML-DSA-44' }, 'spki-der')).toMatchObject({ algorithm });
+        // A declared algorithm must be the one of the key (P12).
+        expect(parseMeasurementPublicKey({ ...key, algorithm }, 'spki-der')).toMatchObject({ algorithm });
+        expect(() => parseMeasurementPublicKey({ ...key, algorithm: 'ML-DSA-44' }, 'spki-der'))
+            .toThrow('The declared measurement key algorithm does not match the key!');
     });
 
     test('rejects malformed DER and component encodings even with a recomputed fingerprint', () => {
