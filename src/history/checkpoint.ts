@@ -143,7 +143,7 @@ export class Checkpoint {
             if (get(json, 'final') !== true || get(json, 'next') === undefined)
                 throw new POIError('A final checkpoint is "final": true, with the next epoch as "next"!', { code: 'CHECKPOINT_INVALID' });
             try {
-                next = parseEpoch(get(json, 'next'), 'The next epoch');
+                next = parseEpoch(get(json, 'next'));
             }
             catch (e) {
                 throw new POIError(`Invalid next epoch of the final checkpoint: ${e instanceof Error ? e.message : String(e)}`,

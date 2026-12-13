@@ -335,11 +335,17 @@ export class History {
             }
         }
 
+        // The epoch of a history after the first one: { epoch, profiles, previous?, previousProfiles? }, as WWCP_POI3 reads it.
         if (get(json, 'epoch') !== undefined) {
-            const epochJSON = requireObject(get(json, 'epoch'), 'The epoch of a snapshot');
-            epoch     = parseEpoch(epochJSON, 'The epoch of a snapshot');
-            previous  = get(epochJSON, 'previous') === undefined ? undefined : parseEpochLink(get(epochJSON, 'previous'));
-            previousProfiles = get(epochJSON, 'previousProfiles') === undefined ? undefined : EpochProfiles.parse(get(epochJSON, 'previousProfiles'));
+            try {
+                epoch = parseEpoch(get(json, 'epoch'));
+                const epochJSON = requireObject(get(json, 'epoch'), 'The epoch of a snapshot');
+                previous  = get(epochJSON, 'previous') === undefined ? undefined : parseEpochLink(get(epochJSON, 'previous'));
+                previousProfiles = get(epochJSON, 'previousProfiles') === undefined ? undefined : EpochProfiles.parse(get(epochJSON, 'previousProfiles'));
+            }
+            catch (e) {
+                throw new POIError(`Invalid epoch of the snapshot: ${e instanceof Error ? e.message : String(e)}`);
+            }
         }
 
         if (previousProfiles !== undefined && epoch.number <= 2)
@@ -601,10 +607,10 @@ export class History {
     private checkCheckpointEpoch(checkpoint: Checkpoint): void {
 
         if (checkpoint.epoch !== this.epoch.number)
-            throw new POIError(`The checkpoint '${checkpoint.id}' is one of the epoch ${checkpoint.epoch}, but this history is of the epoch ${this.epoch.number}!`);
+            throw new POIError(`The checkpoint is of the epoch ${checkpoint.epoch}, but this history is of the epoch ${this.epoch.number}!`);
 
         if (checkpoint.identificationHash !== this.epoch.profiles.identificationHash)
-            throw new POIError(`The checkpoint '${checkpoint.id}' is not identified with the identification hash of the epoch ${this.epoch.number}!`);
+            throw new POIError(`The checkpoint is identified with ${checkpoint.identificationHash}, but the epoch ${this.epoch.number} with ${this.epoch.profiles.identificationHash}!`);
 
         // The same final checkpoint with other ETags is told as such, not by naming one id twice, as WWCP_POI3 tells it.
         if (checkpoint.previous !== undefined && this.previousEpoch !== undefined &&

@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { CONTEXT_PREFIX, onlyProperties, requireInteger, requireObject } from '../common.ts';
+import { CONTEXT_PREFIX, requireObject } from '../common.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import { signatureAlgorithm, SIGNATURE_ALGORITHMS } from '../crypto/signature.ts';
@@ -41,6 +41,9 @@ const COMMIT_CONTEXT           = CONTEXT_PREFIX + 'roamingNetwork/commit/v3';
 const CHECKPOINT_CONTEXT       = CONTEXT_PREFIX + 'roamingNetwork/checkpoint/v1';
 const PRICE_STATEMENT_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/priceStatement/v1';
 
+// The properties of the profiles of an epoch.
+const PROFILE_PROPERTIES: readonly string[] = [ '@context', 'canonicalization', 'identificationHash', 'commit', 'checkpoint', 'priceStatement', 'signatureAlgorithms' ];
+
 
 /**
  * The profiles of an epoch (11.1): its canonicalization, the hash of the identifications of its commits and checkpoints
@@ -63,13 +66,15 @@ export class EpochProfiles {
 
         const json = requireObject(value, 'The profiles of an epoch');
 
-        onlyProperties(json, [ '@context', 'canonicalization', 'identificationHash', 'commit', 'checkpoint', 'priceStatement', 'signatureAlgorithms' ], 'The profiles of an epoch');
+        for (const property of Object.keys(json))
+            if (!PROFILE_PROPERTIES.includes(property))
+                throw new POIError(`Unknown profile '${property}' of an epoch!`);
 
         if (get(json, '@context') !== undefined && get(json, '@context') !== EPOCH_PROFILES_CONTEXT)
             throw new POIError(`The JSON-LD context of the profiles of an epoch must be '${EPOCH_PROFILES_CONTEXT}'!`);
 
         if (get(json, 'canonicalization') !== STYX_CANONICAL_JSON)
-            throw new POIError(`The canonicalization of an epoch must be '${STYX_CANONICAL_JSON}', the one this library calculates!`);
+            throw new POIError(`The canonicalization of an epoch must be '${STYX_CANONICAL_JSON}', the one this implementation calculates!`);
 
         const identificationHash = get(json, 'identificationHash');
 
@@ -78,7 +83,7 @@ export class EpochProfiles {
 
         if (get(json, 'commit') !== COMMIT_CONTEXT || get(json, 'checkpoint') !== CHECKPOINT_CONTEXT || get(json, 'priceStatement') !== PRICE_STATEMENT_CONTEXT)
             throw new POIError(`The JSON-LD contexts of commits, checkpoints and price statements of an epoch must be '${COMMIT_CONTEXT}', ` +
-                               `'${CHECKPOINT_CONTEXT}' and '${PRICE_STATEMENT_CONTEXT}', the ones this library calculates!`);
+                               `'${CHECKPOINT_CONTEXT}' and '${PRICE_STATEMENT_CONTEXT}', the ones this implementation calculates!`);
 
         const algorithmsJSON = get(json, 'signatureAlgorithms');
         const algorithms: string[] = [];
@@ -88,7 +93,6 @@ export class EpochProfiles {
             if (!isArray(algorithmsJSON) || !algorithmsJSON.every(name => typeof name === 'string'))
                 throw new POIError('The signature algorithms of an epoch must be a JSON array of COSE names!');
 
-            // As given, in their order, as WWCP_POI3 keeps and writes them again, also where one is named twice.
             for (const name of algorithmsJSON) {
                 try {
                     signatureAlgorithm(name);
@@ -96,13 +100,15 @@ export class EpochProfiles {
                 catch {
                     throw new POIError(`'${name}' is no signature algorithm this implementation signs with!`, { code: 'UNSUPPORTED_ALGORITHM' });
                 }
-                algorithms.push(name);
+                if (!algorithms.includes(name))
+                    algorithms.push(name);
             }
 
         }
 
-        // An absent list is the empty one, every signature algorithm, and written as such (toJSON).
-        return new EpochProfiles(identificationHash, algorithms);
+        // Each once, in their ordinal order, as WWCP_POI3 keeps and writes them again (`Distinct().Order(StringComparer.Ordinal)`);
+        // an absent list is the empty one, every signature algorithm, and written as such (toJSON).
+        return new EpochProfiles(identificationHash, algorithms.sort((left, right) => left < right ? -1 : left > right ? 1 : 0));
 
     }
 
@@ -116,7 +122,7 @@ export class EpochProfiles {
 
     /**
      * The profiles as WWCP_POI3 writes them again (`ToJSON(Embedded: true)`): without their context, every property named,
-     * the signature algorithms as given, none for every one. What identifies a commit or checkpoint naming them.
+     * the signature algorithms each once in their ordinal order, none for every one. What identifies a commit or checkpoint naming them.
      */
     public toJSON(): JSONObject {
         return {
@@ -146,18 +152,25 @@ export interface Epoch {
 
 export const FIRST_EPOCH: Epoch = { number: 1, profiles: EpochProfiles.FIRST };
 
-/** Reads `{epoch, profiles}`, e.g. the `next` of a final checkpoint (11.2), or the epoch of a snapshot (11.3). */
-export function parseEpoch(value: JSONValue | undefined, what = 'An epoch'): Epoch {
+/**
+ * Reads `{epoch, profiles}`, e.g. the `next` of a final checkpoint (11.2), or the epoch of a snapshot (11.3), as WWCP_POI3
+ * reads it (`RoamingNetworkEpoch.TryParse`): its number from 1 on, its context where it is given, its profiles. Whatever
+ * else it names, e.g. `previous` and `previousProfiles` of the epoch of a snapshot, is passed over here, and left out
+ * where it is written again (`epochAsWritten`).
+ */
+export function parseEpoch(value: JSONValue | undefined): Epoch {
 
-    const json = requireObject(value, what);
+    const json    = isObject(value) ? value : undefined;
+    const number  = json === undefined ? undefined : get(json, 'epoch');
 
-    onlyProperties(json, [ '@context', 'epoch', 'profiles', 'previous', 'previousProfiles' ], what);
+    if (json === undefined || typeof number !== 'number' || !Number.isInteger(number) || number < 1 || number > 0xFFFFFFFF)
+        throw new POIError('An epoch must be { epoch, profiles }, its number from 1 on!');
 
     if (get(json, '@context') !== undefined && get(json, '@context') !== EPOCH_CONTEXT)
         throw new POIError(`The JSON-LD context of the epoch must be '${EPOCH_CONTEXT}'!`);
 
     return {
-        number:    requireInteger(json, 'epoch', 1, 0xFFFFFFFF, `The number of ${what.toLowerCase()}`),
+        number,
         profiles:  EpochProfiles.parse(get(json, 'profiles')),
     };
 

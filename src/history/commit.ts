@@ -316,7 +316,7 @@ export class Commit {
             profiles = get(json, 'profiles') === undefined ? undefined : EpochProfiles.parse(get(json, 'profiles'));
         }
         catch (e) {
-            throw new POIError(`Invalid profiles of the epoch of the commit '${id}': ${e instanceof Error ? e.message : String(e)}`);
+            throw new POIError(`Invalid profiles of the epoch: ${e instanceof Error ? e.message : String(e)}`);
         }
 
         if ((profiles !== undefined) !== (parentIds.length === 0 && epoch > 1))

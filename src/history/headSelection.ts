@@ -104,8 +104,12 @@ function parseRoot(root: JSONValue | Version): { readonly version: Version; read
     let epoch: Epoch = FIRST_EPOCH;
 
     if (get(json, 'epoch') !== undefined) {
-        const epochJSON = requireObject(get(json, 'epoch'), 'The epoch of the root snapshot');
-        epoch = parseEpoch(epochJSON, 'The epoch of the root snapshot');
+        try {
+            epoch = parseEpoch(get(json, 'epoch'));
+        }
+        catch (e) {
+            throw new POIError(`Invalid epoch of the snapshot: ${e instanceof Error ? e.message : String(e)}`);
+        }
     }
     else if (commit.profiles !== undefined) {
         epoch = { number: commit.epoch, profiles: commit.profiles };

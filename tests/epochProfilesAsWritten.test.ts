@@ -14,7 +14,7 @@ import { without, type JSONObject, type JSONValue } from '../src/json/value.ts';
 
 // The profiles of an epoch identify the genesis of the epoch and the final checkpoint naming it as WWCP_POI3 writes them
 // again (RoamingNetworkEpochProfiles.ToJSON(Embedded: true)): without their context, every property named, the signature
-// algorithms as given, an absent list as the empty one, [] (every signature algorithm). So a genesis or checkpoint
+// algorithms each once in their ordinal order, an absent list as the empty one, [] (every signature algorithm). So a genesis or checkpoint
 // identified over profiles leaving the list out is refused, as WWCP_POI3 refuses it.
 
 const genesis2  = readJSON('published/QA-epoch-2-genesis.json') as JSONObject;
@@ -60,12 +60,40 @@ describe('The profiles of an epoch, as WWCP_POI3 writes them', () => {
 
     });
 
-    it('keeps the signature algorithms as given, in their order', () => {
+    it('keeps the signature algorithms each once, in their ordinal order, as WWCP_POI3 does', () => {
 
-        const given = EpochProfiles.parse(givenProfiles({ signatureAlgorithms: [ 'ML-DSA-87', 'ML-DSA-65' ] }));
+        const given = EpochProfiles.parse(givenProfiles({ signatureAlgorithms: [ 'ML-DSA-87', 'Ed25519', 'ML-DSA-65', 'ES256', 'ML-DSA-87' ] }));
 
-        expect(given.signatureAlgorithms).toEqual([ 'ML-DSA-87', 'ML-DSA-65' ]);
-        expect(sameEpoch({ number: 3, profiles: given }, { number: 3, profiles: EpochProfiles.parse(givenProfiles({ signatureAlgorithms: [ 'ML-DSA-65', 'ML-DSA-87' ] })) })).toBe(false);
+        // Ordinal: 'ES256' before 'Ed25519', as 'S' comes before 'd'.
+        expect(given.signatureAlgorithms).toEqual([ 'ES256', 'Ed25519', 'ML-DSA-65', 'ML-DSA-87' ]);
+        expect(given.toJSON()['signatureAlgorithms']).toEqual([ 'ES256', 'Ed25519', 'ML-DSA-65', 'ML-DSA-87' ]);
+        expect(sameEpoch({ number: 3, profiles: given }, { number: 3, profiles: EpochProfiles.parse(givenProfiles({ signatureAlgorithms: [ 'ES256', 'Ed25519', 'ML-DSA-65', 'ML-DSA-87' ] })) })).toBe(true);
+
+    });
+
+    it('refuses a genesis of profiles it can not read as invalid profiles of the epoch', () => {
+
+        const genesis = Commit.genesisOf(commit2.roamingNetworkId, defined(commit2.json['eTags']), { number: 3, profiles: EpochProfiles.parse(givenProfiles()) });
+
+        expect(refusal(() => Commit.parse({ ...genesis.json, profiles: givenProfiles({ extra: true }) })))
+            .toBe("Invalid profiles of the epoch: Unknown profile 'extra' of an epoch!");
+        expect(refusal(() => Commit.parse({ ...genesis.json, profiles: givenProfiles({ signatureAlgorithms: [ 'RS1' ] }) })))
+            .toBe("Invalid profiles of the epoch: 'RS1' is no signature algorithm this implementation signs with!");
+
+    });
+
+    it('identifies the genesis of an epoch over its signature algorithms each once, in their ordinal order', () => {
+
+        const genesis = Commit.genesisOf(commit2.roamingNetworkId, defined(commit2.json['eTags']), { number: 3, profiles: EpochProfiles.parse(givenProfiles({ signatureAlgorithms: [ 'ML-DSA-65', 'ML-DSA-87' ] })) });
+
+        // Given in another order or one named twice, it is the same genesis, identified over the profiles as written.
+        for (const signatureAlgorithms of [ [ 'ML-DSA-87', 'ML-DSA-65' ], [ 'ML-DSA-65', 'ML-DSA-87', 'ML-DSA-65' ] ])
+            expect(Commit.parse({ ...genesis.json, profiles: givenProfiles({ signatureAlgorithms }) }).id).toBe(genesis.id);
+
+        // Identified over them as given: refused.
+        const asGiven = genesisIdentifiedAsGiven(givenProfiles({ signatureAlgorithms: [ 'ML-DSA-87', 'ML-DSA-65' ] }));
+        expect(refusal(() => Commit.parse(asGiven)))
+            .toBe(`The commit identification '${toHex(hash('sha512', canonicalJSONBytes(without(asGiven, '@id'))))}' is not the one of its content, '${genesis.id}'!`);
 
     });
 

@@ -188,6 +188,28 @@ names it (D36, P11).
   boundaries in the words of this library (the next epoch not following, a final checkpoint without the next epoch,
   the first checkpoint of an epoch naming a checkpoint of another epoch, and SHA-256 in the first epoch), so that no
   replay of `poi-histories.json` names a reason for each implementation any more.
+- Epochs and their profiles are read as WWCP_POI3 `83b7dce` reads them (`RoamingNetworkEpoch.TryParse`,
+  `RoamingNetworkEpochProfiles.TryParse`):
+  - **Breaking:** the signature algorithms of the profiles are kept each once, in their ordinal order, as WWCP_POI3
+    keeps and writes them again (`Distinct().Order(StringComparer.Ordinal)`), e.g. `["ML-DSA-87", "ML-DSA-65",
+    "ML-DSA-87"]` as `["ML-DSA-65", "ML-DSA-87"]`. 0.7.0 kept them as given, so a genesis or final checkpoint naming
+    them in another order or one twice was identified otherwise than WWCP_POI3 identifies it, and `sameEpoch` told
+    such profiles apart where WWCP_POI3 takes them as the same.
+  - An epoch names whatever else it likes: it is passed over, as WWCP_POI3 passes it over, and left out where the epoch
+    is written again. Before, an epoch naming a property other than `@context`, `epoch`, `profiles`, `previous` and
+    `previousProfiles` was refused.
+  - An epoch that is no JSON object, or whose number is no whole number from 1 to 4294967295, is refused as "An epoch
+    must be { epoch, profiles }, its number from 1 on!"; a property of the profiles not defined as "Unknown profile '…'
+    of an epoch!"; the canonicalization and contexts "…, the one(s) this implementation calculates!", where this
+    library said "this library".
+  - The epoch of a snapshot, its `previous` and its `previousProfiles` are refused as "Invalid epoch of the snapshot:
+    …", also the epoch of the root snapshot of `selectCanonicalHead`; the profiles of a genesis as "Invalid profiles of
+    the epoch: …", no longer naming the commit; the `newEpoch` of an epoch recovery in the words of the epoch alone.
+  - A checkpoint of another epoch than the history is refused as "The checkpoint is of the epoch …, but this history is
+    of the epoch …!", one identified with another hash than its epoch as "The checkpoint is identified with sha256, but
+    the epoch 2 with sha512!", both no longer naming the checkpoint.
+  - **Breaking:** `parseEpoch` takes the epoch alone; its second parameter, the name of the epoch in its words, is
+    gone, as the words of WWCP_POI3 do not name it.
 
 ## 0.7.0 (2026-12-09)
 

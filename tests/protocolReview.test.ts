@@ -18,7 +18,7 @@ import { entityDigest, prunedTree, skeleton } from '../src/network/tree.ts';
 import { RoamingNetwork } from '../src/network/roamingNetwork.ts';
 import { KeyStatement } from '../src/proofs/keyStatement.ts';
 import { TrustAnchor } from '../src/proofs/trustAnchor.ts';
-import { EpochProfiles } from '../src/history/epoch.ts';
+import { EpochProfiles, epochAsWritten, parseEpoch } from '../src/history/epoch.ts';
 import { Checkpoint, CheckpointProof } from '../src/history/checkpoint.ts';
 import { Commit, COMMIT_CONTEXT } from '../src/history/commit.ts';
 import { ChangeSet, changeSetIdentification, type ChangeSetSignature } from '../src/history/changeSet.ts';
@@ -221,7 +221,7 @@ test('accepts supported epoch profiles and rejects unknown hashes, contexts and 
     }
     const contexts = /^The JSON-LD contexts of commits, checkpoints and price statements of an epoch must be /u;
     for (const [ field, reason ] of [
-        [ 'canonicalization', "The canonicalization of an epoch must be 'styx-canonical-json-v1', the one this library calculates!" ],
+        [ 'canonicalization', "The canonicalization of an epoch must be 'styx-canonical-json-v1', the one this implementation calculates!" ],
         [ 'identificationHash', 'The identification hash of an epoch must be sha256, sha384 or sha512!' ],
         [ 'commit', contexts ], [ 'checkpoint', contexts ], [ 'priceStatement', contexts ],
         [ '@context', "The JSON-LD context of the profiles of an epoch must be 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/epochProfiles/v1'!" ]] as const)
@@ -231,6 +231,19 @@ test('accepts supported epoch profiles and rejects unknown hashes, contexts and 
         [ 'Ed25519', names ], [ ['unknown'], "'unknown' is no signature algorithm this implementation signs with!" ],
         [ ['Ed25519', 42], names ], [ null, names ]] as Array<[ JSONValue, string ]>)
         expect(() => EpochProfiles.parse({ ...profiles, signatureAlgorithms })).toThrow(reason);
+    expect(() => EpochProfiles.parse({ ...profiles, extra: true })).toThrow("Unknown profile 'extra' of an epoch!");
+});
+
+test('reads an epoch as WWCP_POI3 reads it: its number from 1 on, whatever else it names passed over', () => {
+    const profiles = (published('epoch-2-genesis')['epoch'] as JSONObject)['profiles'] as JSONObject;
+    const anEpoch  = 'An epoch must be { epoch, profiles }, its number from 1 on!';
+    for (const bad of [ null, [], 'epoch', {}, { epoch: 0, profiles }, { epoch: 1.5, profiles }, { epoch: '2', profiles }, { epoch: 0x1_0000_0000, profiles }] as JSONValue[])
+        expect(() => parseEpoch(bad)).toThrow(anEpoch);
+    expect(() => parseEpoch({ '@context': 'other', epoch: 2, profiles })).toThrow("The JSON-LD context of the epoch must be 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/epoch/v1'!");
+    expect(() => parseEpoch({ epoch: 2 })).toThrow('The profiles of an epoch must be a JSON object!');
+    const read = parseEpoch({ epoch: 2, profiles, extra: true });
+    expect(read.number).toBe(2);
+    expect(epochAsWritten(read)).toEqual({ epoch: 2, profiles: read.profiles.toJSON() });
 });
 
 test('rejects invalid genesis revisions and repeated or malformed commit parents', () => {

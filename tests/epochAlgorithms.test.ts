@@ -96,3 +96,45 @@ describe('The first checkpoint of a later epoch', () => {
     });
 
 });
+
+
+describe('The epoch of a snapshot', () => {
+
+    it('is read as WWCP_POI3 reads it, refused as an invalid epoch of the snapshot, whatever else it names passed over', () => {
+
+        const invalid = (epoch: JSONValue): string => {
+            try {
+                History.fromSnapshot({ ...genesis2, epoch }, UNCHECKED);
+            }
+            catch (e) {
+                return e instanceof Error ? e.message : String(e);
+            }
+            return 'taken';
+        };
+
+        expect(invalid('2')).toBe('Invalid epoch of the snapshot: An epoch must be { epoch, profiles }, its number from 1 on!');
+        expect(invalid({ ...epoch2JSON, epoch: 0 })).toBe('Invalid epoch of the snapshot: An epoch must be { epoch, profiles }, its number from 1 on!');
+        expect(invalid({ ...epoch2JSON, profiles: { ...(epoch2JSON['profiles'] as JSONObject), extra: true } })).toBe("Invalid epoch of the snapshot: Unknown profile 'extra' of an epoch!");
+        expect(invalid({ ...epoch2JSON, previous: {} })).toBe('Invalid epoch of the snapshot: The epoch before must be { epoch, checkpointId, eTags }!');
+        expect(invalid({ ...epoch2JSON, previousProfiles: [] })).toBe('Invalid epoch of the snapshot: The profiles of an epoch must be a JSON object!');
+
+        expect(History.fromSnapshot({ ...genesis2, epoch: { ...epoch2JSON, extra: true } }, UNCHECKED).epoch.number).toBe(2);
+
+    });
+
+});
+
+
+describe('A checkpoint of another epoch', () => {
+
+    it('is refused in the words of WWCP_POI3', () => {
+
+        const { epoch3, previous } = epochs();
+        const genesis = epoch3.root.commit;
+
+        expect(() => epoch3.takeCheckpoint(firstOf(2, genesis, { previous: { ...previous, epoch: 1 } }, [ 'ML-DSA-87' ])))
+            .toThrow('The checkpoint is of the epoch 2, but this history is of the epoch 3!');
+
+    });
+
+});
