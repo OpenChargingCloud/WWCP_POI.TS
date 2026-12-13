@@ -9048,10 +9048,7 @@
         }
       ],
       "control": "epoch-1-checkpoint-0",
-      "reasons": {
-        "wwcp-poi3": "The final checkpoint of an epoch names the next one.",
-        "wwcp-poi.ts": "of the epoch 1 names the epoch 3, not the next one!"
-      }
+      "reason": "of the epoch 1 names the epoch 3, not the next one!"
     },
     {
       "id": "epoch-final-without-next",
@@ -9075,10 +9072,7 @@
         }
       ],
       "control": "epoch-1-checkpoint-0",
-      "reasons": {
-        "wwcp-poi3": "Invalid next epoch of the final checkpoint: An epoch must be { epoch, profiles }, its number from 1 on!",
-        "wwcp-poi.ts": "A final checkpoint is \"final\": true, with the next epoch as \"next\"!"
-      }
+      "reason": "A final checkpoint is \"final\": true, with the next epoch as \"next\"!"
     },
     {
       "id": "epoch-final-identification-hash-unknown",
@@ -9150,10 +9144,7 @@
         }
       ],
       "control": "epoch-1-checkpoint-0",
-      "reasons": {
-        "wwcp-poi3": "Invalid next epoch of the final checkpoint: 'RS1' is no signature algorithm this implementation signs with!",
-        "wwcp-poi.ts": "Invalid next epoch of the final checkpoint: 'RS1' is no signature algorithm this implementation signs with!"
-      }
+      "reason": "Invalid next epoch of the final checkpoint: 'RS1' is no signature algorithm this implementation signs with!"
     },
     {
       "id": "epoch-first-checkpoint-without-previous",
@@ -9217,10 +9208,7 @@
         }
       ],
       "control": "epoch-2-checkpoint-0",
-      "reasons": {
-        "wwcp-poi3": "The checkpoint names the final checkpoint 'abababababababababababababababababababababababababababababababab' of the epoch before, but this epoch starts from 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc'!",
-        "wwcp-poi.ts": "The checkpoint names the final checkpoint 'abababababababababababababababababababababababababababababababab' of the epoch before, but this epoch starts from 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc'!"
-      }
+      "reason": "The checkpoint names the final checkpoint 'abababababababababababababababababababababababababababababababab' of the epoch before, but this epoch starts from 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc'!"
     },
     {
       "id": "epoch-first-checkpoint-previous-other-epoch",
@@ -9252,10 +9240,7 @@
         }
       ],
       "control": "epoch-2-checkpoint-0",
-      "reasons": {
-        "wwcp-poi3": "The first checkpoint of an epoch names the final checkpoint of the epoch just before.",
-        "wwcp-poi.ts": "of the epoch 2 names a checkpoint of the epoch 2, not of the one just before!"
-      }
+      "reason": "of the epoch 2 names a checkpoint of the epoch 2, not of the one just before!"
     },
     {
       "id": "epoch-first-checkpoint-previous-other-etags",
@@ -9287,10 +9272,7 @@
         }
       ],
       "control": "epoch-2-checkpoint-0",
-      "reasons": {
-        "wwcp-poi3": "The checkpoint names the final checkpoint 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc' of the epoch before with other ETags than this epoch starts from!",
-        "wwcp-poi.ts": "The checkpoint names the final checkpoint 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc' of the epoch before with other ETags than this epoch starts from!"
-      }
+      "reason": "The checkpoint names the final checkpoint 'e26008f787ac9efb9234b46ab73f5709b9349d59fed08ea0db1a0606e76066bc' of the epoch before with other ETags than this epoch starts from!"
     },
     {
       "id": "epoch-checkpoint-of-another-epoch",
@@ -9322,10 +9304,7 @@
         }
       ],
       "control": "epoch-2-checkpoint-0",
-      "reasons": {
-        "wwcp-poi3": "The checkpoints of the first epoch are identified with SHA-256.",
-        "wwcp-poi.ts": "of the first epoch is identified with SHA-256!"
-      }
+      "reason": "of the first epoch is identified with SHA-256!"
     },
     {
       "id": "epoch-snapshot-commit-algorithm-of-another-epoch",

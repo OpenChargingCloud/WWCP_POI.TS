@@ -38,7 +38,7 @@ WWCP_POI3 `62ca911` takes the decisions where it follows this library (D, P1 to 
 WWCP_POI3 `aa474ac` takes the composite measurement keys (P8), the long-term checkpoint evidence (P9) and the trusted
 archive segments (P10) as this library verifies them, in its words; no decision of this list leaves a deviation.
 
-The vectors of these decisions, of WWCPPOIConformanceTests `09ae59e` (D29 to D39, none a deviation of either
+The vectors of these decisions, of WWCPPOIConformanceTests `1007c8d` (D29 to D39, none a deviation of either
 implementation any more, the price and status statements more than 1,000,000 beyond the one before at the boundary,
 and the replays of templates, groups and epoch boundaries), are mirrored. The harness passes the clock of the operation of a historical trust context
 (`trust.clock`), checks `meterKeyValidity`, reads session prices as WWCP_POI3 reports them (`assessSessionPriceEvidence`,
@@ -184,9 +184,10 @@ names it (D36, P11).
   from!"; both were "names another final checkpoint of the epoch before than this history started from!". The next
   epoch of a final checkpoint is refused as "Invalid next epoch of the final checkpoint: …", and a signature
   algorithm the profiles of an epoch name, unknown or noncanonical, as "'…' is no signature algorithm this
-  implementation signs with!". The verdicts stay. In the vectors of `poi-histories.json` the reasons of this library
-  for the three replays are those of WWCP_POI3; four other replays of epoch boundaries still have reasons of their own
-  until WWCP_POI3 takes the words of this library.
+  implementation signs with!". The verdicts stay. WWCP_POI3 `83b7dce` refuses the four other replays of epoch
+  boundaries in the words of this library (the next epoch not following, a final checkpoint without the next epoch,
+  the first checkpoint of an epoch naming a checkpoint of another epoch, and SHA-256 in the first epoch), so that no
+  replay of `poi-histories.json` names a reason for each implementation any more.
 
 ## 0.7.0 (2026-12-09)
 
