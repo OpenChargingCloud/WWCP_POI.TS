@@ -8073,6 +8073,37 @@
     }
   },
   {
+    "id": "REQ-METER-073",
+    "implementation": {
+      "file": "src/verifier/measurementKeys.ts",
+      "symbol": "parseMeasurementPublicKey"
+    },
+    "steps": [],
+    "codes": [
+      "METER_KEY_INVALID"
+    ],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-declared-algorithm"
+      },
+      "test": "meterKey-declared-algorithm (accepted): The P-384 SubjectPublicKeyInfo of meterKey-p384-spki, declaring its algorithm as the specification names it, ECDSA-secp384r1.",
+      "expected": "Accept and match the reference result for meterKey-declared-algorithm."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-declared-algorithm-other-curve"
+      },
+      "test": "meterKey-declared-algorithm-other-curve (refused): The P-384 SubjectPublicKeyInfo of meterKey-declared-algorithm, declaring as its algorithm ECDSA-secp256r1, another curve: not the one of the key.",
+      "expected": "Refuse the input as specified by meterKey-declared-algorithm-other-curve."
+    }
+  },
+  {
     "id": "REQ-OFFER-005",
     "implementation": {
       "file": "src/verifier/offers.ts",
@@ -15174,6 +15205,25 @@
       "file": "tests/statusStatements.test.ts",
       "test": "rejects foreign price and status statements even when their own digests match the checkpoint roots",
       "expected": "Reject a valid root over a statement naming another network."
+    }
+  },
+  {
+    "id": "REQ-STATUS-023",
+    "implementation": {
+      "file": "src/verifier/chargingStation.ts",
+      "symbol": "verifyStatusStatements"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/statusStatements.test.ts",
+      "test": "refuses a status statement more than 1,000,000 beyond the one before, before the chain is followed",
+      "expected": "Accept a contiguous chain; a statement within one million that does not follow is refused by the chain."
+    },
+    "negative": {
+      "file": "tests/statusStatements.test.ts",
+      "test": "refuses a status statement more than 1,000,000 beyond the one before, before the chain is followed",
+      "expected": "Refuse a statement more than one million beyond the one before, in the words of WWCP_POI3, before the chain."
     }
   }
 ]

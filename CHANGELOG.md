@@ -60,7 +60,7 @@ names it (D36, P11).
 - Add branch coverage floors for effective members, price statements and operational status.
   Link template precedence, strong and weak groups, offer schedules and signed statement
   checks to the specification. Compare price trees of sizes zero through nine with Node SHA-256.
-- Expand the audit catalogue to 571 criteria covering serialization, replay, authority, meter and document
+- Expand the audit catalogue to 573 criteria covering serialization, replay, authority, meter and document
   keys, absence proofs, checkpoint evidence, recovery, prices, consent, QI-Digital
   and status. Validate individual session price verdicts against frozen vectors.
 - Test re-signed epoch handoffs and add branch coverage floors for eleven more modules.
@@ -85,7 +85,10 @@ names it (D36, P11).
   otherwise it stays `CHECKPOINT_QUORUM_NOT_REACHED` or `WITNESS_QUORUM_NOT_REACHED`. The signatures are counted again
   without the policy, the verified ones from the signature cache of the operation.
 
-- Pin the WWCP/POI specification for offline review.
+- Pin the WWCP/POI specification for offline review, `SPECIFICATION.md` of WWCP_POI `62ca911`, with the rules of the
+  decisions since 0.7.0: invalid UTF-8 (section 1), `effectiveTree` preconditions (4, 8.3), price and status statements
+  more than 1,000,000 beyond the one before (12.4, 14.11), the operation deadline (13.2), the indented size of a trust
+  transition (13.3) and the declared algorithm of a measurement key (14.1), each linked to a requirement.
   Link frozen acceptance and refusal vectors to requirements and list partial evidence separately.
 - Check the source dependency boundary and compare two offline builds, their npm archives
   and the tested distribution. Include both reports in audit packages. Support detached

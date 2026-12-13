@@ -1013,8 +1013,8 @@
   {
     "id": "REQ-JSON-001",
     "status": "implemented",
-    "source": "Implementation profile",
-    "rule": "Preserve exact decimals and reject malformed UTF-8 or duplicate JSON keys.",
+    "source": "WWCP/POI 1",
+    "rule": "Preserve exact decimals and reject malformed UTF-8, with \"Invalid UTF-8 in JSON document!\", or duplicate JSON keys.",
     "threats": [
       "THR-001",
       "THR-009"
@@ -2735,6 +2735,16 @@
     ]
   },
   {
+    "id": "REQ-METER-073",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Refuse a measurement key whose declared algorithm is not the algorithm of the key in the names of the specification, null and other values included, as invalid-key before reading the certificate chain.",
+    "threats": [
+      "THR-001",
+      "THR-002"
+    ]
+  },
+  {
     "id": "REQ-OFFER-005",
     "status": "implemented",
     "source": "WWCP/POI 9.4, 14.7",
@@ -3341,7 +3351,7 @@
   {
     "id": "REQ-STATUS-006",
     "status": "implemented",
-    "source": "WWCP/POI 12.6, 14.11",
+    "source": "WWCP/POI 14.11",
     "rule": "Check the status signing usage independently of price signing usage.",
     "threats": [
       "THR-001"
@@ -3560,8 +3570,8 @@
   {
     "id": "REQ-TREE-010",
     "status": "implemented",
-    "source": "WWCP/POI 8.3",
-    "rule": "Allow only JSON or CBOR entity preconditions.",
+    "source": "WWCP/POI 4, 8.3",
+    "rule": "Allow only JSON or CBOR entity preconditions and refuse a change set naming an effectiveTree precondition.",
     "threats": [
       "THR-001",
       "THR-010"
@@ -5313,8 +5323,8 @@
   {
     "id": "REQ-PRICE-047",
     "status": "implemented",
-    "source": "WWCP/POI 12.2",
-    "rule": "Limit advances between supplied price observations to one million and keep contiguous chain verification strict.",
+    "source": "WWCP/POI 12.2, 12.4",
+    "rule": "Refuse a supplied price observation more than one million beyond the one before and keep contiguous chain verification strict.",
     "threats": [
       "THR-004",
       "THR-008"
@@ -5417,6 +5427,17 @@
     "threats": [
       "THR-001",
       "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-023",
+    "status": "implemented",
+    "source": "WWCP/POI 14.11",
+    "rule": "Refuse a status statement more than one million beyond the one before, before following the chain.",
+    "threats": [
+      "THR-004",
+      "THR-005",
+      "THR-007"
     ]
   }
 ]

@@ -30,6 +30,9 @@ cannot hold as written - more than 28 decimal places, as `1e-30`, or a mantissa 
 MUST be refused, not rounded; so MUST an object that names a property twice. And so MUST what RFC 8259
 does not call JSON, though a lenient reader takes it: a trailing comma, a comment, single quotes, a name
 without quotes, `01` and `0x10`, a raw control character in a string, and a second value after the first.
+A JSON document is UTF-8: a reader MUST refuse bytes that are no valid UTF-8 - a lead byte without its
+continuation bytes, an overlong form, a surrogate, a code point beyond U+10FFFF - with
+`Invalid UTF-8 in JSON document!`, not read them as U+FFFD, so that two documents are never read as one text.
 
 ### 1.1 JSON-LD contexts
 
@@ -221,7 +224,10 @@ its canonical JSON (section 1), or the canonical CBOR of its keys and values, wi
 ETag names; the HTTP `ETag` an entity is served with as it is given (POI_API: `?view=stored` for what it
 serves as it is at runtime by default, with the properties its templates give it, section 9.2, telling
 this ETag as `X-Stored-ETag` as well). The entity
-is found by its type and identification, compared as the type compares it. A change set whose preconditions
+is found by its type and identification, compared as the type compares it. A precondition names a `json` or
+a `cbor` ETag: a reader MUST refuse one naming an `effectiveTree` ETag, as an entity has none (8.3)
+(`A precondition names no effectiveTree ETag: an entity has none!`), and with it the change set
+(`Invalid precondition <index>!`). A change set whose preconditions
 do not all hold in the version it is applied to MUST be refused; a rebased change set keeps them. They hold
 in a merge as well (section 5.3): a change set committed for a version older than a tip it will be merged
 with MUST be refused where that tip changed or removed an entity it names since their common ancestor.
@@ -1234,7 +1240,7 @@ Section 6 has an example.
   are not those of its version, of every algorithm it names, in their order.
 - Change sets name the `json` and `cbor` ETags of the versions before and after them; a change set MAY
   name `effectiveTree` ETags as well, which are then checked as the others. A precondition (section 4)
-  names no `effectiveTree` ETag: an entity has none.
+  names no `effectiveTree` ETag: an entity has none, and a reader MUST refuse a precondition naming one.
 
 ### 8.4 Proofs
 
@@ -2334,6 +2340,10 @@ station and of its EVSEs, and checks them offline: the proof against the identit
 network operator it pinned (8.6), each statement against what the proof gives: its entity below its
 operator, the signing key of the operator it is signed with, valid at `signedAt` and when charging begins, as the
 statement is valid no longer than its key (12.1), and that it is valid when charging begins.
+Of the statements of one entity it is given, statements in between may be missing, but not more than a
+server would have taken (12.2): the app MUST refuse a statement lying more than `1,000,000` beyond the one
+before it (`The price statement <sequence> of the <entityType> '<entityId>' lies more than 1000000 beyond
+the one before, <sequence before>!`), and one directly after another one that does not name its digest.
 Its prices apply to the charging tariffs the proof gives, those of the EVSE. The app keeps the
 statement, the proof of the station and later the proof of the statement in a checkpoint: it was made
 after the checkpoint `after` names, and before the one naming it, which witnesses signed.
@@ -2497,7 +2507,11 @@ time of the check (`now`):
   exactly one entry matches.
 - **Operation deadline:** `validUntil` is `evaluatedAt + 60 s`, bounding one verification operation rather
   than historical document validity; no document or measurement after `evaluatedAt` (`now`) MAY be verified
-  under it.
+  under it. The verifier reads the clock of the operation - the caller's, independent of every signed
+  timestamp, and supplied by it to replay a check - when an operation under the context begins, whenever it
+  looks up `authorityAt(t)` or a historical operator context at `t`, and before it returns its result. It
+  MUST refuse with `Historical authorization is outside its operation deadline!` when that clock is before
+  `evaluatedAt` or not before `validUntil`. A `TrustContext` of `now` (13.1) has no operation deadline.
 - **Historical operator context at `t`:** given the `operator` object of a historical proof or checkpoint
   entry, a verifier MUST check that `operator["@id"]`, `statement.roamingNetworkOperatorId` and
   `statement.roamingNetworkId` match the current authority, evaluate a `TrustContext` at `t` against
@@ -2539,7 +2553,9 @@ equivalent endpoint spellings identify one policy.
 - A reader MUST refuse any property outside `@context`, `sequence`, `previous`, `fromPolicyId`,
   `fromStatementDigest`, `toAnchor`, `toOperator`, `signedAt`, `validUntil`, `checkpoints`, `epochChange`
   and `signatures`, another `@context`, or an indented UTF-8 representation exceeding 2 MiB (`2,097,152`
-  bytes).
+  bytes): two spaces per level, a line feed after an opening bracket and after each member but the last,
+  `"name": value`, no line feed at the end, empty objects and arrays as `{}` and `[]`
+  (`Unsupported or excessive trust transition!`).
 - `sequence` is an integer from `0` to `31`; `previous` MUST be absent for `sequence` `0` and 64 lowercase
   hexadecimal digits for `sequence` > `0`. `validUntil` MUST NOT be before `signedAt`. `toAnchor` MUST parse
   as a trust anchor (8.6).
@@ -2781,6 +2797,12 @@ meter sources or party keys, or trying keys until a signature verifies:
     is `unsupported-key`), and `@id` MUST equal its lowercase hex SHA-256 COSE key thumbprint [RFC 9679] (`idScheme`:
     `"sha256-cose-key-thumbprint"`).
   Any malformed encoding, hybrid/infinity/off-curve point or `@id` mismatch is refused as `invalid-key`.
+- **Declared `algorithm`:** the selected key MAY name its algorithm in `algorithm`, in the names above (`"ECDSA-<curve>"`
+  with the curve names above, e.g. `"ECDSA-secp256r1"` or `"ECDSA-brainpoolP256r1"`, `"EdDSA-Ed25519"`, `"EdDSA-Ed448"`,
+  `"ML-DSA-44"`, `"ML-DSA-65"`, `"ML-DSA-87"`), compared ordinally. A writer that names it MUST use these names. When
+  `algorithm` is present and is not a string equal to the algorithm of the key, a verifier MUST refuse the key as
+  `invalid-key` with "The declared measurement key algorithm does not match the key!", before it reads
+  `certificateChain`.
 - **X.509 `certificateChain` and optional CA anchoring:** when `certificateChain` is present on the selected key, it
   MUST be a non-empty array of at most **4** canonical Base64 strings of strict DER X.509 certificates, none of them
   given twice (by the SHA-256 of its DER), `certificateChain[0]` MUST carry the exact public key of `key` and allow
@@ -3373,7 +3395,9 @@ RNO-attested `ChargingStationProof` (`VerifiedChargingStation`) in two modes:
     station or one of its EVSEs in the exact spelling of the proof, MUST verify with a signing key of
     `station.operatorSigningKeys` valid at `signedAt` that allows `statusStatements` (4.1), and multiple statements of
     one entity MUST form a contiguous `follows` chain (`sequence + 1` and `previous == digest`) with non-decreasing
-    `validFrom`.
+    `validFrom`. Before the chain is followed, a statement lying more than `1,000,000` beyond the one before it, more
+    than a server would have taken (12.6), is refused as a price statement would be (12.4): `The status statement
+    <sequence> of the <entityType> '<entityId>' lies more than 1000000 beyond the one before, <sequence before>!`.
   - At evaluation instant `at` (`station.verification.at` / now by default), the active statement of an entity is the
     latest statement in its chain with `validFrom` ≤ `at`, `at` ≤ `validUntil` (when given), `at` ≤ `signingKey.notAfter`
     (when given), and `at` < `nextStatement.validFrom` (when a successor statement in the chain has `next.validFrom` ≤

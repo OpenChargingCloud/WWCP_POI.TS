@@ -253,8 +253,8 @@ Umgesetzt (2026-12-13):
 - **Nightly:** Der Lauf entspricht dem Gate, mit `audit:check`, `vectors:check`, OpenSSL, Rebuild und Coverage, dazu ein
   generierter Korpus mit dem Datum als Seed (512 Läufe).
 - **Spec-Drift:** Der Nightly-Job `specification-drift` vergleicht `docs/audit/SPECIFICATION.md` mit dem
-  `SPECIFICATION.md` von WWCP_POI master und zeigt den Diff. Er ist informativ und wird rot, solange der Audit hinter
-  62ca911 zurückliegt.
+  `SPECIFICATION.md` von WWCP_POI master und zeigt den Diff. Er ist informativ und wird rot, sobald WWCP_POI master
+  über die Kopie des Audits hinausgeht.
 - **Traceability:** REQ-METER-004 hat einen Positivtest mit `requirePublication`. Dass `audit.mjs` die erwarteten
   Beobachtungen nicht gegen die Tests prüft, ist in `docs/audit/README.md` als Grenze beschrieben.
 - **canonicalJSON gegen deterministicCbor:** dokumentiert an beiden Funktionen und im CHANGELOG. Ein Wert aus dem Code
@@ -262,9 +262,11 @@ Umgesetzt (2026-12-13):
 - **CHANGELOG:** Offen ist von A bis C nur noch P8, als Abweichung markiert. Die Einträge zu U+FFFD und zu den Vektoren
   sind auf den Stand gegenüber 0.7.0 gekürzt.
 
-Offen für 0.8.0: Der Audit nennt die Spezifikation in 75c3ab5. Seit WWCP_POI 62ca911 hat sie neue Abschnitte zu P1, P3,
-P7, P12 und P17. Die Offline-Kopie, die Abschnittsverweise und die Anforderungen ziehen nach, sobald du den Spec-Text zu
-P12 freigegeben hast.
+Spezifikation im Audit (2026-12-13): Die Offline-Kopie ist `SPECIFICATION.md` von WWCP_POI 62ca911. Die Prüfbereiche
+sind verschoben. Die neuen Regeln sind verknüpft: REQ-JSON-001 (Abschnitt 1), REQ-TREE-010 (4), REQ-PRICE-047 (12.4),
+REQ-TIME-001 (13.2) und REQ-TRUST-013 (13.3), dazu neu REQ-METER-073 (14.1, deklarierter Algorithmus) und
+REQ-STATUS-023 (14.11, Lücke bei Status-Statements). Der Nightly-Job `specification-drift` meldet die nächste
+Abweichung.
 
 ---
 
@@ -275,4 +277,4 @@ P12 freigegeben hast.
 3. Die Conformance legt Vektoren an, mit `knownDeviations` für die Seite, die noch nicht nachgezogen hat.
 4. C#-Patches. Die Vektoren verlieren ihre `knownDeviations` auf der C#-Seite.
 5. TS: C, D, P1, P3, P6, P7, P11, P12 und P17 sind erledigt, die Vektoren von WWCPPOIConformanceTests 9cf04ce sind gespiegelt.
-6. E ist erledigt. Danach folgen die Spezifikation im Audit und Release 0.8.0.
+6. E und die Spezifikation im Audit sind erledigt. Es fehlt Release 0.8.0.

@@ -423,6 +423,37 @@ describe('Operational status statements, reservation commitments and AFIR availa
 
     });
 
+    it('refuses a status statement more than 1,000,000 beyond the one before, before the chain is followed', () => {
+
+        const { anchor, proofJSON } = buildStationFixture('2026-10-20T10:55:00.000Z');
+        const station = verifyChargingStation(anchor, proofJSON, { evseId: 'DE*GEF*E2*1', at: '2026-10-20T10:30:00.000Z' });
+        const first = StatusStatement.parse(makeStatementJSON(CPO_STATUS_KEY, {
+            status:      'available',
+            adminStatus: 'operational',
+            signedAt:    '2026-10-20T10:00:00.000Z',
+            validFrom:   '2026-10-20T10:00:00.000Z',
+            sequence:    0,
+        }));
+        const after = (sequence: number): StatusStatement => StatusStatement.parse(makeStatementJSON(CPO_STATUS_KEY, {
+            status:      'charging',
+            adminStatus: 'operational',
+            signedAt:    '2026-10-20T10:10:00.000Z',
+            validFrom:   '2026-10-20T10:10:00.000Z',
+            sequence,
+            previous:    first.digestHex(),
+        }));
+        const at = { at: '2026-10-20T10:20:00.000Z' };
+
+        // A contiguous chain holds; within 1,000,000 a statement that does not follow is refused by the chain (12.6).
+        expect(verifyStatusStatements(station, [ first, after(1) ], at).get('EVSE:DE*GEF*E2*1')?.statement.sequence).toBe(1);
+        expect(() => verifyStatusStatements(station, [ first, after(1_000_000) ], at))
+            .toThrow("The status statement 1000000 of the EVSE 'DE*GEF*E2*1' does not follow the one before!");
+        // Beyond it, refused before the chain is followed, in the words of WWCP_POI3 (P7).
+        expect(() => verifyStatusStatements(station, [ after(1_000_001), first ], at))
+            .toThrow("The status statement 1000001 of the EVSE 'DE*GEF*E2*1' lies more than 1000000 beyond the one before, 0!");
+
+    });
+
     it('verifies point-in-time status, checkpoint inclusion proofs, AFIR availability windows, key expiry clamping and POIClient', async () => {
 
         const { anchor, proofJSON, rnoSignKey, witnessKey } = buildStationFixture('2026-10-20T10:55:00.000Z');
@@ -493,21 +524,6 @@ describe('Operational status statements, reservation commitments and AFIR availa
         // Point-in-time at 10:57 (after signing key expired at 10:55!) -> inactive!
         const at57 = verifyStatusStatements(station, [ s0, s1, s2, s3 ], { at: '2026-10-20T10:57:00.000Z' });
         expect(at57.has('EVSE:DE*GEF*E2*1')).toBe(false);
-
-        // At most 1,000,000 beyond the one before, as a server takes it, checked before the chain (P7); within it, the chain
-        // refuses what does not follow.
-        const after = (sequence: number): StatusStatement => StatusStatement.parse(makeStatementJSON(CPO_STATUS_KEY, {
-            status:      'charging',
-            adminStatus: 'operational',
-            signedAt:    '2026-10-20T10:51:00.000Z',
-            validFrom:   '2026-10-20T10:51:00.000Z',
-            sequence,
-            previous:    s3.digestHex(),
-        }));
-        expect(() => verifyStatusStatements(station, [ s3, after(1_000_003) ], { at: '2026-10-20T10:52:00.000Z' }))
-            .toThrow("The status statement 1000003 of the EVSE 'DE*GEF*E2*1' does not follow the one before!");
-        expect(() => verifyStatusStatements(station, [ after(1_000_004), s3 ], { at: '2026-10-20T10:52:00.000Z' }))
-            .toThrow("The status statement 1000004 of the EVSE 'DE*GEF*E2*1' lies more than 1000000 beyond the one before, 3!");
 
         // Windowed AFIR audit with checkpoint + witness quorum
         const audit = verifyStatusAvailability({
