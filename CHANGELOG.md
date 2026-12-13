@@ -165,6 +165,7 @@ WWCP_POI3 follow, with vectors of WWCPPOIConformanceTests.
   requires a version below 6.1. Later, the lock file takes 14 patch and minor releases of indirect dependencies, among
   them rollup 4.70.2, minimatch 11.0.12, brace-expansion 5.1.4, ws 8.23.2 and acorn 8.19.2.
 - For development, ESLint 10.17.0. Beneath it eslint-scope 9.1.3, and esrecurse with its types is no longer needed.
+- For development, tsx 4.23.16, and beneath it @babel/parser 7.29.19, minimatch 11.0.13 and postcss 8.5.35.
 
 ## 0.7.0 (2026-12-09)
 
