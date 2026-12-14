@@ -38,24 +38,17 @@ Check the [software boundary](docs/audit/software-separation.md) and
 
 ## Status
 
-**0.8.0 is prepared, not yet published to npm.** It verifies the 24 signature algorithms of section 4 of
+**0.8.0 was published to npm on 14 December 2026.** It verifies the 24 signature algorithms of section 4 of
 `SPECIFICATION.md`, RSA and the composite `ML-DSA-44-Ed25519` among them, checks the price statements of a checkpoint as
 WWCP_POI3 does, and adds [five RFC 10073 composite meter profiles](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-meter-keys.md),
 [reproducible PTB/OCMF sessions](https://github.com/OpenChargingCloud/WWCP_POI.TS/tree/master/tests/vectors/composite),
 long-term checkpoint evidence, verification budgets and traces, and an [external audit package](docs/audit/README.md).
 Every decision where this library and WWCP_POI3 differed is taken; no vector of WWCPPOIConformanceTests deviates. See
-[the changelog](CHANGELOG.md#080-prepared-not-yet-published) for the changes and migration requirements. POI
-attestations, checkpoints and witnesses retain their own signature policies.
-
-**0.7.0, published to npm on 9 December 2026, is the latest release.** Its histories branch and merge deterministically, the head anchored
-by a quorum, and it verifies what sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add: offer
-proofs, the cost of a charging session, customer consent, QI-Digital bundles, status statements, trust lists, proofs of
-absence, archives, evidence records, epoch recovery, `commitSignature/v2` and X.509 chains of measurement keys. Every
-refusal of the vectors of WWCPPOIConformanceTests is worded as WWCP_POI3 words it. See [the changelog](CHANGELOG.md) for
-the changes and migration requirements: commits, epochs and attestations 0.6.0 took are refused. Local trust contexts,
-compact trust transitions and session, meter and price publication verification are specified in sections 13 and 14 of
-`SPECIFICATION.md`; a package release does not establish production witness services or independently verified actual
-measurement time.
+[the changelog](CHANGELOG.md) for the changes and migration requirements: epochs are identified with their signature
+algorithms in ordinal order, and a required price publication is enforced. POI attestations, checkpoints and witnesses
+retain their own signature policies. Local trust contexts, compact trust transitions and session, meter and price
+publication verification are specified in sections 13 and 14 of `SPECIFICATION.md`; a package release does not
+establish production witness services or independently verified actual measurement time.
 
 **Milestone 1: the examples of WWCP_POI, checked in TypeScript.** The examples A1 to A16 of
 [WWCP_POI/examples](https://github.com/OpenChargingCloud/WWCP_POI/tree/master/examples) are checked from what the C#
@@ -731,7 +724,9 @@ and replay of owner-authorized changes remain separate checks.
 
 ## Publishing
 
-Version 0.7.0 is available on npm; 0.8.0 is prepared. Validate the source and inspect the package before release approval.
+Version 0.8.0 is available on npm. The commands below record its release procedure. For a future release, choose a new
+version and replace the version, tag and archive names below; published versions are immutable. Update package.json,
+package-lock.json and the release notes, then validate the source and inspect the package before approving a release:
 
 ```bash
 npm ci

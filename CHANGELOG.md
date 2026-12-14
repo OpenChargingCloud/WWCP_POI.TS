@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 (prepared; not yet published)
+## 0.8.0 (2026-12-14)
 
 The 24 signature algorithms of section 4 of `SPECIFICATION.md`, with RSA (`PS256` to `PS512`, `RS256` to `RS512`) and
 the composite `ML-DSA-44-Ed25519`; the price statements of a checkpoint checked as WWCP_POI3 checks them, the algorithm
