@@ -6,6 +6,7 @@ import { asText, defined, readJSON } from './helpers.ts';
 import { specification } from './conformance.ts';
 
 import { without } from '../src/json/value.ts';
+import { checkCheckpointPriceStatements } from '../src/proofs/priceStatement.ts';
 
 import {
     ATTESTATION_CONTEXT,
@@ -777,6 +778,27 @@ it('refuses a checkpoint naming a price statement whose algorithm its epoch does
     const later: Checkpoint = Object.assign(Object.create(Object.getPrototypeOf(cp) as object) as Checkpoint, cp, { epoch: 2 });
     expect(() => { verifyCheckpointPriceStatements(later, [ item ]); })
         .toThrow(`The profiles of the epoch 2 of the checkpoint '${cp.id}' are not known here!`);
+});
+
+it('checks the signatures of the price statements of a checkpoint by the keys of their operators, in the words of WWCP_POI3', () => {
+    const item   = price();
+    const cp     = signedCheckpoint({ priceStatements: { '@merkleRoot': toHex(priceStatementsRoot([ item ]).root), '@size': 1 } }, RNO_ALPHA_SIGN, start);
+    const key    = (fields: JSONObject = {}): POIPublicKey => POIPublicKey.parse({ '@id': CPO_PRICE_KEY.id, key: CPO_PRICE_KEY.cose, ...fields });
+    const check  = (keys: readonly POIPublicKey[]): PriceStatement[] => checkCheckpointPriceStatements(cp, [ item ], undefined, signer => signer === 'DE*GEF' ? keys : []);
+    const prefix = `The price statement ${item.digestHex()} of the checkpoint '${cp.id}' is invalid: `;
+
+    expect(check([ key({ usages: [ KeyUsages.PriceStatements ] }) ])).toEqual([ item ]);
+    expect(check([ key() ])).toEqual([ item ]);
+    expect(() => check([])).toThrow(`${prefix}The key '${CPO_PRICE_KEY.id}' of the price statement is no signing key of the charging station operator 'DE*GEF'!`);
+    expect(() => check([ key({ notAfter: '2026-10-20T09:00:00.000Z' }) ]))
+        .toThrow(`${prefix}The signing key '${CPO_PRICE_KEY.id}' of the charging station operator 'DE*GEF' is not valid at ${start}, when the price statement was signed!`);
+    expect(() => check([ key({ usages: [ KeyUsages.StatusStatements ] }) ]))
+        .toThrow(`${prefix}The signing key '${CPO_PRICE_KEY.id}' of the charging station operator 'DE*GEF' may not sign 'priceStatements', only 'statusStatements'!`);
+    // The signature is not part of the digest: another one leaves the tree as named.
+    const forged = PriceStatement.parse({ ...item.json, value: price({ entityId: 'DE*GEF*E2*2' }).value });
+    expect(forged.digestHex()).toBe(item.digestHex());
+    expect(() => checkCheckpointPriceStatements(cp, [ forged ], undefined, () => [ key() ]))
+        .toThrow(`${prefix}The signature of the price statement is invalid: The signature is invalid!`);
 });
 
 it('checks the complete operational and administrative vocabulary separately for each entity type', () => {

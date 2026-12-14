@@ -495,7 +495,7 @@ if (has('published/QA-checkpoint-6.json'))
         const joinedAt     = defined(joined.checkpoints[0], 'checkpoint joined from');
         console.log(`New trust: joined epoch ${joined.epoch.number} from checkpoint ${joinedAt.sequence}, revision ${joined.head.commit.revision}, ${joined.head.commit.id.length} hexadecimal digits`);
 
-        verifyCheckpointPriceStatements(joinedAt, parsePriceStatements(json('published/QA-epoch-2-checkpoint-0-priceStatements.json')));
+        verifyCheckpointPriceStatements(joinedAt, parsePriceStatements(json('published/QA-epoch-2-checkpoint-0-priceStatements.json')), joined.epoch.profiles);
         refused('A commit of epoch 1', () => joined.append(defined(commits('published/QA-commits-since-checkpoint-5.json').at(-1), 'commit of epoch 1')));
 
     });
