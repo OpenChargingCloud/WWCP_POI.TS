@@ -387,8 +387,9 @@ function replayStep(current: History | undefined, step: ReplayStep, documentOf: 
             return now();
         }
 
+        // With the price statements the checkpoint names, where the step names their document (12.3).
         case 'takeCheckpoint':
-            now().takeCheckpoint(documentOf(step));
+            now().takeCheckpoint(documentOf(step), step.priceStatements === undefined ? undefined : { priceStatements: documentOf({ op: 'takeCheckpoint', document: step.priceStatements }) });
             return now();
 
         case 'startNextEpoch': {

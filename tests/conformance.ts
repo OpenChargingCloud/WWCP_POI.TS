@@ -137,7 +137,7 @@ export const trust = load('poi-trust.json') as {
 export type ReplayStep =
     | { readonly op: 'fromSnapshot',    readonly file?: string, readonly document?: string }
     | { readonly op: 'append',          readonly file?: string, readonly document?: string }
-    | { readonly op: 'takeCheckpoint',  readonly file?: string, readonly document?: string }
+    | { readonly op: 'takeCheckpoint',  readonly file?: string, readonly document?: string, readonly priceStatements?: string }
     | { readonly op: 'startNextEpoch',  readonly genesisCommitId: string }
     | { readonly op: 'expectHead',      readonly epoch: number, readonly revision: number, readonly commitId: string, readonly eTags?: string[] };
 

@@ -138,7 +138,7 @@ describe('Example A11: a verifier trusting only the new locks', () => {
 
         // b) The price statement of DE*GEF*E1*1 in checkpoint 0: ML-DSA, after the final checkpoint of epoch 1.
         const statements = parsePriceStatements(readJSON('published/QA-epoch-2-checkpoint-0-priceStatements.json'));
-        verifyCheckpointPriceStatements(first, statements);
+        verifyCheckpointPriceStatements(first, statements, joined.epoch.profiles);
 
         const statement = defined(statements.find(item => item.entityId === 'DE*GEF*E1*1'));
         expect(statement.sequence).toBe(3);

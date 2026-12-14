@@ -12,6 +12,7 @@ import {
     CHECKPOINT_CONTEXT,
     CHECKPOINT_SIGNATURE_CONTEXT,
     Checkpoint,
+    EpochProfiles,
     KeyUsages,
     POIClient,
     POIPublicKey,
@@ -756,6 +757,26 @@ it('rejects foreign price and status statements even when their own digests matc
                 .toThrow(`The status statement ${status.digestHex()} is one of the roaming network 'other'!`);
         }
     }
+});
+
+it('refuses a checkpoint naming a price statement whose algorithm its epoch does not accept, in the words of WWCP_POI3', () => {
+    const item = price();
+    const cp   = signedCheckpoint({ priceStatements: { '@merkleRoot': toHex(priceStatementsRoot([ item ]).root), '@size': 1 } }, RNO_ALPHA_SIGN, start);
+    // The first epoch accepts every algorithm of section 4, as do profiles naming none.
+    verifyCheckpointPriceStatements(cp, [ item ]);
+    verifyCheckpointPriceStatements(cp, [ item ], EpochProfiles.FIRST);
+    verifyCheckpointPriceStatements(cp, [ item ], EpochProfiles.parse({ ...EpochProfiles.FIRST.toJSON(), signatureAlgorithms: [ 'Ed25519', 'ML-DSA-65' ] }));
+    expect(() => { verifyCheckpointPriceStatements(cp, [ item ], EpochProfiles.parse({ ...EpochProfiles.FIRST.toJSON(), signatureAlgorithms: [ 'ES256', 'ML-DSA-65' ] })); })
+        .toThrow(`The signature algorithm 'Ed25519' of the price statement ${item.digestHex()} of the checkpoint '${cp.id}' is not one of the epoch 1, ES256, ML-DSA-65!`);
+    // Signed after the checkpoint: in the words of WWCP_POI3, naming its digest.
+    const late   = price({ signedAt: '2026-10-20T10:00:01.000Z', validFrom: '2026-10-20T10:00:01.000Z' });
+    const lateCp = signedCheckpoint({ priceStatements: { '@merkleRoot': toHex(priceStatementsRoot([ late ]).root), '@size': 1 } }, RNO_ALPHA_SIGN, start);
+    expect(() => { verifyCheckpointPriceStatements(lateCp, [ late ]); })
+        .toThrow(`The price statement ${late.digestHex()} was signed after the checkpoint '${lateCp.id}' was made!`);
+    // A checkpoint of a later epoch is checked against the profiles of its epoch, which only the caller knows.
+    const later: Checkpoint = Object.assign(Object.create(Object.getPrototypeOf(cp) as object) as Checkpoint, cp, { epoch: 2 });
+    expect(() => { verifyCheckpointPriceStatements(later, [ item ]); })
+        .toThrow(`The profiles of the epoch 2 of the checkpoint '${cp.id}' are not known here!`);
 });
 
 it('checks the complete operational and administrative vocabulary separately for each entity type', () => {

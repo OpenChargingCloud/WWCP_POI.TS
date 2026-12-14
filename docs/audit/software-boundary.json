@@ -430,6 +430,7 @@
         "src/network/roamingNetwork.ts",
         "src/proofs/attestation.ts",
         "src/proofs/keyStatement.ts",
+        "src/proofs/priceStatement.ts",
         "src/proofs/stationProof.ts",
         "src/proofs/trustAnchor.ts",
         "src/qidigital/json.ts"
@@ -900,6 +901,7 @@
         "src/encoding/text.ts",
         "src/errors.ts",
         "src/history/checkpoint.ts",
+        "src/history/epoch.ts",
         "src/json/canonical.ts",
         "src/json/value.ts",
         "src/keys.ts",

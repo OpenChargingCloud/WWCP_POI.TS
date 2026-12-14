@@ -548,4 +548,39 @@ describe('Example A9: witnesses check the price statements', () => {
 
     });
 
+    it('takes checkpoint 4 with its price statements, checked as WWCP_POI3 checks them (12.3)', () => {
+
+        const upTo3 = (): History => {
+            const history = History.fromSnapshot(readJSON('published/QA-genesis.json'), fromGenesis(byOperator));
+            for (const commit of [ ...commits('published/QA-commits-since-genesis.json'), ...commits('published/QA-commits-since-checkpoint-2.json') ])
+                history.append(commit);
+            for (const sequence of [ 0, 1, 2, 3 ])
+                history.takeCheckpoint(checkpoint(sequence));
+            return history;
+        };
+
+        const statements = readJSON('published/QA-checkpoint-4-priceStatements.json') as JSONObject[];
+        const id         = checkpoint(4).id;
+
+        // As published, raw or read, and the checkpoint is taken.
+        expect(upTo3().takeCheckpoint(checkpoint(4), { priceStatements: statements }).id).toBe(id);
+        expect(upTo3().takeCheckpoint(checkpoint(4), { priceStatements: parsePriceStatements(statements) }).id).toBe(id);
+
+        // Not those the checkpoint names: not taken.
+        const short = upTo3();
+        expect(() => short.takeCheckpoint(checkpoint(4), { priceStatements: statements.slice(1) }))
+            .toThrow(`The price statements are not those the checkpoint '${id}' names!`);
+        expect(short.checkpoints).toHaveLength(4);
+
+        // The signature is not part of the digest: the tree is the one named, the signature of the operator's key is not.
+        const forged = clone<JSONObject[]>(statements);
+        const first  = defined(forged[0]);
+        const other  = defined(forged.find(item => item['value'] !== first['value'] && item['algorithm'] === first['algorithm']));
+        first['value'] = other['value'] as string;
+        const digest = PriceStatement.parse(first).digestHex();
+        expect(() => upTo3().takeCheckpoint(checkpoint(4), { priceStatements: forged }))
+            .toThrow(new RegExp(`^The price statement ${digest} of the checkpoint '${id}' is invalid: The signature of the price statement is invalid`, 'u'));
+
+    });
+
 });

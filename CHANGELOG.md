@@ -45,6 +45,19 @@ as the hash), `RS256`, `RS384`, `RS512` (RSASSA-PKCS1-v1_5), each of an RSA key 
 0.7.0 refused them as "Unknown or noncanonical signature algorithm '…'!", in every signature and in the profiles of an
 epoch; `SIGNATURE_ALGORITHMS` names them, and `verificationKeyLength` of an RSA key is the width of its modulus.
 
+`verifyCheckpointPriceStatements` refuses a checkpoint naming a price statement signed with an algorithm its epoch does
+not accept (11.1, 12.3, Achim's decision on 11.4/12.3), in the words of WWCP_POI3: "The signature algorithm 'ES256' of
+the price statement … of the checkpoint '…' is not one of the epoch 2, Ed25519, ML-DSA-65!". It takes the profiles of
+the epoch of the checkpoint as a third argument; for a checkpoint of the first epoch they are its own, for one of a later
+epoch without them it refuses: "The profiles of the epoch 2 of the checkpoint '…' are not known here!".
+`History.takeCheckpoint` takes the price statements a checkpoint names as a second argument, `{ priceStatements }`, as
+`GET ~/history/checkpoints/{checkpointId}/priceStatements` gives them, and checks them where the checkpoint names any, as
+`CheckCheckpointPriceStatements` of WWCP_POI3 checks them, in its order and words, before it takes the checkpoint: its
+tree, their roaming network, split views, `signedAt`, the algorithms of the epoch, and their signatures by the signing
+keys of their operators in the version of the checkpoint or of the checkpoint before ("The price statement … of the
+checkpoint '…' is invalid: …"). A statement signed after the checkpoint is refused in the words of WWCP_POI3, by its
+digest: "The price statement … was signed after the checkpoint '…' was made!".
+
 The vectors of these decisions, of WWCPPOIConformanceTests `f31bae8` (D29 to D39, none a deviation of either
 implementation any more, the price and status statements more than 1,000,000 beyond the one before at the boundary,
 the replays of templates, groups and epoch boundaries, and of profiles naming their signature algorithms out of order

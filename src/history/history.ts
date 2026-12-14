@@ -20,11 +20,12 @@ import { get, isArray, isObject, without, type JSONValue } from '../json/value.t
 import { operatorId, timestampOf }        from '../network/poiJSON.ts';
 import { compactJSON }                    from '../qidigital/json.ts';
 import { sameETags }                      from '../etags.ts';
-import { KeyUsages }                      from '../keys.ts';
+import { KeyUsages, POIPublicKey }        from '../keys.ts';
 import { RoamingNetwork }                 from '../network/roamingNetwork.ts';
 import { Attestation }                    from '../proofs/attestation.ts';
 import { KeyStatement }                   from '../proofs/keyStatement.ts';
 import { ChargingStationProof }           from '../proofs/stationProof.ts';
+import { PriceStatement, checkCheckpointPriceStatements, parsePriceStatements } from '../proofs/priceStatement.ts';
 import { canonicalJSON }                  from '../json/canonical.ts';
 import type { TrustAnchor }               from '../proofs/trustAnchor.ts';
 import { Commit, SignatureRoles, describeRoleSignature, ofTheSameKeyAndRole, sameRoleSignature, type RoleSignature } from './commit.ts';
@@ -1003,8 +1004,13 @@ export class History {
      * since the commit of the previous checkpoint (all since the root for the first one this history takes), signed in the
      * roles required by signatures that verify here. A final checkpoint names the head, or the commit of the checkpoint
      * before it alone (11.2). Returns it as taken: with the signatures verified here only (S39).
+     *
+     * With the price statements it names, as `GET ~/history/checkpoints/{checkpointId}/priceStatements` gives them, those
+     * are checked as WWCP_POI3 checks them (`TryAddCheckpoint(…, PriceStatements)`, 12.3), where it names any: its tree,
+     * their roaming network, split views, `signedAt`, the algorithms of the epoch, and their signatures by the signing keys
+     * of their operators in the version of the checkpoint or of the checkpoint before.
      */
-    public takeCheckpoint(value: JSONValue | Checkpoint): Checkpoint {
+    public takeCheckpoint(value: JSONValue | Checkpoint, options?: { readonly priceStatements?: JSONValue | readonly PriceStatement[] }): Checkpoint {
 
         const checkpoint = value instanceof Checkpoint ? value : Checkpoint.parse(value);
 
@@ -1061,10 +1067,44 @@ export class History {
             checkpoint.verifyCommits(commits);
 
         const taken = this.verifyCheckpointSignatures(checkpoint);
+
+        if (options?.priceStatements !== undefined && (taken.priceStatements?.size ?? 0) > 0)
+            this.checkPriceStatements(taken, options.priceStatements);
+
         this.checkpointList.push(taken);
         this.sortTips();
 
         return taken;
+
+    }
+
+
+    /**
+     * Checks the price statements of a checkpoint (12.3, `CheckCheckpointPriceStatements`): against the profiles of this
+     * epoch and the signing keys of the operators as of the checkpoint and as of the one before, a key replaced in between
+     * having signed statements of the checkpoint as well.
+     */
+    private checkPriceStatements(checkpoint: Checkpoint, value: JSONValue | readonly PriceStatement[]): void {
+
+        const statements = Array.isArray(value) && value.every(item => item instanceof PriceStatement)
+                               ? value as readonly PriceStatement[]
+                               : parsePriceStatements(value as JSONValue);
+
+        const previous   = checkpoint.previousId === undefined ? undefined : this.checkpointList.find(item => item.id === checkpoint.previousId);
+        const versions   = [ this.versionOf(checkpoint.commitId), previous === undefined ? undefined : this.versionOf(previous.commitId) ]
+                               .filter(version => version !== undefined);
+
+        checkCheckpointPriceStatements(checkpoint, statements, this.epoch.profiles, signer => {
+            const operator = operatorId(signer);
+            const keys     = new Map<string, POIPublicKey>();
+            for (const version of versions) {
+                const operatorJSON = operator === undefined ? undefined : version.network.chargingStationOperators().find(item => operatorId(typeof item['@id'] === 'string' ? item['@id'] : '')?.key === operator.key);
+                for (const key of operatorJSON === undefined ? [] : POIPublicKey.parseAll(get(operatorJSON, 'signingKeys'), 'The signing keys of a charging station operator'))
+                    if (!keys.has(key.id))
+                        keys.set(key.id, key);
+            }
+            return [ ...keys.values() ];
+        });
 
     }
 
