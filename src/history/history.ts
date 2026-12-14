@@ -25,7 +25,8 @@ import { RoamingNetwork }                 from '../network/roamingNetwork.ts';
 import { Attestation }                    from '../proofs/attestation.ts';
 import { KeyStatement }                   from '../proofs/keyStatement.ts';
 import { ChargingStationProof }           from '../proofs/stationProof.ts';
-import { PriceStatement, checkCheckpointPriceStatements, parsePriceStatements } from '../proofs/priceStatement.ts';
+import { PriceStatement, checkCheckpointPriceStatements, parsePriceStatements, type SigningKeysOf } from '../proofs/priceStatement.ts';
+import { StatusStatement, checkCheckpointStatusStatements, parseStatusStatements } from '../proofs/statusStatement.ts';
 import { canonicalJSON }                  from '../json/canonical.ts';
 import type { TrustAnchor }               from '../proofs/trustAnchor.ts';
 import { Commit, SignatureRoles, describeRoleSignature, ofTheSameKeyAndRole, sameRoleSignature, type RoleSignature } from './commit.ts';
@@ -1008,9 +1009,11 @@ export class History {
      * With the price statements it names, as `GET ~/history/checkpoints/{checkpointId}/priceStatements` gives them, those
      * are checked as WWCP_POI3 checks them (`TryAddCheckpoint(…, PriceStatements)`, 12.3), where it names any: its tree,
      * their roaming network, split views, `signedAt`, the algorithms of the epoch, and their signatures by the signing keys
-     * of their operators in the version of the checkpoint or of the checkpoint before.
+     * of their operators in the version of the checkpoint or of the checkpoint before. The status statements it names, as
+     * `GET ~/history/checkpoints/{checkpointId}/statusStatements` gives them, are checked so as well
+     * (`CheckCheckpointStatusStatements`, 12.6), the algorithms of the epoch included, after the price statements.
      */
-    public takeCheckpoint(value: JSONValue | Checkpoint, options?: { readonly priceStatements?: JSONValue | readonly PriceStatement[] }): Checkpoint {
+    public takeCheckpoint(value: JSONValue | Checkpoint, options?: { readonly priceStatements?: JSONValue | readonly PriceStatement[], readonly statusStatements?: JSONValue | readonly StatusStatement[] }): Checkpoint {
 
         const checkpoint = value instanceof Checkpoint ? value : Checkpoint.parse(value);
 
@@ -1071,6 +1074,9 @@ export class History {
         if (options?.priceStatements !== undefined && (taken.priceStatements?.size ?? 0) > 0)
             this.checkPriceStatements(taken, options.priceStatements);
 
+        if (options?.statusStatements !== undefined && (taken.statusStatements?.size ?? 0) > 0)
+            this.checkStatusStatements(taken, options.statusStatements);
+
         this.checkpointList.push(taken);
         this.sortTips();
 
@@ -1090,11 +1096,32 @@ export class History {
                                ? value as readonly PriceStatement[]
                                : parsePriceStatements(value as JSONValue);
 
-        const previous   = checkpoint.previousId === undefined ? undefined : this.checkpointList.find(item => item.id === checkpoint.previousId);
-        const versions   = [ this.versionOf(checkpoint.commitId), previous === undefined ? undefined : this.versionOf(previous.commitId) ]
-                               .filter(version => version !== undefined);
+        checkCheckpointPriceStatements(checkpoint, statements, this.epoch.profiles, this.signingKeysAsOf(checkpoint));
 
-        checkCheckpointPriceStatements(checkpoint, statements, this.epoch.profiles, signer => {
+    }
+
+    /** Checks the status statements of a checkpoint (12.6, `CheckCheckpointStatusStatements`), against the profiles of this epoch and the same keys. */
+    private checkStatusStatements(checkpoint: Checkpoint, value: JSONValue | readonly StatusStatement[]): void {
+
+        const statements = Array.isArray(value) && value.every(item => item instanceof StatusStatement)
+                               ? value as readonly StatusStatement[]
+                               : parseStatusStatements(value as JSONValue);
+
+        checkCheckpointStatusStatements(checkpoint, statements, this.epoch.profiles, this.signingKeysAsOf(checkpoint));
+
+    }
+
+    /**
+     * The signing keys of an operator as of the checkpoint and as of the one before, distinct by identification, the
+     * first one kept: a key replaced in between signed statements of the checkpoint as well.
+     */
+    private signingKeysAsOf(checkpoint: Checkpoint): SigningKeysOf {
+
+        const previous = checkpoint.previousId === undefined ? undefined : this.checkpointList.find(item => item.id === checkpoint.previousId);
+        const versions = [ this.versionOf(checkpoint.commitId), previous === undefined ? undefined : this.versionOf(previous.commitId) ]
+                             .filter(version => version !== undefined);
+
+        return signer => {
             const operator = operatorId(signer);
             const keys     = new Map<string, POIPublicKey>();
             for (const version of versions) {
@@ -1104,7 +1131,7 @@ export class History {
                         keys.set(key.id, key);
             }
             return [ ...keys.values() ];
-        });
+        };
 
     }
 

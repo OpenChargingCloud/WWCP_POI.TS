@@ -137,7 +137,7 @@ export const trust = load('poi-trust.json') as {
 export type ReplayStep =
     | { readonly op: 'fromSnapshot',    readonly file?: string, readonly document?: string }
     | { readonly op: 'append',          readonly file?: string, readonly document?: string }
-    | { readonly op: 'takeCheckpoint',  readonly file?: string, readonly document?: string, readonly priceStatements?: string }
+    | { readonly op: 'takeCheckpoint',  readonly file?: string, readonly document?: string, readonly priceStatements?: string, readonly statusStatements?: string }
     | { readonly op: 'startNextEpoch',  readonly genesisCommitId: string }
     | { readonly op: 'expectHead',      readonly epoch: number, readonly revision: number, readonly commitId: string, readonly eTags?: string[] };
 
@@ -198,8 +198,8 @@ export interface HistoryReplayVector extends Vector {
      * (SPECIFICATION.md 5.4, POI3-ISSUES.md S24): `requiredSignatureRoles` of the options of its history, where given.
      */
     readonly requiredSignatureRoles?: readonly string[];
-    /** The document in place of the one of the last step, or the fields replacing those of the last step (12.3). */
-    readonly control?:       string | { readonly document?: string, readonly priceStatements?: string };
+    /** The document in place of the one of the last step, or the fields replacing those of the last step (12.3, 12.6). */
+    readonly control?:       string | { readonly document?: string, readonly priceStatements?: string, readonly statusStatements?: string };
     /** What the refusal names, as both implementations word it. */
     readonly reason?:        string;
 }

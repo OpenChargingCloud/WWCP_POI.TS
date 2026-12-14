@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { checkContext, onlyProperties, optionalString, optionalTimestamp, requireArray, requireInteger, requireObject, requireString, requireTimestamp, CONTEXT_PREFIX } from '../common.ts';
+import { checkContext, onlyProperties, optionalString, optionalTimestamp, requireArray, requireInteger, requireObject, requireString, requireTimestamp, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
@@ -24,6 +24,8 @@ import { verifySignature }               from '../crypto/signature.ts';
 import { leafHash, merkleRootOfLeafHashes, parseAuditPath, rootFromAuditPath } from '../merkle.ts';
 import { KeyUsages, type POIPublicKey }  from '../keys.ts';
 import type { Checkpoint }               from '../history/checkpoint.ts';
+import type { SigningKeysOf }            from './priceStatement.ts';
+import { EpochProfiles }                 from '../history/epoch.ts';
 import { ignoringCase }                  from '../network/identifications.ts';
 import { evseId, exactText, operatorOf, poolId, providerId, stationId } from '../network/poiJSON.ts';
 import { trimmed }                       from '../network/versionTexts.ts';
@@ -433,9 +435,19 @@ function rootOfOrdered(ordered: readonly StatusStatement[], algorithm: HashAlgor
 
 /**
  * Checks that the given status statements are those a checkpoint names (12.6): no split view on one entity and sequence,
- * and each signed at or before `checkpoint.createdAt`.
+ * each signed at or before `checkpoint.createdAt`, and each with an algorithm of the epoch of the checkpoint (11.1), as
+ * WWCP_POI3 checks them. The profiles of that epoch are the given ones, those of the first epoch for a checkpoint of it.
  */
-export function verifyCheckpointStatusStatements(checkpoint: Checkpoint, statements: readonly StatusStatement[]): void {
+export function verifyCheckpointStatusStatements(checkpoint: Checkpoint, statements: readonly StatusStatement[], profiles?: EpochProfiles): void {
+    checkCheckpointStatusStatements(checkpoint, statements, profiles);
+}
+
+/**
+ * Checks the statements a checkpoint names as `CheckCheckpointStatusStatements` of WWCP_POI3 checks them (12.6), in its
+ * order and words: the tree, then for each statement its roaming network, a split view, `signedAt`, the algorithm of the
+ * epoch and, where the signing keys of the operators are given, its signature. Returns them in the order of the tree.
+ */
+export function checkCheckpointStatusStatements(checkpoint: Checkpoint, statements: readonly StatusStatement[], profiles?: EpochProfiles, signingKeysOf?: SigningKeysOf): StatusStatement[] {
 
     if (checkpoint.statusStatements === undefined)
         throw new POIError(`The checkpoint '${checkpoint.id}' names no status statements!`);
@@ -462,9 +474,56 @@ export function verifyCheckpointStatusStatements(checkpoint: Checkpoint, stateme
         ofChains.set(chain, statement.digestHex());
 
         if (statement.signedAt > checkpoint.createdAt)
-            throw new POIError(`The status statement ${statement.sequence} of '${statement.entityId}' was signed after the checkpoint '${checkpoint.id}'!`);
+            throw new POIError(`The status statement ${statement.digestHex()} was signed after the checkpoint '${checkpoint.id}' was made!`);
+
+        // Signed with an algorithm of the epoch of the checkpoint (11.1, 12.6), in the words of WWCP_POI3.
+        const ofEpoch = profiles ?? (checkpoint.epoch === 1 ? EpochProfiles.FIRST : undefined);
+
+        if (ofEpoch === undefined)
+            throw new POIError(`The profiles of the epoch ${checkpoint.epoch} of the checkpoint '${checkpoint.id}' are not known here!`);
+
+        if (!ofEpoch.allowsSignatureAlgorithm(statement.algorithm))
+            throw new POIError(`The signature algorithm '${statement.algorithm}' of the status statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is not one of the epoch ${checkpoint.epoch}` +
+                               (ofEpoch.signatureAlgorithms.length > 0 ? `, ${ofEpoch.signatureAlgorithms.join(', ')}!` : '!'));
+
+        if (signingKeysOf !== undefined) {
+            const error = signatureErrorOf(statement, signingKeysOf(statement.signer));
+            if (error !== undefined)
+                throw new POIError(`The status statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is invalid: ${error}`);
+        }
 
     }
+
+    return ordered;
+
+}
+
+/** Why the statement does not verify with the given signing keys of its operator, as `TryVerify(SigningKeys, …)` of WWCP_POI3 words it. */
+function signatureErrorOf(statement: StatusStatement, signingKeys: readonly POIPublicKey[]): string | undefined {
+
+    const key = signingKeys.find(signingKey => signingKey.id === statement.keyId);
+
+    if (key === undefined)
+        return `The key '${statement.keyId}' of the status statement is no signing key of the charging station operator '${statement.signer}'!`;
+
+    if (!key.isValidAt(statement.signedAt))
+        return `The signing key '${statement.keyId}' of the charging station operator '${statement.signer}' is not valid at ${toTimestamp(statement.signedAt)}, when the status statement was signed!`;
+
+    if (!key.maySign(KeyUsages.StatusStatements))
+        return `The signing key '${statement.keyId}' of the charging station operator '${statement.signer}' may not sign '${KeyUsages.StatusStatements}', only ${key.usages.map(usage => `'${usage}'`).join(', ')}!`;
+
+    const restricted = key.key.algorithm?.name;
+    if (restricted !== undefined && statement.algorithm !== restricted)
+        return `The signature algorithm '${statement.algorithm}' differs from the key's algorithm restriction '${restricted}'!`;
+
+    try {
+        verifySignature(statement.algorithm, key.key, statement.signingBytes(), statement.value);
+    }
+    catch (e) {
+        return `The signature of the status statement is invalid: ${e instanceof Error ? e.message : String(e)}`;
+    }
+
+    return undefined;
 
 }
 

@@ -387,10 +387,16 @@ function replayStep(current: History | undefined, step: ReplayStep, documentOf: 
             return now();
         }
 
-        // With the price statements the checkpoint names, where the step names their document (12.3).
-        case 'takeCheckpoint':
-            now().takeCheckpoint(documentOf(step), step.priceStatements === undefined ? undefined : { priceStatements: documentOf({ op: 'takeCheckpoint', document: step.priceStatements }) });
+        // With the price and status statements the checkpoint names, where the step names their documents (12.3, 12.6).
+        case 'takeCheckpoint': {
+            const statements = (name: string | undefined): JSONValue | undefined => name === undefined ? undefined : documentOf({ op: 'takeCheckpoint', document: name });
+            const priceStatements  = statements(step.priceStatements);
+            const statusStatements = statements(step.statusStatements);
+            now().takeCheckpoint(documentOf(step), priceStatements === undefined && statusStatements === undefined ? undefined
+                                                       : { ...(priceStatements  === undefined ? {} : { priceStatements }),
+                                                           ...(statusStatements === undefined ? {} : { statusStatements }) });
             return now();
+        }
 
         case 'startNextEpoch': {
             const next = now().startNextEpoch();

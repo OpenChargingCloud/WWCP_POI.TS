@@ -432,6 +432,7 @@
         "src/proofs/keyStatement.ts",
         "src/proofs/priceStatement.ts",
         "src/proofs/stationProof.ts",
+        "src/proofs/statusStatement.ts",
         "src/proofs/trustAnchor.ts",
         "src/qidigital/json.ts"
       ],
@@ -962,13 +963,15 @@
         "src/encoding/text.ts",
         "src/errors.ts",
         "src/history/checkpoint.ts",
+        "src/history/epoch.ts",
         "src/json/canonical.ts",
         "src/json/value.ts",
         "src/keys.ts",
         "src/merkle.ts",
         "src/network/identifications.ts",
         "src/network/poiJSON.ts",
-        "src/network/versionTexts.ts"
+        "src/network/versionTexts.ts",
+        "src/proofs/priceStatement.ts"
       ],
       "ambient": []
     },

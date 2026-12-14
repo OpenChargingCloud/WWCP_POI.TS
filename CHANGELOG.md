@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- `History.takeCheckpoint` takes the status statements a checkpoint names as well, `{ statusStatements }`, as
+  `GET ~/history/checkpoints/{checkpointId}/statusStatements` gives them, and checks them where the checkpoint names any,
+  after the price statements, as `CheckCheckpointStatusStatements` of WWCP_POI3 checks them, in its order and words
+  (12.6): its tree, their roaming network, split views, `signedAt`, the algorithms of the epoch, and their signatures by
+  the signing keys of their operators in the version of the checkpoint or of the checkpoint before ("The status statement … of the checkpoint '…'
+  is invalid: …"), a key restricted to another algorithm included. 0.8.0 took the checkpoint without them.
+- `verifyCheckpointStatusStatements` refuses a statement signed after the checkpoint in the words of WWCP_POI3, by its
+  digest: "The status statement … was signed after the checkpoint '…' was made!", where 0.8.0 named its sequence and
+  entity. It refuses a statement of an algorithm the epoch of the checkpoint does not accept (11.1, Achim's decision),
+  "The signature algorithm 'ES256' of the status statement … of the checkpoint '…' is not one of the epoch 2, Ed25519!",
+  and takes the profiles of that epoch as a third argument, as `verifyCheckpointPriceStatements` does: for a checkpoint
+  of a later epoch than the first, without them it refuses ("The profiles of the epoch 2 of the checkpoint '…' are not
+  known here!").
+
 ## 0.8.0 (2026-12-14)
 
 The 24 signature algorithms of section 4 of `SPECIFICATION.md`, with RSA (`PS256` to `PS512`, `RS256` to `RS512`) and

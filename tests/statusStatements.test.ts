@@ -7,6 +7,7 @@ import { specification } from './conformance.ts';
 
 import { without } from '../src/json/value.ts';
 import { checkCheckpointPriceStatements } from '../src/proofs/priceStatement.ts';
+import { checkCheckpointStatusStatements } from '../src/proofs/statusStatement.ts';
 
 import {
     ATTESTATION_CONTEXT,
@@ -799,6 +800,44 @@ it('checks the signatures of the price statements of a checkpoint by the keys of
     expect(forged.digestHex()).toBe(item.digestHex());
     expect(() => checkCheckpointPriceStatements(cp, [ forged ], undefined, () => [ key() ]))
         .toThrow(`${prefix}The signature of the price statement is invalid: The signature is invalid!`);
+});
+
+it('checks the signatures of the status statements of a checkpoint by the keys of their operators, in the words of WWCP_POI3', () => {
+    const statusOf = (fields: Partial<Parameters<typeof makeStatementJSON>[1]> = {}): StatusStatement =>
+        StatusStatement.parse(makeStatementJSON(CPO_STATUS_KEY, { status: 'available', signedAt: start, validFrom: start, sequence: 0, ...fields }));
+    const item   = statusOf();
+    const cp     = signedCheckpoint({ statusStatements: { '@merkleRoot': toHex(statusStatementsRoot([ item ]).root), '@size': 1 } }, RNO_ALPHA_SIGN, start);
+    const key    = (fields: JSONObject = {}): POIPublicKey => POIPublicKey.parse({ '@id': CPO_STATUS_KEY.id, key: CPO_STATUS_KEY.cose, ...fields });
+    const check  = (keys: readonly POIPublicKey[]): StatusStatement[] => checkCheckpointStatusStatements(cp, [ item ], undefined, signer => signer === 'DE*GEF' ? keys : []);
+    const prefix = `The status statement ${item.digestHex()} of the checkpoint '${cp.id}' is invalid: `;
+
+    expect(check([ key({ usages: [ KeyUsages.StatusStatements ] }) ])).toEqual([ item ]);
+    expect(check([ key() ])).toEqual([ item ]);
+    expect(() => check([])).toThrow(`${prefix}The key '${CPO_STATUS_KEY.id}' of the status statement is no signing key of the charging station operator 'DE*GEF'!`);
+    expect(() => check([ key({ notAfter: '2026-10-20T09:00:00.000Z' }) ]))
+        .toThrow(`${prefix}The signing key '${CPO_STATUS_KEY.id}' of the charging station operator 'DE*GEF' is not valid at ${start}, when the status statement was signed!`);
+    expect(() => check([ key({ usages: [ KeyUsages.PriceStatements ] }) ]))
+        .toThrow(`${prefix}The signing key '${CPO_STATUS_KEY.id}' of the charging station operator 'DE*GEF' may not sign 'statusStatements', only 'priceStatements'!`);
+
+    // The signature is not part of the digest: another one leaves the tree as named.
+    const forged = StatusStatement.parse({ ...item.json, value: statusOf({ status: 'charging' }).value });
+    expect(forged.digestHex()).toBe(item.digestHex());
+    expect(() => checkCheckpointStatusStatements(cp, [ forged ], undefined, () => [ key() ]))
+        .toThrow(`${prefix}The signature of the status statement is invalid: The signature is invalid!`);
+
+    // Signed after the checkpoint: in the words of WWCP_POI3, naming its digest.
+    const late   = statusOf({ signedAt: '2026-10-20T10:00:01.000Z', validFrom: '2026-10-20T10:00:01.000Z' });
+    const lateCp = signedCheckpoint({ statusStatements: { '@merkleRoot': toHex(statusStatementsRoot([ late ]).root), '@size': 1 } }, RNO_ALPHA_SIGN, start);
+    expect(() => { verifyCheckpointStatusStatements(lateCp, [ late ]); })
+        .toThrow(`The status statement ${late.digestHex()} was signed after the checkpoint '${lateCp.id}' was made!`);
+
+    // Signed with an algorithm of the epoch of the checkpoint (11.1), as price statements.
+    verifyCheckpointStatusStatements(cp, [ item ], EpochProfiles.parse({ ...EpochProfiles.FIRST.toJSON(), signatureAlgorithms: [ 'Ed25519' ] }));
+    expect(() => { verifyCheckpointStatusStatements(cp, [ item ], EpochProfiles.parse({ ...EpochProfiles.FIRST.toJSON(), signatureAlgorithms: [ 'ES256', 'ML-DSA-65' ] })); })
+        .toThrow(`The signature algorithm 'Ed25519' of the status statement ${item.digestHex()} of the checkpoint '${cp.id}' is not one of the epoch 1, ES256, ML-DSA-65!`);
+    const later: Checkpoint = Object.assign(Object.create(Object.getPrototypeOf(cp) as object) as Checkpoint, cp, { epoch: 2 });
+    expect(() => { verifyCheckpointStatusStatements(later, [ item ]); })
+        .toThrow(`The profiles of the epoch 2 of the checkpoint '${cp.id}' are not known here!`);
 });
 
 it('checks the complete operational and administrative vocabulary separately for each entity type', () => {
