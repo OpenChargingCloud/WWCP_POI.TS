@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.8.0 (unreleased)
+## 0.8.0 (prepared; not yet published)
+
+The 24 signature algorithms of section 4 of `SPECIFICATION.md`, with RSA (`PS256` to `PS512`, `RS256` to `RS512`) and
+the composite `ML-DSA-44-Ed25519`; the price statements of a checkpoint checked as WWCP_POI3 checks them, the algorithm
+of its epoch and the keys of their operators included (12.3, 11.4); five RFC 10073 composite measurement key profiles;
+long-term checkpoint evidence and trusted archive segments; verification budgets, traces and reason codes; and an
+external audit package with a requirements catalogue of 573 criteria. Every decision where this library and WWCP_POI3
+differed since 0.7.0 is taken (`docs/parity-decisions-0.8.0.md`): the vectors of WWCPPOIConformanceTests `eadfc53` hold
+on WWCP_POI `4f3b713`, none deviating, and every refusal they name is worded as WWCP_POI3 words it. See
+[Migration](#migration) before upgrading: epochs are identified with their signature algorithms in ordinal order, JSON
+with unpaired surrogates is read as WWCP_POI3 reads it, a required price publication is enforced, a historical
+authorization expires, and the words of many refusals change.
 
 Where this library and WWCP_POI3 decided differently since 0.7.0, `docs/parity-decisions-0.8.0.md` records the
 decision on each. This library returns to WWCP_POI3 in these:
@@ -240,6 +251,44 @@ names it (D36, P11).
   - A checkpoint of another epoch than the history is refused as "The checkpoint is of the epoch …, but this history is
     of the epoch …!", one identified with another hash than its epoch as "The checkpoint is identified with sha256, but
     the epoch 2 with sha512!", both no longer naming the checkpoint.
+
+### Migration
+
+- **Epochs are identified as WWCP_POI3 identifies them.** The signature algorithms of the profiles of an epoch are kept
+  each once, in their ordinal order: a genesis or final checkpoint naming them in another order or one twice is
+  identified otherwise than by 0.7.0, and `sameEpoch` takes such profiles as the same. An epoch, its profiles or the
+  epoch before naming a property they do not define is refused, where 0.7.0 passed the epoch before over.
+- **Signature algorithms:** `PS256`, `PS384`, `PS512`, `RS256`, `RS384`, `RS512` and `ML-DSA-44-Ed25519`, which 0.7.0
+  refused as "Unknown or noncanonical signature algorithm '…'!", are verified; an RSA key of fewer than 2048 bits is
+  refused. `SIGNATURE_ALGORITHMS` names 24.
+- **Price statements of a checkpoint:** `verifyCheckpointPriceStatements` refuses a statement of an algorithm the epoch
+  of the checkpoint does not accept. For a checkpoint of a later epoch than the first it needs the profiles of that
+  epoch as its third argument, or refuses: pass `history.epoch.profiles`. A statement signed after the checkpoint is
+  refused by its digest, "The price statement … was signed after the checkpoint '…' was made!", where 0.7.0 named its
+  sequence and entity. `History.takeCheckpoint` takes the statements as `{ priceStatements }` and checks their
+  signatures as well; without them it takes the checkpoint as before.
+- **Price verification:** `verifySessionPriceEvidence` throws on a missing, incomplete or invalid required publication,
+  a positive witness threshold included; `assessSessionPriceEvidence` keeps the diagnostic report. Meter and price
+  results carry the `checkpointPolicy` verdict.
+- **Historical replay:** a historical authorization expires 60 seconds of operation time after it began. An explicit
+  `now` no longer replays a past evaluation; offline tests supply a controlled `clock`.
+- **JSON:** `parseJSON` reads an unpaired surrogate as U+FFFD, as WWCP_POI3 does, where 0.7.0 refused it, and two names
+  read so are one property named twice. `canonicalJSON` orders the properties of an object built in code by their names
+  as written and refuses two names written alike.
+- **Statements and keys:** price and status statements more than 1,000,000 beyond the one before are refused; a declared
+  `algorithm` of a measurement key must be the one of the key; an entity precondition naming `effectiveTree` is refused;
+  a genesis is of revision 0, the parents of a merge are distinct, and a checkpoint has at least its own commit.
+- **Types:** a failed `Checked<T>` has a `reasonCode`, so an object literal of the type written by a consumer needs one.
+  A trace step of a key not valid when it signed names the disposition `time`, no longer `counted`, and an interrupted
+  check carries `incomplete: true`.
+- **Words:** refusals at epoch boundaries, of epochs and their profiles, of the epoch of a snapshot, and many others
+  take the words of WWCP_POI3 (see the entries above). Code or tests matching the messages of 0.7.0 may have to follow
+  them; no verdict changes by its words alone.
+- The API is that of 0.7.0 and more: nothing removed.
+- The dependencies are `@vanaheimr/cose` ^0.17.0 and `@vanaheimr/metrological-cbor` ^0.13.0, where 0.7.0 had ^0.16.1
+  and ^0.12.0, and `@noble/curves` ^2.5.0 is named directly; `@noble/hashes` stays ^2.4.0. The minimum runtime remains
+  Node 22.18, and the package remains ESM-only. The package is 5.8 MB unpacked, where 0.7.0 was 5.5 MB. A range of
+  `^0.7.0` does not take 0.8.0.
 
 ## 0.7.0 (2026-12-09)
 

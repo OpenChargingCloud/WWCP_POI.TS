@@ -38,11 +38,16 @@ Check the [software boundary](docs/audit/software-separation.md) and
 
 ## Status
 
-**0.8.0 is in preparation.** It adds [five RFC 10073 composite meter profiles](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-meter-keys.md)
-and [reproducible PTB/OCMF sessions](https://github.com/OpenChargingCloud/WWCP_POI.TS/tree/master/tests/vectors/composite).
-POI attestations, checkpoints and witnesses retain their own signature policies.
+**0.8.0 is prepared, not yet published to npm.** It verifies the 24 signature algorithms of section 4 of
+`SPECIFICATION.md`, RSA and the composite `ML-DSA-44-Ed25519` among them, checks the price statements of a checkpoint as
+WWCP_POI3 does, and adds [five RFC 10073 composite meter profiles](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-meter-keys.md),
+[reproducible PTB/OCMF sessions](https://github.com/OpenChargingCloud/WWCP_POI.TS/tree/master/tests/vectors/composite),
+long-term checkpoint evidence, verification budgets and traces, and an [external audit package](docs/audit/README.md).
+Every decision where this library and WWCP_POI3 differed is taken; no vector of WWCPPOIConformanceTests deviates. See
+[the changelog](CHANGELOG.md#080-prepared-not-yet-published) for the changes and migration requirements. POI
+attestations, checkpoints and witnesses retain their own signature policies.
 
-**0.7.0 was published to npm on 9 December 2026.** Its histories branch and merge deterministically, the head anchored
+**0.7.0, published to npm on 9 December 2026, is the latest release.** Its histories branch and merge deterministically, the head anchored
 by a quorum, and it verifies what sections 5.3, 8.4, 8.6, 10.6, 12.6 and 14.7 to 14.14 of `SPECIFICATION.md` add: offer
 proofs, the cost of a charging session, customer consent, QI-Digital bundles, status statements, trust lists, proofs of
 absence, archives, evidence records, epoch recovery, `commitSignature/v2` and X.509 chains of measurement keys. Every
@@ -726,7 +731,7 @@ and replay of owner-authorized changes remain separate checks.
 
 ## Publishing
 
-Version 0.8.0 is the release candidate. Validate the source and inspect the package before release approval.
+Version 0.7.0 is available on npm; 0.8.0 is prepared. Validate the source and inspect the package before release approval.
 
 ```bash
 npm ci
