@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { CONTEXT_PREFIX, requireObject } from '../common.ts';
+import { CONTEXT_PREFIX, onlyProperties, requireObject } from '../common.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import { signatureAlgorithm, SIGNATURE_ALGORITHMS } from '../crypto/signature.ts';
@@ -154,16 +154,21 @@ export const FIRST_EPOCH: Epoch = { number: 1, profiles: EpochProfiles.FIRST };
 
 /**
  * Reads `{epoch, profiles}`, e.g. the `next` of a final checkpoint (11.2), or the epoch of a snapshot (11.3), as WWCP_POI3
- * reads it (`RoamingNetworkEpoch.TryParse`): its number from 1 on, its context where it is given, its profiles. Whatever
- * else it names, e.g. `previous` and `previousProfiles` of the epoch of a snapshot, is passed over here, and left out
- * where it is written again (`epochAsWritten`).
+ * reads it (`RoamingNetworkEpoch.TryParse`): a JSON object naming no other property than `@context`, `epoch`, `profiles`,
+ * `previous` and `previousProfiles` (the last two of the epoch of a snapshot, read there), its number from 1 on, its
+ * context where it is given, its profiles. `what` names the epoch where it names another property.
  */
-export function parseEpoch(value: JSONValue | undefined): Epoch {
+export function parseEpoch(value: JSONValue | undefined, what = 'An epoch'): Epoch {
 
-    const json    = isObject(value) ? value : undefined;
-    const number  = json === undefined ? undefined : get(json, 'epoch');
+    if (!isObject(value))
+        throw new POIError('An epoch must be { epoch, profiles }, its number from 1 on!');
 
-    if (json === undefined || typeof number !== 'number' || !Number.isInteger(number) || number < 1 || number > 0xFFFFFFFF)
+    onlyProperties(value, [ '@context', 'epoch', 'profiles', 'previous', 'previousProfiles' ], what);
+
+    const json    = value;
+    const number  = get(json, 'epoch');
+
+    if (typeof number !== 'number' || !Number.isInteger(number) || number < 1 || number > 0xFFFFFFFF)
         throw new POIError('An epoch must be { epoch, profiles }, its number from 1 on!');
 
     if (get(json, '@context') !== undefined && get(json, '@context') !== EPOCH_CONTEXT)

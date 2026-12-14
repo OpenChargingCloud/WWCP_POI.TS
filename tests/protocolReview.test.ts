@@ -234,14 +234,16 @@ test('accepts supported epoch profiles and rejects unknown hashes, contexts and 
     expect(() => EpochProfiles.parse({ ...profiles, extra: true })).toThrow("Unknown profile 'extra' of an epoch!");
 });
 
-test('reads an epoch as WWCP_POI3 reads it: its number from 1 on, whatever else it names passed over', () => {
+test('reads an epoch as WWCP_POI3 reads it: its number from 1 on, no other property', () => {
     const profiles = (published('epoch-2-genesis')['epoch'] as JSONObject)['profiles'] as JSONObject;
     const anEpoch  = 'An epoch must be { epoch, profiles }, its number from 1 on!';
     for (const bad of [ null, [], 'epoch', {}, { epoch: 0, profiles }, { epoch: 1.5, profiles }, { epoch: '2', profiles }, { epoch: 0x1_0000_0000, profiles }] as JSONValue[])
         expect(() => parseEpoch(bad)).toThrow(anEpoch);
     expect(() => parseEpoch({ '@context': 'other', epoch: 2, profiles })).toThrow("The JSON-LD context of the epoch must be 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/epoch/v1'!");
     expect(() => parseEpoch({ epoch: 2 })).toThrow('The profiles of an epoch must be a JSON object!');
-    const read = parseEpoch({ epoch: 2, profiles, extra: true });
+    expect(() => parseEpoch({ epoch: 2, profiles, extra: true })).toThrow("An epoch must not name the property 'extra'!");
+    expect(() => parseEpoch({ epoch: 0, extra: true }, 'The next epoch')).toThrow("The next epoch must not name the property 'extra'!");
+    const read = parseEpoch({ epoch: 2, profiles, previous: {}, previousProfiles: {} });
     expect(read.number).toBe(2);
     expect(epochAsWritten(read)).toEqual({ epoch: 2, profiles: read.profiles.toJSON() });
 });

@@ -38,9 +38,10 @@ WWCP_POI3 `62ca911` takes the decisions where it follows this library (D, P1 to 
 WWCP_POI3 `aa474ac` takes the composite measurement keys (P8), the long-term checkpoint evidence (P9) and the trusted
 archive segments (P10) as this library verifies them, in its words; no decision of this list leaves a deviation.
 
-The vectors of these decisions, of WWCPPOIConformanceTests `1007c8d` (D29 to D39, none a deviation of either
+The vectors of these decisions, of WWCPPOIConformanceTests `df6e455` (D29 to D39, none a deviation of either
 implementation any more, the price and status statements more than 1,000,000 beyond the one before at the boundary,
-and the replays of templates, groups and epoch boundaries), are mirrored. The harness passes the clock of the operation of a historical trust context
+the replays of templates, groups and epoch boundaries, and of profiles naming their signature algorithms out of order
+or twice, identified as written), are mirrored. The harness passes the clock of the operation of a historical trust context
 (`trust.clock`), checks `meterKeyValidity`, reads session prices as WWCP_POI3 reports them (`assessSessionPriceEvidence`,
 `requiredPublicationIncomplete`), refuses `invalidUTF8Inputs` as bytes and verifies the `evidenceChains` and
 `trustedArchiveSegments` of `poi-lifecycle.json`, of the capabilities `evidenceChain` and `trustedArchive`. With them,
@@ -195,11 +196,11 @@ names it (D36, P11).
     "ML-DSA-87"]` as `["ML-DSA-65", "ML-DSA-87"]`. 0.7.0 kept them as given, so a genesis or final checkpoint naming
     them in another order or one twice was identified otherwise than WWCP_POI3 identifies it, and `sameEpoch` told
     such profiles apart where WWCP_POI3 takes them as the same.
-  - An epoch names whatever else it likes: it is passed over, as WWCP_POI3 passes it over, and left out where the epoch
-    is written again. Before, an epoch naming a property other than `@context`, `epoch`, `profiles`, `previous` and
-    `previousProfiles` was refused.
   - An epoch that is no JSON object, or whose number is no whole number from 1 to 4294967295, is refused as "An epoch
-    must be { epoch, profiles }, its number from 1 on!"; a property of the profiles not defined as "Unknown profile '…'
+    must be { epoch, profiles }, its number from 1 on!"; one naming another property than `@context`, `epoch`,
+    `profiles`, `previous` and `previousProfiles` still as "An epoch must not name the property '…'!" ("The next
+    epoch …" in a final checkpoint, "Epoch recovery newEpoch …" in an epoch recovery), before its number, as WWCP_POI3
+    refuses it; a property of the profiles not defined as "Unknown profile '…'
     of an epoch!"; the canonicalization and contexts "…, the one(s) this implementation calculates!", where this
     library said "this library".
   - The epoch of a snapshot, its `previous` and its `previousProfiles` are refused as "Invalid epoch of the snapshot:
@@ -208,8 +209,6 @@ names it (D36, P11).
   - A checkpoint of another epoch than the history is refused as "The checkpoint is of the epoch …, but this history is
     of the epoch …!", one identified with another hash than its epoch as "The checkpoint is identified with sha256, but
     the epoch 2 with sha512!", both no longer naming the checkpoint.
-  - **Breaking:** `parseEpoch` takes the epoch alone; its second parameter, the name of the epoch in its words, is
-    gone, as the words of WWCP_POI3 do not name it.
 
 ## 0.7.0 (2026-12-09)
 

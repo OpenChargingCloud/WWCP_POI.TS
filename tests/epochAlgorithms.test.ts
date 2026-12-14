@@ -100,7 +100,7 @@ describe('The first checkpoint of a later epoch', () => {
 
 describe('The epoch of a snapshot', () => {
 
-    it('is read as WWCP_POI3 reads it, refused as an invalid epoch of the snapshot, whatever else it names passed over', () => {
+    it('is read as WWCP_POI3 reads it, refused as an invalid epoch of the snapshot', () => {
 
         const invalid = (epoch: JSONValue): string => {
             try {
@@ -118,7 +118,7 @@ describe('The epoch of a snapshot', () => {
         expect(invalid({ ...epoch2JSON, previous: {} })).toBe('Invalid epoch of the snapshot: The epoch before must be { epoch, checkpointId, eTags }!');
         expect(invalid({ ...epoch2JSON, previousProfiles: [] })).toBe('Invalid epoch of the snapshot: The profiles of an epoch must be a JSON object!');
 
-        expect(History.fromSnapshot({ ...genesis2, epoch: { ...epoch2JSON, extra: true } }, UNCHECKED).epoch.number).toBe(2);
+        expect(invalid({ ...epoch2JSON, extra: true })).toBe("Invalid epoch of the snapshot: An epoch must not name the property 'extra'!");
 
     });
 

@@ -233,7 +233,7 @@ export class EpochRecovery {
         if (!isInteger(abandonedEpoch, 1) || abandonedEpoch > 0xFFFFFFFF - 1)
             throw new POIError('Invalid abandonedEpoch in epoch recovery document!');
 
-        const newEpoch = parseEpoch(get(json, 'newEpoch'));
+        const newEpoch = parseEpoch(get(json, 'newEpoch'), 'Epoch recovery newEpoch');
         if (newEpoch.number !== abandonedEpoch + 1)
             throw new POIError('Epoch recovery newEpoch must equal abandonedEpoch + 1!');
 
