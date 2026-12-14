@@ -203,6 +203,9 @@ names it (D36, P11).
     refuses it; a property of the profiles not defined as "Unknown profile '…'
     of an epoch!"; the canonicalization and contexts "…, the one(s) this implementation calculates!", where this
     library said "this library".
+  - The epoch before (`previous` of the first checkpoint of an epoch and of the epoch of a snapshot) naming another
+    property than `@context`, `epoch`, `checkpointId` and `eTags` is refused first, where it is an object, as "The epoch
+    before must not name the property '…'!", as WWCP_POI3 21d915f refuses it; 0.7.0 passed it over.
   - The epoch of a snapshot, its `previous` and its `previousProfiles` are refused as "Invalid epoch of the snapshot:
     …", also the epoch of the root snapshot of `selectCanonicalHead`; the profiles of a genesis as "Invalid profiles of
     the epoch: …", no longer naming the commit; the `newEpoch` of an epoch recovery in the words of the epoch alone.

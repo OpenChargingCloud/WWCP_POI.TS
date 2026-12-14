@@ -203,9 +203,12 @@ export interface EpochLink {
 /**
  * Reads the final checkpoint of the epoch before as WWCP_POI3 reads it (`RoamingNetworkEpochLink.TryParse`): its epoch, from
  * 1 on, the identification of its final checkpoint and its ETags, at least one, in hex; refused in one message where one
- * of them is not so. Whatever else it names is passed over, and left out where it is written again (`epochLinkAsWritten`).
+ * of them is not so. Whatever else it names is refused first, where it is an object, as WWCP_POI3 21d915f refuses it.
  */
 export function parseEpochLink(value: JSONValue | undefined): EpochLink {
+
+    if (isObject(value))
+        onlyProperties(value, [ '@context', 'epoch', 'checkpointId', 'eTags' ], 'The epoch before');
 
     const json         = isObject(value) ? value : undefined;
     const epoch        = json === undefined ? undefined : get(json, 'epoch');

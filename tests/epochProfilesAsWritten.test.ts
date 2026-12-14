@@ -169,16 +169,25 @@ describe('The epoch before, as WWCP_POI3 reads and writes it', () => {
     const parsed     = (previous: JSONValue, over: JSONObject = link): string =>
         refusal(() => Checkpoint.parse({ '@id': identified(over), ...content, previous }));
 
-    it('identifies a checkpoint over the epoch before as written: without its context, nothing else besides', () => {
+    it('identifies a checkpoint over the epoch before as written: without its context', () => {
 
-        const withMore = { '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/epochLink/v1', ...link, comment: 'passed over' };
+        const withContext = { '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/epochLink/v1', ...link };
 
         expect(parsed(link)).toBe('taken');
-        expect(parsed(withMore)).toBe('taken');
+        expect(parsed(withContext)).toBe('taken');
 
-        // Identified over the epoch before as given, naming its context or more: refused.
-        expect(parsed(withMore, withMore))
-            .toBe(`The checkpoint identification '${identified(withMore)}' is not the one of its content, '${identified(link)}'!`);
+        // Identified over the epoch before as given, naming its context: refused.
+        expect(parsed(withContext, withContext))
+            .toBe(`The checkpoint identification '${identified(withContext)}' is not the one of its content, '${identified(link)}'!`);
+
+    });
+
+    it('refuses an epoch before naming a property it does not have, first, as WWCP_POI3 21d915f refuses it', () => {
+
+        expect(parsed({ ...link, comment: 'more' }))
+            .toBe("The epoch before must not name the property 'comment'!");
+        expect(parsed({ ...link, epoch: 0, comment: 'more' }))
+            .toBe("The epoch before must not name the property 'comment'!");
 
     });
 

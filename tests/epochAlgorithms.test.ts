@@ -119,6 +119,7 @@ describe('The epoch of a snapshot', () => {
         expect(invalid({ ...epoch2JSON, previousProfiles: [] })).toBe('Invalid epoch of the snapshot: The profiles of an epoch must be a JSON object!');
 
         expect(invalid({ ...epoch2JSON, extra: true })).toBe("Invalid epoch of the snapshot: An epoch must not name the property 'extra'!");
+        expect(invalid({ ...epoch2JSON, previous: { comment: 'more' } })).toBe("Invalid epoch of the snapshot: The epoch before must not name the property 'comment'!");
 
     });
 
