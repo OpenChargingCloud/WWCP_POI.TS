@@ -66,7 +66,10 @@ or twice, identified as written, and of epochs and epochs before naming a proper
 and an RSA key of 1024 bits refused, and the price statements of checkpoints of WWCPPOIConformanceTests `d00d814`, given
 along with them or not, in any order, of another network or a split view (12.3, 11.4), and the keys
 of those statements of WWCPPOIConformanceTests `75739f4` (of the checkpoint before, unknown, of another usage, expired,
-of two checkpoints before), are mirrored. The harness passes the clock of the operation of a historical trust context
+of two checkpoints before), and of WWCPPOIConformanceTests `eadfc53` the chains of key statements
+signed with `PS384`, `RS384` and `RS512`, refused for a broken ML-DSA-44 part and an `RS256` signature of an Ed25519
+key, and checkpoints naming price statements of the new algorithms, in the first epoch and in an epoch accepting
+`ML-DSA-44-Ed25519` and `PS384` only, are mirrored. The harness passes the clock of the operation of a historical trust context
 (`trust.clock`), checks `meterKeyValidity`, reads session prices as WWCP_POI3 reports them (`assessSessionPriceEvidence`,
 `requiredPublicationIncomplete`), refuses `invalidUTF8Inputs` as bytes and verifies the `evidenceChains` and
 `trustedArchiveSegments` of `poi-lifecycle.json`, of the capabilities `evidenceChain` and `trustedArchive`. With them,
