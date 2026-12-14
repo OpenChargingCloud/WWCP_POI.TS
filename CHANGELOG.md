@@ -45,10 +45,10 @@ as the hash), `RS256`, `RS384`, `RS512` (RSASSA-PKCS1-v1_5), each of an RSA key 
 0.7.0 refused them as "Unknown or noncanonical signature algorithm '…'!", in every signature and in the profiles of an
 epoch; `SIGNATURE_ALGORITHMS` names them, and `verificationKeyLength` of an RSA key is the width of its modulus.
 
-The vectors of these decisions, of WWCPPOIConformanceTests `d9175a8` (D29 to D39, none a deviation of either
+The vectors of these decisions, of WWCPPOIConformanceTests `f31bae8` (D29 to D39, none a deviation of either
 implementation any more, the price and status statements more than 1,000,000 beyond the one before at the boundary,
 the replays of templates, groups and epoch boundaries, and of profiles naming their signature algorithms out of order
-or twice, identified as written, and of epochs and epochs before naming a property they do not have), are mirrored. The harness passes the clock of the operation of a historical trust context
+or twice, identified as written, and of epochs and epochs before naming a property they do not have, and the effective members of the templates of an operator), are mirrored. The harness passes the clock of the operation of a historical trust context
 (`trust.clock`), checks `meterKeyValidity`, reads session prices as WWCP_POI3 reports them (`assessSessionPriceEvidence`,
 `requiredPublicationIncomplete`), refuses `invalidUTF8Inputs` as bytes and verifies the `evidenceChains` and
 `trustedArchiveSegments` of `poi-lifecycle.json`, of the capabilities `evidenceChain` and `trustedArchive`. With them,

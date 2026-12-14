@@ -342,6 +342,23 @@
       }
     },
     {
+      "id": "history-effective-operator-templates",
+      "description": "Effective EVSEs, charging stations, charging pools and charging tariffs of the EVSE, charging station, charging pool and charging tariff templates of a charging station operator (9.1, 9.2).",
+      "documents": {
+        "genesis": "{\"commit\":{\"@id\":\"3c41df5fbf3ef3fc4f7030f18a4f2b899a3ce813228ddc0c7c129dab12199067\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"dfe60107d6924d5be150e3b3323b6cbbbb4f6f2aa6195c0a6b7695601a0ccff0\"],[\"cbor\",\"sha256\",\"hex\",\"48549bfa79b48f0e47ea009899826208c0418dc73bf77f1a4f351680efbb9e8b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"d191b2177e856ebc9c226f97456becf250bb85c464a281d6c988322d976f3b55\"]],\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"1DtuE9N931QeJMx6UidYupV4jPrLhe9WeZAgKvloL2IC8MJMxRMfIrmGUjxvZNn/5j4o8jee20jz5EMPf+72DA==\"}]},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"chargingStationOperators\":[{\"@id\":\"DE*TPL\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"9d85ebc2ccd2c072ebca996900abd6a33c36bb090c8210c167d75a4358f540e6\",\"key\":\"owEBIAYhWCDcRvfqdMgq1uRn5CDgdfjc0jvihAowJZYzOnRE3Wd9RQ==\"}],\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Template Charging\"},\"signingKeys\":[{\"@id\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"key\":\"owEBIAYhWCBOzbWRr+xBRFUS4B3nojyC/YEAb+1mFMFv8Q4FLXmRvg==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"infrastructure\",\"party\",\"tariffs\"]}]}],\"created\":\"2026-10-18T08:00:00.000Z\",\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Example\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"4ws6TPdROr8IFIsHfdOyxikRr50k2mCm4mI4TqTFDXPQsey/Y+Zy8q6A9a6fJNzbUCSVijkX2+LJYrvDjcUuBA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"2munKXE8TOwDbNBWjOD7/grQFxm3f57jke1IixR8Uo0AwksKR34ZaNLEJJR5P2sj1UNm3dwhWGHRf2JjQjJiBw==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]}}}",
+        "operator-templates-1": "{\"@id\":\"bd02dd8f382a2f7842d33742861bcd7b86aeb1bf18c64c081068a4a165c6ef9d\",\"changeSet\":{\"@id\":\"961ca6a5d68f337ac33aed32154f5608a31b1a8d3da051dff623761d7b91a6a6\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"8a1fd129c54b27ff19e37440ebe18467714deae5c3bf95a0394170211a81468c\"],[\"cbor\",\"sha256\",\"hex\",\"ab3b982ffab9c24454634f1b052998287f6cd1c589a8d6c1ec6321d1f6d21c2e\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"dfe60107d6924d5be150e3b3323b6cbbbb4f6f2aa6195c0a6b7695601a0ccff0\"],[\"cbor\",\"sha256\",\"hex\",\"48549bfa79b48f0e47ea009899826208c0418dc73bf77f1a4f351680efbb9e8b\"]],\"changes\":[{\"entityId\":\"DE*TPL*T1\",\"entityType\":\"ChargingTariff\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*T1\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.59,\"stepSize\":1,\"type\":\"ENERGY\"}]}],\"name\":{\"en\":\"Station\"}}},{\"entityId\":\"DE*TPL*TT1\",\"entityType\":\"ChargingTariffTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*TT1\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.49,\"stepSize\":1,\"type\":\"ENERGY\"}]}],\"name\":{\"en\":\"Standard\"},\"tariffURL\":\"https://tpl.example/tariffs/standard\"}},{\"entityId\":\"DE*TPL*T2\",\"entityType\":\"ChargingTariff\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*T2\",\"name\":{\"en\":\"Standard\"},\"templateIds\":[\"DE*TPL*TT1\"]}},{\"entityId\":\"DE*TPL*ET1\",\"entityType\":\"EVSETemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*ET1\",\"chargingConnectors\":[{\"@id\":\"1\",\"format\":\"CABLE\",\"type\":\"IEC_62196_T2_COMBO\"}],\"currentTypes\":[\"DC\"],\"images\":[{\"category\":\"LOCATION\",\"type\":\"image/png\",\"url\":\"https://tpl.example/dc.png\"}],\"maxPower\":150000,\"name\":{\"en\":\"DC 150\"}}},{\"entityId\":\"DE*TPL*ET2\",\"entityType\":\"EVSETemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*ET2\",\"chargingConnectors\":[{\"@id\":\"1\",\"format\":\"CABLE\",\"type\":\"CHADEMO\"},{\"@id\":\"2\",\"format\":\"CABLE\",\"type\":\"IEC_62196_T2_COMBO\"}],\"chargingTariffId\":\"DE*TPL*T2\",\"images\":[{\"category\":\"LOCATION\",\"type\":\"image/png\",\"url\":\"https://tpl.example/chademo.png\"},{\"category\":\"LOCATION\",\"type\":\"image/png\",\"url\":\"https://tpl.example/dc.png\"}],\"maxPower\":50000,\"name\":{\"en\":\"DC 50, two connectors\"}}},{\"entityId\":\"DE*TPL*ST1\",\"entityType\":\"ChargingStationTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*ST1\",\"chargingTariffId\":\"DE*TPL*T1\",\"maxPower\":250000,\"name\":{\"en\":\"Three EVSEs\"}}},{\"entityId\":\"DE*TPL*PT1\",\"entityType\":\"ChargingPoolTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*PT1\",\"chargingTariffId\":\"DE*TPL*T2\",\"name\":{\"en\":\"Jena\"},\"timeZone\":\"Europe/Berlin\"}},{\"entityId\":\"DE*TPL*P1\",\"entityType\":\"ChargingPool\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*P1\",\"chargingStations\":[{\"@id\":\"DE*TPL*S1\",\"EVSEs\":[{\"@id\":\"DE*TPL*E1*1\",\"created\":\"2026-10-18T08:01:00.000Z\",\"lastChange\":\"2026-10-18T08:01:00.000Z\",\"maxPower\":100000,\"templateIds\":[\"DE*TPL*ET2\",\"DE*TPL*ET1\"]},{\"@id\":\"DE*TPL*E1*2\",\"created\":\"2026-10-18T08:01:00.000Z\",\"lastChange\":\"2026-10-18T08:01:00.000Z\",\"templateIds\":[\"DE*TPL*ET1\"]},{\"@id\":\"DE*TPL*E1*3\",\"created\":\"2026-10-18T08:01:00.000Z\",\"lastChange\":\"2026-10-18T08:01:00.000Z\",\"maxPower\":22000}],\"created\":\"2026-10-18T08:01:00.000Z\",\"lastChange\":\"2026-10-18T08:01:00.000Z\",\"templateIds\":[\"DE*TPL*ST1\"]}],\"name\":{\"en\":\"Templates\"},\"templateIds\":[\"DE*TPL*PT1\"]}}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"Add EVSE, charging station, charging pool and charging tariff templates, two charging tariffs and a charging pool naming the templates\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"oz6G2kVqtLJSYqiNrMS6841C2b89ZOVii+vwUN6xP67DA318p9FPa9RHee+8SX6YcG930roEeAXyPaTMb5fIDw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"8a1fd129c54b27ff19e37440ebe18467714deae5c3bf95a0394170211a81468c\"],[\"cbor\",\"sha256\",\"hex\",\"ab3b982ffab9c24454634f1b052998287f6cd1c589a8d6c1ec6321d1f6d21c2e\"],[\"effectiveTree\",\"sha256\",\"hex\",\"88e1af209efd56664047eb830833baa1f6eb787f8d79cdcde591bf941c49b122\"]],\"parentIds\":[\"3c41df5fbf3ef3fc4f7030f18a4f2b899a3ce813228ddc0c7c129dab12199067\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"e6Z98xtj6fx5t1h63FPaZQs3FBlG/YAHuCy5yzs1hnEQIX4gCdNuQPZavPcTTcUwuMTUcPXu+UKeZ75JX85IBw==\"}]}",
+        "operator-template-changed-2": "{\"@id\":\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\",\"changeSet\":{\"@id\":\"2dd3edb34765da54aef19777f33c5d7a8301686d35280f6b9b32e76c1dcbba25\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"8a1fd129c54b27ff19e37440ebe18467714deae5c3bf95a0394170211a81468c\"],[\"cbor\",\"sha256\",\"hex\",\"ab3b982ffab9c24454634f1b052998287f6cd1c589a8d6c1ec6321d1f6d21c2e\"]],\"changes\":[{\"entityId\":\"DE*TPL*ET1\",\"entityType\":\"EVSETemplate\",\"kind\":\"UpdateProperty\",\"newValue\":160000,\"oldValue\":150000,\"propertyName\":\"maxPower\"}],\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"description\":{\"en\":\"ET1 rated 160 kW\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"9/cY4s7v2HCSOZEOiNPXh3KwDIgAoTXWjTC2NtPfJ3GU2V7JpJxVhfb0euTMkmeZ33u3Ly3R7VSYGeuXGTWTCg==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"],[\"effectiveTree\",\"sha256\",\"hex\",\"06cfde744485fe2a8f26044d8f162eb3a87e45d694f7627f60267ec9c781092f\"]],\"parentIds\":[\"bd02dd8f382a2f7842d33742861bcd7b86aeb1bf18c64c081068a4a165c6ef9d\"],\"revision\":2,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"UrCBkwSDJKFxyhUqeAtBuAdGBfoXVG9jNOxIFNXhNC7GiaImCgBC2luFokKrFSmxqc2I1i10434xQi3HZzNtDw==\"}]}",
+        "operator-st1-282kw": "{\"@id\":\"caa440cf3b013c3fc6689eec5780dca58b186ba2f5487fc9f23fd6efd537a4ca\",\"changeSet\":{\"@id\":\"1934f55ca78945cc061aba76fda00abe238a5b0a5799c67339e4a93c8fc1da32\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"07e57ccd755509796ce01a18c7bee84c9a340330129b83d1f5875548f6a20b91\"],[\"cbor\",\"sha256\",\"hex\",\"3447ba62e9af2efa07e4d0eee040a0e88e34b5f25ab6dca354f6aee55fcc696c\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*ST1\",\"entityType\":\"ChargingStationTemplate\",\"kind\":\"UpdateProperty\",\"newValue\":282000,\"oldValue\":250000,\"propertyName\":\"maxPower\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"ST1 rated 282 kW\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"FcSRuFWRrho9jByELhjQE0e39AMxYNubldhmv+I00V877EzhzWh0g9x9BTQNMrFwgsLvEqjBzGVBh5+H9QRxCw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"07e57ccd755509796ce01a18c7bee84c9a340330129b83d1f5875548f6a20b91\"],[\"cbor\",\"sha256\",\"hex\",\"3447ba62e9af2efa07e4d0eee040a0e88e34b5f25ab6dca354f6aee55fcc696c\"],[\"effectiveTree\",\"sha256\",\"hex\",\"f190ae19198520433bf6da928d68578259ac2a2a341b039e1ccc23708b420ca6\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"iL3OH4sHnpVPqjyHkFsEh0JVTMw315HovNAbZ0k7bvdSFJNL8dujo3ZuxZQvCSoVH0kfhU05AopfVB7xlmeYDg==\"}]}",
+        "operator-st1-300kw": "{\"@id\":\"9ab3699e20502ffdddb8aa62515deb10ae169ee281e93add764f21710d446053\",\"changeSet\":{\"@id\":\"7b4c9c1501a9e032d7c33f7a1cda2093f0a433fd94e2fa639b7f1b1321f8e174\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"ba13e9043bd69dbf54974b1b7d3c22d1eaa684beaafa9288219bd21702f55322\"],[\"cbor\",\"sha256\",\"hex\",\"fe45a75e61bf4e8c354005d6aae1b7869904a49cba6537f3c6089a5a2d323735\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*ST1\",\"entityType\":\"ChargingStationTemplate\",\"kind\":\"UpdateProperty\",\"newValue\":300000,\"oldValue\":250000,\"propertyName\":\"maxPower\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"ST1 rated 300 kW\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"ZLUwhtlz7a6vkk/gNtV2Ow2R/9DPj3BLvcWqzh1eho3ZnLzEEL4M0osU8sW/oe0Zcb17vbXllzdZx2l9qkBYBw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"ba13e9043bd69dbf54974b1b7d3c22d1eaa684beaafa9288219bd21702f55322\"],[\"cbor\",\"sha256\",\"hex\",\"fe45a75e61bf4e8c354005d6aae1b7869904a49cba6537f3c6089a5a2d323735\"],[\"effectiveTree\",\"sha256\",\"hex\",\"981f87a50251c39b7feba48c1c3d9f3da85abb8a5518de64bd0863e5916b4daf\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"cnFj6CowxZJUOo+Tg1/oDGvMTo71Ip6RHwzsEWcKzE1PiIDRhLgLGj+7gr3vlo47jmN58nPEvxKZlhgvAbhVBQ==\"}]}",
+        "operator-tt2-eur": "{\"@id\":\"193b666f4f03d382f3ea289642aab53d45f05761f4db3e443dbf2814ef3d9fd6\",\"changeSet\":{\"@id\":\"e50270752f503ea2446c9abfa5a8a3e22a0eccc91b9d48084caaea8fd085ed8a\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"5fcbb82ef5388643f260d39f63233fac5e9782839c41c9278530397013bfb0be\"],[\"cbor\",\"sha256\",\"hex\",\"497e2173b63d98c2b5942258e9590169b0b79f30f88ed2482fdf4a43b3f6daaa\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*TT2\",\"entityType\":\"ChargingTariffTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*TT2\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.39,\"stepSize\":1,\"type\":\"ENERGY\"}]}],\"name\":{\"en\":\"Night\"}}},{\"entityId\":\"DE*TPL*T3\",\"entityType\":\"ChargingTariff\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*T3\",\"name\":{\"en\":\"Night\"},\"templateIds\":[\"DE*TPL*TT2\"]}}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Add the charging tariff template TT2 and the charging tariff T3 of it\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"oG1jYs1OmunDxZ3IKWy+LdAhe//Ikxe7svIU4EiMYKwkFSsHWa84+tUvo3vcO3P9MFsTXCiszdjuXcdQIZfkAw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"5fcbb82ef5388643f260d39f63233fac5e9782839c41c9278530397013bfb0be\"],[\"cbor\",\"sha256\",\"hex\",\"497e2173b63d98c2b5942258e9590169b0b79f30f88ed2482fdf4a43b3f6daaa\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4a61b4dce7cea87fcf833b8436d7ebf053da6aafc2f07a504f8188cf94c5974a\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"k1o2jPTCP4XzBzfsuHUItpKZG9dRdDmq9p+ycH7rky50voukHNeeM1Zj2eOJiouxfHaqvzHG6QuxKhxqznq4Bg==\"}]}",
+        "operator-tt2-without-currency": "{\"@id\":\"6d53ee1c2ed6c784812efaaea704717f72ec8018dadc7fbf216b53a734e5dbef\",\"changeSet\":{\"@id\":\"338dc934b6b295bd7cd4f6fa531abb6e6baf15f49d54e0fa2aea08503a51f68a\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"313209b45ab81d2485a7d357d02b4ebedc2554b784001b33c1d6430959834fde\"],[\"cbor\",\"sha256\",\"hex\",\"dce641bf2599cecdf65d4670687102fb3d2d8b28d1be645959379240d9c874da\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*TT2\",\"entityType\":\"ChargingTariffTemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*TT2\",\"elements\":[{\"priceComponents\":[{\"price\":0.39,\"stepSize\":1,\"type\":\"ENERGY\"}]}],\"name\":{\"en\":\"Night\"}}},{\"entityId\":\"DE*TPL*T3\",\"entityType\":\"ChargingTariff\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*T3\",\"name\":{\"en\":\"Night\"},\"templateIds\":[\"DE*TPL*TT2\"]}}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Add the charging tariff template TT2 and the charging tariff T3 of it\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"CDX3jCpAw/ZQHBJSnddBoh2GA23U6B1a1V6gU2aMa4lhM7vfU9Pi7DU4t9di9jK0Gk9ikKTZ8rbQSwOtnCbtDw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"313209b45ab81d2485a7d357d02b4ebedc2554b784001b33c1d6430959834fde\"],[\"cbor\",\"sha256\",\"hex\",\"dce641bf2599cecdf65d4670687102fb3d2d8b28d1be645959379240d9c874da\"],[\"effectiveTree\",\"sha256\",\"hex\",\"d6f9e11c0b0cff777f31e48b4d3325de0772eda48ed5be597ee3c66383a606c0\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"zEIeEgt7128CK0Su6WG9qOesmwnHfUNuXm39XGfU1YIKWytDpHqO4fA5R6TaNktZCfwY7OG92bqJDnJ8dh2vDw==\"}]}",
+        "operator-e13-naming-et2": "{\"@id\":\"050f100093bee35e9819ade13af279502cf29af7f5877a139d5d8b804e63f472\",\"changeSet\":{\"@id\":\"94ba7601cdb77acdce551c7dc78469e33b88a1560530f29ae2e5f4faf2689845\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"c3ede1f8d9767e24145a6372651806b5710afb641251056046e3cebd02f6c2c6\"],[\"cbor\",\"sha256\",\"hex\",\"d03c514590ab2581a662bc6df76e8977326e88a5f16ab477f6d7382a5518ae11\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*E1*3\",\"entityType\":\"EVSE\",\"kind\":\"UpdateProperty\",\"newValue\":[\"DE*TPL*ET2\"],\"propertyName\":\"templateIds\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"E1*3 naming DE*TPL*ET2\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"zqCiYvhRbVHL6C8AHsEzLI/oL+YjIvlJ/qFLwztQHT1tNXBv3k2wvsfl1//yPMbeMwg/SzqEHvORICuGkcYiAw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"c3ede1f8d9767e24145a6372651806b5710afb641251056046e3cebd02f6c2c6\"],[\"cbor\",\"sha256\",\"hex\",\"d03c514590ab2581a662bc6df76e8977326e88a5f16ab477f6d7382a5518ae11\"],[\"effectiveTree\",\"sha256\",\"hex\",\"4725c3fa28f7177e45448dcee319c822695749e5da8344c060c18a4c02102870\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"SCRFByEdoGDx1aM/2rN/CQFGLgfsSYbKo5Y9STl7XaOr883aPOi+i3vKEWIqkkm15l9leZL1yMdiDtylvwy1Dw==\"}]}",
+        "operator-e13-naming-et9": "{\"@id\":\"a61050e60f9001b9723d797c310da22dbb834c600ddb3dc6193f0ce8729525e7\",\"changeSet\":{\"@id\":\"ad79960d939e29b5a058df01d8dd63802db67de7d0d263371a42dd37dcdc85c0\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"a3e27fe846ee0d3429d007ce6f1e74d885226ee13ad1d4042758a72b5aed0a42\"],[\"cbor\",\"sha256\",\"hex\",\"21bd14eee08e61fcc80bf9945a9251a8dadd433866bc631d2638a08dad65ae62\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*E1*3\",\"entityType\":\"EVSE\",\"kind\":\"UpdateProperty\",\"newValue\":[\"DE*TPL*ET9\"],\"propertyName\":\"templateIds\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"E1*3 naming DE*TPL*ET9\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"BcOUgi2HvNBBZsaA0vckff0/UznqlUpUnxGde5Z+slYQ7ZuL9rQ3aj0mySY/I6YMAB3z2a6GRHGAxWbRQ8zBBQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a3e27fe846ee0d3429d007ce6f1e74d885226ee13ad1d4042758a72b5aed0a42\"],[\"cbor\",\"sha256\",\"hex\",\"21bd14eee08e61fcc80bf9945a9251a8dadd433866bc631d2638a08dad65ae62\"],[\"effectiveTree\",\"sha256\",\"hex\",\"d1a8a2a46be91eff5044f7c2fd8979ce23cc271cfd3fe6e633561fb78bd9fc18\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ZCQ73JU4sxpSR7wf/g7NuYkn5tXQzEcRyL7DTX1MV3/RNa7dx3ICfJP/01MetJ+41AA8qSg59UhcHzaDnj5RDg==\"}]}",
+        "operator-et3-naming-t1": "{\"@id\":\"e2b33152c9d38dc709924e600d4e9a37f8624cc72abf4c21122b78ebae423fb0\",\"changeSet\":{\"@id\":\"34cd02b917342aefa29c6aa94ce19fef2b73450fe7a6d6ee2ca06cd3b41824c4\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"2224d05646d1ac6da7b441f0c923d31c7af19d9ff2657e07226f5ecd007d7b77\"],[\"cbor\",\"sha256\",\"hex\",\"c5b3a8c21306251690cbae5a3cf0eafd64ac6cd2221a84d94defb0501992e971\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*ET3\",\"entityType\":\"EVSETemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*ET3\",\"chargingTariffId\":\"DE*TPL*T1\",\"currentTypes\":[\"AC_ThreePhases\"],\"maxPower\":22000,\"name\":{\"en\":\"AC 22\"}}}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Add the EVSE template ET3 naming DE*TPL*T1\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"X8CX9lP3xWfn8r5ulq/PIdp47pr7Ew11fgxysAQOXn/yu18n5+ZfkA6ffkbcf31FtL8qhvqq5NqahpZF8ZKWDw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"2224d05646d1ac6da7b441f0c923d31c7af19d9ff2657e07226f5ecd007d7b77\"],[\"cbor\",\"sha256\",\"hex\",\"c5b3a8c21306251690cbae5a3cf0eafd64ac6cd2221a84d94defb0501992e971\"],[\"effectiveTree\",\"sha256\",\"hex\",\"e7731c06011c802ecf7dffbd39f4dd94a15556aaab0686addedfc779a8e03c7f\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"rtZIXWWAYWh3Q+UdLwlyZNhJogxnlOglUDtEv12tEBFW+9yXCp4ZN/NC3+2qgwSSDTiwKTCiXoeXFNUKKo7/CQ==\"}]}",
+        "operator-et3-naming-t9": "{\"@id\":\"0c3e830449e2c959ee6cbaf37bfa16827ddb317226ddf2f20fa1fd57b61a0f99\",\"changeSet\":{\"@id\":\"60fe125110edc47a4e1c6cab96c5a8692ec6bd57356e33439236a826fabdd7dc\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"50ffb8c2f23b69746e8bbc32912483cb6fd72d5a21967b8dfa11f789559f5172\"],[\"cbor\",\"sha256\",\"hex\",\"46a1d239b8c3969680229c51fc0aac7bc2d5b423af4b0513ec572c9891b522e3\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*ET3\",\"entityType\":\"EVSETemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*ET3\",\"chargingTariffId\":\"DE*TPL*T9\",\"currentTypes\":[\"AC_ThreePhases\"],\"maxPower\":22000,\"name\":{\"en\":\"AC 22\"}}}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Add the EVSE template ET3 naming DE*TPL*T9\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"pekClHwQyjY68VIEC7RS6OSOssBgeZ0VOf63HSupShl40fqKFuMInL5kxhM0T2EgtF3gHlzNK+cdy1cNDP+vDQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"50ffb8c2f23b69746e8bbc32912483cb6fd72d5a21967b8dfa11f789559f5172\"],[\"cbor\",\"sha256\",\"hex\",\"46a1d239b8c3969680229c51fc0aac7bc2d5b423af4b0513ec572c9891b522e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"b8185028a26c5d06d8f33119c32cb408b6d0aabba98dff0af4fddf5becb7135f\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"mjc0j7WX+dW0ILb4FTylNMcqWoqPfmMXIknLJsitJLuaKG8SIt2w6wQJYyOQZ0PiA4i08erjtV00xig85+CyDQ==\"}]}"
+      }
+    },
+    {
       "id": "history-merges",
       "description": "Deterministic three-way merges (5.3): concurrent property updates arriving in either order, element-by-element array merges on EVSEIds, and refused malformed or conflicting merge commits.",
       "documents": {
@@ -10417,6 +10434,180 @@
           ]
         }
       ]
+    },
+    {
+      "id": "effective-operator-templates",
+      "description": "A charging station operator adds EVSE templates ET1 and ET2, a charging station template, a charging pool template, a charging tariff template, charging tariffs T1 and T2 (of the template) and a pool of a station with three EVSEs: E1*1 names ET2 before ET1 and has a maxPower of its own, so that it takes the currentTypes of ET1, the connectors of ET2 (the one of ET1 of a key ET2 gives is not taken), the images of ET2 and the charging tariff of ET2; E1*2 names ET1, which names no charging tariff, and takes the one of the station template; E1*3 names no template, and takes that charging tariff as well. Both calculate the same effectiveTree ETag.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.1; libs/WWCP_POI/SPECIFICATION.md, 9.2",
+      "history": "history-effective-operator-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "operator-templates-1"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 1,
+          "commitId": "bd02dd8f382a2f7842d33742861bcd7b86aeb1bf18c64c081068a4a165c6ef9d",
+          "eTags": [
+            "json:sha256:hex:8a1fd129c54b27ff19e37440ebe18467714deae5c3bf95a0394170211a81468c",
+            "cbor:sha256:hex:ab3b982ffab9c24454634f1b052998287f6cd1c589a8d6c1ec6321d1f6d21c2e",
+            "effectiveTree:sha256:hex:88e1af209efd56664047eb830833baa1f6eb787f8d79cdcde591bf941c49b122"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effective-operator-template-changed",
+      "description": "The EVSE template ET1 rated 160 kW: E1*2, naming it, takes the new maxPower, E1*1 keeps its own; the lastChange of both, of the station and of the pool is the one of ET1, that of E1*3, naming no template of it, stays.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.2",
+      "history": "history-effective-operator-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "operator-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "operator-template-changed-2"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 2,
+          "commitId": "604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0",
+          "eTags": [
+            "json:sha256:hex:871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099",
+            "cbor:sha256:hex:9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595",
+            "effectiveTree:sha256:hex:06cfde744485fe2a8f26044d8f162eb3a87e45d694f7627f60267ec9c781092f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effective-station-above-its-evses",
+      "description": "The charging station template ST1 rated 300 kW, above the 282 kW of the effective EVSEs of S1 together (100 kW of its own, 160 kW of ET1, 22 kW of its own): a charging station is invalid as it is effective. Rated 282 kW, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.2",
+      "history": "history-effective-operator-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "operator-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "operator-template-changed-2"
+        },
+        {
+          "op": "append",
+          "document": "operator-st1-300kw"
+        }
+      ],
+      "control": "operator-st1-282kw",
+      "reason": "Change 0: The given JSON representation of a charging station operator is invalid: The charging station 'DE*TPL*S1' with the properties of its templates 'DE*TPL*ST1' is invalid: The maximum power of the charging station 'DE*TPL*S1', 300000 W, must not exceed the 282000 W of all its EVSEs together! (Parameter 'MaxPower')"
+    },
+    {
+      "id": "effective-tariff-without-currency",
+      "description": "A charging tariff T3 of a template TT2 giving its elements, but no currency, neither T3 giving one: a charging tariff has a currency as it is effective. TT2 giving one, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.2",
+      "history": "history-effective-operator-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "operator-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "operator-template-changed-2"
+        },
+        {
+          "op": "append",
+          "document": "operator-tt2-without-currency"
+        }
+      ],
+      "control": "operator-tt2-eur",
+      "reason": "Change 1: The given JSON representation of a charging station operator is invalid: The charging tariff 'DE*TPL*T3' with the properties of its templates 'DE*TPL*TT2' is invalid: it has no currency, neither of its own nor of its templates!"
+    },
+    {
+      "id": "effective-evse-template-unknown",
+      "description": "The EVSE E1*3 naming the EVSE template ET9, which does not exist: a member names no template that does not exist. Naming ET2, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.1",
+      "history": "history-effective-operator-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "operator-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "operator-template-changed-2"
+        },
+        {
+          "op": "append",
+          "document": "operator-e13-naming-et9"
+        }
+      ],
+      "control": "operator-e13-naming-et2",
+      "reason": "Change 0: The given JSON representation of a charging station operator is invalid: The template 'DE*TPL*ET9' of the EVSE 'DE*TPL*E1*3' is unknown at the operator 'DE*TPL'! (Parameter 'EVSETemplates')"
+    },
+    {
+      "id": "effective-template-tariff-unknown",
+      "description": "An EVSE template ET3 naming the charging tariff T9, which does not exist: a template names no charging tariff that does not exist. Naming T1, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 9.1",
+      "history": "history-effective-operator-templates",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "operator-templates-1"
+        },
+        {
+          "op": "append",
+          "document": "operator-template-changed-2"
+        },
+        {
+          "op": "append",
+          "document": "operator-et3-naming-t9"
+        }
+      ],
+      "control": "operator-et3-naming-t1",
+      "reason": "Change 0: The given JSON representation of a charging station operator is invalid: The charging tariff 'DE*TPL*T9' of the template 'DE*TPL*ET3' is unknown at the operator 'DE*TPL'! (Parameter 'EVSETemplates')"
     },
     {
       "id": "merge-concurrent-properties-auto",
