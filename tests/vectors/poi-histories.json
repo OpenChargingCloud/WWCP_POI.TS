@@ -1,6 +1,6 @@
 {
   "specification": "WWCP POI 3 SPECIFICATION.md, sections 4, 5, 7, 8.5, 10 and 11 (libs/WWCP_POI/SPECIFICATION.md)",
-  "description": "Small histories the generator made and signed, with the Ed25519 keys of section 6 and keys of seeds of its own (Ed25519, Ed448, ES256 after RFC 6979): their documents as JSON text, to be read as POI reads JSON, and replays taking them step by step. A replay \"accepted\" takes every step; one \"refused\" takes every step but its last, which it refuses (naming \"reason\", where both implementations word it alike), and takes \"control\" in place of the last one, the document refused but for what the replay is about (or, an object, the fields of the last step it gives otherwise, e.g. a checkpoint and the \"priceStatements\" given along with it, 12.3). Anchored snapshots: a snapshot of the head or of a checkpoint another server gives, a history started from it only anchored in the trust anchor at the time \"at\" (10.5, Anchored); a refusal takes its \"control\", the snapshot, the trust anchor and the time with what it changes given otherwise. Head selections: branching DAGs with conflicting tips evaluated at \"at\" (5.3, Conflicting tips and quorum-anchored head selection).",
+  "description": "Small histories the generator made and signed, with the Ed25519 keys of section 6 and keys of seeds of its own (Ed25519, Ed448, ES256 after RFC 6979): their documents as JSON text, to be read as POI reads JSON, and replays taking them step by step. A replay \"accepted\" takes every step; one \"refused\" takes every step but its last, which it refuses (naming \"reason\", where both implementations word it alike), and takes \"control\" in place of the last one, the document refused but for what the replay is about (or, an object, the fields of the last step it gives otherwise, e.g. a checkpoint and the \"priceStatements\" or \"statusStatements\" given along with it, 12.3, 12.6). Anchored snapshots: a snapshot of the head or of a checkpoint another server gives, a history started from it only anchored in the trust anchor at the time \"at\" (10.5, Anchored); a refusal takes its \"control\", the snapshot, the trust anchor and the time with what it changes given otherwise. Head selections: branching DAGs with conflicting tips evaluated at \"at\" (5.3, Conflicting tips and quorum-anchored head selection).",
   "histories": [
     {
       "id": "history-parties",
@@ -424,6 +424,37 @@
         "pra-epoch-2-checkpoint-0-RS256-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"RS256\",\"entityId\":\"DE*PRA*E1*4\",\"entityType\":\"EVSE\",\"keyId\":\"1267c7aa4f96b27e24b6c73eb9bff0f918f6205b10bd729ba45fd54e47490b11\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRA*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRA\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"cY7K7srcEEw438Y36ZbFHcXchSPXMRfVcHp10o/UDT7p3qq52k3gw3V2tmEllvPg8teDqG35VoOfqovW13c4Cr7OtNsPzQ1iDgBScfOwl2Lq3zdRffgg/jMxVfIEUxnHtU0b0RIlmbpdY/N2dhvlKbzlSyx3fZhFUZDUzP7GmqMW3mbU2f+BZhzz3S0CE0UEKwaylXQ0rc677cx8P+4BUSfUGNrBd/e897/jmy474VZklV61eGr/TdMowd0lzMq8aM+SgnNmjaSB6qQyKvJr7on9cG3MWZpmeABn5sBuAixXGDDf3AEA324IX7bCQhLntGJ8vVGGhNAhg5AELSf88Q==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"ML-DSA-44-Ed25519\",\"entityId\":\"DE*PRA*E1*5\",\"entityType\":\"EVSE\",\"keyId\":\"b2a63621d7f814507d1ce6c1f0cb6f22e42d84e32784781858410d12f3e5e752\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRA*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRA\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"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\"}]",
         "pra-epoch-2-checkpoint-0-composite-half": "{\"@id\":\"fc9a1b0bc6ab5a244fb3a3e9f8ce400f28167969d729aacd901049ec92c6fe273bfd052e71a528b36a4faf72da535fed\",\"commitId\":\"d94ec9fa65479410d90df04b07100e97e4337fdd121bdc830db0100c17e5bece5a237fd372236d177f1299f983d47aa8\",\"commits\":{\"@merkleRoot\":\"33451e7903c421800b2eddfed699bcd29e8509ae8055bcd3cc352cf019cbe0025f31e0782a17fb2bf0e632b47da4be0c\",\"@size\":1},\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"bce6700f2d3fb4b2737d545eeb271d32207ff2232ae2fb8787cd09856d455301\"],[\"cbor\",\"sha256\",\"hex\",\"704fcfa788f9c3e7c2cb068b478cf35dccfc68b184bb21891aa51362de6228d6\"],[\"effectiveTree\",\"sha256\",\"hex\",\"dcacd6bf8e5294c42c2367889314471773e11410a0e1719d94487f388c140d53\"]],\"epoch\":2,\"previous\":{\"checkpointId\":\"dd95df0979025f80744d0aa00bc247a92163449a4c60bef572a9aa75cac58951\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"bce6700f2d3fb4b2737d545eeb271d32207ff2232ae2fb8787cd09856d455301\"],[\"cbor\",\"sha256\",\"hex\",\"704fcfa788f9c3e7c2cb068b478cf35dccfc68b184bb21891aa51362de6228d6\"],[\"effectiveTree\",\"sha256\",\"hex\",\"dcacd6bf8e5294c42c2367889314471773e11410a0e1719d94487f388c140d53\"]],\"epoch\":1},\"priceStatements\":{\"@merkleRoot\":\"a8d9add62756d2d2262c28f728ecbc7c284bffde39c45debb3600d2ba074db2ced068074c41fa49c6b9bb4cf0bd37bb0\",\"@size\":2},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"SzxZFqEnqy6+VcFXsh2kdTDsOSdZZ8TWfFezT8ICCi8+xICE8O9AJ0B1I9s1D+WvDhbp77aRoIsHLYK3SHClCg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"IkTUSR3e+bEWDGJTgOeUPgDv94zpxYIt/8uFuIFtTfh4tAYzE6d4Tcv6dk8XTLKSNz2TKMYVn5FkdQHoU6gxCg==\"}]}",
         "pra-epoch-2-checkpoint-0-composite-half-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"PS384\",\"entityId\":\"DE*PRA*E1*4\",\"entityType\":\"EVSE\",\"keyId\":\"1d26cd81f0a6f9ef3d556be970e2d0103e1db0a593e23b4c108416a55f940d29\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRA*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRA\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"CKF7QTQ9R7hzb2y8Cyousr31lgjpw7kbTFybQtYuMibWWUNLDWZB5YbaCyixNKg5xZd5Q/w3U5xTwIVtbp+Pzs2yPCGu3xyit8zCYV7WJaAzXBvzvZAnc47CVteeA4K1ubtShDnLhBcx/TNpUjhDAx+IXBfQxu++1U39tNssCkZ9X7AmKNJRdxx+FiOhJIpV/nUSnwVTVBtIOLc+zrsTFNoSLxOl+wcNcoogRczVmHvVrw6PtrXKqO4EPRT35iz47/Z1yqP197aWYAV1Npmx/pl1IKF3lInIOMZqI/mLdWiydwojlHldxujkRDdljGfa5Aj/jFyIiA67RJ2zk66kbg==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"ML-DSA-44-Ed25519\",\"entityId\":\"DE*PRA*E1*5\",\"entityType\":\"EVSE\",\"keyId\":\"b2a63621d7f814507d1ce6c1f0cb6f22e42d84e32784781858410d12f3e5e752\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRA*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRA\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"hWr2e9uc4kp2mIr3Zv5e28z+QBkHTBJVbJUFICmyGPX8En1eR628N59vh8WwCHSloMMg5nJpO7u+pRgnRTjOoO9JUpBgj6bu4MRxKH166jdEpm55sYLqf+VOT5aZUCglrZTDphk7HoG/xQz4t7C/+eAf0tD3XqdEOOeVD3G2Qr78Cs1TSJL8TlGCKI4x10NHnlqyoz5zBu2VsDloQrXwdw8Ue1Gfgw5DZjNVMVH4oBKU66gYQIU7MiO1YxDBNAxP2d8cJcV6u5chJz3OfV2amaGjE1gvLRGA1FdNW2wF2EGlN/ediFWkc2zy9aVHadlP54owwfI53IXVGEqWVKDAJN5YPRS9u+fCVbVa8cCVKSqKZhXacjBTUbNAPVwTTO7Eer7xhCOQk03TOZSXevj5PpWa4MbB3e8RLKFJrEU5FRTuxa84ONyyPGa2L1HXhWrA6nuLXhy6WSTSb8L+3/r4ggX4JkQgbXjkY4U2j/qv9WrPD9O4avCJXNQiN6QOmlg7DlRfV9bwCNJCh/Y5QL4yb9umAcPYm3/c87Weg7doW+06r1TygWJhserUNYUd5NpSrQgd8MZPxJXeSNpDsLhVU/AWYd5mo0rftJAEIs6SbAZhEuk88qrbe7uu9zxIPnGVv/IcflJOzTcPno3AkRtgL73ZcN3SvrlzWQvI7mMH0NMYmPFA2hwjvLUe/PCO0NnqBf5fQqeyz9HivDMeBPrWjI7WyRe/0hkKgNJ1Z3FcwnYIz1zwqesUMcGDWKFdtpZdkdEWwt1iCU3f1kpnYBi6CnkdM4SQ3G9OAyN/nSeZ/x3CMvMc50T/kzKQCKabA+7N55AxInLGuTPMZs2Tt4p+y0DeBMK4omQyIDhjoCppbG76MRSPSs2Pb62dvTWvMAsLCJomCS9FoFT9pXy9/t+XT4SkQ3GIQ1jVAwmgtFaP17LH3yAZGKKF/Hmahh4HuTZt+XllYKxxiJRjuvtZNyXvdgQeK1FCErsyUoAYLwCDg/wxjbNb2DTlIP+Vk9RCPhexDm1V3aOXDJI6iasn0/3gIv716hvudXhiqLjtIIhTavxv9rw41XuddJ6wXDBU+3DjtBxjGMjYotipcpt6r3bYwJie9oW2Py1fhxShSt4ZPvmfOuYTVehKznMatCw73AjCDyreSZkekrpA/uFA+w5iIXBEn+PUEnNSiCRvWtNkQVltJB9tYXL+GfD+jWLJlRYhaGVaMwbRMNXun0kGceKzAsYuGJTvIVV7jh3Vxhn8d/4NOrtQJrGzos3ovwH6xFxvWOp07/ClQoyXm6y5ygNtcRYUUsTt6y4Jxv9QYaNusv9fMZAH3NU1LOYZNLnVGr+jinoUpYVuvpyD523+shgce0nBMxRzTdHb6TnU6oh56Eyo4wLTWlKBNh+D922BTDKcF6qkpIjGydSNGgEzaY+RaqcwSrYqNTeUq2RNf5rHsHv5SCk2XoVfZx4eS3ZOqM8FaVVIQ5i0u9UU1RcNL/5Z6AL/jr0bF1DEagegmb5ekNuhNbDiGu9P2JFVJNndl61y9jq4Lp/2rKmKK4SysnsUWjWx6JvpasW//mSpWJIxy2WmM/oeSciUKgjQHVsrfpe3VNt7V2DQs6GAuuEgJfc/pzT6UiMLH4cIOOhcWWHRNo/6KIJtwBJYBARYQh4S+KjOyDUYrebi+SZB9vyvPAuUVjEuWAUkb+k9+mpGhvm5Uj9jl25mDO0NWA/QS4BiSLrwTg91AFflmnE3MqnR09z9urPGYWVjNHhZAHegY+bnsQDDZsqSlvFdCQ7hcZ3OS3gk3Z6cMaOh/uRxjzhqYa6oBdAFx7gK4xaGk3Nu6TXhSmFyIlxNc+hb0Vqj7w/fIgfRqeZW8U8UN+/BYJfwrhI2zYnYRFPGwfffWMiD+l1RhdcrVu248F9RIsmpJRritXsTUteI2yH6CV3Tl+OPI+D7eCAgg5W9uWpaOGtSNfq+aJikCfebITZ/p7zj+YRKSmldawyYddDzCZ4035W8ZuRDk6obewul42gWho/ZnQfdhQ1hhLiobSBrVyX25Mbjd0YhdTv+xCwx/0dfC7UdwPDbqExXJ2AkLlYyg7oAPY/Opxj/oANtAPGSBnCfOHNNwOCMqmIk8SeW1qP4YOPO00AF0RISeGsFzcbc9qykFp79ra74GkTlHI7gInBi4WAV1oxVwrNYRptuBmu+tVmvaWVDIXKudJM5swoz2+vXo6c0U7Ew6mhpkk6TQdfNXL9vRQJvZb2G/9cZ4H7vepnHFpfPLI4DUAVf8fdNKhVvki0lIQx6LuczMUUaNPdeczhEXB0U3/v1+t86ZjEVJCvhrm29g8b7/2BqKLFQiynob0DPa96SatVlm+ED1KpAY2VBxpfu1r9jib8cxNTuy/Pym1xhbQGgrAQOaqOQqmUTgOl/RscEAWN+88DTjYgFrqMA1x+HMpC7Fsi5B7Msmspm8CGPB2Nb1z7Cfal/vGi0yAR2kqtz3kr/003Q9WYVnW1GFd5vrqSVhT5FTPwkzriD/tmpkTL05d0YUpemGbJTSkimRN4kC5Yg6b1OStd41ahAcCKcJVAvuCYKkpzy3QIeh/QO3qi8JBSx3gI5ggAVv39F4qawW9Fm3o0dLxh9T2LPmBMw2B/OJVQ9C+LMMqxz/TnnjkhSsbpuLUqvbRoTjy4D8T01zbg58T1uFp5hsuj/a4Hz2X5ovdCEk49NS7YbZkymjtuJC6hUmK2Av4lkjtjxUSxIbm8d46IbqTax7IeYnliD13eKsRuyH6FFsatXE2Q8oaTguJ7a//Jq/QZgXoEm1K6CymkB6XTydXqzlhw+sZak47/KZpIF2kHbgARtmIwA7Aat2qndIA0JBAWSTyPCGGIX4A+BZXd9hRgUD3teHit2oBrxKoGrNlqD+Y+15R8r1UEIwCKVSHluG0DrovX7fgs3b/3O/GshX3+b4QiDzRvHMm7l+L9C9mVFLYgo0bXHrotTDDEfDgw7AgqbxO7f9yfOoCUSsY+8q90CRHbIkS69zTbCSHdOApuvmQLGpNsuBgU0oOUSDuobG9gugGkXtTgnSJ1ECVyLx9VPiLB5P8EF67lyEIrjO1wMnedyiWccCzp314KVoyoAfdbNiHG3rLYcHis3OD0+dJSet8Ph9gUSIiMmNDVEdX2Wqay6vcfI0dXc6QEqMjk7Ulhqf4mdnqbQ1N/x+ys9QlxfY3+JmZyfvsLM1NbY3PsAAAAAAAAAAA4jNUgHvRDEMNxBZwGoXr/knJ7Fc63uQAxrx/rzxIrh5IX0JlHOexXRfD7LhKz4pPVaPDHo97kGllZ2NpMYNgTBQvAO\"}]"
+      }
+    },
+    {
+      "id": "history-checkpoint-status-statements",
+      "description": "The roaming network rn1 of DE*RNO and the charging station operator DE*STS, whose status statements are signed with an Ed25519 and an ES256 key. Its checkpoints name status statements, given along with them (12.6).",
+      "documents": {
+        "genesis": "{\"commit\":{\"@id\":\"54ebdfdc7e96ddfd48533c0f5cd04198e849a8c487dbb4a96dc91434a72780df\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d44154441b5e7ddb87dff95d9c24a31025db612a7d6226f6542e57e5b96ae262\"],[\"cbor\",\"sha256\",\"hex\",\"b3f9fa816582023fc5e5fea96afab96195b639398803e5b810854459f4ce5691\"],[\"effectiveTree\",\"sha256\",\"hex\",\"2c6146c064740833fe10564d7adcd6f8dcd07535da188506f9463830fba2c22e\"]],\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"/BXaveTBSEMR5YPCu4+pBuGAw4qiHtWHwQ4sCwmghJ65gnmwPGPJbnAvQwLjfqOANTYAaTRf0hU6UA5oHbTcCQ==\"}]},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"chargingStationOperators\":[{\"@id\":\"DE*STS\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"f2766a16f26d8b22c99a8cc3de7f7e26496c4a606bde4110a211b8b127475b51\",\"key\":\"owEBIAYhWCDHP07mSOhrTjkISC5+jbnVYRkBicGXGWBUuC4wyHjNGQ==\"}],\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Status Charging\"},\"signingKeys\":[{\"@id\":\"584fb18c91f62cf7eeb7957b922e9ab39505ccc82c80a25076e5de97f21c154e\",\"key\":\"owEBIAYhWCDIEOolOxqWPNjIrMCVNs+pbIUVpy3eF//S97LiI2Kl+Q==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"priceStatements\"]},{\"@id\":\"889d7cec79d681fc38105a13f14b94d339d5113f3bae4eb32bfb693934e1aa43\",\"key\":\"pAECIAEhWCC3C7uBpMsUHMZpNoJsZCuS67rPofJ4J2l7uu5zCqgvniJYIOJ3Rw33CgQlUeDFe7Y7iUB0JVoypadv4pAtQMYfpz6j\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"statusStatements\"]},{\"@id\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"key\":\"owEBIAYhWCDggba4NXiyX8styrbh9vmc6yQtrF+OKWaDHat1HWIoZA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"statusStatements\"]}]}],\"created\":\"2026-10-18T08:00:00.000Z\",\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Example\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"4ws6TPdROr8IFIsHfdOyxikRr50k2mCm4mI4TqTFDXPQsey/Y+Zy8q6A9a6fJNzbUCSVijkX2+LJYrvDjcUuBA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"2munKXE8TOwDbNBWjOD7/grQFxm3f57jke1IixR8Uo0AwksKR34ZaNLEJJR5P2sj1UNm3dwhWGHRf2JjQjJiBw==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]}}}",
+        "sts-commit-1": "{\"@id\":\"609a6eeb9df4219f7995e964b13c7720579723c08af5c95ff084e80773e6f446\",\"changeSet\":{\"@id\":\"7e64c13e27ce7eb432e0299f2988518edb3c7052d3b7da27b008d4ea483af0f3\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"0e6f8924cb64849ff3a69c7287b7ffb88a1c1f16916a13c47e9fcabc29f18725\"],[\"cbor\",\"sha256\",\"hex\",\"044dde89813569cf802ea39597d14a68ee6cca67885a4cae7487f5f015fbdcb7\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"d44154441b5e7ddb87dff95d9c24a31025db612a7d6226f6542e57e5b96ae262\"],[\"cbor\",\"sha256\",\"hex\",\"b3f9fa816582023fc5e5fea96afab96195b639398803e5b810854459f4ce5691\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of status statements\"},\"oldValue\":{\"en\":\"Example\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1: Example of status statements\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"3BtASLnoiOQnjmYx/4hdW7E/8t9Z8eqk/041f8/IxFhCBpX1SuftetPuV5EDNG/YD+HGREsV7XsPzMnQp2qUCQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"nx2l9TIwT04tNcRn352JlxYxhvls/TAkk085lwP2KYYZLKSN+4eTi6jYpxyKcPkS1D6/cm1aa5WSeIRmfhvoBw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"0e6f8924cb64849ff3a69c7287b7ffb88a1c1f16916a13c47e9fcabc29f18725\"],[\"cbor\",\"sha256\",\"hex\",\"044dde89813569cf802ea39597d14a68ee6cca67885a4cae7487f5f015fbdcb7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"ab970d6715fa33a80d573e18a1884fe6c47e3305e9a6d4a741663eb4826e8c29\"]],\"parentIds\":[\"54ebdfdc7e96ddfd48533c0f5cd04198e849a8c487dbb4a96dc91434a72780df\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"4DU+9PBJvXP05k4i730G5ip4/HEZDrUwQjKgERvlKxKu7+dpKvT6QNFLERtRMMW8Y11Mt9C/K+F9Iobte9RcAw==\"}]}",
+        "sts-checkpoint-0-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"ES256\",\"entityId\":\"DE*STS*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"889d7cec79d681fc38105a13f14b94d339d5113f3bae4eb32bfb693934e1aa43\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"available\",\"validFrom\":\"2026-10-18T08:01:00.000Z\",\"value\":\"FgIZQkG03zgktgh0M5sYjUXlkoR62LIztKgafl2/fjAVEUgMRyollnx3Aui+XzZ3Xx2LOC5Rm9YFKRjPZMXKuw==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*2\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:01:00.000Z\",\"value\":\"akv3eOICr5kgeF6FODv3vzpdcK5LiTVt6+iiN5WUtK1gRewPkhkmB7Wq15u6NtQrfi2NHOmunYIDbD8wEzcTDw==\"}]",
+        "sts-checkpoint-0": "{\"@id\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"commitId\":\"609a6eeb9df4219f7995e964b13c7720579723c08af5c95ff084e80773e6f446\",\"commits\":{\"@merkleRoot\":\"6ac65d061c2c59654c537b095fa1bc9f8e05b2c39a29880c6fc30a653fc7882e\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"0e6f8924cb64849ff3a69c7287b7ffb88a1c1f16916a13c47e9fcabc29f18725\"],[\"cbor\",\"sha256\",\"hex\",\"044dde89813569cf802ea39597d14a68ee6cca67885a4cae7487f5f015fbdcb7\"],[\"effectiveTree\",\"sha256\",\"hex\",\"ab970d6715fa33a80d573e18a1884fe6c47e3305e9a6d4a741663eb4826e8c29\"]],\"epoch\":1,\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"zNKDt8C6K0LPoErhcJEnIh+r3xfCD0UAny69Pzne0hGDH1cHFqki1m6Eaq3lB49LWC25vZ8ZzUG+Lq7gYbADBg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"EE4sQ1eTiPdw4uf/HKeIeGa7Hz6jETRPLnr5Lc8VCDH7xA8kGywAwe36Pl4ipANoLKoskY1XaYKaeKv9BtPMBQ==\"}],\"statusStatements\":{\"@merkleRoot\":\"7b285f345d9045e8274a69ad48728817f726642201515fa7a796a6e4d9717293\",\"@size\":2}}",
+        "sts-commit-2": "{\"@id\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"changeSet\":{\"@id\":\"0d3f0cdcb3a3b4e63ce078acf70a36ded969ef0404a304d24053038f32d5ad8c\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"0e6f8924cb64849ff3a69c7287b7ffb88a1c1f16916a13c47e9fcabc29f18725\"],[\"cbor\",\"sha256\",\"hex\",\"044dde89813569cf802ea39597d14a68ee6cca67885a4cae7487f5f015fbdcb7\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of status statements, continued\"},\"oldValue\":{\"en\":\"Example of status statements\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"rn1: Example of status statements, continued\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"G0W/dVWn1uugIFg/8U+szi2OIBr80IBQACV+3ZQ6SfZWa2ExJ9jawjeD9Xz2LNWB//YqVe+zwAo+ToNek+ZtAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"77GMmGVlhwWy2lyJfZ8Ny4WlDWlvTbulIRZv7PnT85yRdYIjVfgC4QBuvLnbBin8W9A0N9EDw+q98JNeiqooDw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"parentIds\":[\"609a6eeb9df4219f7995e964b13c7720579723c08af5c95ff084e80773e6f446\"],\"revision\":2,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"OrbnYi/oyW+++k0xKD2yeRgzl5qVaiG6t5hqGuoGgkDYzyVw4HDrOkWEWp8U3cmpgv462bkUwFGabZoS6xDdBQ==\"}]}",
+        "sts-checkpoint-1": "{\"@id\":\"f646009cd9183df9496adf3e4d716d89a777a0ab485f4e1967cf370e5b19c875\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"3mBcrDdaJdf5qkrLVennnCsDAhMRvh5Psi4VtalyEPi+FiaU+Y78LsdZaSpjnwZ88v2/dEiB6IKcZfNBbKSHAw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"SPKZ2g1wp+KPF8s9JrrfnZ4U6a7ewoRjblUBzOQjILEyXmzU4LjzBhiSKcdHyiO93h3wvQtT25Q1s1/uBSBmCA==\"}],\"statusStatements\":{\"@merkleRoot\":\"fb64aad59c0ba14849d368126236fd21715ce9ae5e69475def78f853cac3ea74\",\"@size\":1}}",
+        "sts-checkpoint-1-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"A46VxkDkWGtZrkBLLdsMDu0Oskc8yuljoO5W9QQNWmU7MIfSMhDLwztUgpuUv3Zu3+uFC2OFBaHiUHh4Xdg+BQ==\"}]",
+        "sts-checkpoint-1-others": "{\"@id\":\"f646009cd9183df9496adf3e4d716d89a777a0ab485f4e1967cf370e5b19c875\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"3mBcrDdaJdf5qkrLVennnCsDAhMRvh5Psi4VtalyEPi+FiaU+Y78LsdZaSpjnwZ88v2/dEiB6IKcZfNBbKSHAw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"SPKZ2g1wp+KPF8s9JrrfnZ4U6a7ewoRjblUBzOQjILEyXmzU4LjzBhiSKcdHyiO93h3wvQtT25Q1s1/uBSBmCA==\"}],\"statusStatements\":{\"@merkleRoot\":\"fb64aad59c0ba14849d368126236fd21715ce9ae5e69475def78f853cac3ea74\",\"@size\":1}}",
+        "sts-checkpoint-1-others-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"available\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"pr2wDaXRWVbcLjvQxj+HyRM/SpzaHrDd2roSZKjjyL744BsUdu94Jq8lRn4w0Ga3Be1v4Zx9yEgMiTMt5EjxCg==\"}]",
+        "sts-checkpoint-1-forged": "{\"@id\":\"9a72a267d4f2b114348bacbcf76393dd29d441e24d079f8277798d62b4a37d5e\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"VsONdvlxP4hj0oGU9MnzkSDmtrlc5mPW0mdwiVmBkGlD+OhwD1NDpZstjvrmX/6w4JxfJBiN7at3I5/qJHbZCQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"KXVqc58GMzwXv8Dv5AQAKrZ7g22cNrhtp+JPkWp9nd273f8S+DlvHl8N9B9VbSq61f+FlSpO2SsPBPZA5SUUDA==\"}],\"statusStatements\":{\"@merkleRoot\":\"a1ff7c9792fe4722a437f9f74f68bfa2f69c4a0375e7d0266c42d8315d36b2c9\",\"@size\":1}}",
+        "sts-checkpoint-1-forged-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"available\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"A46VxkDkWGtZrkBLLdsMDu0Oskc8yuljoO5W9QQNWmU7MIfSMhDLwztUgpuUv3Zu3+uFC2OFBaHiUHh4Xdg+BQ==\"}]",
+        "sts-checkpoint-1-split-view": "{\"@id\":\"331d3dff6a362a9a57248231e8aaf0b1264a831b39a7d474e92efc4798c7678b\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"bX0/oqMH717NoGrcmqe+c8u8jEHnZIMVxVZQ4UXFP0kZv9EZ9bi6edaBkjXFAEKWD4iGThHl9PjmBN/dCgiuBw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Zo9UAa/vdydHa9g+UACWTUyEmsnTIqGwhkh9fNcvGyTRdycK/IOCrcPvx6zjSNq4drEHXVBYjR4bKSipdIuBBw==\"}],\"statusStatements\":{\"@merkleRoot\":\"013e55ca12e7be56ee0de4157e9dabf1cfd37b1f9c39b3294472d6a158c0966d\",\"@size\":2}}",
+        "sts-checkpoint-1-split-view-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"available\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"pr2wDaXRWVbcLjvQxj+HyRM/SpzaHrDd2roSZKjjyL744BsUdu94Jq8lRn4w0Ga3Be1v4Zx9yEgMiTMt5EjxCg==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"A46VxkDkWGtZrkBLLdsMDu0Oskc8yuljoO5W9QQNWmU7MIfSMhDLwztUgpuUv3Zu3+uFC2OFBaHiUHh4Xdg+BQ==\"}]",
+        "sts-checkpoint-1-rn2": "{\"@id\":\"20272b6ebb27af67856e7dc4785fb1c228895aeaf8247446ddd0220c29fc5c82\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"yOnNtMxENtb+iw0wqQAlCdOPSFn1DAAbIAwNU13CP9rLWHa805gC4BB099RHLwbVPO8G9NQYwLK2QGI6w5x4BA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Zlmzcdo3409CvIZhHwGl05R+0uu6HFS0CYVuUFRySTivwy4xlf7q6G41YIbkN1XNNK7vqN/1jJlsOYu+kFUQCQ==\"}],\"statusStatements\":{\"@merkleRoot\":\"196b5c89ed67c5b170fd0e3ab2c62d6bb48a3728194e56dc8dbabcb72c01e9b1\",\"@size\":1}}",
+        "sts-checkpoint-1-rn2-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn2\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"ZIR3gCd4yVQNCH6N0YQNRPEC/BfCCi2OgQxGF5C+/DBitsBwXr/1KQceyydbf91VIfaYLwoyHKaKN+d1zrdtBg==\"}]",
+        "sts-checkpoint-1-signed-after": "{\"@id\":\"7d0ce20abe4ca2b6e4070611b3eaa7b57dc3d09a8d6c569429bc8a2a11dcfe4a\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"A9yZeS9D8JWWZWYVpu2F49q8NfwmdxFxUuKzsVXAvIAe2SBcbH4Pk3lxoA4VVZWViS/zIhDL/ToxCA5hIHtiAw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"FlXuLntIWfH9HuvLNXpP3UM6tG2GxxD7NuXbZyRfa13Hkl+ZWaXD4G4PDCXsOju/ts6LzAdhXcvLA7LAbJx3AQ==\"}],\"statusStatements\":{\"@merkleRoot\":\"76d858c6b42373b329f2b3da4b6dadafe569510510d1904b23f8839313e7482c\",\"@size\":1}}",
+        "sts-checkpoint-1-signed-after-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:07:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:07:00.000Z\",\"value\":\"KCYNYtS5ZHwUsSyacF7g8Gt5vmZcynkrIDw43i8ClYMSqb2FxjBZfP3VkAYn9ToMNzEW3cI8ifTCTTM995dxAA==\"}]",
+        "sts-checkpoint-1-key-of-another-usage": "{\"@id\":\"7016b66134a99f680ec21eadbb0de8c85e32f9aff964042aff8f85fdf763545e\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"eqBj1lnFguai4Mw5JOvpDU4BoBBRsHVKObwV3aHk+eFSnHAbU3qflAMifoEoNIVVJQa2ZdN2nRKKXo4l3mj8Dw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"z3vwRhV0i1qH05jt0p6HHN5L39eL9+BjLEiN+5bkKxKN4y70DDmSd4NGv5xyOlawXpzUqJV/lU4oL28CP0d+BQ==\"}],\"statusStatements\":{\"@merkleRoot\":\"34644befe7670fa7a06fce5d7ba7de6718cd6a0040712097f2ca94d304c8f3bc\",\"@size\":1}}",
+        "sts-checkpoint-1-key-of-another-usage-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"584fb18c91f62cf7eeb7957b922e9ab39505ccc82c80a25076e5de97f21c154e\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"W9TEvNvYK/IJPnk15yKCEIKMYv5VNarOMnaMvrpMdDkhFJ/doK+rqtP3YHK9g0THfG6kIyELlW2jxn7WRb9KCQ==\"}]",
+        "sts-checkpoint-1-key-unknown": "{\"@id\":\"cc38995d6a81e9d4f0dd90e1196f5d6fc552a84a573f7ff40246dd3f3e946862\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Q6bNCOoSI5Oxx2cU6fol7+sBpnkRnTwal/simI3XU7kfkAuAhLtyUCVt7zwqleEnLz0FRDPur2SyixOTomz9Bg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"E4Db6vSSV7+MO/YYfLKNrWb+RbymcyZVqwnzpAGfG/HvciY27WE6K6KEOUFUXUYsuOerrcT/KV6B/BXByVbBAw==\"}],\"statusStatements\":{\"@merkleRoot\":\"127f316bb4a2978fda6ed63efa7f77f14da9052909a680e044b760f2286e8c33\",\"@size\":1}}",
+        "sts-checkpoint-1-key-unknown-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"206d3a7b0c8dbae77fa0fe11125e588b769d32b1c8723d6a50bfd79b08eff404\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"pUD/GZD6s1O4tkg8X2Z7SL/t0QrDhfZpqUzojfsNJkX6X9Bwr9UEFYU2gqMQaVhtPdBC2gIEX4z+pBJ+PPuwCw==\"}]",
+        "sts-checkpoint-1-two": "{\"@id\":\"51ff646cc413a7239feb2e5fde21336983ac895026a19c967d2c8cc45be979e2\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"IlQv7GGNHByRmZMzQdali8ZPcDMGZC4xU/Zcn9eO+5Pu253ZSQ9de4kwNCRzaAtGviRbt9lRnastscfiApQADA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"XOSUNtCwT93ho2QK7Z3DdKS1ZhHcpvfbiC8GW24cCon1X3nYJKbUffKd2w+6dRYO+mNq8a7kiH1YDSTX/MB3Cg==\"}],\"statusStatements\":{\"@merkleRoot\":\"4f7b4d5ef5901c8eedf1d903c827855cdb2a79579088904cffd8ab06478772b4\",\"@size\":2}}",
+        "sts-checkpoint-1-two-status-statements-reversed": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"ES256\",\"entityId\":\"DE*STS*E1*4\",\"entityType\":\"EVSE\",\"keyId\":\"889d7cec79d681fc38105a13f14b94d339d5113f3bae4eb32bfb693934e1aa43\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"available\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"1Fgg76ohkYQIbNbR8MWsKKsw4ITPJCLZ+RKna+BJR7TUZMrmcAr2HsLaPOBMYSeiekhDnNrXGKPHSlXrfz3XjQ==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"A46VxkDkWGtZrkBLLdsMDu0Oskc8yuljoO5W9QQNWmU7MIfSMhDLwztUgpuUv3Zu3+uFC2OFBaHiUHh4Xdg+BQ==\"}]",
+        "sts-checkpoint-1-chain": "{\"@id\":\"a3ef027f68b61c71c0fe8ccceeeed1e0bb8ce5b560f7921bdb2632b962830be5\",\"commitId\":\"eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c\",\"commits\":{\"@merkleRoot\":\"3ef11e7a9cf19ce5f287616b9a501e02f4568e86425342fa1029a452b353a809\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03\"],[\"cbor\",\"sha256\",\"hex\",\"7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b\"],[\"effectiveTree\",\"sha256\",\"hex\",\"acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb\"]],\"epoch\":1,\"previousId\":\"8a8d1adc8ec57c336f33d9afa6e531b093f229d639de992195f41f3aec806bac\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"JThhfpVnqKDGCwjNTYIJzzbjg4S8nI22msduWTbcrFh8fpU51iNwUMAX3K1kp1Yv3sw9prfEyXmV6GfdaPenCA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"FhgTmvAI3bq1XbbyFRBTyaqbS3/J1lfklyJyakANBIMXtvjv7hrT7oTzG/a/mUlQmrhjzyOT5bjSpksnS+WFAw==\"}],\"statusStatements\":{\"@merkleRoot\":\"6214f70767ae9a16e2e3c097a341e95e7b91c6b0886f32ee4698f3522cab1426\",\"@size\":2}}",
+        "sts-checkpoint-1-chain-status-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"previous\":\"80895569dc32b90137a995dbae1ec8b994d3895d22bbd71f3c8d8ccf381525cc\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"charging\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"lzkSczfnWodJXYVn1lXtSWiAIqB3rPQlv8wuQrlzEoSNb+9dywQtLIe2f00kmFY2LeCHFDHmCZ6m14r7isoSBQ==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*STS*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"b1550e199c8c43f4272c63cca1ac492699b9f6cf609cbb6fcc6043d7a16053ac\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*STS\",\"status\":\"available\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"Pcv1xWgQ2v5e/AYI2f5IEFykk5aCeCJGTQud7SvkneDz7fFghmL3e9Vxp5mW8/pZU8ogoaH8gOZ8+X2xJ2YGBg==\"}]"
       }
     },
     {
@@ -11487,6 +11518,470 @@
             "json:sha256:hex:bce6700f2d3fb4b2737d545eeb271d32207ff2232ae2fb8787cd09856d455301",
             "cbor:sha256:hex:704fcfa788f9c3e7c2cb068b478cf35dccfc68b184bb21891aa51362de6228d6",
             "effectiveTree:sha256:hex:dcacd6bf8e5294c42c2367889314471773e11410a0e1719d94487f388c140d53"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-status-statements-of-Ed25519-and-ES256",
+      "description": "A checkpoint naming a status statement signed with ES256 and one signed with Ed25519, given along with it: taken, each signature verified.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 1,
+          "commitId": "609a6eeb9df4219f7995e964b13c7720579723c08af5c95ff084e80773e6f446",
+          "eTags": [
+            "json:sha256:hex:0e6f8924cb64849ff3a69c7287b7ffb88a1c1f16916a13c47e9fcabc29f18725",
+            "cbor:sha256:hex:044dde89813569cf802ea39597d14a68ee6cca67885a4cae7487f5f015fbdcb7",
+            "effectiveTree:sha256:hex:ab970d6715fa33a80d573e18a1884fe6c47e3305e9a6d4a741663eb4826e8c29"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-status-statements-not-those-it-names",
+      "description": "A checkpoint naming a status statement, given along with it another one, of another status: refused. Given the one it names, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-others",
+          "statusStatements": "sts-checkpoint-1-others-status-statements"
+        }
+      ],
+      "control": {
+        "document": "sts-checkpoint-1",
+        "statusStatements": "sts-checkpoint-1-status-statements"
+      },
+      "reason": "The status statements are not those the checkpoint 'f646009cd9183df9496adf3e4d716d89a777a0ab485f4e1967cf370e5b19c875' names!"
+    },
+    {
+      "id": "checkpoint-status-statement-signature",
+      "description": "A checkpoint naming a status statement of another status, its signature that of the status before: refused. Of the status signed, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-forged",
+          "statusStatements": "sts-checkpoint-1-forged-status-statements"
+        }
+      ],
+      "control": {
+        "document": "sts-checkpoint-1",
+        "statusStatements": "sts-checkpoint-1-status-statements"
+      },
+      "reason": "The status statement 374fcbbf522749710ffbb4a1f335802bfc368dccdd5749961f0434f9e80000d4 of the checkpoint '9a72a267d4f2b114348bacbcf76393dd29d441e24d079f8277798d62b4a37d5e' is invalid: The signature of the status statement is invalid: The signature is invalid!"
+    },
+    {
+      "id": "checkpoint-status-statements-split-view",
+      "description": "A checkpoint naming two status statements of the EVSE E1*3, both of the sequence 0, charging and available, both signed: refused, a split view. Naming the one of charging, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-split-view",
+          "statusStatements": "sts-checkpoint-1-split-view-status-statements"
+        }
+      ],
+      "control": {
+        "document": "sts-checkpoint-1",
+        "statusStatements": "sts-checkpoint-1-status-statements"
+      },
+      "reason": "The checkpoint '331d3dff6a362a9a57248231e8aaf0b1264a831b39a7d474e92efc4798c7678b' names two status statements 0 of the EVSE 'DE*STS*E1*3', 374fcbbf522749710ffbb4a1f335802bfc368dccdd5749961f0434f9e80000d4 and c756efe85bcb2c8dddfa14a10de01faafce58cc8ad16cfa715af490061a18e32: a split view!"
+    },
+    {
+      "id": "checkpoint-status-statement-of-another-network",
+      "description": "A checkpoint of rn1 naming a status statement of the roaming network rn2, signed by DE*STS: refused. Of rn1, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-rn2",
+          "statusStatements": "sts-checkpoint-1-rn2-status-statements"
+        }
+      ],
+      "control": {
+        "document": "sts-checkpoint-1",
+        "statusStatements": "sts-checkpoint-1-status-statements"
+      },
+      "reason": "The status statement e5a6da9d01493019a2c68bfc55bd62e391cdacb0fee1d719e696676a446e50df is one of the roaming network 'rn2'!"
+    },
+    {
+      "id": "checkpoint-status-statement-signed-after-it",
+      "description": "A checkpoint naming a status statement signed a minute after it was made: refused, a checkpoint names the status statements signed until it was made. Signed before, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-signed-after",
+          "statusStatements": "sts-checkpoint-1-signed-after-status-statements"
+        }
+      ],
+      "control": {
+        "document": "sts-checkpoint-1",
+        "statusStatements": "sts-checkpoint-1-status-statements"
+      },
+      "reason": "The status statement 69d4faf9b7f2fa5c062628eec7b525b4a143f0550b91f728931615be1727ab41 was signed after the checkpoint '7d0ce20abe4ca2b6e4070611b3eaa7b57dc3d09a8d6c569429bc8a2a11dcfe4a' was made!"
+    },
+    {
+      "id": "checkpoint-status-statement-key-of-another-usage",
+      "description": "A checkpoint naming a status statement signed with a key of DE*STS for price statements alone: refused, its key is one that may sign status statements. Signed with one, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-key-of-another-usage",
+          "statusStatements": "sts-checkpoint-1-key-of-another-usage-status-statements"
+        }
+      ],
+      "control": {
+        "document": "sts-checkpoint-1",
+        "statusStatements": "sts-checkpoint-1-status-statements"
+      },
+      "reason": "The status statement 52a5efa5a8caff438ca26b9738ff04857f103b8904f2dc31863b79da26360b0b of the checkpoint '7016b66134a99f680ec21eadbb0de8c85e32f9aff964042aff8f85fdf763545e' is invalid: The signing key '584fb18c91f62cf7eeb7957b922e9ab39505ccc82c80a25076e5de97f21c154e' of the charging station operator 'DE*STS' may not sign 'statusStatements', only 'priceStatements'!"
+    },
+    {
+      "id": "checkpoint-status-statement-key-unknown",
+      "description": "A checkpoint naming a status statement signed with a key DE*STS does not name: refused. Signed with a key of DE*STS, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-key-unknown",
+          "statusStatements": "sts-checkpoint-1-key-unknown-status-statements"
+        }
+      ],
+      "control": {
+        "document": "sts-checkpoint-1",
+        "statusStatements": "sts-checkpoint-1-status-statements"
+      },
+      "reason": "The status statement c3d0e7af5c42e2c2d9ac2447c72f2b3a7d9ce537aad8cd40fbd8548ec3b71f61 of the checkpoint 'cc38995d6a81e9d4f0dd90e1196f5d6fc552a84a573f7ff40246dd3f3e946862' is invalid: The key '206d3a7b0c8dbae77fa0fe11125e588b769d32b1c8723d6a50bfd79b08eff404' of the status statement is no signing key of the charging station operator 'DE*STS'!"
+    },
+    {
+      "id": "checkpoint-status-statements-not-given",
+      "description": "A checkpoint naming a status statement, not given along with it: taken all the same, its statements unchecked.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 2,
+          "commitId": "eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c",
+          "eTags": [
+            "json:sha256:hex:d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03",
+            "cbor:sha256:hex:7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b",
+            "effectiveTree:sha256:hex:acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-status-statements-given-in-another-order",
+      "description": "A checkpoint naming the status statements of E1*3 and E1*4, given along with it the one of E1*4 first: taken, the tree is of the statements in the order of their entities.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-two",
+          "statusStatements": "sts-checkpoint-1-two-status-statements-reversed"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 2,
+          "commitId": "eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c",
+          "eTags": [
+            "json:sha256:hex:d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03",
+            "cbor:sha256:hex:7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b",
+            "effectiveTree:sha256:hex:acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-status-statements-of-one-entity",
+      "description": "A checkpoint naming two status statements of the EVSE E1*3, of the sequences 0 and 1, the second naming the first as previous, given along with it the one of 1 first: taken, the tree is of the statements in the order of their sequences.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1-chain",
+          "statusStatements": "sts-checkpoint-1-chain-status-statements"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 2,
+          "commitId": "eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c",
+          "eTags": [
+            "json:sha256:hex:d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03",
+            "cbor:sha256:hex:7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b",
+            "effectiveTree:sha256:hex:acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-status-statements-of-Ed25519",
+      "description": "A checkpoint naming a status statement signed with Ed25519, given along with it: taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.6, libs/WWCP_POI/SPECIFICATION.md, 12.2",
+      "history": "history-checkpoint-status-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-0",
+          "statusStatements": "sts-checkpoint-0-status-statements"
+        },
+        {
+          "op": "append",
+          "document": "sts-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "sts-checkpoint-1",
+          "statusStatements": "sts-checkpoint-1-status-statements"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 2,
+          "commitId": "eaf91f3e37199e3291d619ed189fedce58a576dc30bf03a8373c761604c14f0c",
+          "eTags": [
+            "json:sha256:hex:d020f481a65e0d06c0dea85b740943ce8ecb79d786b0f1626c49c94f81dbeb03",
+            "cbor:sha256:hex:7e581967dc33fcf4d5823cc775a660c98db205ad969c687b810a720bf839aa5b",
+            "effectiveTree:sha256:hex:acb3bad4f90c32507da4baf2bada50de1bbaf349112d3ed2cc1df5b76e8ceeeb"
           ]
         }
       ]
