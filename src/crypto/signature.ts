@@ -16,7 +16,7 @@
  */
 
 import { currentBudget } from '../verificationBudget.ts';
-import { algorithmByName, verifyWith, KEY_TYPE_AKP, KEY_TYPE_EC2, KEY_TYPE_OKP, type CoseAlgorithm, type CoseKey } from '@vanaheimr/cose';
+import { algorithmByName, verifyWith, KEY_TYPE_AKP, KEY_TYPE_EC2, KEY_TYPE_OKP, KEY_TYPE_RSA, type CoseAlgorithm, type CoseKey, type RsaPublicKey } from '@vanaheimr/cose';
 
 import { bytesEqual, fromBase64 } from '../encoding/text.ts';
 import { POIError }   from '../errors.ts';
@@ -25,7 +25,10 @@ import { POIError }   from '../errors.ts';
 /**
  * The signature algorithms POI accepts, by their COSE names as Styx writes them (SPECIFICATION.md section 4).
  * ECDSA signs the digest of the signature input, deterministically (RFC 6979), its value the concatenation `r ‖ s`;
- * EdDSA and ML-DSA sign the signature input itself, Ed448 with an empty context, ML-DSA in its pure variant.
+ * EdDSA and ML-DSA sign the signature input itself, Ed448 with an empty context, ML-DSA in its pure variant. ML-DSA-44-Ed25519
+ * is the composite MLDSA44-Ed25519-SHA512 of RFC 10073, valid only where both components are, its key and signature the
+ * ML-DSA-44 one followed by the Ed25519 one. RSA keys are at least 2048 bits wide; RSASSA-PSS takes MGF1 of its hash and any
+ * salt as long as that hash, RSASSA-PKCS1-v1_5 hashes the signature input as RFC 8017 does (WWCP_POI3 04e3eb7).
  */
 export const SIGNATURE_ALGORITHMS = [
     'Ed25519', 'Ed448', 'EdDSA',
@@ -33,6 +36,9 @@ export const SIGNATURE_ALGORITHMS = [
     'ESP256', 'ESP384', 'ESP512',
     'ESB256', 'ESB320', 'ESB384', 'ESB512',
     'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87',
+    'ML-DSA-44-Ed25519',
+    'PS256', 'PS384', 'PS512',
+    'RS256', 'RS384', 'RS512',
 ] as const;
 
 export type SignatureAlgorithm = typeof SIGNATURE_ALGORITHMS[number];
@@ -43,8 +49,29 @@ export type SignatureConstraint = (
     key: CoseKey,
 ) => boolean;
 
+/** The width of the public key in bytes: that of its modulus for an RSA key, else the bytes `verifyWith` takes. */
 export function verificationKeyLength(key: CoseKey, name: string): number {
-    return publicKeyBytes(key, signatureAlgorithm(name)).length;
+    const publicKey = publicKeyOf(key, signatureAlgorithm(name));
+    return publicKey instanceof Uint8Array ? publicKey.length : unsignedLength(publicKey.n);
+}
+
+/** The width of an unsigned big-endian integer without its leading zero bytes. */
+function unsignedLength(bytes: Uint8Array): number {
+    const first = bytes.findIndex(byte => byte !== 0);
+    return first < 0 ? 0 : bytes.length - first;
+}
+
+/** The public key as bytes, to compare it: those `verifyWith` takes, or for an RSA key `n` and `e`, each after its length. */
+function publicKeyIdentity(publicKey: Uint8Array | RsaPublicKey): Uint8Array {
+    if (publicKey instanceof Uint8Array)
+        return publicKey;
+    const identity = new Uint8Array(8 + publicKey.n.length + publicKey.e.length);
+    const view     = new DataView(identity.buffer);
+    view.setUint32(0, publicKey.n.length);
+    identity.set(publicKey.n, 4);
+    view.setUint32(4 + publicKey.n.length, publicKey.e.length);
+    identity.set(publicKey.e, 8 + publicKey.n.length);
+    return identity;
 }
 
 
@@ -63,8 +90,11 @@ export function signatureAlgorithm(name: string): CoseAlgorithm {
 }
 
 
-/** The public key bytes `verifyWith` takes: `04 ‖ x ‖ y` of an EC2 key, `x` of an OKP key, `pub` of an AKP key. */
-function publicKeyBytes(key: CoseKey, algorithm: CoseAlgorithm): Uint8Array {
+/**
+ * The public key `verifyWith` takes: `04 ‖ x ‖ y` of an EC2 key, `x` of an OKP key, `pub` of an AKP key (of ML-DSA or of the
+ * composite), `n` and `e` of an RSA key.
+ */
+function publicKeyOf(key: CoseKey, algorithm: CoseAlgorithm): Uint8Array | RsaPublicKey {
 
     switch (algorithm.family) {
 
@@ -79,11 +109,18 @@ function publicKeyBytes(key: CoseKey, algorithm: CoseAlgorithm): Uint8Array {
             return key.x;
 
         case 'mldsa':
+        case 'composite':
             if (key.keyType !== KEY_TYPE_AKP || key.pub === null)
                 throw new POIError(`The algorithm '${algorithm.name}' needs an algorithm key pair!`, { code: 'SIGNATURE_KEY_MISMATCH' });
             if (key.algorithm?.name !== algorithm.name)
                 throw new POIError(`The algorithm '${algorithm.name}' differs from the one of its key, '${key.algorithm?.name ?? 'none'}'!`, { code: 'SIGNATURE_KEY_MISMATCH' });
             return key.pub;
+
+        case 'rsapss':
+        case 'rsapkcs1':
+            if (key.keyType !== KEY_TYPE_RSA || key.n === null || key.e === null)
+                throw new POIError(`The algorithm '${algorithm.name}' needs an RSA key with n and e!`, { code: 'SIGNATURE_KEY_MISMATCH' });
+            return { n: key.n, e: key.e };
 
         default:
             throw new POIError(`'${algorithm.name}' is no signature algorithm!`, { code: 'UNSUPPORTED_ALGORITHM' });
@@ -122,7 +159,8 @@ export function verifySignature(algorithmName: string,
     if (signature.length === 0)
         throw new POIError('The signature value must be nonempty canonical standard Base64!', { code: 'SIGNATURE_INVALID' });
 
-    const keyBytes = publicKeyBytes(publicKey, algorithm);
+    const verificationKey = publicKeyOf(publicKey, algorithm);
+    const keyBytes        = publicKeyIdentity(verificationKey);
     const budget = currentBudget();
     const cached = budget?.signatureCache.get(value);
     // Reuse only the primitive's positive result. Validity, role and authorization stay at each call site.
@@ -135,7 +173,7 @@ export function verifySignature(algorithmName: string,
     let valid: boolean;
 
     try {
-        valid = verifyWith(algorithm, publicKey.curve, input, signature, keyBytes);
+        valid = verifyWith(algorithm, publicKey.curve, input, signature, verificationKey);
     }
     catch (e) {
         throw new POIError(`The signature is invalid: ${e instanceof Error ? e.message : String(e)}`, { code: 'SIGNATURE_INVALID' });

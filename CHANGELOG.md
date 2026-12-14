@@ -38,6 +38,13 @@ WWCP_POI3 `62ca911` takes the decisions where it follows this library (D, P1 to 
 WWCP_POI3 `aa474ac` takes the composite measurement keys (P8), the long-term checkpoint evidence (P9) and the trusted
 archive segments (P10) as this library verifies them, in its words; no decision of this list leaves a deviation.
 
+The signature algorithms of SPECIFICATION.md section 4 are the 24 of WWCP_POI `04e3eb7`, as WWCP_POI3 signs and verifies
+them through Styx: besides the 17 before, `PS256`, `PS384`, `PS512` (RSASSA-PSS, MGF1 of the same hash, any salt as long
+as the hash), `RS256`, `RS384`, `RS512` (RSASSA-PKCS1-v1_5), each of an RSA key of at least 2048 bits, and
+`ML-DSA-44-Ed25519`, the composite MLDSA44-Ed25519-SHA512 of RFC 10073, valid only where both of its components are.
+0.7.0 refused them as "Unknown or noncanonical signature algorithm '…'!", in every signature and in the profiles of an
+epoch; `SIGNATURE_ALGORITHMS` names them, and `verificationKeyLength` of an RSA key is the width of its modulus.
+
 The vectors of these decisions, of WWCPPOIConformanceTests `d9175a8` (D29 to D39, none a deviation of either
 implementation any more, the price and status statements more than 1,000,000 beyond the one before at the boundary,
 the replays of templates, groups and epoch boundaries, and of profiles naming their signature algorithms out of order
@@ -54,7 +61,7 @@ names it (D36, P11).
   coherent proof identifier widths and exact Merkle leaf hash lengths.
 - Allow an operator identity holder to renew its own signing certificates under section 4.1.
   Changes to another holder's certificates and member key recovery retain quorum checks.
-- Add six coverage floors for tree, history and ETag modules. Check all 17 change signature
+- Add six coverage floors for tree, history and ETag modules. Check all 24 change signature
   algorithms and distinguish a selected head from its quorum-backed revision.
 - Count equivalent signatures once in price trees. Reject foreign networks in full price and
   status checkpoint sets, advances above 1,000,000 between supplied prices of one entity and

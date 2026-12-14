@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import { expect, test } from 'vitest';
 
 import { defined, readJSON } from './helpers.ts';
@@ -7,7 +7,7 @@ import { canonicalJSON, canonicalJSONBytes } from '../src/json/canonical.ts';
 import { parseJSON } from '../src/json/parse.ts';
 import { without, type JSONObject, type JSONValue } from '../src/json/value.ts';
 import { deterministicCbor } from '../src/encoding/cbor.ts';
-import { CoseCurves, CoseKey, signWith } from '@vanaheimr/cose';
+import { CoseCurves, CoseKey, signWith, type RsaPrivateKey } from '@vanaheimr/cose';
 import { POIPublicKey, KeyUsages } from '../src/keys.ts';
 import { SIGNATURE_ALGORITHMS, signatureAlgorithm } from '../src/crypto/signature.ts';
 import { toBase64, toHex } from '../src/encoding/text.ts';
@@ -331,13 +331,21 @@ test('checks canonical COSE names, thumbprints and signature bytes for every cha
     expect(SIGNATURE_ALGORITHMS).toEqual([
         'Ed25519', 'Ed448', 'EdDSA', 'ES256', 'ES384', 'ES512', 'ES256K', 'ESP256', 'ESP384', 'ESP512',
         'ESB256', 'ESB320', 'ESB384', 'ESB512', 'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87',
+        'ML-DSA-44-Ed25519', 'PS256', 'PS384', 'PS512', 'RS256', 'RS384', 'RS512',
     ]);
+    const jwk = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ format: 'jwk' });
+    const part = (text: string | undefined): Uint8Array => new Uint8Array(Buffer.from(defined(text), 'base64url'));
+    const rsa: RsaPrivateKey = { n: part(jwk.n), e: part(jwk.e), d: part(jwk.d), p: part(jwk.p), q: part(jwk.q),
+                                 dP: part(jwk.dp), dQ: part(jwk.dq), qInv: part(jwk.qi) };
     for (const name of SIGNATURE_ALGORITHMS) {
         const algorithm = signatureAlgorithm(name);
+        const isRSA = algorithm.family === 'rsapss' || algorithm.family === 'rsapkcs1';
         const curve = algorithm.curve ?? (Object.hasOwn(curves, name) ? curves[name as keyof typeof curves] : null);
-        const seed = new Uint8Array(curve?.orderSize ?? 32).fill(1);
-        const privateKey = curve === null ? CoseKey.fromAkpSeed(algorithm, seed)
-            : algorithm.family === 'eddsa' ? CoseKey.fromOkpPrivateKey(curve, seed) : CoseKey.fromPrivateScalar(curve, seed);
+        const seed = isRSA ? rsa : new Uint8Array(curve?.orderSize ?? (algorithm.family === 'composite' ? 64 : 32)).fill(1);
+        const privateKey = isRSA ? CoseKey.fromRsaPrivateKey(rsa)
+            : seed instanceof Uint8Array && curve === null ? CoseKey.fromAkpSeed(algorithm, seed)
+            : algorithm.family === 'eddsa' ? CoseKey.fromOkpPrivateKey(defined(curve), seed as Uint8Array)
+            : CoseKey.fromPrivateScalar(defined(curve), seed as Uint8Array);
         const pub = privateKey.publicKey();
         const keyId = toHex(pub.thumbprint());
         const raw = { '@id': keyId, key: toBase64(pub.toBytes()) };
@@ -353,9 +361,12 @@ test('checks canonical COSE names, thumbprints and signature bytes for every cha
         expect(() => { verify({ algorithm: name.toLowerCase() }); }).toThrow(/noncanonical/);
         for (const invalid of ['', value + ' '])
             expect(() => { verify({ value: invalid }); }).toThrow('The signature value must be nonempty canonical standard Base64!');
-        // One byte short, refused for its width; as wide as it must be but all zero, invalid.
-        expect(() => { verify({ value: toBase64(bytes.subarray(1)) }); })
-            .toThrow(new RegExp(`^The signature is invalid: An? \\S+ signature .*must be ${bytes.length} bytes wide`, 'u'));
+        // One byte short, refused for its width (an RSA signature: invalid); as wide as it must be but all zero, invalid.
+        if (isRSA)
+            expect(() => { verify({ value: toBase64(bytes.subarray(1)) }); }).toThrow('The signature is invalid!');
+        else
+            expect(() => { verify({ value: toBase64(bytes.subarray(1)) }); })
+                .toThrow(new RegExp(`^The signature is invalid: An? \\S+ signature .*must be ${bytes.length} bytes wide`, 'u'));
         expect(() => { verify({ value: toBase64(new Uint8Array(bytes.length)) }); }).toThrow('The signature is invalid!');
     }
 });
