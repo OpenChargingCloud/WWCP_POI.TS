@@ -1,6 +1,6 @@
 {
   "specification": "WWCP POI 3 SPECIFICATION.md, sections 4, 5, 7, 8.5, 10 and 11 (libs/WWCP_POI/SPECIFICATION.md)",
-  "description": "Small histories the generator made and signed, with the Ed25519 keys of section 6 and keys of seeds of its own (Ed25519, Ed448, ES256 after RFC 6979): their documents as JSON text, to be read as POI reads JSON, and replays taking them step by step. A replay \"accepted\" takes every step; one \"refused\" takes every step but its last, which it refuses (naming \"reason\", where both implementations word it alike), and takes \"control\" in place of the last one, the document refused but for what the replay is about. Anchored snapshots: a snapshot of the head or of a checkpoint another server gives, a history started from it only anchored in the trust anchor at the time \"at\" (10.5, Anchored); a refusal takes its \"control\", the snapshot, the trust anchor and the time with what it changes given otherwise. Head selections: branching DAGs with conflicting tips evaluated at \"at\" (5.3, Conflicting tips and quorum-anchored head selection).",
+  "description": "Small histories the generator made and signed, with the Ed25519 keys of section 6 and keys of seeds of its own (Ed25519, Ed448, ES256 after RFC 6979): their documents as JSON text, to be read as POI reads JSON, and replays taking them step by step. A replay \"accepted\" takes every step; one \"refused\" takes every step but its last, which it refuses (naming \"reason\", where both implementations word it alike), and takes \"control\" in place of the last one, the document refused but for what the replay is about (or, an object, the fields of the last step it gives otherwise, e.g. a checkpoint and the \"priceStatements\" given along with it, 12.3). Anchored snapshots: a snapshot of the head or of a checkpoint another server gives, a history started from it only anchored in the trust anchor at the time \"at\" (10.5, Anchored); a refusal takes its \"control\", the snapshot, the trust anchor and the time with what it changes given otherwise. Head selections: branching DAGs with conflicting tips evaluated at \"at\" (5.3, Conflicting tips and quorum-anchored head selection).",
   "histories": [
     {
       "id": "history-parties",
@@ -356,6 +356,28 @@
         "operator-e13-naming-et9": "{\"@id\":\"a61050e60f9001b9723d797c310da22dbb834c600ddb3dc6193f0ce8729525e7\",\"changeSet\":{\"@id\":\"ad79960d939e29b5a058df01d8dd63802db67de7d0d263371a42dd37dcdc85c0\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"a3e27fe846ee0d3429d007ce6f1e74d885226ee13ad1d4042758a72b5aed0a42\"],[\"cbor\",\"sha256\",\"hex\",\"21bd14eee08e61fcc80bf9945a9251a8dadd433866bc631d2638a08dad65ae62\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*E1*3\",\"entityType\":\"EVSE\",\"kind\":\"UpdateProperty\",\"newValue\":[\"DE*TPL*ET9\"],\"propertyName\":\"templateIds\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"E1*3 naming DE*TPL*ET9\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"BcOUgi2HvNBBZsaA0vckff0/UznqlUpUnxGde5Z+slYQ7ZuL9rQ3aj0mySY/I6YMAB3z2a6GRHGAxWbRQ8zBBQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"a3e27fe846ee0d3429d007ce6f1e74d885226ee13ad1d4042758a72b5aed0a42\"],[\"cbor\",\"sha256\",\"hex\",\"21bd14eee08e61fcc80bf9945a9251a8dadd433866bc631d2638a08dad65ae62\"],[\"effectiveTree\",\"sha256\",\"hex\",\"d1a8a2a46be91eff5044f7c2fd8979ce23cc271cfd3fe6e633561fb78bd9fc18\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ZCQ73JU4sxpSR7wf/g7NuYkn5tXQzEcRyL7DTX1MV3/RNa7dx3ICfJP/01MetJ+41AA8qSg59UhcHzaDnj5RDg==\"}]}",
         "operator-et3-naming-t1": "{\"@id\":\"e2b33152c9d38dc709924e600d4e9a37f8624cc72abf4c21122b78ebae423fb0\",\"changeSet\":{\"@id\":\"34cd02b917342aefa29c6aa94ce19fef2b73450fe7a6d6ee2ca06cd3b41824c4\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"2224d05646d1ac6da7b441f0c923d31c7af19d9ff2657e07226f5ecd007d7b77\"],[\"cbor\",\"sha256\",\"hex\",\"c5b3a8c21306251690cbae5a3cf0eafd64ac6cd2221a84d94defb0501992e971\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*ET3\",\"entityType\":\"EVSETemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*ET3\",\"chargingTariffId\":\"DE*TPL*T1\",\"currentTypes\":[\"AC_ThreePhases\"],\"maxPower\":22000,\"name\":{\"en\":\"AC 22\"}}}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Add the EVSE template ET3 naming DE*TPL*T1\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"X8CX9lP3xWfn8r5ulq/PIdp47pr7Ew11fgxysAQOXn/yu18n5+ZfkA6ffkbcf31FtL8qhvqq5NqahpZF8ZKWDw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"2224d05646d1ac6da7b441f0c923d31c7af19d9ff2657e07226f5ecd007d7b77\"],[\"cbor\",\"sha256\",\"hex\",\"c5b3a8c21306251690cbae5a3cf0eafd64ac6cd2221a84d94defb0501992e971\"],[\"effectiveTree\",\"sha256\",\"hex\",\"e7731c06011c802ecf7dffbd39f4dd94a15556aaab0686addedfc779a8e03c7f\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"rtZIXWWAYWh3Q+UdLwlyZNhJogxnlOglUDtEv12tEBFW+9yXCp4ZN/NC3+2qgwSSDTiwKTCiXoeXFNUKKo7/CQ==\"}]}",
         "operator-et3-naming-t9": "{\"@id\":\"0c3e830449e2c959ee6cbaf37bfa16827ddb317226ddf2f20fa1fd57b61a0f99\",\"changeSet\":{\"@id\":\"60fe125110edc47a4e1c6cab96c5a8692ec6bd57356e33439236a826fabdd7dc\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"50ffb8c2f23b69746e8bbc32912483cb6fd72d5a21967b8dfa11f789559f5172\"],[\"cbor\",\"sha256\",\"hex\",\"46a1d239b8c3969680229c51fc0aac7bc2d5b423af4b0513ec572c9891b522e3\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"871338f3429abbba99cea97955c48ceb5d94480b7ca9f0e7506bd357791c4099\"],[\"cbor\",\"sha256\",\"hex\",\"9814d7156944c3ea59eb6babcb6a07db8ec11898f0be454d35176c1cce7c7595\"]],\"changes\":[{\"entityId\":\"DE*TPL*ET3\",\"entityType\":\"EVSETemplate\",\"kind\":\"Add\",\"newValue\":{\"@id\":\"DE*TPL*ET3\",\"chargingTariffId\":\"DE*TPL*T9\",\"currentTypes\":[\"AC_ThreePhases\"],\"maxPower\":22000,\"name\":{\"en\":\"AC 22\"}}}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"Add the EVSE template ET3 naming DE*TPL*T9\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"0b406cc88c68d5f028a956c40e275362c7018df7464fd6356e180b58c48a9b0a\",\"value\":\"pekClHwQyjY68VIEC7RS6OSOssBgeZ0VOf63HSupShl40fqKFuMInL5kxhM0T2EgtF3gHlzNK+cdy1cNDP+vDQ==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"50ffb8c2f23b69746e8bbc32912483cb6fd72d5a21967b8dfa11f789559f5172\"],[\"cbor\",\"sha256\",\"hex\",\"46a1d239b8c3969680229c51fc0aac7bc2d5b423af4b0513ec572c9891b522e3\"],[\"effectiveTree\",\"sha256\",\"hex\",\"b8185028a26c5d06d8f33119c32cb408b6d0aabba98dff0af4fddf5becb7135f\"]],\"parentIds\":[\"604d8f9eabccd00c5365c766f0da79df100099ad794c79e97141ac57d94cb9b0\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"mjc0j7WX+dW0ILb4FTylNMcqWoqPfmMXIknLJsitJLuaKG8SIt2w6wQJYyOQZ0PiA4i08erjtV00xig85+CyDQ==\"}]}"
+      }
+    },
+    {
+      "id": "history-checkpoint-price-statements",
+      "description": "The roaming network rn1 of DE*RNO and the charging station operator DE*PRC, whose price statements are signed with an Ed25519 and an ES256 key, through two epochs: the first of every algorithm, the second of Ed25519 alone. Its checkpoints name price statements, given along with them (12.3).",
+      "documents": {
+        "genesis": "{\"commit\":{\"@id\":\"be8837022a26cc09a975892d4644803e6538c55c8f29a374d563214a380beea8\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"55422bd36e4749c056f38c3e941e5c7c7d0dc0080e16baffa4f7a4f397545918\"],[\"cbor\",\"sha256\",\"hex\",\"8ed3e8dc4ab9dddc1ed72b55817c37f8d23e05215864a4bbbc5ff40f6a1b9e80\"],[\"effectiveTree\",\"sha256\",\"hex\",\"85b0cec94dd31cbb4e436d3b15301ae2e0de44f7a7f8da68086b6b6e84386143\"]],\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"l3wfeMhBDIyR0IRjub9dE/kb40GJnVRPaaE+oGmxuIOkEq5QUPdGIJUUEZecqsJDubV4PRjP3TmKuhSz3uHuDw==\"}]},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"chargingStationOperators\":[{\"@id\":\"DE*PRC\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"499031022a08847b22237e70783bb7247b8692bb5781cd1ae8b44ce6a8d14360\",\"key\":\"owEBIAYhWCAQih7Pbp3/3Xdoh/x653EDABHhRammQyTWBD0ZeHWZRw==\"}],\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Price Charging\"},\"signingKeys\":[{\"@id\":\"5d9d0abe0a3dbe77c3889ad47668ec489919e0192cdd1bc709c0c46cb241d215\",\"key\":\"pAECIAEhWCBRrfM6CGqEEGMa5gwYyqZemBHmJhoP0WX4yZykbjRFMCJYINyM7tOyoP9/qhSaMZxvaz3hS9tF+q56psu1xnjFGdDE\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"priceStatements\"]},{\"@id\":\"fa6b430def60217aab326574b912ecbbc023080e2f72ca73d49957defd28c7e6\",\"key\":\"owEBIAYhWCCS5r5soQFzMnv3F2k+uDpxN51F1c5beAkM0gI9yZgytw==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"priceStatements\"]}]}],\"created\":\"2026-10-18T08:00:00.000Z\",\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Example\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"4ws6TPdROr8IFIsHfdOyxikRr50k2mCm4mI4TqTFDXPQsey/Y+Zy8q6A9a6fJNzbUCSVijkX2+LJYrvDjcUuBA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"2munKXE8TOwDbNBWjOD7/grQFxm3f57jke1IixR8Uo0AwksKR34ZaNLEJJR5P2sj1UNm3dwhWGHRf2JjQjJiBw==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]}}}",
+        "prc-epoch-1-commit-1": "{\"@id\":\"96bce2ff2c469ec2c90c3d7994e523a4669fe88be61e6d21efdc55312e640cb4\",\"changeSet\":{\"@id\":\"ad057a1b123a9b4f6b516dfac72a43196d8d77ae035e19615e521185e4dd72e1\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"872689a5b37e405dfee3abba55bb09b0877e1a33cba0819f89cdacca5cd7fe55\"],[\"cbor\",\"sha256\",\"hex\",\"5cc8f6b5334316cf24f0533ab02c5fc9173475949a3a546b5aecf3d6e91324e2\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"55422bd36e4749c056f38c3e941e5c7c7d0dc0080e16baffa4f7a4f397545918\"],[\"cbor\",\"sha256\",\"hex\",\"8ed3e8dc4ab9dddc1ed72b55817c37f8d23e05215864a4bbbc5ff40f6a1b9e80\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of price statements\"},\"oldValue\":{\"en\":\"Example\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1: Example of price statements\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"m3ZXmA7MC1vpXmpPlYITiNRlXn195lI4zn5BC8QpdKrc/Tgrs7LDg11jMat3D/iM4Jk2YNz7GPToIuawJfWiAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"BVu//VS9adLvaJHAwEHZR9pexd7+zjQOmnNWSc7QxHI730d4tbEXISTzyqdsKsiOF3ZcrBvVueQc/RewOKk3BA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"872689a5b37e405dfee3abba55bb09b0877e1a33cba0819f89cdacca5cd7fe55\"],[\"cbor\",\"sha256\",\"hex\",\"5cc8f6b5334316cf24f0533ab02c5fc9173475949a3a546b5aecf3d6e91324e2\"],[\"effectiveTree\",\"sha256\",\"hex\",\"979301855681838d32c5d0fed9e308b76b04af46854978751020ff0d2a4cec4c\"]],\"parentIds\":[\"be8837022a26cc09a975892d4644803e6538c55c8f29a374d563214a380beea8\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"QrHVKBSv9dvfly6kwzJeq+z+fYX4Kfvvw8VmltSLqS3SrMGIxfaEaTXALh+Z+TsLNoQluf9LevRNYM62k1QCDw==\"}]}",
+        "prc-epoch-1-checkpoint-0-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"ES256\",\"entityId\":\"DE*PRC*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"5d9d0abe0a3dbe77c3889ad47668ec489919e0192cdd1bc709c0c46cb241d215\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRC*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*PRC\",\"validFrom\":\"2026-10-18T08:01:00.000Z\",\"value\":\"w76YXrqkmvrOCLTtzfCyzNm+SxuxPqR4oSfUuiOUO+/5iLsTXvZh6Xu0D99gTEil00D2vzrhmIPrMVpXu3AJLw==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRC*E1*2\",\"entityType\":\"EVSE\",\"keyId\":\"fa6b430def60217aab326574b912ecbbc023080e2f72ca73d49957defd28c7e6\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRC*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.39,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*PRC\",\"validFrom\":\"2026-10-18T08:01:00.000Z\",\"value\":\"KjMGnys0o7AYozU0HHcuTaJAe4Hm5flbbqttKE1g53y+TsWqbgPyrpVGQImn+K2A4m5b135ZLkt/G5RcuEWyDQ==\"}]",
+        "prc-epoch-1-checkpoint-0": "{\"@id\":\"3f8ca8c11e8e195a8772c1a033f82b377b6f2ea68ffc3de4e6692df49e732ea6\",\"commitId\":\"96bce2ff2c469ec2c90c3d7994e523a4669fe88be61e6d21efdc55312e640cb4\",\"commits\":{\"@merkleRoot\":\"6cad3600f7649f1d14ce0fc26b956c28af796e35711dd3bd2cc970f50da73a5a\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"872689a5b37e405dfee3abba55bb09b0877e1a33cba0819f89cdacca5cd7fe55\"],[\"cbor\",\"sha256\",\"hex\",\"5cc8f6b5334316cf24f0533ab02c5fc9173475949a3a546b5aecf3d6e91324e2\"],[\"effectiveTree\",\"sha256\",\"hex\",\"979301855681838d32c5d0fed9e308b76b04af46854978751020ff0d2a4cec4c\"]],\"epoch\":1,\"priceStatements\":{\"@merkleRoot\":\"1246f4f224f43c31f0ba72b6074325f3595cc8b2b385c3987908c131e7f2ff26\",\"@size\":2},\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"220RcUdgPAGwYtuuCMHFlpaOCZbf1zRnciduZAKyQvwfomwKfszkeAiP4joVngizQVNeDaHpi7/uSVGWpnZBDw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"LCXqpXSrZcN00sf0geUlXvGkNWY3J/KeEoswl5Z8cfJMopLol0XTfrBX7NWTHuNaqUPk8p/bcZVdTLFRCaaICA==\"}]}",
+        "prc-epoch-1-commit-2": "{\"@id\":\"05b3d5a99db5761666d1d94bf4b9ebceaf7ddf72989bf027f6c9b9d769cd0e07\",\"changeSet\":{\"@id\":\"9e66a863a845b92c9bc529fe5a26d4a8051b0757be5de697c68f69def594f612\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"872689a5b37e405dfee3abba55bb09b0877e1a33cba0819f89cdacca5cd7fe55\"],[\"cbor\",\"sha256\",\"hex\",\"5cc8f6b5334316cf24f0533ab02c5fc9173475949a3a546b5aecf3d6e91324e2\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of price statements in two epochs\"},\"oldValue\":{\"en\":\"Example of price statements\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"rn1: Example of price statements in two epochs\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"es8waN0lkcMAOomlH5/i0MSKaShdWur9ZDIrItwN8b2HMu9p8/vvqTbNRQpBsMG5x3fkqtvl7m83rJUp9+sIAQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"vfpmBncQJM26XTN9YuvjZR8At4503y9XyDC9Y3ANt4mctiFoduUsPpLF+rDmt9J/arBIiHOaimOPYlOdE0AECw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"parentIds\":[\"96bce2ff2c469ec2c90c3d7994e523a4669fe88be61e6d21efdc55312e640cb4\"],\"revision\":2,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"GRiYgwpDDQi/qLLgTmPxJ0qkC/SWyeLY91xmpZYLDL8owKezDJz6EJ2/mJVhEpJ1tWJjCGRGZchzz/G87bLIDQ==\"}]}",
+        "prc-epoch-1-checkpoint-1": "{\"@id\":\"0e3f754b73c1970604f4513d16bad9dc0777404eb777df0ce842570b81d9c654\",\"commitId\":\"05b3d5a99db5761666d1d94bf4b9ebceaf7ddf72989bf027f6c9b9d769cd0e07\",\"commits\":{\"@merkleRoot\":\"e3b7996eaf82a7c5aaeda1b697342e9aae0a2bb0f206ea57f86e3f99d099295a\",\"@size\":1},\"createdAt\":\"2026-10-18T08:04:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":1,\"final\":true,\"next\":{\"epoch\":2,\"profiles\":{\"canonicalization\":\"styx-canonical-json-v1\",\"checkpoint\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1\",\"commit\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3\",\"identificationHash\":\"sha256\",\"priceStatement\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"signatureAlgorithms\":[\"Ed25519\"]}},\"previousId\":\"3f8ca8c11e8e195a8772c1a033f82b377b6f2ea68ffc3de4e6692df49e732ea6\",\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"PRIdidmIOAMVvK6mgwlf5c6eJ6IFhFL+qTXRyClW9na/GqNp3fuRMtGXSyF9rz/tvs0uynl8LDJctfs0+xhxAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"+QPIY6fApuWlC0sHzM7VQjIaWyYEfFz+vmXwZqA+I/fRW2Cpap+DmRv2PK76jvX3kFPGYNJm9rcP3Xou2NMeCQ==\"}]}",
+        "prc-epoch-2-checkpoint-0": "{\"@id\":\"c5acd58b226f168651202faac6254145e3dde42d0914596271609cf6a327adc4\",\"commitId\":\"69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956\",\"commits\":{\"@merkleRoot\":\"22e6ecc8d50ce4dc0fd29c1190b4cdc58a53a80dd5b77d73a762b04efca7f843\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":2,\"previous\":{\"checkpointId\":\"0e3f754b73c1970604f4513d16bad9dc0777404eb777df0ce842570b81d9c654\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":1},\"priceStatements\":{\"@merkleRoot\":\"8ec1cc3ad0df434bce953f9ac5066d38338aaa0a5bd215946cd28bc74a1871f1\",\"@size\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"yH90WEvr5x5tOBeqlD/p/kRnBX0VeoW2o9K72btGp3YE8yPv92v0r/uTnegE/OrxhLypIF3iQAEfcCohwCF8Cw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ksG8QdCobkAAgR0kQrPDd05smO8w9fD+MCkFyZ3qlaPec1hfuMSiRVD1gO0qclUNI49IZGwOsOrodaKNq02zCg==\"}]}",
+        "prc-epoch-2-checkpoint-0-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRC*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"fa6b430def60217aab326574b912ecbbc023080e2f72ca73d49957defd28c7e6\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRC*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.44,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*PRC\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"H29cvZHwE6N1SlnfKkQjOUxUBdOErZ8PVhO9KLP5P5VxaPp+8To5XrnUaGPGNdpdBKBZLuADMSzCGM95HEZUBg==\"}]",
+        "prc-epoch-2-checkpoint-0-ES256": "{\"@id\":\"be6bece70f04af46d1773085ecb2f18335dbc0963e098290e958bcc81c279ecb\",\"commitId\":\"69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956\",\"commits\":{\"@merkleRoot\":\"22e6ecc8d50ce4dc0fd29c1190b4cdc58a53a80dd5b77d73a762b04efca7f843\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":2,\"previous\":{\"checkpointId\":\"0e3f754b73c1970604f4513d16bad9dc0777404eb777df0ce842570b81d9c654\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":1},\"priceStatements\":{\"@merkleRoot\":\"99ea6acff4b9fd9bdbd6f1b735f1a34d5c6effb48c5ec00312ebd06a65dbf61f\",\"@size\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"t4qQOmhidwpT14mDykjm6PtLOMfQJd+yCXm0ZDrtqgh9l2+GPV3WmYbvtiRrm7Y15pSF7zKKI3nsMrGODlBgAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"TYtIGbKC0fg+S+IDFy/DCm228mx6mWusih1JRlpaI7i0JBvV+iphjv661N8D0bVCn0DuDWzyAyOWESY/0URjAQ==\"}]}",
+        "prc-epoch-2-checkpoint-0-ES256-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"ES256\",\"entityId\":\"DE*PRC*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"5d9d0abe0a3dbe77c3889ad47668ec489919e0192cdd1bc709c0c46cb241d215\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRC*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.44,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*PRC\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"NdqS7Ab3a9LjnKNJP+5RWtZTiABV1GBi8p+OFjNV/qy1r/+pfN4z/Q5zaj1kCVyo7MyLGApBwnu9zw/aCBAZ0Q==\"}]",
+        "prc-epoch-2-checkpoint-0-signed-after": "{\"@id\":\"5d9fb5d5365f1036d3b5d92cf4e0753a9de7ae2a8af14a8444d94e3725690d42\",\"commitId\":\"69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956\",\"commits\":{\"@merkleRoot\":\"22e6ecc8d50ce4dc0fd29c1190b4cdc58a53a80dd5b77d73a762b04efca7f843\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":2,\"previous\":{\"checkpointId\":\"0e3f754b73c1970604f4513d16bad9dc0777404eb777df0ce842570b81d9c654\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":1},\"priceStatements\":{\"@merkleRoot\":\"ec5b58c2d09a048955d22b9b6e4ba35f8f82a2f7e991aea9ddb46490d5796d2b\",\"@size\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"rAZDPgSkjUnrDocFZxIxizuVm17hMw5w0fyNE1xTbwd8zXJATob5nsY/QlakVpWScMXNszWCw4faIVAKOBWbBQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"802JXuH2LO3Z5TLgWqM9iTc5dwC2BbiMZjwBF/Wg6oa3wkNgK+Pz5qma7y8IR3rC5kNebV92qgNdH83i3eVUCg==\"}]}",
+        "prc-epoch-2-checkpoint-0-signed-after-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRC*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"fa6b430def60217aab326574b912ecbbc023080e2f72ca73d49957defd28c7e6\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRC*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.44,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:07:00.000Z\",\"signer\":\"DE*PRC\",\"validFrom\":\"2026-10-18T08:07:00.000Z\",\"value\":\"DArhxBpVc0BIULOvVA8hpC2tUxOaspJrQGPUipT3/jqJbGM8QPRnVLb+Jels9mf0mxJOZgOElwF4GoKrKEzJCQ==\"}]",
+        "prc-epoch-2-checkpoint-0-others": "{\"@id\":\"c5acd58b226f168651202faac6254145e3dde42d0914596271609cf6a327adc4\",\"commitId\":\"69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956\",\"commits\":{\"@merkleRoot\":\"22e6ecc8d50ce4dc0fd29c1190b4cdc58a53a80dd5b77d73a762b04efca7f843\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":2,\"previous\":{\"checkpointId\":\"0e3f754b73c1970604f4513d16bad9dc0777404eb777df0ce842570b81d9c654\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":1},\"priceStatements\":{\"@merkleRoot\":\"8ec1cc3ad0df434bce953f9ac5066d38338aaa0a5bd215946cd28bc74a1871f1\",\"@size\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"yH90WEvr5x5tOBeqlD/p/kRnBX0VeoW2o9K72btGp3YE8yPv92v0r/uTnegE/OrxhLypIF3iQAEfcCohwCF8Cw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ksG8QdCobkAAgR0kQrPDd05smO8w9fD+MCkFyZ3qlaPec1hfuMSiRVD1gO0qclUNI49IZGwOsOrodaKNq02zCg==\"}]}",
+        "prc-epoch-2-checkpoint-0-others-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRC*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"fa6b430def60217aab326574b912ecbbc023080e2f72ca73d49957defd28c7e6\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRC*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.45,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*PRC\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"S/zd2p+IXazR4zSzLKo8kxGk5norSGxpQ1mgwW9+tArMfEhSjHztCsRoHZ7LUZuUYJWo1z6nkZ7v06Ml1xNADA==\"}]",
+        "prc-epoch-2-checkpoint-0-forged": "{\"@id\":\"ef026885f874fb123227593641af5257a8dac9d972785f627f2d02e573b4a974\",\"commitId\":\"69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956\",\"commits\":{\"@merkleRoot\":\"22e6ecc8d50ce4dc0fd29c1190b4cdc58a53a80dd5b77d73a762b04efca7f843\",\"@size\":1},\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":2,\"previous\":{\"checkpointId\":\"0e3f754b73c1970604f4513d16bad9dc0777404eb777df0ce842570b81d9c654\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df\"],[\"cbor\",\"sha256\",\"hex\",\"0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095\"],[\"effectiveTree\",\"sha256\",\"hex\",\"878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66\"]],\"epoch\":1},\"priceStatements\":{\"@merkleRoot\":\"c709764a2a7aa1282d9fe6666f8dc98970bde48c39ac0c7e06ec01c40b25302b\",\"@size\":1},\"revision\":0,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"2V6maqCDc+X3UoNwsnjRX3Efta8s5yuF9uc79TU0i4ZkBWJRDlBwMH/FgVsNtNhPEfhkmXcZrQ3aN3pdzW5iCA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"rPQCKGtrpIrKy1Z+1ExJzmxeOaFLMC7IEU/bjhDrsSjkEdaR2+feQFL1duzY8/B8RNSojEZ17mDv4SUVm8avBA==\"}]}",
+        "prc-epoch-2-checkpoint-0-forged-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRC*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"fa6b430def60217aab326574b912ecbbc023080e2f72ca73d49957defd28c7e6\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRC*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.04,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*PRC\",\"validFrom\":\"2026-10-18T08:05:00.000Z\",\"value\":\"H29cvZHwE6N1SlnfKkQjOUxUBdOErZ8PVhO9KLP5P5VxaPp+8To5XrnUaGPGNdpdBKBZLuADMSzCGM95HEZUBg==\"}]"
       }
     },
     {
@@ -10608,6 +10630,271 @@
       ],
       "control": "operator-et3-naming-t1",
       "reason": "Change 0: The given JSON representation of a charging station operator is invalid: The charging tariff 'DE*TPL*T9' of the template 'DE*TPL*ET3' is unknown at the operator 'DE*TPL'! (Parameter 'EVSETemplates')"
+    },
+    {
+      "id": "checkpoint-price-statements-of-every-algorithm",
+      "description": "A checkpoint of the first epoch, of every algorithm, naming a price statement signed with ES256 and one signed with Ed25519, given along with it: taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3, libs/WWCP_POI/SPECIFICATION.md, 11.1, libs/WWCP_POI/SPECIFICATION.md, 11.4",
+      "history": "history-checkpoint-price-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-0",
+          "priceStatements": "prc-epoch-1-checkpoint-0-price-statements"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 1,
+          "commitId": "96bce2ff2c469ec2c90c3d7994e523a4669fe88be61e6d21efdc55312e640cb4",
+          "eTags": [
+            "json:sha256:hex:872689a5b37e405dfee3abba55bb09b0877e1a33cba0819f89cdacca5cd7fe55",
+            "cbor:sha256:hex:5cc8f6b5334316cf24f0533ab02c5fc9173475949a3a546b5aecf3d6e91324e2",
+            "effectiveTree:sha256:hex:979301855681838d32c5d0fed9e308b76b04af46854978751020ff0d2a4cec4c"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-price-statement-of-an-algorithm-the-epoch-refuses",
+      "description": "The first checkpoint of the second epoch, of Ed25519 alone, naming a price statement signed with ES256, given along with it: refused, every statement a checkpoint names is signed with an algorithm of its epoch. Signed with Ed25519, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3, libs/WWCP_POI/SPECIFICATION.md, 11.1, libs/WWCP_POI/SPECIFICATION.md, 11.4",
+      "history": "history-checkpoint-price-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-0",
+          "priceStatements": "prc-epoch-1-checkpoint-0-price-statements"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-1"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-2-checkpoint-0-ES256",
+          "priceStatements": "prc-epoch-2-checkpoint-0-ES256-price-statements"
+        }
+      ],
+      "control": {
+        "document": "prc-epoch-2-checkpoint-0",
+        "priceStatements": "prc-epoch-2-checkpoint-0-price-statements"
+      },
+      "reason": "The signature algorithm 'ES256' of the price statement 8f2e4107f90fe257da7d9da0da2874bfb6a9607db578d409251e9c247dbf3696 of the checkpoint 'be6bece70f04af46d1773085ecb2f18335dbc0963e098290e958bcc81c279ecb' is not one of the epoch 2, Ed25519!"
+    },
+    {
+      "id": "checkpoint-price-statement-signed-after-it",
+      "description": "The first checkpoint of the second epoch naming a price statement signed a minute after it was made: refused. Signed before, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3, libs/WWCP_POI/SPECIFICATION.md, 11.1, libs/WWCP_POI/SPECIFICATION.md, 11.4",
+      "history": "history-checkpoint-price-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-0",
+          "priceStatements": "prc-epoch-1-checkpoint-0-price-statements"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-1"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-2-checkpoint-0-signed-after",
+          "priceStatements": "prc-epoch-2-checkpoint-0-signed-after-price-statements"
+        }
+      ],
+      "control": {
+        "document": "prc-epoch-2-checkpoint-0",
+        "priceStatements": "prc-epoch-2-checkpoint-0-price-statements"
+      },
+      "reason": "The price statement ea65b9aada08e6cf291f36698b6653d4d6ca652db0471baa3c9f8f531a7d8eac was signed after the checkpoint '5d9fb5d5365f1036d3b5d92cf4e0753a9de7ae2a8af14a8444d94e3725690d42' was made!"
+    },
+    {
+      "id": "checkpoint-price-statements-not-those-it-names",
+      "description": "The first checkpoint of the second epoch naming a price statement, given along with it another one, of another price: refused. Given the one it names, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3, libs/WWCP_POI/SPECIFICATION.md, 11.1, libs/WWCP_POI/SPECIFICATION.md, 11.4",
+      "history": "history-checkpoint-price-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-0",
+          "priceStatements": "prc-epoch-1-checkpoint-0-price-statements"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-1"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-2-checkpoint-0-others",
+          "priceStatements": "prc-epoch-2-checkpoint-0-others-price-statements"
+        }
+      ],
+      "control": {
+        "document": "prc-epoch-2-checkpoint-0",
+        "priceStatements": "prc-epoch-2-checkpoint-0-price-statements"
+      },
+      "reason": "The price statements are not those the checkpoint 'c5acd58b226f168651202faac6254145e3dde42d0914596271609cf6a327adc4' names!"
+    },
+    {
+      "id": "checkpoint-price-statement-signature",
+      "description": "The first checkpoint of the second epoch naming a price statement of another price, its signature that of the price before: refused. Of the price signed, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3, libs/WWCP_POI/SPECIFICATION.md, 11.1, libs/WWCP_POI/SPECIFICATION.md, 11.4",
+      "history": "history-checkpoint-price-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-0",
+          "priceStatements": "prc-epoch-1-checkpoint-0-price-statements"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-1"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-2-checkpoint-0-forged",
+          "priceStatements": "prc-epoch-2-checkpoint-0-forged-price-statements"
+        }
+      ],
+      "control": {
+        "document": "prc-epoch-2-checkpoint-0",
+        "priceStatements": "prc-epoch-2-checkpoint-0-price-statements"
+      },
+      "reason": "The price statement 672f51b33141ddff23d183af3910c9fccba6591401c46cac568a762673faa84d of the checkpoint 'ef026885f874fb123227593641af5257a8dac9d972785f627f2d02e573b4a974' is invalid: The signature of the price statement is invalid: The signature is invalid!"
+    },
+    {
+      "id": "checkpoint-price-statements-of-the-algorithm-of-the-epoch",
+      "description": "The first checkpoint of the second epoch, of Ed25519 alone, naming a price statement signed with Ed25519, given along with it: taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3, libs/WWCP_POI/SPECIFICATION.md, 11.1, libs/WWCP_POI/SPECIFICATION.md, 11.4",
+      "history": "history-checkpoint-price-statements",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-0",
+          "priceStatements": "prc-epoch-1-checkpoint-0-price-statements"
+        },
+        {
+          "op": "append",
+          "document": "prc-epoch-1-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-1-checkpoint-1"
+        },
+        {
+          "op": "startNextEpoch",
+          "genesisCommitId": "69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prc-epoch-2-checkpoint-0",
+          "priceStatements": "prc-epoch-2-checkpoint-0-price-statements"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 2,
+          "revision": 0,
+          "commitId": "69eae1ca100ac15c7daae46967d097c0f53cab4b12600bb69102dcff2e150956",
+          "eTags": [
+            "json:sha256:hex:994c543e0bd6be2f0bcc1d7943b2618d5585da25f6972347a96d9082cb7262df",
+            "cbor:sha256:hex:0af6ab3832a8c64e75c2ee1811334cae626c6e97fb57ae891027c28f54f9c095",
+            "effectiveTree:sha256:hex:878b90ffcf36458d1442fe32f6a3347565e2ae9e80e81337678f50406a842c66"
+          ]
+        }
+      ]
     },
     {
       "id": "merge-concurrent-properties-auto",

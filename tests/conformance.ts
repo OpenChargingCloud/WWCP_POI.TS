@@ -198,7 +198,8 @@ export interface HistoryReplayVector extends Vector {
      * (SPECIFICATION.md 5.4, POI3-ISSUES.md S24): `requiredSignatureRoles` of the options of its history, where given.
      */
     readonly requiredSignatureRoles?: readonly string[];
-    readonly control?:       string;
+    /** The document in place of the one of the last step, or the fields replacing those of the last step (12.3). */
+    readonly control?:       string | { readonly document?: string, readonly priceStatements?: string };
     /** What the refusal names, as both implementations word it. */
     readonly reason?:        string;
 }

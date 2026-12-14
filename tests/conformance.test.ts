@@ -435,8 +435,9 @@ describe('Golden vectors: histories WWCPPOIConformanceTests signed, what they ta
             if (last === undefined || vector.control === undefined)
                 throw new Error(`The refusal ${vector.id} names no step to refuse, or no control`);
 
-            // The control: in place of the refused document, the one refused but for what the replay is about is taken.
-            replay([ ...before, { ...last, document: vector.control } as ReplayStep ], documentOf, options);
+            // The control: in place of the refused document, the one refused but for what the replay is about is taken; an
+            // object control replaces the fields of the last step it names (the document, the price statements).
+            replay([ ...before, (typeof vector.control === 'string' ? { ...last, document: vector.control } : { ...last, ...vector.control }) ], documentOf, options);
 
             const current = replay(before, documentOf, options);
 
