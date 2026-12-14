@@ -64,7 +64,9 @@ the replays of templates, groups and epoch boundaries, and of profiles naming th
 or twice, identified as written, and of epochs and epochs before naming a property they do not have, and the effective members of the templates of an operator), and the chains of key statements of WWCPPOIConformanceTests
 `47793a3` signed with `RS256`, `PS256`, `PS512` and `ML-DSA-44-Ed25519`, a PSS salt of 20 bytes, a broken Ed25519 part
 and an RSA key of 1024 bits refused, and the price statements of checkpoints of WWCPPOIConformanceTests `d00d814`, given
-along with them or not, in any order, of another network or a split view (12.3, 11.4), are mirrored. The harness passes the clock of the operation of a historical trust context
+along with them or not, in any order, of another network or a split view (12.3, 11.4), and the keys
+of those statements of WWCPPOIConformanceTests `75739f4` (of the checkpoint before, unknown, of another usage, expired,
+of two checkpoints before), are mirrored. The harness passes the clock of the operation of a historical trust context
 (`trust.clock`), checks `meterKeyValidity`, reads session prices as WWCP_POI3 reports them (`assessSessionPriceEvidence`,
 `requiredPublicationIncomplete`), refuses `invalidUTF8Inputs` as bytes and verifies the `evidenceChains` and
 `trustedArchiveSegments` of `poi-lifecycle.json`, of the capabilities `evidenceChain` and `trustedArchive`. With them,

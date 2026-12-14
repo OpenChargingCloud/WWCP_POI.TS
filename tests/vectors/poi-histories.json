@@ -387,6 +387,29 @@
       }
     },
     {
+      "id": "history-checkpoint-price-statement-keys",
+      "description": "The roaming network rn1 of DE*RNO and the charging station operator DE*PRK, which signs price statements with an old key it replaces by a new one in revision 2, with a key it lets sign tariffs alone, and with a key valid until two minutes after T0. Its checkpoints name price statements, given along with them (12.3).",
+      "documents": {
+        "genesis": "{\"commit\":{\"@id\":\"967d642cbbcff13751c8c05455e3a745f0deff10894f1d3ae574a569b820dfbf\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"7dd3f67b58914ce7ebccb3ba90ff7e9577785edd8b43af2a6c0bff35ef0245db\"],[\"cbor\",\"sha256\",\"hex\",\"b883ffc258cab04194388fd1728a2f6d35db27ce62c75d6404ef900c51ef9328\"],[\"effectiveTree\",\"sha256\",\"hex\",\"5cd476d4bb662858bebbf77e472e70de9ca43099df07a0590bdfe11adaf7a97c\"]],\"revision\":0,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"Bk3p86muuNmIbiiFAgpYmpUD92vbpP5aMMfRadbVVIjLs+yjPOfxc7n1bDzwyApDSQP/LSS4M91lDT7CdzJ/AQ==\"}]},\"roamingNetwork\":{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1\",\"@id\":\"rn1\",\"chargingStationOperators\":[{\"@id\":\"DE*PRK\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"4c8fcbe6f9e9ec3a996a26a08dbc4bd12759bff2fa51042fe5e23e4517564baa\",\"key\":\"owEBIAYhWCDBqphTKfwsn4jIh57P5DiX+cgL/jU97U5pouU7rimI7w==\"}],\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Price Keys Charging\"},\"signingKeys\":[{\"@id\":\"2684bcdcd63e6b478231fe5270b07a92a8103840c840c104d447e17c6294b078\",\"key\":\"owEBIAYhWCCpRLM7+wb9sJcGD0WwKXDtVzGrXpSEx5/Fph4e9tOoqw==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},{\"@id\":\"2c7edfa7d1e805b563620e9f34b36574118e11d28205ad5182aebddaabe8655e\",\"key\":\"owEBIAYhWCA6rJGFKuMUvK9a5Oe3i8Z+yyDR/JfyD5lZJEgRO5Alew==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"tariffs\"]},{\"@id\":\"d3e866c3e5e960d9fdbfffdfaa36be1dead502a13d77d946ba8a4b468f24218a\",\"key\":\"owEBIAYhWCDlSBn27bzZXVZOJt6OsnoA8x/RabSZ4/eg3zplGjWcnA==\",\"notAfter\":\"2026-10-18T08:02:00.000Z\",\"usages\":[\"priceStatements\"]},{\"@id\":\"fa7b27e5f1e3c202411f7514e63950eb768bba4ac8c54ce3d76d1302b2008626\",\"key\":\"owEBIAYhWCAAvwBWDieXZ5Taf3mKSwe24ZhdRvrwOO3jTtHL2T1Lpg==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"priceStatements\"]}]}],\"created\":\"2026-10-18T08:00:00.000Z\",\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"name\":{\"en\":\"Example\"},\"operator\":{\"@id\":\"DE*RNO\",\"created\":\"2026-10-18T08:00:00.000Z\",\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"keyStatement\":{\"identityKeys\":[{\"@id\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCCLsE4cG4Pd3zEfW83ffFDt48CAL0fseW4qExz0EpjZ8w==\"},{\"@id\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCAc5WpIyC/5kWKhS8VEYSZ05dYfuTF+ZdQFV4D9vLTcNQ==\"}],\"minConsensus\":2,\"roamingNetworkId\":\"rn1\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"value\":\"4ws6TPdROr8IFIsHfdOyxikRr50k2mCm4mI4TqTFDXPQsey/Y+Zy8q6A9a6fJNzbUCSVijkX2+LJYrvDjcUuBA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"value\":\"2munKXE8TOwDbNBWjOD7/grQFxm3f57jke1IixR8Uo0AwksKR34ZaNLEJJR5P2sj1UNm3dwhWGHRf2JjQjJiBw==\"}],\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"validUntil\":\"2026-11-17T08:00:00.000Z\"},\"lastChange\":\"2026-10-18T08:00:00.000Z\",\"minConsensus\":2,\"name\":{\"en\":\"Roaming Network Operator\"},\"signingKeyCertificates\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"a287cebcd93b836a712b6393a914a86e63516d401285f3c642f734a28146f83f\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"holder\":\"Beta\",\"key\":\"owEBIAYhWCCrHR2MQmN/vhBNIdBJLTTytuG13Ga5tpEctex0mRiCoA==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"7PJwvrr6RhNBbXlEHuHNU8DOzB5YbCfMp/5nd20H/hbTlB3YEp8kuIbN1andp2GlB5aM7OezF/htyB4Ku9oYAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"1ef48003e1c482f88fa9f4ecb3d9cdeeb2037d3be4550ad6ee1854a2c5b0b802\",\"roamingNetworkOperatorId\":\"DE*RNO\",\"signedAt\":\"2026-10-18T08:00:00.000Z\",\"signingKey\":{\"@id\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"holder\":\"Alpha\",\"key\":\"owEBIAYhWCAprLrhQbzK8LIuGpTTTQvHNh5SbQv+EsiXlLyTIpZt1w==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},\"value\":\"6VTP9/Dib1BC3k0uhlp5QGK1arlSYZxZDi9z93BkiCog/2pVViB18PCHURolHSTuRVzYA4vZn9rpR2vdPtpQDA==\"}]}}}",
+        "prk-commit-1": "{\"@id\":\"c969a6df08a0aa9d5424dcc8ca94c798495f3be4ef134a6a014f7b01105e12ab\",\"changeSet\":{\"@id\":\"f1bbe107c77ec154e9f0fa6b46497b528b7ceacb2698339489c746bc3dc86257\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"fb0195f74d30f1bc5a7070d713e068310c9997a77eab891af0000662f00844d1\"],[\"cbor\",\"sha256\",\"hex\",\"986d5ab6c27a4e9b475281b5532d00061dc8d5f2f545a6a09f3e4c23b5be458f\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"7dd3f67b58914ce7ebccb3ba90ff7e9577785edd8b43af2a6c0bff35ef0245db\"],[\"cbor\",\"sha256\",\"hex\",\"b883ffc258cab04194388fd1728a2f6d35db27ce62c75d6404ef900c51ef9328\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of the keys of price statements\"},\"oldValue\":{\"en\":\"Example\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:01:00.000Z\",\"description\":{\"en\":\"rn1: Example of the keys of price statements\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"+5XYyvGeub/D1Jw7TcxrEM2FHU+mIoLcgp6SBLbTTCaEG1Vr60P5k/utvkSO5bdxrwKBItN13prZu/zvch+rAQ==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"zsfbi9uFsiCCkBDcv6eBvb8UhroTCNFvtWucXaNxi2LuKWUhDQ689WQNr4JdP7Z5ufJTe1aqIZaXD1dPRRIMDA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"fb0195f74d30f1bc5a7070d713e068310c9997a77eab891af0000662f00844d1\"],[\"cbor\",\"sha256\",\"hex\",\"986d5ab6c27a4e9b475281b5532d00061dc8d5f2f545a6a09f3e4c23b5be458f\"],[\"effectiveTree\",\"sha256\",\"hex\",\"616cf0d17e67bee42c618845da0891a3d4a4eceb7bd36098814abb047db311fe\"]],\"parentIds\":[\"967d642cbbcff13751c8c05455e3a745f0deff10894f1d3ae574a569b820dfbf\"],\"revision\":1,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:01:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ycAC8OPp7XQqfaRddY7M9b7w2YjSEu5V6iqkD/dpHX6Gs2reYYvXnHj3hDtZb2m3YmZVC7FqH62eACY0HfuKBw==\"}]}",
+        "prk-checkpoint-0": "{\"@id\":\"f93e2a985a67672bdfc3d8a9b3facbe21a66d6e2e9f4bd7b17a1a32029ba565e\",\"commitId\":\"c969a6df08a0aa9d5424dcc8ca94c798495f3be4ef134a6a014f7b01105e12ab\",\"commits\":{\"@merkleRoot\":\"11d73d330ee790f0fabb5dad7386140c857496a5457acc84712f3300afadaedf\",\"@size\":2},\"createdAt\":\"2026-10-18T08:02:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"fb0195f74d30f1bc5a7070d713e068310c9997a77eab891af0000662f00844d1\"],[\"cbor\",\"sha256\",\"hex\",\"986d5ab6c27a4e9b475281b5532d00061dc8d5f2f545a6a09f3e4c23b5be458f\"],[\"effectiveTree\",\"sha256\",\"hex\",\"616cf0d17e67bee42c618845da0891a3d4a4eceb7bd36098814abb047db311fe\"]],\"epoch\":1,\"revision\":1,\"roamingNetworkId\":\"rn1\",\"sequence\":0,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"emJKnBFSaRMAc7elcIvttv51rin8F4UXgSAUYcTbsVGFI6jyhjItrt9989liGKqkLG69lQcO4dPL9QGvd2UGDg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:02:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"vjsjN3uXV1MXhi4jSJvWdIwiXXQq4/w3ttOLL+PHlyz9UUIK6pUgaxGu46M/hDkT9JAvUlIS8Lvzk5kk4d6mCg==\"}]}",
+        "prk-commit-2": "{\"@id\":\"08315d2ec914a846b8fadb6865738151ae1f12f942ed5ff5ee674ba3d9c7be2a\",\"changeSet\":{\"@id\":\"496e852f9daaf03a50f2540f97140c46cca8ac79aec4ec26e9e4747335d469f3\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"5c7d8ff12d38c27c81dbceeeff0f1967f735dca94376f7bace167f1c138b8182\"],[\"cbor\",\"sha256\",\"hex\",\"57b529a6a90f37a7118844b2aaf6fe7653dbefca4731560118af7dd741965640\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"fb0195f74d30f1bc5a7070d713e068310c9997a77eab891af0000662f00844d1\"],[\"cbor\",\"sha256\",\"hex\",\"986d5ab6c27a4e9b475281b5532d00061dc8d5f2f545a6a09f3e4c23b5be458f\"]],\"changes\":[{\"entityId\":\"DE*PRK\",\"entityType\":\"ChargingStationOperator\",\"kind\":\"UpdateProperty\",\"newValue\":[{\"@id\":\"2684bcdcd63e6b478231fe5270b07a92a8103840c840c104d447e17c6294b078\",\"key\":\"owEBIAYhWCCpRLM7+wb9sJcGD0WwKXDtVzGrXpSEx5/Fph4e9tOoqw==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},{\"@id\":\"2c7edfa7d1e805b563620e9f34b36574118e11d28205ad5182aebddaabe8655e\",\"key\":\"owEBIAYhWCA6rJGFKuMUvK9a5Oe3i8Z+yyDR/JfyD5lZJEgRO5Alew==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"tariffs\"]},{\"@id\":\"d3e866c3e5e960d9fdbfffdfaa36be1dead502a13d77d946ba8a4b468f24218a\",\"key\":\"owEBIAYhWCDlSBn27bzZXVZOJt6OsnoA8x/RabSZ4/eg3zplGjWcnA==\",\"notAfter\":\"2026-10-18T08:02:00.000Z\",\"usages\":[\"priceStatements\"]},{\"@id\":\"dbd7854f832da38767e4d1e74ffead8ea8cad69e17499170bddac7da2081353f\",\"key\":\"owEBIAYhWCDUD8ZpsWVOM+F4X1rvWutymhR5MmH3MHtuLgkIroPHRg==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"priceStatements\"]}],\"oldValue\":[{\"@id\":\"2684bcdcd63e6b478231fe5270b07a92a8103840c840c104d447e17c6294b078\",\"key\":\"owEBIAYhWCCpRLM7+wb9sJcGD0WwKXDtVzGrXpSEx5/Fph4e9tOoqw==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"party\"]},{\"@id\":\"2c7edfa7d1e805b563620e9f34b36574118e11d28205ad5182aebddaabe8655e\",\"key\":\"owEBIAYhWCA6rJGFKuMUvK9a5Oe3i8Z+yyDR/JfyD5lZJEgRO5Alew==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"tariffs\"]},{\"@id\":\"d3e866c3e5e960d9fdbfffdfaa36be1dead502a13d77d946ba8a4b468f24218a\",\"key\":\"owEBIAYhWCDlSBn27bzZXVZOJt6OsnoA8x/RabSZ4/eg3zplGjWcnA==\",\"notAfter\":\"2026-10-18T08:02:00.000Z\",\"usages\":[\"priceStatements\"]},{\"@id\":\"fa7b27e5f1e3c202411f7514e63950eb768bba4ac8c54ce3d76d1302b2008626\",\"key\":\"owEBIAYhWCAAvwBWDieXZ5Taf3mKSwe24ZhdRvrwOO3jTtHL2T1Lpg==\",\"notAfter\":\"2027-10-17T00:00:00.000Z\",\"usages\":[\"priceStatements\"]}],\"propertyName\":\"signingKeys\"}],\"createdAt\":\"2026-10-18T08:03:00.000Z\",\"description\":{\"en\":\"DE*PRK replaces its key for price statements\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"2684bcdcd63e6b478231fe5270b07a92a8103840c840c104d447e17c6294b078\",\"value\":\"yDog3hLiWri7Vqt1DvrZLTQk1F3CoZEUPRdmnodj4/TYasNFhnZ5j3jlRvHQlWqm530r3SwFtPmQfLsQQOgkDw==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"5c7d8ff12d38c27c81dbceeeff0f1967f735dca94376f7bace167f1c138b8182\"],[\"cbor\",\"sha256\",\"hex\",\"57b529a6a90f37a7118844b2aaf6fe7653dbefca4731560118af7dd741965640\"],[\"effectiveTree\",\"sha256\",\"hex\",\"b393cd461a9e30f98babcd5b52ac34fb3e3a01d515f4c6768549bdfc6ad9a6f2\"]],\"parentIds\":[\"c969a6df08a0aa9d5424dcc8ca94c798495f3be4ef134a6a014f7b01105e12ab\"],\"revision\":2,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:03:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"K6PWyqy4Ey9arvB9hbNSeAZBKww9lXYAagep6hoaqYLPPLvP8lEGqYXFzWikUTRf2Xx25X4a+cDdF0aBkxxVAA==\"}]}",
+        "prk-checkpoint-1": "{\"@id\":\"e85e436004679d8260c9ed4ad43035fabbbf4553afc4abfca1e1683feeeca79f\",\"commitId\":\"08315d2ec914a846b8fadb6865738151ae1f12f942ed5ff5ee674ba3d9c7be2a\",\"commits\":{\"@merkleRoot\":\"4111af3267923f27bf83bc6b44913c39a77a3e5ee2c865062614bd31fab70b60\",\"@size\":1},\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"5c7d8ff12d38c27c81dbceeeff0f1967f735dca94376f7bace167f1c138b8182\"],[\"cbor\",\"sha256\",\"hex\",\"57b529a6a90f37a7118844b2aaf6fe7653dbefca4731560118af7dd741965640\"],[\"effectiveTree\",\"sha256\",\"hex\",\"b393cd461a9e30f98babcd5b52ac34fb3e3a01d515f4c6768549bdfc6ad9a6f2\"]],\"epoch\":1,\"previousId\":\"f93e2a985a67672bdfc3d8a9b3facbe21a66d6e2e9f4bd7b17a1a32029ba565e\",\"priceStatements\":{\"@merkleRoot\":\"824d885c73945272da60ceb3a63f4ee8b5f678d9686086f06bbde4d2352ccd9b\",\"@size\":2},\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"CU1TNsyzuwyHov8WdnVOnoJRLhQKmYyDdXurA471swqxUafuPGKzUkfHqha1k1K1cxdorftpll8WciL7D8dzBw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"aRPMUZ/pOmDXosAP3E+3ewdHz+FYV1orctelRnxE7WScux2CU6yVY64I4Xb0RoagLM2a4koa63UTyTNG+kP6AA==\"}]}",
+        "prk-checkpoint-1-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"fa7b27e5f1e3c202411f7514e63950eb768bba4ac8c54ce3d76d1302b2008626\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"uH6al1/4h0yDxOs3ctXCPQjUJ1HmKGx6xxmV6bxpEF/5jQZs+Xn/Ga4Sm+jcyU4cuB3jT6p/j5/YN4Qa5aYAAg==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*2\",\"entityType\":\"EVSE\",\"keyId\":\"dbd7854f832da38767e4d1e74ffead8ea8cad69e17499170bddac7da2081353f\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"+kMotjxVVW0B2/wqQNI0swx1FU5LtiKLdMq7CpG7pIE+o5nKGHqik+cJNDzDG+w6bm6Va7JiD/TS124uW4cfDw==\"}]",
+        "prk-checkpoint-1-outsider": "{\"@id\":\"c5e85bd5998da96fad5dad4007b1d6fb846871b7ba555869a0bef2ec08d0bee0\",\"commitId\":\"08315d2ec914a846b8fadb6865738151ae1f12f942ed5ff5ee674ba3d9c7be2a\",\"commits\":{\"@merkleRoot\":\"4111af3267923f27bf83bc6b44913c39a77a3e5ee2c865062614bd31fab70b60\",\"@size\":1},\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"5c7d8ff12d38c27c81dbceeeff0f1967f735dca94376f7bace167f1c138b8182\"],[\"cbor\",\"sha256\",\"hex\",\"57b529a6a90f37a7118844b2aaf6fe7653dbefca4731560118af7dd741965640\"],[\"effectiveTree\",\"sha256\",\"hex\",\"b393cd461a9e30f98babcd5b52ac34fb3e3a01d515f4c6768549bdfc6ad9a6f2\"]],\"epoch\":1,\"previousId\":\"f93e2a985a67672bdfc3d8a9b3facbe21a66d6e2e9f4bd7b17a1a32029ba565e\",\"priceStatements\":{\"@merkleRoot\":\"e731c2518b413574f784c2a3423cb588b360eb7ef23ae06503eeb78764629a45\",\"@size\":2},\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"lhbxu44+JQp4/1l5UZfDpwVMuZsI3of9LrzSH7bgPV7EYIiYthdqangVp0pwqneLlx9b9D/eU5udsVm1UKKvCg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"k1BC8i+F1ZBhecKda4XZbfB200Qr2y9dW+ry6JqjpzXGfgVmkI9YGF7kh/fO8pPiSDhXsZj4p+Bu0y4pGaTUAQ==\"}]}",
+        "prk-checkpoint-1-outsider-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"36f3b97e04d0a7da07d3ecb49d2d81a69c4bf0d7ee0a1977d8a222a8774c8c17\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"DHUFBlo9Kr26Ymj6KrVOJxVWghH4xjuHSyna7/EkLboNal2PVtMtsSIxf9OR/AXfEra50Zfdt+SYdnPPqIrQBA==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*2\",\"entityType\":\"EVSE\",\"keyId\":\"dbd7854f832da38767e4d1e74ffead8ea8cad69e17499170bddac7da2081353f\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"+kMotjxVVW0B2/wqQNI0swx1FU5LtiKLdMq7CpG7pIE+o5nKGHqik+cJNDzDG+w6bm6Va7JiD/TS124uW4cfDw==\"}]",
+        "prk-checkpoint-1-tariffs": "{\"@id\":\"e4e95988be48d5106656f033f1d985c526b1dd6eccf9f05f69fbdd0d7f707cfe\",\"commitId\":\"08315d2ec914a846b8fadb6865738151ae1f12f942ed5ff5ee674ba3d9c7be2a\",\"commits\":{\"@merkleRoot\":\"4111af3267923f27bf83bc6b44913c39a77a3e5ee2c865062614bd31fab70b60\",\"@size\":1},\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"5c7d8ff12d38c27c81dbceeeff0f1967f735dca94376f7bace167f1c138b8182\"],[\"cbor\",\"sha256\",\"hex\",\"57b529a6a90f37a7118844b2aaf6fe7653dbefca4731560118af7dd741965640\"],[\"effectiveTree\",\"sha256\",\"hex\",\"b393cd461a9e30f98babcd5b52ac34fb3e3a01d515f4c6768549bdfc6ad9a6f2\"]],\"epoch\":1,\"previousId\":\"f93e2a985a67672bdfc3d8a9b3facbe21a66d6e2e9f4bd7b17a1a32029ba565e\",\"priceStatements\":{\"@merkleRoot\":\"60afbf90a50be2c0dbb73f0f1cd3cadd7c31bfafabfd52891cd28ef4e5afe707\",\"@size\":2},\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"QqeOr8eTfiDqiCNNbgR4rm98SLBPREmT13OBSLOWvLREU52OPiwhouVe8HMjzlizfl691gjB3xQ2RfUuawAnDg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"0ZP90vA6W0w0cQzXVTUY1Ll0BPgQ9JSIhqhBLvdG8/GmGp0UAFIzJYrDB7Chng9FFKkhbnsrfsS6UNwhs3K2BA==\"}]}",
+        "prk-checkpoint-1-tariffs-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"2c7edfa7d1e805b563620e9f34b36574118e11d28205ad5182aebddaabe8655e\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"CEWFdrK3ym0mX0BvfHmowRBOksnIbfjNyBpOWCx1xqkbYzP57lNCibFNHmc3yQSpSix4oBNUzwQhg5X2WMHSBw==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*2\",\"entityType\":\"EVSE\",\"keyId\":\"dbd7854f832da38767e4d1e74ffead8ea8cad69e17499170bddac7da2081353f\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"+kMotjxVVW0B2/wqQNI0swx1FU5LtiKLdMq7CpG7pIE+o5nKGHqik+cJNDzDG+w6bm6Va7JiD/TS124uW4cfDw==\"}]",
+        "prk-checkpoint-1-expired": "{\"@id\":\"a0731ad1ff767c11e86f0edfec3815510cda39f1ca91232d5240ab445a423f84\",\"commitId\":\"08315d2ec914a846b8fadb6865738151ae1f12f942ed5ff5ee674ba3d9c7be2a\",\"commits\":{\"@merkleRoot\":\"4111af3267923f27bf83bc6b44913c39a77a3e5ee2c865062614bd31fab70b60\",\"@size\":1},\"createdAt\":\"2026-10-18T08:05:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"5c7d8ff12d38c27c81dbceeeff0f1967f735dca94376f7bace167f1c138b8182\"],[\"cbor\",\"sha256\",\"hex\",\"57b529a6a90f37a7118844b2aaf6fe7653dbefca4731560118af7dd741965640\"],[\"effectiveTree\",\"sha256\",\"hex\",\"b393cd461a9e30f98babcd5b52ac34fb3e3a01d515f4c6768549bdfc6ad9a6f2\"]],\"epoch\":1,\"previousId\":\"f93e2a985a67672bdfc3d8a9b3facbe21a66d6e2e9f4bd7b17a1a32029ba565e\",\"priceStatements\":{\"@merkleRoot\":\"b47ec15bd067f83d7d607d72a4369257d5653de2c12f7b177ea05f08fa8db829\",\"@size\":2},\"revision\":2,\"roamingNetworkId\":\"rn1\",\"sequence\":1,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"vW6vrlohVVz3VAhuhiWkGkP/PJZrqWTvEshN/deBCvYRrjJV79bHZTM32EQ1NoS/VESjVLBHKop937/JRiPXAA==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:05:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"lojRsecd/K11ehvVwnqQcz8Aea4Dp3QoICzCMTeJqzkSCheJpyY//56pQEnmSRSd7HAQ+z62g928hbS7c6q/Ag==\"}]}",
+        "prk-checkpoint-1-expired-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"d3e866c3e5e960d9fdbfffdfaa36be1dead502a13d77d946ba8a4b468f24218a\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"RFm/4QP2bNwwY/Vv/uyn8s6EK3zBOBbX4zsUMsbjhrf8PV4kgT/Vs7HoaCHA5hjqztbwALQe+Q/FrMy/GmECCg==\"},{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*2\",\"entityType\":\"EVSE\",\"keyId\":\"dbd7854f832da38767e4d1e74ffead8ea8cad69e17499170bddac7da2081353f\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:04:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:04:00.000Z\",\"value\":\"+kMotjxVVW0B2/wqQNI0swx1FU5LtiKLdMq7CpG7pIE+o5nKGHqik+cJNDzDG+w6bm6Va7JiD/TS124uW4cfDw==\"}]",
+        "prk-commit-3": "{\"@id\":\"9ab7dbc970a6cff0cc1a162800f05a45b49bc872cbed7f5b4451a68b6784d733\",\"changeSet\":{\"@id\":\"1315cd9be789a5790400d6f7e3b3ae770a92c110a5ce23458d7e593cf01e80be\",\"afterETags\":[[\"json\",\"sha256\",\"hex\",\"1c3301b39420ef85e0ace22729e2ccfd5c6f1073f554fe5355673e533c119810\"],[\"cbor\",\"sha256\",\"hex\",\"f6ce2cba5e4c0b43382b6b5e4f1469b187f508fbbe82bb1dd3470ad27d8fb443\"]],\"beforeETags\":[[\"json\",\"sha256\",\"hex\",\"5c7d8ff12d38c27c81dbceeeff0f1967f735dca94376f7bace167f1c138b8182\"],[\"cbor\",\"sha256\",\"hex\",\"57b529a6a90f37a7118844b2aaf6fe7653dbefca4731560118af7dd741965640\"]],\"changes\":[{\"entityId\":\"rn1\",\"entityType\":\"RoamingNetwork\",\"kind\":\"UpdateProperty\",\"newValue\":{\"en\":\"Example of the keys of price statements, renamed\"},\"oldValue\":{\"en\":\"Example of the keys of price statements\"},\"propertyName\":\"name\"}],\"createdAt\":\"2026-10-18T08:06:00.000Z\",\"description\":{\"en\":\"rn1: Example of the keys of price statements, renamed\"},\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"value\":\"vn0RxvhyXBuALXl3+BzaJc2fKb9jrN3XcpSZxzPbRE7UDYMDdqv0acdfDdKCHPtnuWwDfJas/xeQgD73PtOfAw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"value\":\"5DhfYAWziR4BUDP1PFBvhmb7lXEODQeqkdEBRUTPIHToqERn56nI7dufQBL1tCxSPJrXUHrutwGb7aD0Slt3DA==\"}]},\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1c3301b39420ef85e0ace22729e2ccfd5c6f1073f554fe5355673e533c119810\"],[\"cbor\",\"sha256\",\"hex\",\"f6ce2cba5e4c0b43382b6b5e4f1469b187f508fbbe82bb1dd3470ad27d8fb443\"],[\"effectiveTree\",\"sha256\",\"hex\",\"3bbac19047bf85ae871ba3e4bbf8ad785d10061c8ea2fa99e34787d68ddde805\"]],\"parentIds\":[\"08315d2ec914a846b8fadb6865738151ae1f12f942ed5ff5ee674ba3d9c7be2a\"],\"revision\":3,\"roamingNetworkId\":\"rn1\",\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:06:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"ZGTAReDWJCoVGvDkaYxY7YRXECe7XnqXQVPBoanuC5UPsChpiUXJ/hgVVGvT/dVpbbJO6oOiuIwuGCExHmzgCA==\"}]}",
+        "prk-checkpoint-2": "{\"@id\":\"3d59ec94109d0487605a54c80e71ebe232fa19f6b99c16857917513f1fd4dde2\",\"commitId\":\"9ab7dbc970a6cff0cc1a162800f05a45b49bc872cbed7f5b4451a68b6784d733\",\"commits\":{\"@merkleRoot\":\"f423a98c43daa015bca3de00451f90b10bb0e12d868e5afd9c67109c027d7c35\",\"@size\":1},\"createdAt\":\"2026-10-18T08:08:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1c3301b39420ef85e0ace22729e2ccfd5c6f1073f554fe5355673e533c119810\"],[\"cbor\",\"sha256\",\"hex\",\"f6ce2cba5e4c0b43382b6b5e4f1469b187f508fbbe82bb1dd3470ad27d8fb443\"],[\"effectiveTree\",\"sha256\",\"hex\",\"3bbac19047bf85ae871ba3e4bbf8ad785d10061c8ea2fa99e34787d68ddde805\"]],\"epoch\":1,\"previousId\":\"e85e436004679d8260c9ed4ad43035fabbbf4553afc4abfca1e1683feeeca79f\",\"priceStatements\":{\"@merkleRoot\":\"0e827930d06d8c4b121a6a027a99044705682e8fae6c5ffadb1df9dea1b65353\",\"@size\":1},\"revision\":3,\"roamingNetworkId\":\"rn1\",\"sequence\":2,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:08:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"BJjwbqTXp+GWdexBF3zMPkG0/+aaXjMUeXh+gYSnZd9KkjfYN+ePHxpK8vbbe/8zDDhviBqvlay7g4jxVSBrDg==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:08:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"q3nNAlQs6UXUt69MdOb1+hfnAyyDaDHUVjBY4OoEVU3e6v9eUDoMUhtRkK4Va9XPoSha5iGoO9Qx5GYzOso9Dw==\"}]}",
+        "prk-checkpoint-2-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"dbd7854f832da38767e4d1e74ffead8ea8cad69e17499170bddac7da2081353f\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:07:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:07:00.000Z\",\"value\":\"8Jsucqb8/lmLWP+mw2E0jPQjOcIJIJIlriZFu21hA90bHtUGRXljFXu6cxpXorj4YItU/oQnb00OCK8oyMHZDA==\"}]",
+        "prk-checkpoint-2-old": "{\"@id\":\"a07893ff027b53bf5a85f0a2e4935fd7cbc8c2c2acc6b406cfc3438663d4c8b0\",\"commitId\":\"9ab7dbc970a6cff0cc1a162800f05a45b49bc872cbed7f5b4451a68b6784d733\",\"commits\":{\"@merkleRoot\":\"f423a98c43daa015bca3de00451f90b10bb0e12d868e5afd9c67109c027d7c35\",\"@size\":1},\"createdAt\":\"2026-10-18T08:08:00.000Z\",\"eTags\":[[\"json\",\"sha256\",\"hex\",\"1c3301b39420ef85e0ace22729e2ccfd5c6f1073f554fe5355673e533c119810\"],[\"cbor\",\"sha256\",\"hex\",\"f6ce2cba5e4c0b43382b6b5e4f1469b187f508fbbe82bb1dd3470ad27d8fb443\"],[\"effectiveTree\",\"sha256\",\"hex\",\"3bbac19047bf85ae871ba3e4bbf8ad785d10061c8ea2fa99e34787d68ddde805\"]],\"epoch\":1,\"previousId\":\"e85e436004679d8260c9ed4ad43035fabbbf4553afc4abfca1e1683feeeca79f\",\"priceStatements\":{\"@merkleRoot\":\"beae9432453d8630dbdf92751786ecbc7fc193ed428c037387139989ca89e6b0\",\"@size\":1},\"revision\":3,\"roamingNetworkId\":\"rn1\",\"sequence\":2,\"signatures\":[{\"algorithm\":\"Ed25519\",\"keyId\":\"ea671729aa29c6140b5129b8d59e13fd9fbd4b96e37b3c5185fb11c3eeeac554\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:08:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"oiCxmiUAZjFamoYEIfhC+xZefF6ToAIqdhQ0b8746TGnsyFbLS2gCDZNcWiQyn61R91tSjsjgq9zKmHO5SO3Aw==\"},{\"algorithm\":\"Ed25519\",\"keyId\":\"921be37b944c8e38f2c41ff1cd89eb61c6a31b70cb08fde933dc02270d71abc5\",\"role\":\"roamingNetworkOperator\",\"signedAt\":\"2026-10-18T08:08:00.000Z\",\"signer\":\"DE*RNO\",\"value\":\"gjslY85YsNJROUefiUNHj5D+JuvH4fcQvbpeuOQUdsLO/OUEkYQE7Ayj4CJ+MFk4LoV9q4XLUv5XdvikBdwgDQ==\"}]}",
+        "prk-checkpoint-2-old-price-statements": "[{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*PRK*E1*3\",\"entityType\":\"EVSE\",\"keyId\":\"fa7b27e5f1e3c202411f7514e63950eb768bba4ac8c54ce3d76d1302b2008626\",\"priceStatus\":{\"prices\":[{\"chargingTariffId\":\"DE*PRK*T1\",\"elements\":[{\"priceComponents\":[{\"price\":0.42,\"stepSize\":1,\"type\":\"ENERGY\"}]}]}]},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-18T08:07:00.000Z\",\"signer\":\"DE*PRK\",\"validFrom\":\"2026-10-18T08:07:00.000Z\",\"value\":\"ADm+T8zaSG9IQZBnBPiN+u4VUihV8EwcxqIXLoqL7hOJf92UHgZIVhhKzUU+Gvq0o+eeWh8u3x+lEn71GWDQBQ==\"}]"
+      }
+    },
+    {
       "id": "history-merges",
       "description": "Deterministic three-way merges (5.3): concurrent property updates arriving in either order, element-by-element array merges on EVSEIds, and refused malformed or conflicting merge commits.",
       "documents": {
@@ -11092,6 +11115,201 @@
           ]
         }
       ]
+    },
+    {
+      "id": "checkpoint-price-statement-key-unknown",
+      "description": "A checkpoint naming a price statement signed by a key DE*PRK never had: refused. Signed with its old key, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3",
+      "history": "history-checkpoint-price-statement-keys",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-1-outsider",
+          "priceStatements": "prk-checkpoint-1-outsider-price-statements"
+        }
+      ],
+      "control": {
+        "document": "prk-checkpoint-1",
+        "priceStatements": "prk-checkpoint-1-price-statements"
+      },
+      "reason": "The price statement 91ab8eaa86bbb13db6fde9ba396acddf3a7be8b78d2b7be2642c6e0ff277e6e5 of the checkpoint 'c5e85bd5998da96fad5dad4007b1d6fb846871b7ba555869a0bef2ec08d0bee0' is invalid: The key '36f3b97e04d0a7da07d3ecb49d2d81a69c4bf0d7ee0a1977d8a222a8774c8c17' of the price statement is no signing key of the charging station operator 'DE*PRK'!"
+    },
+    {
+      "id": "checkpoint-price-statement-key-of-another-usage",
+      "description": "A checkpoint naming a price statement signed by a key DE*PRK lets sign charging tariffs alone: refused. Signed with its key for price statements, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3",
+      "history": "history-checkpoint-price-statement-keys",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-1-tariffs",
+          "priceStatements": "prk-checkpoint-1-tariffs-price-statements"
+        }
+      ],
+      "control": {
+        "document": "prk-checkpoint-1",
+        "priceStatements": "prk-checkpoint-1-price-statements"
+      },
+      "reason": "The price statement 96946065816c88f3481deb8ceb6b4e49048a62e3158db2fe87ca76658727081d of the checkpoint 'e4e95988be48d5106656f033f1d985c526b1dd6eccf9f05f69fbdd0d7f707cfe' is invalid: The signing key '2c7edfa7d1e805b563620e9f34b36574118e11d28205ad5182aebddaabe8655e' of the charging station operator 'DE*PRK' may not sign 'priceStatements', only 'tariffs'!"
+    },
+    {
+      "id": "checkpoint-price-statement-key-expired",
+      "description": "A checkpoint naming a price statement signed by a key of DE*PRK two minutes after the key was valid until: refused. Signed with a key valid then, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3",
+      "history": "history-checkpoint-price-statement-keys",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-1-expired",
+          "priceStatements": "prk-checkpoint-1-expired-price-statements"
+        }
+      ],
+      "control": {
+        "document": "prk-checkpoint-1",
+        "priceStatements": "prk-checkpoint-1-price-statements"
+      },
+      "reason": "The price statement 7c8ebf203f7f8013f4f4e126d072e8c5289f80616f457f6416175e9d8c597423 of the checkpoint 'a0731ad1ff767c11e86f0edfec3815510cda39f1ca91232d5240ab445a423f84' is invalid: The signing key 'd3e866c3e5e960d9fdbfffdfaa36be1dead502a13d77d946ba8a4b468f24218a' of the charging station operator 'DE*PRK' is not valid at 2026-10-18T08:04:00.000Z, when the price statement was signed!"
+    },
+    {
+      "id": "checkpoint-price-statement-key-of-the-checkpoint-before",
+      "description": "A checkpoint of revision 2 naming a price statement signed with the old key of DE*PRK, which revision 2 replaced, and one signed with the new key: taken, the old key is one of the version of the checkpoint before.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3",
+      "history": "history-checkpoint-price-statement-keys",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "accepted",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-1",
+          "priceStatements": "prk-checkpoint-1-price-statements"
+        },
+        {
+          "op": "expectHead",
+          "epoch": 1,
+          "revision": 2,
+          "commitId": "08315d2ec914a846b8fadb6865738151ae1f12f942ed5ff5ee674ba3d9c7be2a",
+          "eTags": [
+            "json:sha256:hex:5c7d8ff12d38c27c81dbceeeff0f1967f735dca94376f7bace167f1c138b8182",
+            "cbor:sha256:hex:57b529a6a90f37a7118844b2aaf6fe7653dbefca4731560118af7dd741965640",
+            "effectiveTree:sha256:hex:b393cd461a9e30f98babcd5b52ac34fb3e3a01d515f4c6768549bdfc6ad9a6f2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-price-statement-key-two-checkpoints-before",
+      "description": "A checkpoint of revision 3 naming a price statement signed with the old key of DE*PRK, which revision 2 replaced: refused, the key is in neither the version of the checkpoint nor that of the checkpoint before. Signed with the new key, it is taken.",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.3",
+      "history": "history-checkpoint-price-statement-keys",
+      "commitAndCheckpointSignatures": "unchecked",
+      "expected": "refused",
+      "steps": [
+        {
+          "op": "fromSnapshot",
+          "document": "genesis"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-1"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-0"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-2"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-1",
+          "priceStatements": "prk-checkpoint-1-price-statements"
+        },
+        {
+          "op": "append",
+          "document": "prk-commit-3"
+        },
+        {
+          "op": "takeCheckpoint",
+          "document": "prk-checkpoint-2-old",
+          "priceStatements": "prk-checkpoint-2-old-price-statements"
+        }
+      ],
+      "control": {
+        "document": "prk-checkpoint-2",
+        "priceStatements": "prk-checkpoint-2-price-statements"
+      },
+      "reason": "The price statement 941e9f59d8fc97c6d2bd98a3a6f1f487758f3f73ca1b1dee17fdae8b21e2c3cc of the checkpoint 'a07893ff027b53bf5a85f0a2e4935fd7cbc8c2c2acc6b406cfc3438663d4c8b0' is invalid: The key 'fa7b27e5f1e3c202411f7514e63950eb768bba4ac8c54ce3d76d1302b2008626' of the price statement is no signing key of the charging station operator 'DE*PRK'!"
     },
     {
       "id": "merge-concurrent-properties-auto",
