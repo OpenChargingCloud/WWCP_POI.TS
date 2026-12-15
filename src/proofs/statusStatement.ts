@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { checkContext, onlyProperties, optionalString, optionalTimestamp, requireArray, requireInteger, requireObject, requireString, requireTimestamp, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
+import { checkContext, onlyProperties, optionalString, optionalTimestamp, requireArray, requireInteger, requireObject, requireString, requireTimestamp, timestampAt, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
@@ -42,6 +42,11 @@ export type StatusStatementEntityType = typeof STATUS_STATEMENT_ENTITY_TYPES[num
 
 /** The highest sequence of an operational status statement: 2^53 - 1. */
 export const MAX_STATUS_STATEMENT_SEQUENCE = Number.MAX_SAFE_INTEGER;
+
+const RESERVATION_PROPERTIES: readonly string[] = [ '@context', 'reservationId', 'expiresAt', 'eMobilityProviderId', 'holderCommitment' ];
+const STATEMENT_PROPERTIES:   readonly string[] = [ '@context', 'roamingNetworkId', 'entityType', 'entityId', 'status', 'adminStatus', 'reservation',
+                                                    'validFrom', 'validUntil', 'sequence', 'previous', 'after', 'role', 'signer', 'signedAt',
+                                                    'algorithm', 'keyId', 'value' ];
 
 /** Canonical operational status values of an EVSE (SPECIFICATION.md section 12.6). */
 export const EVSE_STATUSES = [
@@ -127,7 +132,9 @@ export class StatusReservation {
 
         const json = requireObject(value, 'A status reservation');
 
-        onlyProperties(json, [ '@context', 'reservationId', 'expiresAt', 'eMobilityProviderId', 'holderCommitment' ], 'A status reservation');
+        for (const property of Object.keys(json))
+            if (!RESERVATION_PROPERTIES.includes(property))
+                throw new POIError(`Unknown property '${property}' of a status reservation!`);
 
         if (get(json, '@context') !== undefined) {
             if (embedded)
@@ -139,7 +146,10 @@ export class StatusReservation {
         if (exactText(reservationId) === undefined)
             throw new POIError('A status reservation requires a non-empty reservationId without leading or trailing whitespace!');
 
-        const expiresAt = optionalTimestamp(json, 'expiresAt', 'The expiresAt of a status reservation');
+        // Any expiresAt not written as POI writes a timestamp is refused in one sentence, as WWCP_POI3 does.
+        const expiresAt = timestampAt(json, 'expiresAt');
+        if (get(json, 'expiresAt') !== undefined && expiresAt === undefined)
+            throw new POIError('The expiresAt of a status reservation must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
 
         const rawProvider = optionalString(json, 'eMobilityProviderId', 'The eMobilityProviderId of a status reservation');
         // General party IDs retain their separator. A signed reservation requires DE-EMP form (12.6).
@@ -191,10 +201,12 @@ export class StatusStatement {
 
         const given = requireObject(value, 'A status statement');
 
+        // Unknown properties first, then the context, in the order and words of WWCP_POI3.
+        for (const property of Object.keys(given))
+            if (!STATEMENT_PROPERTIES.includes(property))
+                throw new POIError(`Unknown property '${property}' of a status statement!`);
+
         checkContext(given, STATUS_STATEMENT_CONTEXT, 'a status statement');
-        onlyProperties(given, [ '@context', 'roamingNetworkId', 'entityType', 'entityId', 'status', 'adminStatus', 'reservation',
-                                'validFrom', 'validUntil', 'sequence', 'previous', 'after', 'role', 'signer', 'signedAt',
-                                'algorithm', 'keyId', 'value' ], 'A status statement');
 
         const json             = { ...given, '@context': STATUS_STATEMENT_CONTEXT };
         const roamingNetworkId = requireString(json, 'roamingNetworkId', 'The roaming network of a status statement');
@@ -205,7 +217,7 @@ export class StatusStatement {
         const entityTypeRaw = requireString(json, 'entityType', 'The entity type of a status statement');
 
         if (!(STATUS_STATEMENT_ENTITY_TYPES as readonly string[]).includes(entityTypeRaw))
-            throw new POIError(`A status statement is one of a ChargingPool, a ChargingStation or an EVSE, not of a '${entityTypeRaw}'!`);
+            throw new POIError('The entity type of a status statement must be ChargingPool, ChargingStation or EVSE!');
 
         const entityType = entityTypeRaw as StatusStatementEntityType;
         const entityId   = requireString(json, 'entityId', 'The entity of a status statement');
@@ -231,7 +243,7 @@ export class StatusStatement {
         const adminStatus = optionalString(json, 'adminStatus', 'The adminStatus of a status statement');
 
         if (adminStatus !== undefined && !isValidAdminStatus(entityType, adminStatus))
-            throw new POIError(`Invalid administrative status '${adminStatus}' of the ${entityType} status statement!`);
+            throw new POIError(`Invalid administrative status of the ${entityType} status statement!`);
 
         const rawReservation = get(json, 'reservation');
         let   reservation: StatusReservation | undefined;
@@ -239,15 +251,25 @@ export class StatusStatement {
         if (rawReservation !== undefined) {
             if (status !== 'reserved')
                 throw new POIError("A status statement may carry a reservation only when its status is 'reserved'!");
-            reservation = StatusReservation.parse(rawReservation, true);
+            try {
+                reservation = StatusReservation.parse(rawReservation, true);
+            }
+            catch (error) {
+                if (error instanceof POIError)
+                    throw new POIError(`Invalid reservation of the status statement: ${error.message}`);
+                throw error;
+            }
         }
 
         const signedAt   = requireTimestamp (json, 'signedAt',   'The signedAt of a status statement');
         const validFrom  = requireTimestamp (json, 'validFrom',  'The validFrom of a status statement');
         const validUntil = optionalTimestamp(json, 'validUntil', 'The validUntil of a status statement');
-        const sequence   = requireInteger   (json, 'sequence', 0, MAX_STATUS_STATEMENT_SEQUENCE, 'The sequence of a status statement');
+        const sequence   = get(json, 'sequence');
         const previous   = optionalString   (json, 'previous',   'The previous of a status statement');
         const after      = optionalString   (json, 'after',      'The after of a status statement');
+
+        if (typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 0 || sequence > MAX_STATUS_STATEMENT_SEQUENCE)
+            throw new POIError('Missing or invalid sequence!');
 
         if (validFrom < signedAt)
             throw new POIError('A status statement is not valid before it was signed!');

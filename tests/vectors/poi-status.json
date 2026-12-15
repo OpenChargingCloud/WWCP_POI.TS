@@ -390,6 +390,441 @@
           "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
         ]
       }
+    },
+    {
+      "id": "status-stmt-evse-charging-after-available",
+      "expected": "accepted",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "EVSE charging status statement of the sequence 1, naming the digest of the available statement of the sequence 0 as previous.",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"FlsuT6xbGG7BouzhUIJskqDR8upxlpHOAky9L3XKMlg2Hmd64pdPk8S/VVA4hSHArVHlHD8kLPwSQBt/dchTBQ==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "result": {
+        "digest": "f4f617f36d3cba08879c4d642e05a16172a2d5d23fe35bd90be395ea147d9771",
+        "entityType": "EVSE",
+        "entityId": "DE*GEF*E1*1",
+        "sequence": 1,
+        "status": "charging",
+        "adminStatus": "operational",
+        "usable": true
+      }
+    },
+    {
+      "id": "status-stmt-refuse-previous-at-sequence-0",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses the first status statement of an entity, of the sequence 0, naming a previous digest. Without one, it is taken.",
+      "reason": "A status statement names the digest of the one before it, unless it is the first one of its entity!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"37657bf910e31ca10b4e47a593c12259cfb634b53a5fdbd542a20c3f13740379\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"+JunfRk/QN67x3Ga83Q36YpkXGfmvhh/Q+C10ZRd1PEH4hQGsy9Icyvqm7UDd7jtx4PkjPcseV9IeeG2DpiOCA==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"PbWdRhPn4ypyX7q0j3mO8DB8e5UTUnq22mptTuYfmdcW8rCy5dJce919YVPZ5sMdd+lRFN7A7443mcd30xlcCw==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-missing-previous",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a status statement of the sequence 1 naming no previous digest. Naming the one of the sequence 0, it is taken.",
+      "reason": "A status statement names the digest of the one before it, unless it is the first one of its entity!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"iSUwiwb7Y5PFSynNDc88tOYrZMMBvbLRU2NQ6HzztELTb1S8To7EZ0iZb9bbB+juj5KIQFckvuLAmt9HlUU9Bg==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"FlsuT6xbGG7BouzhUIJskqDR8upxlpHOAky9L3XKMlg2Hmd64pdPk8S/VVA4hSHArVHlHD8kLPwSQBt/dchTBQ==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-previous-uppercase",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a status statement naming its previous digest in uppercase hexadecimal digits. In lowercase, it is taken.",
+      "reason": "The digest of the statement before must be 64 lowercase hexadecimal digits!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593CFD0C15CF72FC67E01F8FC526021504508AED7909E9E53179B02657098CC6\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"O6Af6G+d7xlMOSc6WFzAq+PG5qNQMjEGTCyUTxPjgK7vEGuIwXcBsaIXax6KVisRdEkz6AThBsGyEQPKTbN5Ag==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"FlsuT6xbGG7BouzhUIJskqDR8upxlpHOAky9L3XKMlg2Hmd64pdPk8S/VVA4hSHArVHlHD8kLPwSQBt/dchTBQ==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-sequence-negative",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a status statement of the sequence -1. Of the sequence 1, it is taken.",
+      "reason": "Missing or invalid sequence!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":-1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"iNw1Wq4hS4Yh8qdlY30c5DapSLotMmLSJZ+Q9GRHsM8bSPNLUzEVepGRfV9/ScdwSMhrcuCCCcaMzPLISopqCQ==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"FlsuT6xbGG7BouzhUIJskqDR8upxlpHOAky9L3XKMlg2Hmd64pdPk8S/VVA4hSHArVHlHD8kLPwSQBt/dchTBQ==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-sequence-above-2-53",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a status statement of the sequence 2^53, one above the greatest, 2^53 − 1. Of the sequence 1, it is taken.",
+      "reason": "Missing or invalid sequence!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":9007199254740992,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"QK5hYG1WrcXnyo3n78a/EEMph8Rc4RmpROK0MVfaLQzd45jjHPApIGPuldzqY36zq+wUSTBe/alYb7a1kn5nCw==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"charging\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"value\":\"FlsuT6xbGG7BouzhUIJskqDR8upxlpHOAky9L3XKMlg2Hmd64pdPk8S/VVA4hSHArVHlHD8kLPwSQBt/dchTBQ==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-evse-blocked-admin-status",
+      "expected": "accepted",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "EVSE blocked/blocked status statement: blocked is an administrative status of an EVSE (usable = false).",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"blocked\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:20:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"blocked\",\"validFrom\":\"2026-10-17T18:20:00.000Z\",\"value\":\"VkhpAMaWqKVDIgnESEqUeRzaHZpoEsx6+H7XLixW6+3i2xqFWsLH8gio31axpv3nYrBnNgM9Ch4Y9WsmWslFBw==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "result": {
+        "digest": "ec59124a89e49d1563e06420c1fdb1241a9923d859125c70588bd822f49b9d08",
+        "entityType": "EVSE",
+        "entityId": "DE*GEF*E1*1",
+        "sequence": 0,
+        "status": "blocked",
+        "adminStatus": "blocked",
+        "usable": false
+      }
+    },
+    {
+      "id": "status-stmt-refuse-blocked-admin-status-on-station",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a ChargingStation status statement of the administrative status blocked, which only an EVSE has. Of operational, it is taken.",
+      "reason": "Invalid administrative status of the ChargingStation status statement!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"blocked\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*S1\",\"entityType\":\"ChargingStation\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"partialAvailable\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"JeKSlFsq0WcO75mbg1iPKFMKY9QfogdErvrQKOQ9lV+WZEtVWo+IKm77tYNzyR/S4Mn6X4qzwA9QUhvb7PpvBQ==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*S1\",\"entityType\":\"ChargingStation\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"partialAvailable\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"mKPCewHNQXPqBMSP2eSt7AJDIWQpa+jdqsg7crdGpUUr3Lcv2P3jeuROaUX82RSaXuBCquC2PwtdTGwWQ1uWCg==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-unknown-admin-status",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses an EVSE status statement of the administrative status closed, which is none. Of operational, it is taken.",
+      "reason": "Invalid administrative status of the EVSE status statement!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"closed\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"6tdSJUcwKUi9D2r4JPCaAkl2JcBs6k0Fkgjn0Z6b+1XqmHdBXn7vHXSuDpGTM9w7Lzu40oBRztlleCyXInRdBw==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"PbWdRhPn4ypyX7q0j3mO8DB8e5UTUnq22mptTuYfmdcW8rCy5dJce919YVPZ5sMdd+lRFN7A7443mcd30xlcCw==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-entity-type-operator",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a status statement of the entity type ChargingStationOperator: a status statement is one of a charging pool, a charging station or an EVSE.",
+      "reason": "The entity type of a status statement must be ChargingPool, ChargingStation or EVSE!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF\",\"entityType\":\"ChargingStationOperator\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"DIGc/tS5E9obPDSBvx0iq/Xyfe9nkGVdOANMhib7/ZGR5TMpq2RE6IayuNs3Hrsv4x7LW5BY7hpL/8czoK//BA==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"PbWdRhPn4ypyX7q0j3mO8DB8e5UTUnq22mptTuYfmdcW8rCy5dJce919YVPZ5sMdd+lRFN7A7443mcd30xlcCw==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-unknown-property",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a status statement carrying a property it does not have, location. Without it, it is taken.",
+      "reason": "Unknown property 'location' of a status statement!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"location\":\"Jena\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"PbWdRhPn4ypyX7q0j3mO8DB8e5UTUnq22mptTuYfmdcW8rCy5dJce919YVPZ5sMdd+lRFN7A7443mcd30xlcCw==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"PbWdRhPn4ypyX7q0j3mO8DB8e5UTUnq22mptTuYfmdcW8rCy5dJce919YVPZ5sMdd+lRFN7A7443mcd30xlcCw==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-after-not-a-checkpoint",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a status statement made after the checkpoint 'latest', which is no checkpoint identification. Made after one, it is taken.",
+      "reason": "The checkpoint a status statement was made after must be a checkpoint identification!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"latest\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"p9WkHgTAK9iKhK8F2A2Qs6r/TF891GFHNmbA6FcW7RCOwUNWWVukSz3QBQGHnTUw8GScBElW/xGJp+Dn+MCjAQ==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"PbWdRhPn4ypyX7q0j3mO8DB8e5UTUnq22mptTuYfmdcW8rCy5dJce919YVPZ5sMdd+lRFN7A7443mcd30xlcCw==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-evse-reserved-minimal-after-checkpoint",
+      "expected": "accepted",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "EVSE reserved status statement whose reservation names its reservationId alone, made after a checkpoint it names.",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"4TObOIphENEegPpqCRNyu5Ez62SMgkXoKBITrDzSNvPNCGi7Y4/s5EgnNdLbl/fsNZUqb3LMDb8ra+V3+5Q9CA==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "result": {
+        "digest": "dd39f88a8642491e3934cb4e3ca7cca0fa0bcd4b543bd95e0f68da44611d5a9e",
+        "entityType": "EVSE",
+        "entityId": "DE*GEF*E1*1",
+        "sequence": 1,
+        "status": "reserved",
+        "adminStatus": "operational",
+        "usable": true,
+        "reservationId": "RES-2026-0043"
+      }
+    },
+    {
+      "id": "status-stmt-refuse-reservation-id-empty",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a reservation whose reservationId is empty. Of RES-2026-0043, it is taken.",
+      "reason": "Invalid reservation of the status statement: A status reservation requires a non-empty reservationId without leading or trailing whitespace!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"reservationId\":\"\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"ebKIssvkUepSa1tNKUwwFU6GMe5fImVF+8fb+LwOpCRiVB1NT0QsGRvYcUIEBp91DfznEf7f8+5K1pN2Z8URCw==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"4TObOIphENEegPpqCRNyu5Ez62SMgkXoKBITrDzSNvPNCGi7Y4/s5EgnNdLbl/fsNZUqb3LMDb8ra+V3+5Q9CA==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-reservation-id-whitespace",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a reservation whose reservationId is beginning with a space. Of RES-2026-0043, it is taken.",
+      "reason": "Invalid reservation of the status statement: A status reservation requires a non-empty reservationId without leading or trailing whitespace!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"reservationId\":\" RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"NZNxN6wN8gSINbTfeWoQmIv+SCEhZ7Kf6Mq90UIPv3vFJlTvNIDvQkIjezqrrhArRJu4WpXUdDTv3fvZWpruDQ==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"4TObOIphENEegPpqCRNyu5Ez62SMgkXoKBITrDzSNvPNCGi7Y4/s5EgnNdLbl/fsNZUqb3LMDb8ra+V3+5Q9CA==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-reservation-unknown-property",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a reservation carrying a property it does not have, contractId. Without it, it is taken.",
+      "reason": "Invalid reservation of the status statement: Unknown property 'contractId' of a status reservation!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"contractId\":\"DE-EMP-C1234567\",\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"HwXwus84BAH+Np9TgRLxI/9bFUE89ozXQ0OGxhQ3mu/U3SbSOiQ2QDp3diqbLNu2dfIRHJzH5nbrsi3WzxkyDA==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"4TObOIphENEegPpqCRNyu5Ez62SMgkXoKBITrDzSNvPNCGi7Y4/s5EgnNdLbl/fsNZUqb3LMDb8ra+V3+5Q9CA==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-reservation-expires-before-valid-from",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a reservation expiring a minute before the statement is valid from. Naming no expiresAt, it is taken.",
+      "reason": "The reservation expiresAt must not be before validFrom!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"expiresAt\":\"2026-10-17T18:04:00.000Z\",\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"YjK7TQM+zWCC3imEOwvY+Px5fiIxpxzNS4tBAuUnIXcUvwMML3U+oECaSMKQzLW6a37kUAAYIChyvvnBA+FaBQ==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"4TObOIphENEegPpqCRNyu5Ez62SMgkXoKBITrDzSNvPNCGi7Y4/s5EgnNdLbl/fsNZUqb3LMDb8ra+V3+5Q9CA==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-reservation-expires-at-without-milliseconds",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a reservation whose expiresAt is written without milliseconds. Naming no expiresAt, it is taken.",
+      "reason": "Invalid reservation of the status statement: The expiresAt of a status reservation must be written as yyyy-MM-ddTHH:mm:ss.fffZ!",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"expiresAt\":\"2026-10-17T18:30:00Z\",\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"OO0k2i6PLICz0Bmu/VZtbveGpn7FOI3sv5WMpMYmq6OAbnnLx6pN/UVmC15DMYVVQ5x0Q2xN4O0Y5u50VEG0Dg==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"after\":\"50c9583a4eed30e2876c69174061c53554f04e5e125eedb824c7e598d67697fd\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"previous\":\"593cfd0c15cf72fc67e01f8fc526021504508aed7909e9e53179b02657098cc6\",\"reservation\":{\"reservationId\":\"RES-2026-0043\"},\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":1,\"signedAt\":\"2026-10-17T18:05:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"reserved\",\"validFrom\":\"2026-10-17T18:05:00.000Z\",\"validUntil\":\"2026-10-17T18:30:00.000Z\",\"value\":\"4TObOIphENEegPpqCRNyu5Ez62SMgkXoKBITrDzSNvPNCGi7Y4/s5EgnNdLbl/fsNZUqb3LMDb8ra+V3+5Q9CA==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
+    },
+    {
+      "id": "status-stmt-refuse-role",
+      "expected": "refused",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
+      "description": "Refuses a status statement signed in the role eMobilityProvider: a status statement is signed in the role chargingStationOperator.",
+      "reason": "A status statement is signed in the role 'chargingStationOperator'",
+      "roamingNetworkId": "rn1",
+      "operatorId": "DE*GEF",
+      "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"eMobilityProvider\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"kCJ2cafJtyJvZ6WaisLLukhCnZ/X1fHINIXk/JvyO1PRo/eJ29zh4ggFD1GenJcksH6yO7Uv9HXNsfU8PM+jCg==\"}",
+      "signingKeys": [
+        "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+        "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+      ],
+      "control": {
+        "roamingNetworkId": "rn1",
+        "operatorId": "DE*GEF",
+        "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"chargingStationOperator\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"PbWdRhPn4ypyX7q0j3mO8DB8e5UTUnq22mptTuYfmdcW8rCy5dJce919YVPZ5sMdd+lRFN7A7443mcd30xlcCw==\"}",
+        "signingKeys": [
+          "{\"@id\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"key\":\"owEBIAYhWCB1qAVSCatrJd27NeaLKM64LIw6Xu6SkoI92Bsps+zOig==\",\"usages\":[\"statusStatements\"]}",
+          "{\"@id\":\"c4ba646d78111ded043e4e2bd20a2d67f1037cf2181c89b8aabd012762a1059f\",\"key\":\"pAECIAEhWCC8JNbYpE8gL6n/n1uA1P4D7YwH4lGP9DMLOpqxC/cjCiJYIOSXw8oS6QvQDns2q6WvK39q99khxazzVmdt4z6vq1D5\"}"
+        ]
+      }
     }
   ],
   "pointInTime": [

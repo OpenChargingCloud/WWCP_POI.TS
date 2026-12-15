@@ -19,6 +19,14 @@
   of Ed25519 alone as well, are mirrored; the harness passes the `statusStatements` of a `takeCheckpoint` step.
 - The vectors of WWCPPOIConformanceTests `e43ec7f`, the keys of the status statements a checkpoint names (12.6, 12.3):
   a key of the checkpoint before or a new one taken, an expired one or one of two checkpoints before refused.
+- `StatusStatement.parse` refuses in the words of WWCP_POI3 (Achim's decision): "Missing or invalid sequence!", "Invalid
+  administrative status of the EVSE status statement!" (no longer naming the status), "The entity type of a status
+  statement must be ChargingPool, ChargingStation or EVSE!", "Unknown property '…' of a status statement!" (checked
+  before `@context`, as WWCP_POI3 does) and "Unknown property '…' of a status reservation!". An embedded reservation is
+  refused as "Invalid reservation of the status statement: …", its expiresAt not written as a timestamp of POI as "The
+  expiresAt of a status reservation must be written as yyyy-MM-ddTHH:mm:ss.fffZ!".
+- The vectors of WWCPPOIConformanceTests `ab6dab5`, what a status statement and its reservation are (12.6): 3 taken,
+  16 refused, each in the same words by both implementations.
 
 ## 0.8.0 (2026-12-14)
 
