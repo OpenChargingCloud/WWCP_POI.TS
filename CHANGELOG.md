@@ -25,6 +25,9 @@
   before `@context`, as WWCP_POI3 does) and "Unknown property '…' of a status reservation!". An embedded reservation is
   refused as "Invalid reservation of the status statement: …", its expiresAt not written as a timestamp of POI as "The
   expiresAt of a status reservation must be written as yyyy-MM-ddTHH:mm:ss.fffZ!".
+- `StatusStatement.parse` refuses a missing or other role as WWCP_POI3 does, "A status statement is signed in the role
+  'chargingStationOperator'!", no longer naming the role given (Achim's decision). The vector of WWCPPOIConformanceTests
+  `bcd9b64` names the whole sentence.
 - The vectors of WWCPPOIConformanceTests `ab6dab5`, what a status statement and its reservation are (12.6): 3 taken,
   16 refused, each in the same words by both implementations.
 

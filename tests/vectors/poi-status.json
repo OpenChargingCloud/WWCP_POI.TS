@@ -808,7 +808,7 @@
       "expected": "refused",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1 & 12.6; WWCP_POI3 RoamingNetworkStatusStatement; WWCP_POI.TS StatusStatement",
       "description": "Refuses a status statement signed in the role eMobilityProvider: a status statement is signed in the role chargingStationOperator.",
-      "reason": "A status statement is signed in the role 'chargingStationOperator'",
+      "reason": "A status statement is signed in the role 'chargingStationOperator'!",
       "roamingNetworkId": "rn1",
       "operatorId": "DE*GEF",
       "statement": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1\",\"adminStatus\":\"operational\",\"algorithm\":\"Ed25519\",\"entityId\":\"DE*GEF*E1*1\",\"entityType\":\"EVSE\",\"keyId\":\"317520b2ada79e989961e2a67aa9eb15c1fa4426fd0d65b4b64ecbae5137ff5f\",\"roamingNetworkId\":\"rn1\",\"role\":\"eMobilityProvider\",\"sequence\":0,\"signedAt\":\"2026-10-17T18:00:00.000Z\",\"signer\":\"DE*GEF\",\"status\":\"available\",\"validFrom\":\"2026-10-17T18:00:00.000Z\",\"value\":\"kCJ2cafJtyJvZ6WaisLLukhCnZ/X1fHINIXk/JvyO1PRo/eJ29zh4ggFD1GenJcksH6yO7Uv9HXNsfU8PM+jCg==\"}",

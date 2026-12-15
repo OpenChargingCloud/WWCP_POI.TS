@@ -293,11 +293,12 @@ export class StatusStatement {
         if (after !== undefined && !isLowerHex(after, 32) && !isLowerHex(after, 48) && !isLowerHex(after, 64))
             throw new POIError('The checkpoint a status statement was made after must be a checkpoint identification!');
 
-        const role   = requireString(json, 'role',   'The role of a status statement');
-        const signer = requireString(json, 'signer', 'The signer of a status statement');
+        // A missing role and any other one are refused in one sentence, as WWCP_POI3 does.
+        if (get(json, 'role') !== 'chargingStationOperator')
+            throw new POIError("A status statement is signed in the role 'chargingStationOperator'!");
 
-        if (role !== 'chargingStationOperator')
-            throw new POIError(`A status statement is signed in the role 'chargingStationOperator', not '${role}'!`);
+        const role   = 'chargingStationOperator';
+        const signer = requireString(json, 'signer', 'The signer of a status statement');
 
         if (signer !== expectedSigner)
             throw new POIError(`A status statement of the ${entityType} '${entityId}' is signed by its operator '${expectedSigner}'!`);
