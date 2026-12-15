@@ -18326,6 +18326,29 @@
     },
     {
       "expected": "refused",
+      "id": "priceStatement-role",
+      "kind": "priceStatement",
+      "reason": "A price statement is signed in the role 'chargingStationOperator'!",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Signed in the role eMobilityProvider: a price statement is signed in the role chargingStationOperator, refused before its signature is looked at.",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/role",
+            "value": "eMobilityProvider"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
       "id": "priceStatement-without-price-status",
       "kind": "priceStatement",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1, 1.1",

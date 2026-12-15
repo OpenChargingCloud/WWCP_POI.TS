@@ -28,6 +28,9 @@
 - `StatusStatement.parse` refuses a missing or other role as WWCP_POI3 does, "A status statement is signed in the role
   'chargingStationOperator'!", no longer naming the role given (Achim's decision). The vector of WWCPPOIConformanceTests
   `bcd9b64` names the whole sentence.
+- `PriceStatement.parse` refuses a missing or other role as WWCP_POI3 does, "A price statement is signed in the role
+  'chargingStationOperator'!", no longer naming the role given (Achim's decision). The vector `priceStatement-role` of
+  WWCPPOIConformanceTests `6617e43` names the whole sentence.
 - The vectors of WWCPPOIConformanceTests `ab6dab5`, what a status statement and its reservation are (12.6): 3 taken,
   16 refused, each in the same words by both implementations.
 

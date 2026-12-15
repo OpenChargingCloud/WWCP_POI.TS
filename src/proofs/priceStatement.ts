@@ -223,10 +223,11 @@ export class PriceStatement {
         if ((sequence === 0) !== (previous === undefined))
             throw new POIError('A price statement names the digest of the one before it, unless it is the first one of its entity!');
 
-        const role = requireString(json, 'role', 'The role of a price statement');
+        // A missing role and any other one are refused in one sentence, as WWCP_POI3 does.
+        if (get(json, 'role') !== 'chargingStationOperator')
+            throw new POIError("A price statement is signed in the role 'chargingStationOperator'!");
 
-        if (role !== 'chargingStationOperator')
-            throw new POIError(`A price statement is signed in the role 'chargingStationOperator', not '${role}'!`);
+        const role = 'chargingStationOperator';
 
         return new PriceStatement(
                    requireString(json, 'roamingNetworkId', 'The roaming network of a price statement'),
