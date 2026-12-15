@@ -15,8 +15,8 @@
   and takes the profiles of that epoch as a third argument, as `verifyCheckpointPriceStatements` does: for a checkpoint
   of a later epoch than the first, without them it refuses ("The profiles of the epoch 2 of the checkpoint '…' are not
   known here!").
-- The vectors of WWCPPOIConformanceTests `864634b`, the status statements a checkpoint names (12.6), are mirrored; the
-  harness passes the `statusStatements` of a `takeCheckpoint` step.
+- The vectors of WWCPPOIConformanceTests `d15d582`, the status statements a checkpoint names (12.6), in a second epoch
+  of Ed25519 alone as well, are mirrored; the harness passes the `statusStatements` of a `takeCheckpoint` step.
 
 ## 0.8.0 (2026-12-14)
 
