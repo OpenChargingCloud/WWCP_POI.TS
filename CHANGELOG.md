@@ -17,6 +17,8 @@
   known here!").
 - The vectors of WWCPPOIConformanceTests `d15d582`, the status statements a checkpoint names (12.6), in a second epoch
   of Ed25519 alone as well, are mirrored; the harness passes the `statusStatements` of a `takeCheckpoint` step.
+- The vectors of WWCPPOIConformanceTests `e43ec7f`, the keys of the status statements a checkpoint names (12.6, 12.3):
+  a key of the checkpoint before or a new one taken, an expired one or one of two checkpoints before refused.
 
 ## 0.8.0 (2026-12-14)
 
