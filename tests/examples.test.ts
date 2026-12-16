@@ -499,7 +499,7 @@ describe('Example A8: price statements, named by checkpoints', () => {
 
         // A sequence is at most 2^53 - 1, the highest integer every JSON reader holds exactly.
         expect(PriceStatement.parse({ ...current.json, sequence: MAX_PRICE_STATEMENT_SEQUENCE }).sequence).toBe(9007199254740991);
-        expect(() => PriceStatement.parse({ ...current.json, sequence: MAX_PRICE_STATEMENT_SEQUENCE + 1 })).toThrow('The sequence of a price statement must be a whole number from 0 to 9007199254740991!');
+        expect(() => PriceStatement.parse({ ...current.json, sequence: MAX_PRICE_STATEMENT_SEQUENCE + 1 })).toThrow('Missing or invalid sequence!');
 
         // A checkpoint naming the first statement of DE*GEF*E1*1 and another one of its sequence, spelled otherwise: a split
         // view. Given twice, one statement is one statement.

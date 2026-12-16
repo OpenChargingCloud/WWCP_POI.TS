@@ -36,6 +36,19 @@
   the Open Charge Alliance (WWCP_POI bceb020). It is kept and compared as sent; the measurement key of the proof is
   selected by the DER it names. One whose Base16 is empty, of odd length or no Base16 is refused: "The public key of a
   signed meter value in the form "oca:base16:asn1:" must give its DER in Base16!".
+- `PriceStatement.parse` reads a price statement as `RoamingNetworkPriceStatement.TryParse` of WWCP_POI3 does (12.1),
+  in its order and words (Achim's decision): "Unknown property '…' of a price statement!" (before `@context`), "The
+  JSON-LD context of the price statement must be '…'!", "The entity type of a price statement must be ChargingPool,
+  ChargingStation or EVSE!", "The beginning/end of the validity must be written as yyyy-MM-ddTHH:mm:ss.fffZ!", "The
+  signing timestamp must be written as …!", "Missing or invalid sequence!" (still 0 to 2^53 − 1), "A price statement
+  requires an algorithm, a key identification and a value!" (none of them empty). It newly refuses an `entityId` that
+  is no identification of its entity type ("Missing or invalid identification of the EVSE of the price statement!",
+  as `de*gef*e1*1` of a lower case `e`), an `after` that is no checkpoint identification, a `signer` other than the
+  operator of the entity ("A price statement of the EVSE '…' is signed by its operator '…'!"), and a `validUntil` equal
+  to `validFrom` ("A price statement must be valid until after it is valid from!", 12.6).
+- The vectors of WWCPPOIConformanceTests `6449399`: 16 price statements refused as 12.1 reads them (`9193b4a`), the key
+  of a signed meter value in the form of the OCA (`bb5c5fe`), and an entity spelled in other case or of a lower case
+  marker.
 - The vectors of WWCPPOIConformanceTests `ab6dab5`, what a status statement and its reservation are (12.6): 3 taken,
   16 refused, each in the same words by both implementations.
 

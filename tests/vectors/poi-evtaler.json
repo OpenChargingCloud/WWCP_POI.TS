@@ -1247,6 +1247,150 @@
       "reason": "The proof gives no measurement public key of the meter of the EVSE 'DE*GEF*E1*1' or of its station that is the one of the signed meter value!"
     },
     {
+      "id": "evtaler-meter-oca-key",
+      "description": "The signed meter value at the start of the run naming its key as the OCA writes it, \"oca:base16:asn1:\" and the DER in lowercase Base16: the same key.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/publicKey",
+            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNGZmNGE1OTRlNzRhZWI1ZTcyMTI1MGU2YzhlMTY5MGRlN2ExZjMzMWI4ZmVjODY2ZjE5YTI3ZDE5Y2Q4NTg1YTRmZDM1YzA2YzkyMDI0OTA1NGE5YWQ1MjBmYzQwYjFmYzJiY2JjNDhkMGFhYzA0ZWM0NmNiMzgxNjAyMTk0Y2M1"
+          }
+        ]
+      },
+      "expected": "accepted",
+      "verified": {
+        "keyId": "facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8",
+        "signedBy": "DE*GEF*M1*1",
+        "meterSerialNumber": "DCM-2026-001-1",
+        "energy": "1234.567",
+        "timestamp": "2026-11-27T01:29:11.000Z"
+      }
+    },
+    {
+      "id": "evtaler-meter-oca-key-uppercase",
+      "description": "The signed meter value at the start of the run naming its key as the OCA writes it, the DER in uppercase Base16: the same key.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/publicKey",
+            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJBODY0OENFM0QwMjAxMDYwODJBODY0OENFM0QwMzAxMDcwMzQyMDAwNEZGNEE1OTRFNzRBRUI1RTcyMTI1MEU2QzhFMTY5MERFN0ExRjMzMUI4RkVDODY2RjE5QTI3RDE5Q0Q4NTg1QTRGRDM1QzA2QzkyMDI0OTA1NEE5QUQ1MjBGQzQwQjFGQzJCQ0JDNDhEMEFBQzA0RUM0NkNCMzgxNjAyMTk0Q0M1"
+          }
+        ]
+      },
+      "expected": "accepted",
+      "verified": {
+        "keyId": "facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8",
+        "signedBy": "DE*GEF*M1*1",
+        "meterSerialNumber": "DCM-2026-001-1",
+        "energy": "1234.567",
+        "timestamp": "2026-11-27T01:29:11.000Z"
+      }
+    },
+    {
+      "id": "evtaler-meter-oca-key-other",
+      "description": "The signed meter value at the start of the run naming, as the OCA writes it, the bytes 01 02 03 04, a key the proof does not give.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/publicKey",
+            "value": "b2NhOmJhc2UxNjphc24xOjAxMDIwMzA0"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The proof gives no measurement public key of the meter of the EVSE 'DE*GEF*E1*1' or of its station that is the one of the signed meter value!"
+    },
+    {
+      "id": "evtaler-meter-oca-key-empty",
+      "description": "A publicKey of \"oca:base16:asn1:\" alone, without a DER.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/publicKey",
+            "value": "b2NhOmJhc2UxNjphc24xOg=="
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The public key of a signed meter value in the form \"oca:base16:asn1:\" must give its DER in Base16!"
+    },
+    {
+      "id": "evtaler-meter-oca-key-odd",
+      "description": "A publicKey of \"oca:base16:asn1:\" and the DER in Base16 without its last digit: an odd number of digits.",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/publicKey",
+            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNGZmNGE1OTRlNzRhZWI1ZTcyMTI1MGU2YzhlMTY5MGRlN2ExZjMzMWI4ZmVjODY2ZjE5YTI3ZDE5Y2Q4NTg1YTRmZDM1YzA2YzkyMDI0OTA1NGE5YWQ1MjBmYzQwYjFmYzJiY2JjNDhkMGFhYzA0ZWM0NmNiMzgxNjAyMTk0Y2M="
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The public key of a signed meter value in the form \"oca:base16:asn1:\" must give its DER in Base16!"
+    },
+    {
+      "id": "evtaler-meter-oca-key-not-hex",
+      "description": "A publicKey of \"oca:base16:asn1:\" and the DER in Base16 whose first two digits are \"zz\".",
+      "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
+      "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+      "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
+      "at": "2026-11-27T01:28:11.000Z",
+      "evseId": "DE*GEF*E1*1",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
+        "pointer": "/settlement/meterValues/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/publicKey",
+            "value": "b2NhOmJhc2UxNjphc24xOnp6NTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNGZmNGE1OTRlNzRhZWI1ZTcyMTI1MGU2YzhlMTY5MGRlN2ExZjMzMWI4ZmVjODY2ZjE5YTI3ZDE5Y2Q4NTg1YTRmZDM1YzA2YzkyMDI0OTA1NGE5YWQ1MjBmYzQwYjFmYzJiY2JjNDhkMGFhYzA0ZWM0NmNiMzgxNjAyMTk0Y2M1"
+          }
+        ]
+      },
+      "expected": "refused",
+      "reason": "The public key of a signed meter value in the form \"oca:base16:asn1:\" must give its DER in Base16!"
+    },
+    {
       "id": "evtaler-meter-tampered-signature",
       "description": "A signed meter value whose OCMF payload was altered after signing is refused by the verifier.",
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",

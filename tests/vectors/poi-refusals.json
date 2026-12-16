@@ -18349,6 +18349,383 @@
     },
     {
       "expected": "refused",
+      "id": "priceStatement-unknown-property",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Naming a location, which a price statement does not hold.",
+      "reason": "Unknown property 'location' of a price statement!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/location",
+            "value": "Jena"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-context",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Naming the JSON-LD context of a status statement.",
+      "reason": "The JSON-LD context of the price statement must be 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1'!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/@context",
+            "value": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatement/v1"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-entity-type-operator",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the charging station operator DE*GEF, which is no charging pool, station or EVSE.",
+      "reason": "The entity type of a price statement must be ChargingPool, ChargingStation or EVSE!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/entityType",
+            "value": "ChargingStationOperator"
+          },
+          {
+            "op": "replace",
+            "path": "/entityId",
+            "value": "DE*GEF"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-entity-id-of-no-evse",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the EVSE DE*GEF: an identification of an operator, no EVSE.",
+      "reason": "Missing or invalid identification of the EVSE of the price statement!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/entityId",
+            "value": "DE*GEF"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-valid-from-without-milliseconds",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Valid from a time written without milliseconds.",
+      "reason": "The beginning of the validity must be written as yyyy-MM-ddTHH:mm:ss.fffZ!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/validFrom",
+            "value": "2026-11-27T01:28:04Z"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-valid-until-offset",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Valid until the same time written with the offset +00:00.",
+      "reason": "The end of the validity must be written as yyyy-MM-ddTHH:mm:ss.fffZ!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/validUntil",
+            "value": "2026-11-27T02:28:04.560+00:00"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-sequence-negative",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the sequence -1.",
+      "reason": "Missing or invalid sequence!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/sequence",
+            "value": -1
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-sequence-text",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the sequence \"0\", a text.",
+      "reason": "Missing or invalid sequence!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/sequence",
+            "value": "0"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-previous-at-sequence-0",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the sequence 0, naming the digest of a statement before it.",
+      "reason": "A price statement names the digest of the one before it, unless it is the first one of its entity!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/previous",
+            "value": "0cf10bbc665ab7e463cdf04627410efc0e14bfec1c2f0fca9ff2910ec666c347"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-previous-uppercase",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the sequence 1, naming the digest of the statement before in uppercase hexadecimal digits.",
+      "reason": "The digest of the statement before must be 64 lowercase hexadecimal digits!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/sequence",
+            "value": 1
+          },
+          {
+            "op": "add",
+            "path": "/previous",
+            "value": "0CF10BBC665AB7E463CDF04627410EFC0E14BFEC1C2F0FCA9FF2910EC666C347"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-after-not-a-checkpoint",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Made after \"checkpoint 4\", which is no identification of a checkpoint.",
+      "reason": "The checkpoint a price statement was made after must be a checkpoint identification!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/after",
+            "value": "checkpoint 4"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-signed-at-without-milliseconds",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Signed at a time written without milliseconds.",
+      "reason": "The signing timestamp must be written as yyyy-MM-ddTHH:mm:ss.fffZ!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/signedAt",
+            "value": "2026-11-27T01:28:04Z"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-without-value",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Without the value of its signature.",
+      "reason": "A price statement requires an algorithm, a key identification and a value!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/value"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-valid-from-before-signed",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Valid from one millisecond before it was signed.",
+      "reason": "A price statement is not valid before it was signed!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/validFrom",
+            "value": "2026-11-27T01:28:04.559Z"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-valid-until-before-valid-from",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Valid until one millisecond before it is valid from.",
+      "reason": "A price statement must be valid until after it is valid from!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/validUntil",
+            "value": "2026-11-27T01:28:04.559Z"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-valid-until-at-valid-from",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Valid until the instant it is valid from: valid for no time at all.",
+      "reason": "A price statement must be valid until after it is valid from!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/validUntil",
+            "value": "2026-11-27T01:28:04.560Z"
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
       "id": "priceStatement-without-price-status",
       "kind": "priceStatement",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1, 1.1",
@@ -18847,6 +19224,64 @@
             "op": "replace",
             "path": "/entityId",
             "value": "DE*GEF*E11"
+          }
+        ]
+      },
+      "snapshot": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": ""
+      },
+      "stationProof": {
+        "file": "driver/evidence-DE_GEF_E1_1.json",
+        "pointer": "/chargingStationProof"
+      },
+      "trustAnchor": "published/QA-trustAnchor.txt",
+      "at": "2026-11-27T01:28:05.940Z"
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-entity-spelling-case",
+      "kind": "entityPriceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "The price statement of the evidence naming its EVSE DE*GEF*E1*1 as de*gef*E1*1, equal to it without case: one entity, named as the roaming network names it.",
+      "reason": "The price statement names the EVSE 'DE*GEF*E1*1' as 'de*gef*E1*1': it has to name it as the roaming network does!",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1.json",
+        "pointer": "/priceStatements/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/entityId",
+            "value": "de*gef*E1*1"
+          }
+        ]
+      },
+      "snapshot": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": ""
+      },
+      "stationProof": {
+        "file": "driver/evidence-DE_GEF_E1_1.json",
+        "pointer": "/chargingStationProof"
+      },
+      "trustAnchor": "published/QA-trustAnchor.txt",
+      "at": "2026-11-27T01:28:05.940Z"
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-entity-marker-lowercase",
+      "kind": "entityPriceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "The price statement of the evidence naming its EVSE de*gef*e1*1: the marker of an EVSE, E, in lowercase, which no identification of an EVSE has - refused as it is read.",
+      "reason": "Missing or invalid identification of the EVSE of the price statement!",
+      "document": {
+        "file": "driver/evidence-DE_GEF_E1_1.json",
+        "pointer": "/priceStatements/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/entityId",
+            "value": "de*gef*e1*1"
           }
         ]
       },

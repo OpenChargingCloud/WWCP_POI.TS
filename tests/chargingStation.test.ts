@@ -109,8 +109,11 @@ describe('The proof of a charging station, as an app checks it', () => {
         // comparing texts. Refused before its signature is looked at.
         expect(() => verifyPriceStatements(station, spelled('DE*GEF*E11'), { at: AT }))
             .toThrow("The price statement names the EVSE 'DE*GEF*E1*1' as 'DE*GEF*E11': it has to name it as the roaming network does!");
+        expect(() => verifyPriceStatements(station, spelled('de*gef*E1*1'), { at: AT }))
+            .toThrow("The price statement names the EVSE 'DE*GEF*E1*1' as 'de*gef*E1*1': it has to name it as the roaming network does!");
+        // Of a lower case 'e' it names no EVSE, as EVSE_Id.TryParse of WWCP_POI3 reads it: refused when it is read.
         expect(() => verifyPriceStatements(station, spelled('de*gef*e1*1'), { at: AT }))
-            .toThrow("The price statement names the EVSE 'DE*GEF*E1*1' as 'de*gef*e1*1': it has to name it as the roaming network does!");
+            .toThrow('Missing or invalid identification of the EVSE of the price statement!');
         expect(() => verifyPriceStatements(station, spelled('DE*GEF*E3*1'), { at: AT }))
             .toThrow("The price statement of the EVSE 'DE*GEF*E3*1' is none of the station, its pool or its EVSEs!");
 

@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { checkContext, onlyProperties, optionalString, optionalTimestamp, requireArray, requireInteger, requireObject, requireString, requireTimestamp, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
+import { checkContext, onlyProperties, parseTimestamp, requireArray, requireInteger, requireObject, requireString, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
 import { canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { bytesEqual, fromHex, isLowerHex, toHex } from '../encoding/text.ts';
@@ -26,7 +26,7 @@ import { KeyUsages, type POIPublicKey } from '../keys.ts';
 import type { Checkpoint }           from '../history/checkpoint.ts';
 import { EpochProfiles }             from '../history/epoch.ts';
 import { ignoringCase }              from '../network/identifications.ts';
-import { context, tariffId, Thrown, type Id } from '../network/poiJSON.ts';
+import { context, evseId, operatorOf, poolId, stationId, tariffId, Thrown, type Id } from '../network/poiJSON.ts';
 import { tariffElement }             from '../network/reading.ts';
 import { trimmed }                   from '../network/versionTexts.ts';
 import { notWritten }                from '../network/writtenForm.ts';
@@ -41,6 +41,27 @@ export const PRICE_STATEMENT_ENTITY_TYPES = [ 'ChargingPool', 'ChargingStation',
 
 /** The highest sequence of a price statement (12.1): 2^53 − 1, the highest integer every JSON reader holds exactly; a chain there ends. */
 export const MAX_PRICE_STATEMENT_SEQUENCE = Number.MAX_SAFE_INTEGER;
+
+const PRICE_STATEMENT_PROPERTIES: readonly string[] = [ '@context', 'roamingNetworkId', 'entityType', 'entityId', 'priceStatus', 'validFrom', 'validUntil',
+                                                        'sequence', 'previous', 'after', 'role', 'signer', 'signedAt', 'algorithm', 'keyId', 'value' ];
+
+/**
+ * A timestamp of a price statement as `TryParseTimestamp` of WWCP_POI3 reads it: undefined where it is not given, null
+ * where it is not written exactly as yyyy-MM-ddTHH:mm:ss.fffZ.
+ */
+function writtenTimestamp(json: JSONObject, property: string): number | undefined | null {
+    const text = get(json, property);
+    if (text === undefined)
+        return undefined;
+    if (typeof text !== 'string')
+        return null;
+    try {
+        return parseTimestamp(text);
+    }
+    catch {
+        return null;
+    }
+}
 
 /**
  * The key of the chain of price statements of an entity (12.1, `RoamingNetworkHistory.ChainOf`): its type and its
@@ -171,19 +192,40 @@ export class PriceStatement {
     ) {}
 
 
+    /**
+     * Reads a price statement as `RoamingNetworkPriceStatement.TryParse` of WWCP_POI3 does (12.1), in its order and words:
+     * unknown properties, `@context`, the roaming network, the entity type and identification, the price status, the
+     * validity, `sequence` and `previous`, `after`, role and signer, `signedAt`, the signature, and the validity again.
+     */
     public static parse(value: JSONValue | undefined): PriceStatement {
 
         const given = requireObject(value, 'A price statement');
 
-        checkContext(given, PRICE_STATEMENT_CONTEXT, 'a price statement');
-        onlyProperties(given, [ '@context', 'roamingNetworkId', 'entityType', 'entityId', 'priceStatus', 'validFrom', 'validUntil', 'sequence',
-                                'previous', 'after', 'role', 'signer', 'signedAt', 'algorithm', 'keyId', 'value' ], 'A price statement');
+        for (const property of Object.keys(given))
+            if (!PRICE_STATEMENT_PROPERTIES.includes(property))
+                throw new POIError(`Unknown property '${property}' of a price statement!`);
 
-        const json        = { ...given, '@context': PRICE_STATEMENT_CONTEXT };
-        const entityType  = requireString(json, 'entityType', 'The entity type of a price statement');
+        if (get(given, '@context') !== undefined && get(given, '@context') !== PRICE_STATEMENT_CONTEXT)
+            throw new POIError(`The JSON-LD context of the price statement must be '${PRICE_STATEMENT_CONTEXT}'!`);
 
-        if (!(PRICE_STATEMENT_ENTITY_TYPES as readonly string[]).includes(entityType))
-            throw new POIError(`A price statement is one of a ChargingPool, a ChargingStation or an EVSE, not of a '${entityType}'!`);
+        const json             = { ...given, '@context': PRICE_STATEMENT_CONTEXT };
+        const roamingNetworkId = requireString(json, 'roamingNetworkId', 'The roaming network of a price statement');
+        const entityType       = get(json, 'entityType');
+
+        if (typeof entityType !== 'string' || !(PRICE_STATEMENT_ENTITY_TYPES as readonly string[]).includes(entityType))
+            throw new POIError('The entity type of a price statement must be ChargingPool, ChargingStation or EVSE!');
+
+        const entityId = get(json, 'entityId');
+        const member   = typeof entityId !== 'string'
+                             ? undefined
+                             : entityType === 'ChargingPool'
+                                   ? poolId(entityId)
+                                   : entityType === 'ChargingStation'
+                                         ? stationId(entityId)
+                                         : evseId(entityId);
+
+        if (typeof entityId !== 'string' || member === undefined)
+            throw new POIError(`Missing or invalid identification of the ${entityType} of the price statement!`);
 
         // The price status as WWCP_POI3 reads it, in its words; what it throws reading it, bare, as its TryParse gives it.
         const priceStatus = get(json, 'priceStatus');
@@ -205,17 +247,23 @@ export class PriceStatement {
         if (priceStatusInvalid !== undefined)
             throw new POIError(`Invalid price status of the price statement: ${priceStatusInvalid}`);
 
-        const signedAt    = requireTimestamp (json, 'signedAt',   'The signedAt of a price statement');
-        const validFrom   = requireTimestamp (json, 'validFrom',  'The validFrom of a price statement');
-        const validUntil  = optionalTimestamp(json, 'validUntil', 'The validUntil of a price statement');
-        const sequence    = requireInteger   (json, 'sequence', 0, MAX_PRICE_STATEMENT_SEQUENCE, 'The sequence of a price statement');
-        const previous    = optionalString   (json, 'previous',   'The previous of a price statement');
+        const validFrom = writtenTimestamp(json, 'validFrom');
 
-        if (validFrom < signedAt)
-            throw new POIError('A price statement is not valid before it was signed!');
+        if (validFrom === undefined || validFrom === null)
+            throw new POIError('The beginning of the validity must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
 
-        if (validUntil !== undefined && validUntil < validFrom)
-            throw new POIError('A price statement is not valid until before it is valid from!');
+        const validUntil = writtenTimestamp(json, 'validUntil');
+
+        if (validUntil === null)
+            throw new POIError('The end of the validity must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
+
+        // A whole number from 0 to 2^53 - 1 (12.1), as JSON writes it.
+        const sequence = get(json, 'sequence');
+
+        if (typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 0 || sequence > MAX_PRICE_STATEMENT_SEQUENCE)
+            throw new POIError('Missing or invalid sequence!');
+
+        const previous = get(json, 'previous');
 
         if (previous !== undefined && !isLowerHex(previous, 32))
             throw new POIError('The digest of the statement before must be 64 lowercase hexadecimal digits!');
@@ -223,28 +271,57 @@ export class PriceStatement {
         if ((sequence === 0) !== (previous === undefined))
             throw new POIError('A price statement names the digest of the one before it, unless it is the first one of its entity!');
 
+        const after = get(json, 'after');
+
+        if (after !== undefined && !isLowerHex(after, 32) && !isLowerHex(after, 48) && !isLowerHex(after, 64))
+            throw new POIError('The checkpoint a price statement was made after must be a checkpoint identification!');
+
         // A missing role and any other one are refused in one sentence, as WWCP_POI3 does.
         if (get(json, 'role') !== 'chargingStationOperator')
             throw new POIError("A price statement is signed in the role 'chargingStationOperator'!");
 
-        const role = 'chargingStationOperator';
+        const signer   = get(json, 'signer');
+        const operator = operatorOf(member);
+
+        if (signer !== operator)
+            throw new POIError(`A price statement of the ${entityType} '${entityId}' is signed by its operator '${operator}'!`);
+
+        const signedAt = writtenTimestamp(json, 'signedAt');
+
+        if (signedAt === undefined || signedAt === null)
+            throw new POIError('The signing timestamp must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
+
+        const algorithm = get(json, 'algorithm');
+        const keyId     = get(json, 'keyId');
+        const sigValue  = get(json, 'value');
+
+        if (typeof algorithm !== 'string' || algorithm.length === 0 ||
+            typeof keyId     !== 'string' || keyId.    length === 0 ||
+            typeof sigValue  !== 'string' || sigValue. length === 0)
+            throw new POIError('A price statement requires an algorithm, a key identification and a value!');
+
+        if (validFrom < signedAt)
+            throw new POIError('A price statement is not valid before it was signed!');
+
+        if (validUntil !== undefined && validUntil <= validFrom)
+            throw new POIError('A price statement must be valid until after it is valid from!');
 
         return new PriceStatement(
-                   requireString(json, 'roamingNetworkId', 'The roaming network of a price statement'),
+                   roamingNetworkId,
                    entityType,
-                   requireString(json, 'entityId', 'The entity of a price statement'),
+                   entityId,
                    priceStatus,
                    validFrom,
                    validUntil,
                    sequence,
                    previous,
-                   optionalString(json, 'after', 'The after of a price statement'),
-                   role,
-                   requireString(json, 'signer', 'The signer of a price statement'),
+                   after,
+                   'chargingStationOperator',
+                   operator,
                    signedAt,
-                   requireString(json, 'algorithm'),
-                   requireString(json, 'keyId'),
-                   requireString(json, 'value'),
+                   algorithm,
+                   keyId,
+                   sigValue,
                    json
                );
 
