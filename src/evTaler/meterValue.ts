@@ -16,7 +16,7 @@
  */
 
 import { POIError } from '../errors.ts';
-import { bytesEqual, fromBase64, isCanonicalBase64 } from '../encoding/text.ts';
+import { bytesEqual, fromBase64, fromHex, isCanonicalBase64 } from '../encoding/text.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { measurementPublicKey } from '../network/poiValues.ts';
 import { trimmed } from '../network/versionTexts.ts';
@@ -72,6 +72,36 @@ const isTrimmedText = (text: string): boolean =>
     trimmed(text).length > 0 && trimmed(text) === text;
 
 
+/** The text OCPP stations put before the DER of a public key in Base16, after the application note of the Open Charge Alliance. */
+const OCA_KEY_PREFIX = new TextEncoder().encode('oca:base16:asn1:');
+
+/**
+ * The DER of the SubjectPublicKeyInfo the given public key of a signed meter value names, or undefined if it names none:
+ * its Base64 is either of the DER itself or of the text "oca:base16:asn1:" followed by the DER in Base16, upper or lower
+ * case (`KeyOf` of WWCP_POI3). A DER starts with 0x30, so the two never meet.
+ */
+function keyOf(publicKey: string): Uint8Array | undefined {
+
+    const bytes = fromBase64(publicKey);
+
+    if (bytes.length < OCA_KEY_PREFIX.length || OCA_KEY_PREFIX.some((byte, index) => bytes[index] !== byte))
+        return bytes;
+
+    const hex = String.fromCharCode(...bytes.subarray(OCA_KEY_PREFIX.length));
+
+    if (hex.length === 0)
+        return undefined;
+
+    try {
+        return fromHex(hex);
+    }
+    catch {
+        return undefined;
+    }
+
+}
+
+
 /**
  * A signed meter value as a charging station sends it with OCPP 2.1 (SignedMeterValueType): the signed data as the meter
  * gives it, Base64 encoded, how it is encoded and signed, and maybe the public key. It is kept and compared as sent.
@@ -85,7 +115,11 @@ export class EVTalerSignedMeterValue {
         public readonly encodingMethod:   string,
         /** How it is signed, if the station says so apart from the data. */
         public readonly signingMethod:    string | undefined,
-        /** The public key, canonical Base64 of the DER of a SubjectPublicKeyInfo, if the station sent it: which key of the proof verifies it. */
+        /**
+         * The public key, canonical Base64, if the station sent it: of the DER of a SubjectPublicKeyInfo, or, as OCPP
+         * stations send it after the application note of the Open Charge Alliance, of the text "oca:base16:asn1:" followed
+         * by that DER in Base16. It names which key of the proof verifies the value; it is kept as sent.
+         */
         public readonly publicKey:        string | undefined
     ) {}
 
@@ -159,6 +193,9 @@ export class EVTalerSignedMeterValue {
         if (this.publicKey !== undefined && !isCanonicalBase64(this.publicKey))
             return 'The public key of a signed meter value must be nonempty canonical Base64!';
 
+        if (this.publicKey !== undefined && keyOf(this.publicKey) === undefined)
+            return 'The public key of a signed meter value in the form "oca:base16:asn1:" must give its DER in Base16!';
+
         return undefined;
 
     }
@@ -207,7 +244,7 @@ export function verifyMeterValue(station:   VerifiedChargingStation,
     }
 
     if (value.publicKey !== undefined) {
-        const named = fromBase64(value.publicKey);
+        const named = keyOf(value.publicKey) ?? new Uint8Array();
         candidates  = candidates.filter(candidate => bytesEqual(candidate.key.key, named));
     }
 

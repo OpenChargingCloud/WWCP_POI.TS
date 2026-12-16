@@ -298,6 +298,32 @@ describe('EV Taler, phase 2: the steps of a session and its settlement (WWCP_POI
         expect(tried(meterValue(METER.privateKey, '1234.6', startAt), step2, 3, 'O2'))
             .toBe('Step 3 names another signed meter value at the start than step 2!');
         expect(tried(start, step2, 3, 'O2')).toBe('taken');
+    });
+
+    it('verifies the start value with its key named as DER or in the form of the OCA, as WWCP_POI3 does', () => {
+
+        const step1   = terms(step(1, 0, 5), 'O1', 'EUR:4.25', START).verify(STATION, [], undefined, undefined);
+        const named   = (publicKey: string): EVTalerSignedMeterValue =>
+            EVTalerSignedMeterValue.create(start.signedMeterData, start.encodingMethod, start.signingMethod, publicKey);
+        const tried   = (publicKey: string): string =>
+            refusal(() => terms(step(2, 5, 10, 'O1', named(publicKey)), 'O2', 'EUR:3.25', START).verify(STATION, [], step1, verifier));
+        const oca     = (text: string): string => toBase64(new TextEncoder().encode('oca:base16:asn1:' + text));
+        const meter   = spki(METER.publicKey);
+        const other   = spki(OTHER_METER.publicKey);
+        const another = "The proof gives no measurement public key of the meter of the EVSE 'DE*GEF*E1*1' or of its station that is the one of the signed meter value!";
+
+        expect(tried(toBase64(meter))).toBe('taken');
+        expect(tried(oca(toHex(meter)))).toBe('taken');
+        expect(tried(oca(toHex(meter).toUpperCase()))).toBe('taken');
+        expect(tried(oca(toHex(other).toUpperCase()))).toBe(another);
+        expect(tried(toBase64(other))).toBe(another);
+
+        // Kept as sent: equal only to the same text.
+        expect(named(oca(toHex(meter))).equals(named(toBase64(meter)))).toBe(false);
+
+        for (const hex of [ '', '3', '3G', toHex(meter).toUpperCase() + ' ', toHex(meter) + '\u00e4' ])
+            expect(refusal(() => named(oca(hex))))
+                .toBe('The public key of a signed meter value in the form "oca:base16:asn1:" must give its DER in Base16!');
 
     });
 

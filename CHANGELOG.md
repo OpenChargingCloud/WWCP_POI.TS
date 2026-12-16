@@ -31,6 +31,11 @@
 - `PriceStatement.parse` refuses a missing or other role as WWCP_POI3 does, "A price statement is signed in the role
   'chargingStationOperator'!", no longer naming the role given (Achim's decision). The vector `priceStatement-role` of
   WWCPPOIConformanceTests `6617e43` names the whole sentence.
+- The `publicKey` of an `EVTalerSignedMeterValue` may also be the Base64 of the text "oca:base16:asn1:" followed by the
+  DER of the SubjectPublicKeyInfo in Base16, upper or lower case, as OCPP stations send it after the application note of
+  the Open Charge Alliance (WWCP_POI bceb020). It is kept and compared as sent; the measurement key of the proof is
+  selected by the DER it names. One whose Base16 is empty, of odd length or no Base16 is refused: "The public key of a
+  signed meter value in the form "oca:base16:asn1:" must give its DER in Base16!".
 - The vectors of WWCPPOIConformanceTests `ab6dab5`, what a status statement and its reservation are (12.6): 3 taken,
   16 refused, each in the same words by both implementations.
 
