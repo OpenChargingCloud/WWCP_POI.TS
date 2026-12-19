@@ -49,6 +49,8 @@
 - The vectors of WWCPPOIConformanceTests `6449399`: 16 price statements refused as 12.1 reads them (`9193b4a`), the key
   of a signed meter value in the form of the OCA (`bb5c5fe`), and an entity spelled in other case or of a lower case
   marker.
+- The vectors of WWCPPOIConformanceTests `ca9cb31`: a price statement whose sequence lies beyond 2^53 - 1, 2^63 - 1 or
+  2^64 - 1 is refused with "Missing or invalid sequence!", by WWCP_POI3 since `6510cb3` in the same words.
 - The vectors of WWCPPOIConformanceTests `ab6dab5`, what a status statement and its reservation are (12.6): 3 taken,
   16 refused, each in the same words by both implementations.
 

@@ -18538,6 +18538,75 @@
     },
     {
       "expected": "refused",
+      "id": "priceStatement-sequence-beyond-2-53",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the sequence 2^53, one beyond the highest, 2^53 − 1.",
+      "reason": "Missing or invalid sequence!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/sequence",
+            "value": 9007199254740992
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-sequence-beyond-2-63",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the sequence 9223372036854776000, beyond 2^63 − 1: no 64-bit signed integer.",
+      "reason": "Missing or invalid sequence!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/sequence",
+            "value": 9223372036854776000
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "priceStatement-sequence-beyond-2-64",
+      "kind": "priceStatement",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
+      "description": "Of the sequence 18446744073709552000, beyond 2^64 − 1: no 64-bit unsigned integer.",
+      "reason": "Missing or invalid sequence!",
+      "document": {
+        "file": "published/QA-checkpoint-4-priceStatements.json",
+        "pointer": "/0",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/sequence",
+            "value": 18446744073709552000
+          }
+        ]
+      },
+      "keysFrom": {
+        "file": "published/QA-checkpoint-4-snapshot.json",
+        "pointer": "/roamingNetwork"
+      }
+    },
+    {
+      "expected": "refused",
       "id": "priceStatement-previous-at-sequence-0",
       "kind": "priceStatement",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 12.1",
