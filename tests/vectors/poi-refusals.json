@@ -2030,6 +2030,276 @@
     },
     {
       "expected": "refused",
+      "id": "version-twice-body-umlaut",
+      "kind": "version",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 2, Identifications; WWCP_POI2 ConformityAssessmentBody_Id",
+      "description": "Two conformity assessment bodies LAB-Ä and LAB-ä: one identification, Ä the simple upper case of ä.",
+      "reason": "The given JSON representation of a roaming network is invalid: The conformity assessment body 'LAB-ä' must not be given twice!",
+      "document": {
+        "file": "published/QA.json",
+        "pointer": "",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/eTags"
+          },
+          {
+            "op": "add",
+            "path": "/conformityAssessmentBodies/2",
+            "value": {
+              "@id": "LAB-ä",
+              "name": {
+                "en": "Calibration laboratory"
+              },
+              "created": "2026-11-27T01:27:55.768Z",
+              "lastChange": "2026-11-27T01:27:55.768Z"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/conformityAssessmentBodies/2",
+            "value": {
+              "@id": "LAB-Ä",
+              "name": {
+                "en": "Calibration laboratory"
+              },
+              "created": "2026-11-27T01:27:55.768Z",
+              "lastChange": "2026-11-27T01:27:55.768Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "version-twice-body-deseret",
+      "kind": "version",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 2, Identifications; WWCP_POI2 ConformityAssessmentBody_Id",
+      "description": "Two conformity assessment bodies LAB-𐐀 and LAB-𐐨 (Deseret U+10400 and U+10428, each a surrogate pair): one identification, compared character by character, not UTF-16 code unit by code unit.",
+      "reason": "The given JSON representation of a roaming network is invalid: The conformity assessment body 'LAB-𐐨' must not be given twice!",
+      "document": {
+        "file": "published/QA.json",
+        "pointer": "",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/eTags"
+          },
+          {
+            "op": "add",
+            "path": "/conformityAssessmentBodies/2",
+            "value": {
+              "@id": "LAB-𐐨",
+              "name": {
+                "en": "Calibration laboratory"
+              },
+              "created": "2026-11-27T01:27:55.768Z",
+              "lastChange": "2026-11-27T01:27:55.768Z"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/conformityAssessmentBodies/2",
+            "value": {
+              "@id": "LAB-𐐀",
+              "name": {
+                "en": "Calibration laboratory"
+              },
+              "created": "2026-11-27T01:27:55.768Z",
+              "lastChange": "2026-11-27T01:27:55.768Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "expected": "refused",
+      "id": "version-twice-body-ypogegrammeni",
+      "kind": "version",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 2, Identifications; WWCP_POI2 ConformityAssessmentBody_Id",
+      "description": "Two conformity assessment bodies LAB-ᾳ and LAB-ᾼ: one identification, ᾼ the simple upper case of ᾳ (its full one, ΑΙ, is two characters).",
+      "reason": "The given JSON representation of a roaming network is invalid: The conformity assessment body 'LAB-ᾼ' must not be given twice!",
+      "document": {
+        "file": "published/QA.json",
+        "pointer": "",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/eTags"
+          },
+          {
+            "op": "add",
+            "path": "/conformityAssessmentBodies/2",
+            "value": {
+              "@id": "LAB-ᾼ",
+              "name": {
+                "en": "Calibration laboratory"
+              },
+              "created": "2026-11-27T01:27:55.768Z",
+              "lastChange": "2026-11-27T01:27:55.768Z"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/conformityAssessmentBodies/2",
+            "value": {
+              "@id": "LAB-ᾳ",
+              "name": {
+                "en": "Calibration laboratory"
+              },
+              "created": "2026-11-27T01:27:55.768Z",
+              "lastChange": "2026-11-27T01:27:55.768Z"
+            }
+          }
+        ]
+      },
+      "knownDeviations": [
+        "wwcp-poi.ts"
+      ],
+      "deviation": "docs/implementation-deviations.md#d40-case-beyond-ascii"
+    },
+    {
+      "expected": "refused",
+      "id": "version-certificate-dotless-i-not-under-its-body",
+      "kind": "version",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 2, Identifications; WWCP_POI2 ConformityAssessmentBody_Id; libs/WWCP_POI/SPECIFICATION.md, 4.1, How releases and certificates are identified",
+      "description": "The VDI has a certificate VDı:2026-0042: its prefix, of a dotless ı, is not the VDI - ı, outside of ASCII, is not compared as I.",
+      "reason": "The certificate 'VDı:2026-0042' of the conformity assessment body 'VDI' is not identified as one of it: by 'VDI:' and a name without a colon!",
+      "document": {
+        "file": "published/QA.json",
+        "pointer": "",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/eTags"
+          },
+          {
+            "op": "add",
+            "path": "/conformityAssessmentBodies/-",
+            "value": {
+              "@id": "VDI",
+              "name": {
+                "en": "VDI"
+              },
+              "notifiedFor": [
+                "MID"
+              ],
+              "certificates": [
+                {
+                  "@id": "VDı:2026-0042",
+                  "chargingStationManufacturerId": "GraphDefined",
+                  "chargingStationModel": "GD-DC300",
+                  "hardwareRevisions": [
+                    "1.0"
+                  ],
+                  "firmwareVersions": [
+                    "2.5.0"
+                  ],
+                  "verifiedTransparencySoftwareIds": [
+                    "GraphDefined:chargy-1.5.0"
+                  ],
+                  "compatibleTransparencySoftwareIds": [],
+                  "energyMeters": [
+                    {
+                      "manufacturerId": "KERNBERG",
+                      "modelId": "KDM-500",
+                      "hardwareRevisions": [
+                        "2.1"
+                      ],
+                      "firmwareVersions": [
+                        "3.2"
+                      ]
+                    }
+                  ],
+                  "documentURL": "https://www.ptb.example/certificates/PTB:2026-0042.pdf",
+                  "notBefore": "2026-11-27T01:28:09.939Z",
+                  "notAfter": "2036-11-27T01:28:09.939Z",
+                  "legislation": "MID"
+                }
+              ],
+              "created": "2026-11-27T01:27:55.768Z",
+              "lastChange": "2026-11-27T01:27:55.768Z"
+            }
+          }
+        ]
+      },
+      "knownDeviations": [
+        "wwcp-poi.ts"
+      ],
+      "deviation": "docs/implementation-deviations.md#d40-case-beyond-ascii"
+    },
+    {
+      "expected": "refused",
+      "id": "version-certificate-long-s-not-under-its-body",
+      "kind": "version",
+      "basis": "libs/WWCP_POI/SPECIFICATION.md, 2, Identifications; WWCP_POI2 ConformityAssessmentBody_Id; libs/WWCP_POI/SPECIFICATION.md, 4.1, How releases and certificates are identified",
+      "description": "The SGS has a certificate ſGS:2026-0042: its prefix, of a long ſ, is not the SGS - ſ, outside of ASCII, is not compared as S.",
+      "reason": "The certificate 'ſGS:2026-0042' of the conformity assessment body 'SGS' is not identified as one of it: by 'SGS:' and a name without a colon!",
+      "document": {
+        "file": "published/QA.json",
+        "pointer": "",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/eTags"
+          },
+          {
+            "op": "add",
+            "path": "/conformityAssessmentBodies/-",
+            "value": {
+              "@id": "SGS",
+              "name": {
+                "en": "SGS"
+              },
+              "notifiedFor": [
+                "MID"
+              ],
+              "certificates": [
+                {
+                  "@id": "ſGS:2026-0042",
+                  "chargingStationManufacturerId": "GraphDefined",
+                  "chargingStationModel": "GD-DC300",
+                  "hardwareRevisions": [
+                    "1.0"
+                  ],
+                  "firmwareVersions": [
+                    "2.5.0"
+                  ],
+                  "verifiedTransparencySoftwareIds": [
+                    "GraphDefined:chargy-1.5.0"
+                  ],
+                  "compatibleTransparencySoftwareIds": [],
+                  "energyMeters": [
+                    {
+                      "manufacturerId": "KERNBERG",
+                      "modelId": "KDM-500",
+                      "hardwareRevisions": [
+                        "2.1"
+                      ],
+                      "firmwareVersions": [
+                        "3.2"
+                      ]
+                    }
+                  ],
+                  "documentURL": "https://www.ptb.example/certificates/PTB:2026-0042.pdf",
+                  "notBefore": "2026-11-27T01:28:09.939Z",
+                  "notAfter": "2036-11-27T01:28:09.939Z",
+                  "legislation": "MID"
+                }
+              ],
+              "created": "2026-11-27T01:27:55.768Z",
+              "lastChange": "2026-11-27T01:27:55.768Z"
+            }
+          }
+        ]
+      },
+      "knownDeviations": [
+        "wwcp-poi.ts"
+      ],
+      "deviation": "docs/implementation-deviations.md#d40-case-beyond-ascii"
+    },
+    {
+      "expected": "refused",
       "id": "version-certificate-stated-by-another",
       "kind": "version",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 4.1, Who states a certificate",

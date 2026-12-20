@@ -51,6 +51,10 @@
   marker.
 - The vectors of WWCPPOIConformanceTests `ca9cb31`: a price statement whose sequence lies beyond 2^53 - 1, 2^63 - 1 or
   2^64 - 1 is refused with "Missing or invalid sequence!", by WWCP_POI3 since `6510cb3` in the same words.
+- The vectors of WWCPPOIConformanceTests `bdc9aa1` and `cca691b`: identifications compared without case beyond ASCII.
+  Two bodies LAB-Ä and LAB-ä are one, and so are LAB-𐐀 and LAB-𐐨, compared character by character, not by UTF-16
+  code unit; LAB-ᾳ and LAB-ᾼ, a certificate VDı:… under the VDI and ſGS:… under the SGS are marked as
+  deviation D40 of WWCP_POI.TS, which compares them otherwise than `OrdinalIgnoreCase` of .NET.
 - The vectors of WWCPPOIConformanceTests `ab6dab5`, what a status statement and its reservation are (12.6): 3 taken,
   16 refused, each in the same words by both implementations.
 
