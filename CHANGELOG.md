@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0 (prepared; not yet published)
+## 0.9.0 (2026-12-22)
 
 Calibration laboratories as a party of their own with their accreditations, and the XML calibration certificate of the
 PTB (DCC), as WWCP_POI3 `9634070` has them; signed verification reports that can be replayed offline, exactly or by

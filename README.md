@@ -38,23 +38,16 @@ Check the [software boundary](docs/audit/software-separation.md) and
 
 ## Status
 
-**0.9.0 is prepared, not yet published to npm.** It reads calibration laboratories as a party of their own and verifies
-the XML calibration certificate of the PTB, creates signed [verification reports](docs/audit/verification-report.md)
-that can be replayed offline, archives observations, compares several servers and limits every call of the HTTP client
-in total. It requires Node.js 24.11. See [the changelog](CHANGELOG.md#090-prepared-not-yet-published) for the changes
-and migration requirements.
-
-**0.8.0, published to npm on 14 December 2026, is the latest release.** It verifies the 24 signature algorithms of section 4 of
-`SPECIFICATION.md`, RSA and the composite `ML-DSA-44-Ed25519` among them, checks the price statements of a checkpoint as
-WWCP_POI3 does, and adds [five RFC 10073 composite meter profiles](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-meter-keys.md),
-[reproducible PTB/OCMF sessions](https://github.com/OpenChargingCloud/WWCP_POI.TS/tree/master/tests/vectors/composite),
-long-term checkpoint evidence, verification budgets and traces, and an [external audit package](docs/audit/README.md).
-Every decision where this library and WWCP_POI3 differed is taken; no vector of WWCPPOIConformanceTests deviates. See
-[the changelog](CHANGELOG.md) for the changes and migration requirements: epochs are identified with their signature
-algorithms in ordinal order, and a required price publication is enforced. POI attestations, checkpoints and witnesses
-retain their own signature policies. Local trust contexts, compact trust transitions and session, meter and price
-publication verification are specified in sections 13 and 14 of `SPECIFICATION.md`; a package release does not
-establish production witness services or independently verified actual measurement time.
+**0.9.0 was published to npm on 22 December 2026.** It reads calibration laboratories as a party of their own and
+verifies the XML calibration certificate of the PTB, creates signed
+[verification reports](docs/audit/verification-report.md) that can be replayed offline, archives observations, compares
+several servers and limits every call of the HTTP client in total. No vector of WWCPPOIConformanceTests deviates. See
+[the changelog](CHANGELOG.md) for the changes and migration requirements: Node.js 24.11 is required, and calibration
+laboratories are no conformity assessment bodies any more. POI attestations, checkpoints and witnesses retain their own
+signature policies beside the [composite meter profiles](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-meter-keys.md)
+of measurement keys. Local trust contexts, compact trust transitions and session, meter and price publication
+verification are specified in sections 13 and 14 of `SPECIFICATION.md`; a package release does not establish production
+witness services or independently verified actual measurement time.
 
 **Milestone 1: the examples of WWCP_POI, checked in TypeScript.** The examples A1 to A17 of
 [WWCP_POI/examples](https://github.com/OpenChargingCloud/WWCP_POI/tree/master/examples) are checked from what the C#
@@ -824,7 +817,7 @@ and replay of owner-authorized changes remain separate checks.
 
 ## Publishing
 
-Version 0.8.0 is available on npm; 0.9.0 is prepared, and the commands below are for it. For a later release, choose a new
+Version 0.9.0 is available on npm. The commands below record its release procedure. For a future release, choose a new
 version and replace the version, tag and archive names below; published versions are immutable. Update package.json,
 package-lock.json and the release notes, then validate the source and inspect the package before approving a release:
 
