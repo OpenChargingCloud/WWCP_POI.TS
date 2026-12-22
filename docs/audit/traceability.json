@@ -14353,6 +14353,25 @@
     }
   },
   {
+    "id": "REQ-OWNER-036",
+    "implementation": {
+      "file": "src/history/changes/ownership.ts",
+      "symbol": "checkOwnership"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/ownership.test.ts",
+      "test": "counts its holders together over the kinds of keys that may sign one change",
+      "expected": "Take a signing key of one holder and an identity key of another as the quorum of two."
+    },
+    "negative": {
+      "file": "tests/ownership.test.ts",
+      "test": "counts its holders together over the kinds of keys that may sign one change",
+      "expected": "Refuse one holder signing with both of its keys, and a signing key that may not sign the change."
+    }
+  },
+  {
     "id": "REQ-COMMIT-007",
     "implementation": {
       "file": "src/history/commit.ts",

@@ -8,7 +8,7 @@ import { specification } from './conformance.ts';
 import { applyChangeSet, checkOwnership } from '../src/history/apply.ts';
 import { ChangeSet, CHANGE_SET_CONTEXT, changeSetIdentification, type ChangeSetSignature } from '../src/history/changeSet.ts';
 import { etagToJSON } from '../src/etags.ts';
-import type { JSONObject } from '../src/json/value.ts';
+import { without, type JSONObject } from '../src/json/value.ts';
 import { RoamingNetwork, ROAMING_NETWORK_CONTEXT } from '../src/network/roamingNetwork.ts';
 import { SigningKeyCertificate } from '../src/proofs/signingKeyCertificate.ts';
 
@@ -243,6 +243,141 @@ describe('The roaming network operator signing what it owns (4.1)', () => {
     });
 });
 
+// Who may sign a change of several owners, each named as WWCP_POI3 names it (`TryGetOwners`, `TryCheckOwners`): every one
+// in its order, and the usages of all their signing keys where one of them signed that may not sign the change. Such
+// change sets were compared with WWCP_POI3 9634070, sentence by sentence.
+describe('A change several parties may sign (4.1)', () => {
+    const OPERATOR = key('a287cebc');
+    const GRID = key('ea671729');
+    const GRID_IDENTITY = key('8cb46c0f');
+    const publicKey = (of: typeof OPERATOR, usages?: string[]): JSONObject => ({
+        '@id': of.id,
+        key: of.cose,
+        ...(usages === undefined ? {} : { usages }),
+    });
+    const maintainedBy = { entityType: 'ChargingStationOperator', entityId: 'DE*GEF' };
+
+    /** DE*GEF maintains the grid connection point gcp-1 of DE*NET; its key, and the one of DE*NET, if any, as given. */
+    const grid = (operatorUsage: string, gridUsage?: string, operator = true): RoamingNetwork => {
+        const content = network('party').content;
+        const stamps = { created: CREATED, lastChange: CREATED };
+        return RoamingNetwork.parse({
+            ...(operator ? content : without(content, 'operator')),
+            chargingStationOperators: [
+                { '@id': 'DE*GEF', name: { en: 'GEF' }, ...stamps, signingKeys: [publicKey(OPERATOR, [operatorUsage])] },
+            ],
+            gridOperators: [
+                {
+                    '@id': 'DE*NET',
+                    name: { en: 'NET' },
+                    ...stamps,
+                    ...(gridUsage === undefined
+                        ? {}
+                        : { signingKeys: [publicKey(GRID, [gridUsage])], identityKeys: [publicKey(GRID_IDENTITY)] }),
+                    gridConnectionPoints: [{ '@id': 'gcp-1', name: { en: 'x' }, maintainedBy }],
+                },
+            ],
+        });
+    };
+    const refusal = (before: RoamingNetwork, change: JSONObject, ...signers: (typeof SIGNING)[]): string => {
+        try {
+            checkOwnership(before, changeSetOf(before, [change], signers));
+        } catch (e) {
+            return e instanceof Error ? e.message : String(e);
+        }
+        return 'signed';
+    };
+
+    const handOver: JSONObject = {
+        kind: 'RemoveProperty',
+        entityType: 'GridConnectionPoint',
+        entityId: 'gcp-1',
+        propertyName: 'maintainedBy',
+    };
+    const add: JSONObject = {
+        kind: 'Add',
+        entityType: 'GridConnectionPoint',
+        entityId: 'gcp-2',
+        newValue: { '@id': 'gcp-2', name: { en: 'y' }, maintainedBy },
+        parentEntityType: 'GridOperator',
+        parentEntityId: 'DE*NET',
+    };
+    const newSigningKeys: JSONObject = {
+        kind: 'UpdateProperty',
+        entityType: 'GridOperator',
+        entityId: 'DE*NET',
+        propertyName: 'signingKeys',
+        newValue: [publicKey(OPERATOR)],
+    };
+    const HAND_OVER = "Change 0: RemoveProperty of the GridConnectionPoint 'gcp-1' ('maintainedBy') needs a signature by ";
+    const NEW_KEYS = "Change 0: UpdateProperty of the GridOperator 'DE*NET' ('signingKeys') needs a signature by ";
+
+    it('by any one of them', () => {
+        const before = grid('infrastructure', 'infrastructure');
+        for (const signer of [OPERATOR, GRID, IDENTITY]) expect(refusal(before, handOver, signer)).toBe('signed');
+        for (const signer of [OPERATOR, GRID]) expect(refusal(before, add, signer)).toBe('signed');
+        for (const signer of [GRID_IDENTITY, IDENTITY]) expect(refusal(before, newSigningKeys, signer)).toBe('signed');
+    });
+
+    it('names each of them, without usages where no signing key of theirs signed', () => {
+        const before = grid('infrastructure', 'infrastructure');
+        expect(refusal(before, handOver, SIGNING)).toBe(
+            HAND_OVER +
+                "a signing key of the GridOperator 'DE*NET' or a signing key of the ChargingStationOperator 'DE*GEF' or an identity key of the roaming network operator 'DE*RNO'!",
+        );
+        expect(refusal(before, add, SIGNING)).toBe(
+            "Change 0: Add of the GridConnectionPoint 'gcp-2' needs a signature by a signing key of the ChargingStationOperator 'DE*GEF' or a signing key of the GridOperator 'DE*NET'!",
+        );
+    });
+
+    it('names the usages of every signing key where one signed that may not sign it', () => {
+        expect(refusal(grid('tariffs', 'infrastructure'), handOver, OPERATOR)).toBe(
+            HAND_OVER +
+                "a signing key of the GridOperator 'DE*NET' that may sign 'infrastructure' or a signing key of the ChargingStationOperator 'DE*GEF' that may sign 'infrastructure' or an identity key of the roaming network operator 'DE*RNO'!",
+        );
+        // The roaming network operator in the place of a grid operator without signing keys, by a key for the party as well.
+        expect(refusal(grid('tariffs'), handOver, OPERATOR)).toBe(
+            HAND_OVER +
+                "a signing key of the roaming network operator 'DE*RNO' that may sign 'infrastructure' or 'party' or a signing key of the ChargingStationOperator 'DE*GEF' that may sign 'infrastructure' or an identity key of the roaming network operator 'DE*RNO'!",
+        );
+    });
+
+    it('names the identity keys of a party and those of the roaming network operator recovering it', () => {
+        expect(refusal(grid('party', 'party'), newSigningKeys, OPERATOR)).toBe(
+            NEW_KEYS +
+                "a signing key of the GridOperator 'DE*NET' or an identity key of the GridOperator 'DE*NET' or an identity key of the roaming network operator 'DE*RNO'!",
+        );
+        expect(refusal(grid('party', 'infrastructure'), newSigningKeys, GRID)).toBe(
+            NEW_KEYS +
+                "a signing key of the GridOperator 'DE*NET' that may sign 'party' or an identity key of the GridOperator 'DE*NET' or an identity key of the roaming network operator 'DE*RNO'!",
+        );
+        expect(refusal(grid('party', 'party', false), { ...newSigningKeys, propertyName: 'identityKeys' }, GRID)).toBe(
+            "Change 0: UpdateProperty of the GridOperator 'DE*NET' ('identityKeys') needs a signature by an identity key of the GridOperator 'DE*NET' or an identity key of the roaming network operator, of which this roaming network has none!",
+        );
+    });
+
+    it('does not take new keys of a party that does not exist, though the roaming network operator recovers keys', () => {
+        const before = grid('party', 'party');
+        const ghost: JSONObject = { ...newSigningKeys, entityId: 'DE*XXX' };
+        // Signed by an owner, as in WWCP_POI3, but nothing to change.
+        expect(refusal(before, ghost, IDENTITY)).toBe('signed');
+        expect(() => applyChangeSet(before, changeSetOf(before, [ghost], [IDENTITY]))).toThrow(/'DE\*XXX' does not exist!/);
+    });
+
+    it('names the roaming network operator a roaming network has none of', () => {
+        const name = {
+            kind: 'UpdateProperty',
+            entityType: 'RoamingNetwork',
+            entityId: 'rn1',
+            propertyName: 'name',
+            newValue: { en: 'z' },
+        };
+        expect(refusal(grid('party', 'party', false), name, OPERATOR)).toBe(
+            "Change 0: UpdateProperty of the RoamingNetwork 'rn1' ('name') needs a signature by a signing key of the roaming network operator, of which this roaming network has none!",
+        );
+    });
+});
+
 // Every signature of a change set by a key of a party of the version is by one valid at its createdAt, also one besides
 // the signatures of its owners, as WWCP_POI takes it (`TryGetSigners`; SPECIFICATION.md 4.1, 4.2; D8 of
 // WWCPPOIConformanceTests): only a new identity key, proving its possession, may be one valid later.
@@ -399,6 +534,68 @@ describe('holder-scoped renewal and party recovery under a two-holder quorum', (
         expect(() => {
             verify(rotation([certify('Beta', IDENTITY, replacement), betaCert]), IDENTITY);
         }).toThrow();
+    });
+
+    it('counts its holders together over the kinds of keys that may sign one change', () => {
+        // DE*NET has no signing keys: the roaming network operator hands its grid connection point over in its place, by
+        // signing keys, or by identity keys, or by one of each.
+        const withGrid = (usages: string[]): RoamingNetwork => {
+            const limited = (cert: JSONObject, issuer: typeof IDENTITY): JSONObject => {
+                const raw = { ...cert, signingKey: { ...(cert['signingKey'] as JSONObject), usages }, value: 'AA==' };
+                return { ...raw, value: signedBy(issuer.seed, SigningKeyCertificate.parse(raw).signingBytes()) };
+            };
+            return RoamingNetwork.parse({
+                ...before.content,
+                operator: {
+                    ...(before.content['operator'] as JSONObject),
+                    signingKeyCertificates: [limited(alphaCert, IDENTITY), limited(betaCert, beta)],
+                },
+                chargingStationOperators: [{ '@id': 'DE*GEF', name: { en: 'GEF' }, created: CREATED, lastChange: CREATED }],
+                gridOperators: [
+                    {
+                        '@id': 'DE*NET',
+                        name: { en: 'NET' },
+                        created: CREATED,
+                        lastChange: CREATED,
+                        gridConnectionPoints: [
+                            {
+                                '@id': 'gcp-1',
+                                name: { en: 'x' },
+                                maintainedBy: { entityType: 'ChargingStationOperator', entityId: 'DE*GEF' },
+                            },
+                        ],
+                    },
+                ],
+            });
+        };
+        const handOver: JSONObject = {
+            kind: 'RemoveProperty',
+            entityType: 'GridConnectionPoint',
+            entityId: 'gcp-1',
+            propertyName: 'maintainedBy',
+        };
+        const verify = (network: RoamingNetwork, ...signers: (typeof IDENTITY)[]): void => {
+            checkOwnership(network, changeSetOf(network, [handOver], signers));
+        };
+
+        const network = withGrid(['infrastructure']);
+        verify(network, SIGNING, betaSigning);
+        verify(network, IDENTITY, beta);
+        verify(network, SIGNING, beta);
+        verify(network, IDENTITY, betaSigning);
+
+        // One holder signing with both of its keys still has one voice.
+        for (const signers of [[SIGNING], [beta], [SIGNING, IDENTITY], [beta, betaSigning]])
+            expect(() => {
+                verify(network, ...signers);
+            }).toThrow(/needs signatures by signing keys of 2 holders .* or identity keys of 2 holders/);
+
+        // Nor does a signing key count that may not sign the change.
+        const tariffs = withGrid(['tariffs']);
+        verify(tariffs, IDENTITY, beta);
+        expect(() => {
+            verify(tariffs, SIGNING, beta);
+        }).toThrow(/signing keys of 2 holders .* that may sign 'infrastructure' or 'party'/);
     });
 
     it('requires the prior identity quorum for signing key recovery on behalf of another party', () => {

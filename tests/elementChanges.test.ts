@@ -659,7 +659,7 @@ describe('Element changes of parties, the roaming network and the entities parti
                 }),
             ]),
         ).toBe(
-            "Change 0: UpdateElementProperty of the ChargingStationOperator 'DE*GEF' ('identityKeys') needs a signature by an identity key of the ChargingStationOperator 'DE*GEF'!",
+            `Change 0: UpdateElementProperty of the ChargingStationOperator 'DE*GEF' ('identityKeys') needs signatures by an identity key of the ChargingStationOperator 'DE*GEF' or identity keys of 2 holders of the roaming network operator '${QA.operator?.id ?? ''}'!`,
         );
 
         // The maintainer of a grid connection point, by it, its grid operator or the roaming network operator.

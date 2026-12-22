@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- A change that needs a signature names everyone who may sign it, in the order and words of WWCP_POI3 (`TryCheckOwners`,
+  4.1): the identity keys of a party and those of the roaming network operator recovering it, where 0.9.0 named one kind
+  of key of the party alone; "that may sign …" on each of several signing keys where one signed that may not sign the
+  change; and "a signing key of the roaming network operator, of which this roaming network has none!" where 0.9.0 said
+  "the roaming network has no roaming network operator!".
+- The holders of the roaming network operator are counted together over all kinds of its keys that may sign one change, as
+  WWCP_POI3 counts them and 4.1 (Quorum) allows. 0.9.0 counted each kind for itself, and refused the change of the
+  `maintainedBy` of a grid connection point whose grid operator has no signing keys where one of two holders signed with a
+  signing key and the other with an identity key. Such a change set is taken now. One holder signing with several keys
+  still counts once.
+
 ## 0.9.0 (2026-12-22)
 
 Calibration laboratories as a party of their own with their accreditations, and the XML calibration certificate of the

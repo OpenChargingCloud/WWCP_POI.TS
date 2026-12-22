@@ -5095,6 +5095,16 @@
     ]
   },
   {
+    "id": "REQ-OWNER-036",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Count the holders of the roaming network operator together over all kinds of its keys that may sign one change, each holder once.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
     "id": "REQ-COMMIT-007",
     "status": "implemented",
     "source": "WWCP/POI 5.2",

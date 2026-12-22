@@ -16,7 +16,7 @@
  */
 
 import { toTimestamp } from '../../common.ts';
-import { POIError, required } from '../../errors.ts';
+import { POIError } from '../../errors.ts';
 import { isObject, get, isArray, type JSONValue, sameValue } from '../../json/value.ts';
 import { POIPublicKey, type KeyUsage, KeyUsages } from '../../keys.ts';
 import type { RoamingNetwork } from '../../network/roamingNetwork.ts';
@@ -25,7 +25,7 @@ import type { ChangeSet } from '../changeSet.ts';
 import { type Change, entityPropertyName } from '../changeSet.ts';
 import { PARTIES, PARTY_CHILDREN } from './catalog.ts';
 import { sameId } from './entities.ts';
-import { type Owner, partiesOf, type Earlier, type OwnerKeys, mayAll, usagesOf, ownerOf } from './owners.ts';
+import { type Owner, partiesOf, type Earlier, mayAll, usagesOf, ownerOf } from './owners.ts';
 
 const isOwnerList = (owned: Owner | readonly Owner[]): owned is readonly Owner[] => Array.isArray(owned);
 
@@ -194,20 +194,6 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
 
     const signedValid = (key: POIPublicKey): boolean => valid.has(key.id) && key.isValidAt(createdAt);
 
-    // The holders of the roaming network operator signing with keys of the kinds named, its signing keys only those that may
-    // sign what it owns, `party`, or all of the usages given (`UsagesOf`).
-    const rnoHolders = (keys: OwnerKeys, usages: readonly KeyUsage[] = []): Set<string> =>
-        new Set(
-            [
-                ...(keys !== 'identity'
-                    ? rnoSigning.filter(key => key.maySign(KeyUsages.Party) || (usages.length > 0 && mayAll(key, usages)))
-                    : []),
-                ...(keys !== 'signing' ? rnoIdentity : []),
-            ]
-                .filter(signedValid)
-                .map(key => key.holderOrUnnamed),
-        );
-
     // Section 4.1 permits one identity holder to renew only its own certificates, as WWCP_POI3 decides it
     // (RoamingNetwork.OwnSigningKeysHolderOf): what the change adds and removes, compared with the authenticated version as
     // multisets of certificates, are certificates of one holder only, whose identity key signed it. A certificate it can
@@ -250,28 +236,8 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
             holder = entryHolder;
         }
 
-        return holder !== undefined && rnoHolders('identity').has(holder);
+        return rnoIdentity.some(key => signedValid(key) && key.holderOrUnnamed === holder);
     }
-
-    // Whether an owner signed a change: by as many holders of its keys of the kinds named as its quorum needs, its signing
-    // keys naming all usages of the change.
-    const signs = (owner: Owner, change: Change): boolean => {
-        if (owner.kind === 'rno') return rno !== undefined && rnoHolders(owner.keys).size >= minConsensus;
-
-        const party = parties.get(`${owner.type}:${owner.id}`);
-        const usages = usagesOf(change, owner.usage);
-
-        return (
-            party !== undefined &&
-            ((owner.keys !== 'identity' && party.signingKeys.some(key => mayAll(key, usages) && signedValid(key))) ||
-                (owner.keys !== 'signing' && party.identityKeys.some(signedValid)) ||
-                (owner.keys !== 'signing' && rnoHolders('identity').size >= minConsensus && rnoIdentity.some(signedValid)) ||
-                (owner.keys === 'signing' &&
-                    owner.inPlace !== false &&
-                    party.signingKeys.length === 0 &&
-                    rnoHolders('signing', usages).size >= minConsensus))
-        );
-    };
 
     // Whether the roaming network operator signs in the place of an owner (`SignerOf`): a party of this version without
     // signing keys.
@@ -286,25 +252,80 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
             ? 'the roaming network operator, of which this roaming network has none'
             : `the roaming network operator '${rno.id}'`;
 
-    // Whether the signature an owner gives takes as many holders as the quorum of the roaming network operator.
-    const byQuorum = (owner: Owner): boolean => minConsensus > 1 && (owner.kind === 'rno' || inPlaceOf(owner));
+    /** Who may sign a change with which kind of key, as WWCP_POI3 names it (`TryGetOwners`). */
+    interface Signer {
+        readonly name: string;
+        readonly kind: 'signing' | 'identity';
+        /** How many holders of its keys must sign. */
+        readonly quorum: number;
+        /** Its keys of this kind, and the sets of usages of which a signing key must name all of one (`UsagesOf`). */
+        readonly keys: readonly POIPublicKey[];
+        readonly usages: ReadonlyArray<readonly KeyUsage[]>;
+    }
 
-    // The signature an owner gives, in the words of WWCP_POI3 (`TryCheckCoSigning`): the roaming network operator in the
-    // place of a party without signing keys, by as many holders as its quorum needs.
-    const signatureOf = (owner: Owner): string => {
-        const kind = owner.keys === 'identity' ? 'identity' : 'signing';
-        return owner.kind === 'rno' || inPlaceOf(owner)
-            ? byQuorum(owner)
-                ? `${kind} keys of ${minConsensus} holders of ${rnoInWords}`
-                : `a${kind === 'identity' ? 'n' : ''} ${kind} key of ${rnoInWords}`
-            : owner.keys === 'identity'
-              ? `an identity key of the ${owner.type} '${owner.id}'`
-              : `a signing key of the ${owner.type} '${owner.id}'`;
+    const rnoSigner = (kind: Signer['kind'], usages: readonly KeyUsage[] = [KeyUsages.Party]): Signer => ({
+        name: rnoInWords,
+        kind,
+        quorum: minConsensus,
+        keys: kind === 'identity' ? rnoIdentity : rnoSigning,
+        // Also `party` alone, the usage of everything it owns.
+        usages: usages.length === 1 && usages[0] === KeyUsages.Party ? [usages] : [usages, [KeyUsages.Party]],
+    });
+
+    // The signers of an owner, in the order of WWCP_POI3: the roaming network operator in the place of a party without
+    // signing keys, and its identity keys as well where it recovers the keys of a party.
+    const signersOf = (owner: Owner, change: Change): Signer[] => {
+        const kinds: Signer['kind'][] = owner.keys === 'signingOrIdentity' ? ['signing', 'identity'] : [owner.keys];
+        if (owner.kind === 'rno') return kinds.map(kind => rnoSigner(kind));
+
+        const usages = usagesOf(change, owner.usage);
+        if (inPlaceOf(owner)) return [rnoSigner('signing', usages)];
+
+        const party = parties.get(`${owner.type}:${owner.id}`);
+        return [
+            ...kinds.map(kind => ({
+                name: `the ${owner.type} '${owner.id}'`,
+                kind,
+                quorum: 1,
+                keys: (kind === 'identity' ? party?.identityKeys : party?.signingKeys) ?? [],
+                usages: [usages],
+            })),
+            ...(owner.keys === 'signing' ? [] : [rnoSigner('identity')]),
+        ];
     };
 
-    // The signatures owners give, once each, as WWCP_POI3 names them (`Distinct`).
-    const signaturesOf = (owners: readonly Owner[]): string =>
-        `${owners.some(byQuorum) ? 'signatures' : 'a signature'} by ${[...new Set(owners.map(signatureOf))].join(' or ')}`;
+    // Whether a key of a signer may sign the change: a signing key by its usages, an identity key everything its party owns.
+    const mayKey = ({ kind, usages }: Signer, key: POIPublicKey): boolean =>
+        kind === 'identity' || usages.some(all => mayAll(key, all));
+
+    // Whether one of the signers of a change signed it, by as many holders as its quorum needs: its holders are counted
+    // together over all kinds of its keys that may sign the change, each once (4.1, Quorum).
+    const isSigned = (signers: readonly Signer[]): boolean => {
+        const holders = new Map<string, Set<string>>();
+        return signers.some(signer => {
+            const signed = holders.get(signer.name) ?? new Set<string>();
+            holders.set(signer.name, signed);
+            for (const key of signer.keys) if (signedValid(key) && mayKey(signer, key)) signed.add(key.holderOrUnnamed);
+            return signed.size >= signer.quorum;
+        });
+    };
+
+    // The signature a change needs, in the words of WWCP_POI3 (`TryCheckOwners`): of each of its signers once, by as many
+    // holders as its quorum needs; the usages a signing key must name where one signed that names none of them, so that its
+    // signer learns why.
+    const signatureOf = (signers: readonly Signer[]): string => {
+        const usagesNamed = signers.some(signer => signer.keys.some(key => signedValid(key) && !mayKey(signer, key)));
+        const words = signers.map(({ name, kind, quorum, usages }) => {
+            const anyOf = usages.map(all => all.map(usage => `'${usage}'`).join(' and ')).join(' or ');
+            return (
+                (quorum > 1
+                    ? `${kind} keys of ${quorum} holders of ${name}`
+                    : `a${kind === 'identity' ? 'n' : ''} ${kind} key of ${name}`) +
+                (kind === 'signing' && usagesNamed ? ` that may sign ${anyOf}` : '')
+            );
+        });
+        return `${signers.some(({ quorum }) => quorum > 1) ? 'signatures' : 'a signature'} by ${[...new Set(words)].join(' or ')}`;
+    };
 
     // Change by change as WWCP_POI3 checks them (`TryCheckOwners`): signed by its owners, a valid change of a party, and
     // signed by every identity key it enters, the proof that its party holds it.
@@ -319,94 +340,13 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
                 );
     });
 
+    // One of its owners signs a change, e.g. of a grid connection point its grid operator or its maintainer, or one holder
+    // of the roaming network operator the certificates of its own signing keys.
     function checkOwners(change: Change, index: number): void {
         const owned = ownerOf(before.content, change, index, earlier);
-        const owners = isOwnerList(owned) ? owned : [owned];
+        const signers = (isOwnerList(owned) ? owned : [owned]).flatMap(owner => signersOf(owner, change));
 
-        // One of several owners signs it, e.g. of a grid connection point its grid operator or its maintainer.
-        if (owners.length > 1) {
-            if (!owners.some(owner => signs(owner, change)))
-                throw new POIError(`${describeChange(change, index)} needs ${signaturesOf(owners)}!`);
-            return;
-        }
-
-        const owner = required(owners[0], `Change ${index} has no owner!`);
-
-        if (owner.kind === 'rno') {
-            if (rno === undefined)
-                throw new POIError(`${describeChange(change, index)}: the roaming network has no roaming network operator!`);
-
-            if (rnoHolders(owner.keys).size < minConsensus && !renewsOwnCertificates(change)) {
-                // In the words of WWCP_POI3 (`TryCheckOwners`): each kind of key on its own, the certificates of its signing
-                // keys by either, a signing key named with the usage of what it owns, `party`, where one of its signing keys
-                // signed that may not sign it.
-                const kinds = owner.keys === 'signingOrIdentity' ? (['signing', 'identity'] as const) : [owner.keys];
-                const named =
-                    owner.keys !== 'identity' && rnoSigning.some(key => signedValid(key) && !key.maySign(KeyUsages.Party));
-                const byKind = kinds.map(
-                    kind =>
-                        (minConsensus > 1
-                            ? `${kind} keys of ${minConsensus} holders of ${rnoInWords}`
-                            : `a${kind === 'identity' ? 'n' : ''} ${kind} key of ${rnoInWords}`) +
-                        (kind === 'signing' && named ? ` that may sign '${KeyUsages.Party}'` : ''),
-                );
-
-                throw new POIError(
-                    `${describeChange(change, index)} needs ${minConsensus > 1 ? 'signatures' : 'a signature'} by ${byKind.join(' or ')}!`,
-                );
-            }
-
-            return;
-        }
-
-        const party = parties.get(`${owner.type}:${owner.id}`);
-
-        // A party that does not exist, e.g. the operator an identification of infrastructure names, has no key to sign it
-        // with: its signature is missing, as WWCP_POI3 says (`SignerOf`).
-        if (party === undefined)
-            throw new POIError(
-                owner.keys === 'identity'
-                    ? `${describeChange(change, index)} needs a signature by an identity key of the ${owner.type} '${owner.id}'!`
-                    : `${describeChange(change, index)} needs a signature by a signing key of the ${owner.type} '${owner.id}'!`,
-            );
-
-        // A party without signing keys is changed by the roaming network operator in its place (`SignerOf`), by signing
-        // keys that may sign `party`, as all it owns, or all usages of the change; identity keys of the roaming network
-        // operator recover both kinds of keys of every party, and nothing else of it.
-        const usages = usagesOf(change, owner.usage);
-        const bySigningKey = owner.keys !== 'identity' && party.signingKeys.some(key => mayAll(key, usages) && signedValid(key));
-        const byIdentityKey = owner.keys !== 'signing' && party.identityKeys.some(signedValid);
-        const byRecovery =
-            owner.keys !== 'signing' && rnoHolders('identity').size >= minConsensus && rnoIdentity.some(signedValid);
-        const byRNO =
-            owner.keys === 'signing' &&
-            owner.inPlace !== false &&
-            party.signingKeys.length === 0 &&
-            rnoHolders('signing', usages).size >= minConsensus;
-
-        if (!bySigningKey && !byIdentityKey && !byRecovery && !byRNO) {
-            // The usages a key must name all of, in words: "'infrastructure' and 'payments'".
-            const allOf = usages.map(usage => `'${usage}'`).join(' and ');
-
-            // Named as the roaming network operator signing in its place, with the usages its signing key may sign where one
-            // of its signing keys signed that may sign neither (`UsagesOf`).
-            if (inPlaceOf(owner)) {
-                const anyOf = usages.length === 1 && usages[0] === KeyUsages.Party ? allOf : `${allOf} or '${KeyUsages.Party}'`;
-                const named = rnoSigning.some(key => signedValid(key) && !mayAll(key, usages) && !key.maySign(KeyUsages.Party));
-                throw new POIError(
-                    `${describeChange(change, index)} needs ${signaturesOf([owner])}${named ? ` that may sign ${anyOf}` : ''}!`,
-                );
-            }
-
-            const mayAnyway = party.signingKeys.some(signedValid);
-
-            throw new POIError(
-                owner.keys === 'identity'
-                    ? `${describeChange(change, index)} needs a signature by an identity key of the ${owner.type} '${owner.id}'!`
-                    : mayAnyway
-                      ? `${describeChange(change, index)} needs a signature by a signing key of the ${owner.type} '${owner.id}' that may sign ${allOf}!`
-                      : `${describeChange(change, index)} needs a signature by a signing key of the ${owner.type} '${owner.id}'!`,
-            );
-        }
+        if (!isSigned(signers) && !renewsOwnCertificates(change))
+            throw new POIError(`${describeChange(change, index)} needs ${signatureOf(signers)}!`);
     }
 }
