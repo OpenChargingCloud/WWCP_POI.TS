@@ -4,10 +4,31 @@
 //
 //   node tests/build/consumer.mjs <directory of the test vectors> <time>
 
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
-import { TrustAnchor, parseJSON, verifyChargingStation, verifyVersion } from '@open-charging-cloud/wwcp-poi';
+import { cbor as coseCbor } from '@vanaheimr/cose';
+import { CborError } from '@vanaheimr/metrological-cbor';
+import {
+    POIError,
+    TrustAnchor,
+    decodeDeterministicCbor,
+    parseJSON,
+    verifyChargingStation,
+    verifyVersion,
+} from '@open-charging-cloud/wwcp-poi';
+
+// A mixed-module consumer must recognize the cause of a strict decoding refusal from the built package.
+const required = createRequire(import.meta.url)('@vanaheimr/metrological-cbor');
+assert.equal(coseCbor, required.cbor);
+assert.equal(required.CborError, CborError);
+assert.deepEqual(decodeDeterministicCbor(Uint8Array.of(0x01)), required.cbor.int(1n));
+assert.throws(
+    () => decodeDeterministicCbor(Uint8Array.of(0x18, 0x01)),
+    error => error instanceof POIError && error.cause instanceof required.CborError,
+);
 
 const [vectors, at] = process.argv.slice(2);
 const read = name => readFileSync(join(vectors, name), 'utf8');

@@ -181,6 +181,68 @@ describe('The roaming network operator in place of a party without signing keys 
     });
 });
 
+// What the roaming network operator owns itself (SPECIFICATION.md section 4.1), refused in the words of WWCP_POI3
+// (`TryCheckOwners`): each kind of key on its own, a signing key named with `party`, the usage of all it owns, where one of
+// its signing keys signed that may not sign it.
+describe('The roaming network operator signing what it owns (4.1)', () => {
+    const removeBSI: JSONObject = {
+        kind: 'Remove',
+        entityType: 'ConformityAssessmentBody',
+        entityId: 'BSI',
+        oldValue: { '@id': 'BSI', name: { en: 'BSI' }, created: CREATED, lastChange: CREATED },
+    };
+    const certificates: JSONObject = {
+        kind: 'UpdateProperty',
+        entityType: 'RoamingNetworkOperator',
+        entityId: 'DE*RNO',
+        propertyName: 'signingKeyCertificates',
+        newValue: [],
+    };
+
+    it("by a signing key that may sign 'party'", () => {
+        const byParty = network('party');
+
+        expect(() => {
+            checkOwnership(byParty, changeSetOf(byParty, [removeBSI], [SIGNING]));
+        }).not.toThrow();
+    });
+
+    it('not by no key, nor by a key naming another usage alone', () => {
+        const byParty = network('party');
+        const byInfrastructure = network('infrastructure');
+
+        expect(() => {
+            checkOwnership(byParty, changeSetOf(byParty, [removeBSI], []));
+        }).toThrow(
+            "Change 0: Remove of the ConformityAssessmentBody 'BSI' needs a signature by a signing key of the roaming network operator 'DE*RNO'!",
+        );
+        expect(() => {
+            checkOwnership(byInfrastructure, changeSetOf(byInfrastructure, [removeBSI], [SIGNING]));
+        }).toThrow(
+            "Change 0: Remove of the ConformityAssessmentBody 'BSI' needs a signature by a signing key of the roaming network operator 'DE*RNO' that may sign 'party'!",
+        );
+    });
+
+    it('the certificates of its signing keys by a key of either kind, each named on its own, an identity key signing past its owners', () => {
+        const byParty = network('party');
+        const byInfrastructure = network('infrastructure');
+
+        expect(() => {
+            checkOwnership(byParty, changeSetOf(byParty, [certificates], []));
+        }).toThrow(
+            "Change 0: UpdateProperty of the RoamingNetworkOperator 'DE*RNO' ('signingKeyCertificates') needs a signature by a signing key of the roaming network operator 'DE*RNO' or an identity key of the roaming network operator 'DE*RNO'!",
+        );
+        expect(() => {
+            checkOwnership(byInfrastructure, changeSetOf(byInfrastructure, [certificates], [SIGNING]));
+        }).toThrow(
+            "Change 0: UpdateProperty of the RoamingNetworkOperator 'DE*RNO' ('signingKeyCertificates') needs a signature by a signing key of the roaming network operator 'DE*RNO' that may sign 'party' or an identity key of the roaming network operator 'DE*RNO'!",
+        );
+        expect(() => {
+            checkOwnership(byInfrastructure, changeSetOf(byInfrastructure, [certificates], [IDENTITY]));
+        }).toThrow("Change 0: the RoamingNetworkOperator 'DE*RNO' must keep at least one of its signingKeyCertificates!");
+    });
+});
+
 // Every signature of a change set by a key of a party of the version is by one valid at its createdAt, also one besides
 // the signatures of its owners, as WWCP_POI takes it (`TryGetSigners`; SPECIFICATION.md 4.1, 4.2; D8 of
 // WWCPPOIConformanceTests): only a new identity key, proving its possession, may be one valid later.

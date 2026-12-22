@@ -173,6 +173,14 @@ describe('The XML calibration certificate of the PTB (example A17)', () => {
         expect(qiDigitalLaboratoryIds([], ['no XML'])).toEqual([]);
     });
 
+    it('preserves trailing XML whitespace but refuses a non-breaking space outside the root', () => {
+        const text = XML + ' \t\r\n';
+        expect(PTBCalibrationCertificate.parse(text).text).toBe(text);
+        expect(refusal(() => PTBCalibrationCertificate.parse(XML + '\u00A0'))).toMatch(
+            /^The XML calibration certificate is no well-formed XML!: /u,
+        );
+    });
+
     it('refuses what it cannot read, in the words of WWCP_POI3', () => {
         const parsed = (xml: string): string => refusal(() => PTBCalibrationCertificate.parse(xml));
 

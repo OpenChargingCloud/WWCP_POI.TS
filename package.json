@@ -86,15 +86,15 @@
         "prepublishOnly": "npm run verify"
     },
     "dependencies": {
-        "@noble/curves": "^2.5.1",
+        "@noble/curves": "^2.5.2",
         "@noble/hashes": "^2.5.1",
-        "@vanaheimr/cose": "^0.18.0",
-        "@vanaheimr/dcc": "^0.3.0",
-        "@vanaheimr/metrological-cbor": "^0.14.0"
+        "@vanaheimr/cose": "^0.20.0",
+        "@vanaheimr/dcc": "^0.4.0",
+        "@vanaheimr/metrological-cbor": "^0.15.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@noble/post-quantum": "^0.8.0",
+        "@noble/post-quantum": "^0.8.1",
         "@types/node": "^26.6.12",
         "@vitest/browser": "^5.1.2",
         "@vitest/browser-playwright": "^5.1.2",

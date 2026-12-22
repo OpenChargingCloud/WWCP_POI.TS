@@ -9886,6 +9886,93 @@
     }
   },
   {
+    "id": "REQ-QI-021",
+    "implementation": {
+      "file": "src/qidigital/calibrationCertificate.ts",
+      "symbol": "DigitalCalibrationCertificate.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-qidigital.json",
+        "group": "vectors",
+        "id": "qid-calibration-accreditation-begins-as-signed"
+      },
+      "test": "qid-calibration-accreditation-begins-as-signed (accepted): QA with the accreditation of EM-LAB beginning at the very millisecond the certificate was signed.",
+      "expected": "Accept a certificate of a laboratory of the network."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-qidigital.json",
+        "group": "vectors",
+        "id": "qid-calibration-without-laboratory"
+      },
+      "test": "qid-calibration-without-laboratory (refused): QA without its calibration laboratories: the laboratory of a calibration certificate is a calibration laboratory of the roaming network.",
+      "expected": "Refuse a certificate whose laboratory the network does not hold."
+    }
+  },
+  {
+    "id": "REQ-QI-022",
+    "implementation": {
+      "file": "src/qidigital/calibrationCertificate.ts",
+      "symbol": "DigitalCalibrationCertificate.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-qidigital.json",
+        "group": "vectors",
+        "id": "qid-calibration-accreditation-number-in-lower-case"
+      },
+      "test": "qid-calibration-accreditation-number-in-lower-case (accepted): QA with the number of the accreditation of EM-LAB written in lower case, d-k-12345-01-00: the code is compared without case.",
+      "expected": "Accept an accreditation number differing only in case."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-qidigital.json",
+        "group": "vectors",
+        "id": "qid-calibration-accreditation-ended-before"
+      },
+      "test": "qid-calibration-accreditation-ended-before (refused): QA with the accreditation of EM-LAB ended a millisecond before the certificate was signed.",
+      "expected": "Refuse a certificate signed a millisecond after its accreditation ended."
+    }
+  },
+  {
+    "id": "REQ-QI-023",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-qidigital.json",
+        "group": "bundles",
+        "id": "qid-bundle-proof-full-chain"
+      },
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
+      "expected": "Accept the full chain against a proof including the laboratory."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-qidigital.json",
+        "group": "bundles",
+        "id": "qid-bundle-proof-missing-laboratory"
+      },
+      "test": "qid-bundle-proof-missing-laboratory (refused): A ChargingStationProof asked for the PTB alone (?conformityAssessmentBodyIds=PTB), without ?calibrationLaboratoryIds=EM-LAB: the laboratory of the DCC is not in it.",
+      "expected": "Refuse the bundle against a proof requested without the laboratory."
+    }
+  },
+  {
     "id": "REQ-PTB-001",
     "implementation": {
       "file": "src/qidigital/ptbCalibrationCertificate.ts",
@@ -12949,6 +13036,63 @@
     }
   },
   {
+    "id": "REQ-CONTENT-020",
+    "implementation": {
+      "file": "src/network/identifications.ts",
+      "symbol": "duplicateIdentification"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/identifications.test.ts",
+      "test": "compares every character by its simple upper case, as StringComparison.OrdinalIgnoreCase of .NET does",
+      "expected": "Equate letters with their simple uppercase, surrogate pairs included."
+    },
+    "negative": {
+      "file": "tests/identifications.test.ts",
+      "test": "compares no character beyond ASCII as one of ASCII: ı is not I, ſ is not S, the Kelvin sign is not K",
+      "expected": "Keep dotless i, long s and the Kelvin sign apart from their ASCII look-alikes."
+    }
+  },
+  {
+    "id": "REQ-CONTENT-021",
+    "implementation": {
+      "file": "src/network/roamingNetwork.ts",
+      "symbol": "RoamingNetwork.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/calibrationLaboratories.test.ts",
+      "test": "refuses accreditations out of the ordinal order of their accreditation body, then their number",
+      "expected": "Take accreditations ordered by body, then number."
+    },
+    "negative": {
+      "file": "tests/calibrationLaboratories.test.ts",
+      "test": "refuses an accreditation not read as section 4.1 says",
+      "expected": "Refuse unknown properties, missing fields, unordered, unknown or repeated item types, an unknown standard, untrimmed texts and other timestamp forms."
+    }
+  },
+  {
+    "id": "REQ-CONTENT-022",
+    "implementation": {
+      "file": "src/network/identifications.ts",
+      "symbol": "duplicateIdentification"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/calibrationLaboratories.test.ts",
+      "test": "holds an accreditation once in a network, its body and number compared without case, in one laboratory or in two",
+      "expected": "Take two laboratories of different accreditation numbers."
+    },
+    "negative": {
+      "file": "tests/calibrationLaboratories.test.ts",
+      "test": "holds an accreditation once in a network, its body and number compared without case, in one laboratory or in two",
+      "expected": "Refuse one accreditation twice in a laboratory or in two laboratories, differing only in case."
+    }
+  },
+  {
     "id": "REQ-ETAG-003",
     "implementation": {
       "file": "src/etags.ts",
@@ -13426,6 +13570,44 @@
       "file": "tests/changeSet.test.ts",
       "test": "refuses a signature of an empty algorithm, key or value, as WWCP_POI3 reads it",
       "expected": "Reject each empty signature property."
+    }
+  },
+  {
+    "id": "REQ-CHANGE-022",
+    "implementation": {
+      "file": "src/crypto/signature.ts",
+      "symbol": "verifySignature"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/signatureAlgorithms.test.ts",
+      "test": "of RSASSA-PSS are taken with any salt as long as their hash, and two of one input need not be the same",
+      "expected": "Accept random salts of the hash length and differing signatures of one input."
+    },
+    "negative": {
+      "file": "tests/signatureAlgorithms.test.ts",
+      "test": "of a key narrower than 2048 bits are refused",
+      "expected": "Refuse a signature under a key below 2048 bits."
+    }
+  },
+  {
+    "id": "REQ-CHANGE-023",
+    "implementation": {
+      "file": "src/crypto/signature.ts",
+      "symbol": "verifySignature"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/signatureAlgorithms.test.ts",
+      "test": "are taken where both components verify",
+      "expected": "Accept a composite signature whose components both verify."
+    },
+    "negative": {
+      "file": "tests/signatureAlgorithms.test.ts",
+      "test": "are refused where one component does not, or of another length",
+      "expected": "Refuse a composite signature with one invalid component or a wrong length."
     }
   },
   {
@@ -14130,6 +14312,44 @@
       "file": "tests/ownership.test.ts",
       "test": "requires the prior identity quorum for signing key recovery on behalf of another party",
       "expected": "Refuse either holder alone, signing keys alone and recovery combined with a local renewal."
+    }
+  },
+  {
+    "id": "REQ-OWNER-034",
+    "implementation": {
+      "file": "src/network/partyKeys.ts",
+      "symbol": "checkPartyKeys"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/calibrationLaboratories.test.ts",
+      "test": "lets a signing key of a laboratory name only party and calibrationCertificates",
+      "expected": "Take a laboratory key naming party and calibrationCertificates, or no usages."
+    },
+    "negative": {
+      "file": "tests/calibrationLaboratories.test.ts",
+      "test": "lets no other party name calibrationCertificates",
+      "expected": "Refuse a conformity assessment body key naming calibrationCertificates."
+    }
+  },
+  {
+    "id": "REQ-OWNER-035",
+    "implementation": {
+      "file": "src/history/changes/owners.ts",
+      "symbol": "ownerOf"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/calibrationLaboratories.test.ts",
+      "test": "leaves everything else of a laboratory with keys to the laboratory",
+      "expected": "Take a telephone change signed by the laboratory."
+    },
+    "negative": {
+      "file": "tests/calibrationLaboratories.test.ts",
+      "test": "leaves the accreditations of a laboratory to the roaming network operator: no laboratory declares itself accredited",
+      "expected": "Refuse an accreditations change signed by the laboratory alone."
     }
   },
   {
@@ -15465,6 +15685,35 @@
     }
   },
   {
+    "id": "REQ-PRICE-054",
+    "implementation": {
+      "file": "src/proofs/priceStatement.ts",
+      "symbol": "verifyCheckpointPriceStatements"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "checkpoint-price-statements-of-the-algorithm-of-the-epoch"
+      },
+      "test": "checkpoint-price-statements-of-the-algorithm-of-the-epoch (accepted): The first checkpoint of the second epoch, of Ed25519 alone, naming a price statement signed with Ed25519, given along with it: taken.",
+      "expected": "Take a checkpoint whose price statement uses the algorithm of its epoch."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "checkpoint-price-statement-of-an-algorithm-the-epoch-refuses"
+      },
+      "test": "checkpoint-price-statement-of-an-algorithm-the-epoch-refuses (refused): The first checkpoint of the second epoch, of Ed25519 alone, naming a price statement signed with ES256, given along with it: refused, every statement a checkpoint names is signed with an algorithm of its epoch. Signed with Ed25519, it is taken.",
+      "expected": "Refuse a checkpoint whose price statement uses an algorithm its epoch refuses."
+    }
+  },
+  {
     "id": "REQ-SESSION-002",
     "implementation": {
       "file": "src/verifier/evidence.ts",
@@ -15557,6 +15806,35 @@
       "file": "tests/statusStatements.test.ts",
       "test": "refuses a status statement more than 1,000,000 beyond the one before, before the chain is followed",
       "expected": "Refuse a statement more than one million beyond the one before, in the words of WWCP_POI3, before the chain."
+    }
+  },
+  {
+    "id": "REQ-STATUS-024",
+    "implementation": {
+      "file": "src/proofs/statusStatement.ts",
+      "symbol": "verifyCheckpointStatusStatements"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "checkpoint-status-statements-of-the-algorithm-of-the-epoch"
+      },
+      "test": "checkpoint-status-statements-of-the-algorithm-of-the-epoch (accepted): The first checkpoint of the second epoch, of Ed25519 alone, naming a status statement signed with Ed25519, given along with it: taken.",
+      "expected": "Take a checkpoint whose status statement uses the algorithm of its epoch."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-histories.json",
+        "group": "replays",
+        "id": "checkpoint-status-statement-of-an-algorithm-the-epoch-refuses"
+      },
+      "test": "checkpoint-status-statement-of-an-algorithm-the-epoch-refuses (refused): The first checkpoint of the second epoch, of Ed25519 alone, naming a status statement signed with ES256, given along with it: refused, every statement a checkpoint names is signed with an algorithm of its epoch. Signed with Ed25519, it is taken.",
+      "expected": "Refuse a checkpoint whose status statement uses an algorithm its epoch refuses."
     }
   },
   {

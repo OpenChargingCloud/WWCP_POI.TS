@@ -282,7 +282,7 @@ describe('The roaming network operator says what a body is notified for (S32)', 
 
     it('owns its notifiedFor and its notifiedBodyNumber, also once the body has keys', () => {
         expect(owners([notifiedForCRA], PTB)).toBe(
-            "Change 0: UpdateProperty of the ConformityAssessmentBody 'PTB' ('notifiedFor') needs a signature by one of the signing keys of the roaming network operator 'DE*RNO'!",
+            "Change 0: UpdateProperty of the ConformityAssessmentBody 'PTB' ('notifiedFor') needs a signature by a signing key of the roaming network operator 'DE*RNO'!",
         );
         expect(owners([otherNumber], PTB)).toMatch(
             /^Change 0: UpdateProperty of the ConformityAssessmentBody 'PTB' \('notifiedBodyNumber'\) needs a signature by .* roaming network operator 'DE\*RNO'!$/u,

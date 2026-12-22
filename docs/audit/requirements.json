@@ -3331,6 +3331,36 @@
     ]
   },
   {
+    "id": "REQ-QI-021",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require the issuer of a calibration certificate to be a calibration laboratory of the network or station proof, signing with one of its keys.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-022",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Require an accreditation of the laboratory for the item type valid when the certificate was signed, and a named code to name such an accreditation without case, whatever the policy.",
+    "threats": [
+      "THR-003",
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-023",
+    "status": "implemented",
+    "source": "WWCP/POI 8.4, 14.10",
+    "rule": "Take the calibration laboratory of a station-proof bundle only from the laboratories the proof was requested and attested for.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
     "id": "REQ-PTB-001",
     "status": "implemented",
     "source": "Implementation profile",
@@ -4556,6 +4586,33 @@
     ]
   },
   {
+    "id": "REQ-CONTENT-020",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Compare identifications without case per code point by the simple uppercase mapping of .NET OrdinalIgnoreCase, never folding a character outside ASCII into ASCII.",
+    "threats": [
+      "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-021",
+    "status": "implemented",
+    "source": "WWCP/POI 2, 4.1",
+    "rule": "Read the accreditations of a calibration laboratory in their written form: known properties, trimmed body and number, the predefined standard, item types once and in ordinal order, millisecond UTC validity beginning before it ends, accreditations ordered by body and number.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-022",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Hold one accreditation, its body and number compared without case, once in a version, within one laboratory or across two.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
     "id": "REQ-ETAG-003",
     "status": "implemented",
     "source": "WWCP/POI 3.1",
@@ -4725,7 +4782,7 @@
     "id": "REQ-CHANGE-020",
     "status": "implemented",
     "source": "WWCP/POI 4",
-    "rule": "Check canonical names, signature encoding, signature length and key identity for all 17 COSE algorithms.",
+    "rule": "Check canonical names, signature encoding, signature length and key identity for all 24 COSE algorithms.",
     "threats": [
       "THR-001",
       "THR-010"
@@ -4738,6 +4795,24 @@
     "rule": "Require nonempty algorithm, key and signature value.",
     "threats": [
       "THR-001"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-022",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Verify RSASSA-PSS and RSASSA-PKCS1-v1_5 with SHA-2 only under keys of at least 2048 bits, PSS with any salt exactly as long as its hash.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-CHANGE-023",
+    "status": "implemented",
+    "source": "WWCP/POI 4",
+    "rule": "Accept an ML-DSA-44-Ed25519 signature only where both components verify over the RFC 10073 message representative, with exact key and signature lengths.",
+    "threats": [
+      "THR-010"
     ]
   },
   {
@@ -4997,6 +5072,26 @@
     "threats": [
       "THR-001",
       "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-034",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Let a signing key of a calibration laboratory name only party and calibrationCertificates, and no key of another party name calibrationCertificates.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-OWNER-035",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Require the roaming network operator to change the accreditations of a calibration laboratory, and the laboratory with keys everything else it owns.",
+    "threats": [
+      "THR-003",
+      "THR-014"
     ]
   },
   {
@@ -5532,6 +5627,15 @@
     ]
   },
   {
+    "id": "REQ-PRICE-054",
+    "status": "implemented",
+    "source": "WWCP/POI 12.3",
+    "rule": "Refuse a checkpoint naming a price statement signed with an algorithm its epoch does not accept.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
     "id": "REQ-SESSION-002",
     "status": "implemented",
     "source": "WWCP/POI 12.4",
@@ -5579,6 +5683,15 @@
       "THR-004",
       "THR-005",
       "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-STATUS-024",
+    "status": "implemented",
+    "source": "WWCP/POI 12.6",
+    "rule": "Refuse a checkpoint naming a status statement signed with an algorithm its epoch does not accept.",
+    "threats": [
+      "THR-010"
     ]
   },
   {

@@ -336,19 +336,25 @@ export function checkOwnership(before: RoamingNetwork, changeSet: ChangeSet): vo
             if (rno === undefined)
                 throw new POIError(`${describeChange(change, index)}: the roaming network has no roaming network operator!`);
 
-            const kind =
-                owner.keys === 'identity'
-                    ? 'identity keys'
-                    : owner.keys === 'signing'
-                      ? 'signing keys'
-                      : 'signing or identity keys';
-
-            if (rnoHolders(owner.keys).size < minConsensus && !renewsOwnCertificates(change))
-                throw new POIError(
-                    minConsensus > 1
-                        ? `${describeChange(change, index)} needs signatures by ${kind} of ${minConsensus} holders of the roaming network operator '${rno.id}'!`
-                        : `${describeChange(change, index)} needs a signature by one of the ${kind} of the roaming network operator '${rno.id}'!`,
+            if (rnoHolders(owner.keys).size < minConsensus && !renewsOwnCertificates(change)) {
+                // In the words of WWCP_POI3 (`TryCheckOwners`): each kind of key on its own, the certificates of its signing
+                // keys by either, a signing key named with the usage of what it owns, `party`, where one of its signing keys
+                // signed that may not sign it.
+                const kinds = owner.keys === 'signingOrIdentity' ? (['signing', 'identity'] as const) : [owner.keys];
+                const named =
+                    owner.keys !== 'identity' && rnoSigning.some(key => signedValid(key) && !key.maySign(KeyUsages.Party));
+                const byKind = kinds.map(
+                    kind =>
+                        (minConsensus > 1
+                            ? `${kind} keys of ${minConsensus} holders of ${rnoInWords}`
+                            : `a${kind === 'identity' ? 'n' : ''} ${kind} key of ${rnoInWords}`) +
+                        (kind === 'signing' && named ? ` that may sign '${KeyUsages.Party}'` : ''),
                 );
+
+                throw new POIError(
+                    `${describeChange(change, index)} needs ${minConsensus > 1 ? 'signatures' : 'a signature'} by ${byKind.join(' or ')}!`,
+                );
+            }
 
             return;
         }

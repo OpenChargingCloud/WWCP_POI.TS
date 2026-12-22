@@ -148,6 +148,7 @@ export default defineConfig({
             'tests/chargingStationMeasurement.test.ts',
             'tests/qidigital.test.ts',
             'tests/ptbCalibrationCertificate.test.ts',
+            'tests/calibrationLaboratories.test.ts',
             'tests/sessionPrices.test.ts',
             'tests/statusStatements.test.ts',
             'tests/customerConsent.test.ts',

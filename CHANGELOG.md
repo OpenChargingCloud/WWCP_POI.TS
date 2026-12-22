@@ -27,15 +27,32 @@
 - Added twelve report criteria to the audit matrix, four coverage thresholds and an offline
   A17 report example to the audit package.
 
+- The audit package pins `SPECIFICATION.md` of WWCP_POI `9634070` instead of `c688bcc`: calibration
+  laboratories, comparison without case, RSA and ML-DSA-44-Ed25519, and checkpointed statements of an
+  algorithm of their epoch. Eight criteria link the existing tests and vectors of these rules
+  (REQ-CONTENT-020, REQ-CHANGE-022/023, REQ-PRICE-054, REQ-STATUS-024, REQ-QI-021..023).
+- Added focused refusals for calibration laboratories, mirroring CalibrationLaboratoryTests of
+  WWCP_POI3: reading accreditations, one accreditation once in a version without case, the key usages
+  of a laboratory and the RNO as the owner of accreditations (REQ-CONTENT-021/022, REQ-OWNER-034/035).
+- A change the roaming network operator owns and did not sign is refused in the words of WWCP_POI3:
+  "needs a signature by a signing key of the roaming network operator '…'!" instead of "by one of the
+  signing keys of". The certificates of its signing keys name each kind of key on its own, and a signing
+  key is named with "that may sign 'party'" where one of its keys signed that may not sign it.
+
 - Added 14 PTB XML calibration criteria to the audit catalogue. The optional verification trace now
   distinguishes parsing, laboratory lookup, each signature, accreditation, equipment identity,
   revocation, conformity, recalibration and bundle target selection. Waived failures remain visible.
 - Extended per-module branch coverage checks to PTB XML, observed versions, price publication,
   history replay and application, network reading and references. Added snapshot and DCC regressions.
 
-- Updated the direct `@vanaheimr/metrological-cbor` dependency to 0.14.0. Decoding preserves leading
-  U+FEFF in CBOR text and keeps byte strings independent of reused Node buffers. COSE 0.18.0 shares
-  this version. DCC 0.3.0 still requires the 0.13.x series.
+- Updated the direct `@vanaheimr/metrological-cbor` dependency to 0.15.0. Node now loads the same
+  ESM build through `import` and `require()`. The encoder and decoder retain the 0.14.0 behavior,
+  including leading U+FEFF in text and byte strings independent of reused Node buffers.
+- Updated the direct `@vanaheimr/cose` dependency to 0.20.0. WWCP/POI verifies signed reports
+  with pinned keys and does not use the new certificate chain option.
+- Updated `@vanaheimr/dcc` to 0.4.0. DCC still requires COSE 0.19.x and shares Metrological
+  CBOR 0.15.0 with WWCP/POI. The XML parser rejects non-breaking spaces
+  outside the root element. Ordinary trailing XML whitespace remains part of the original text.
 
 - Binary HTTP responses follow the same strict UTF-8 and BOM rules as offline JSON. Set
   `retainOriginalBytes` to preserve the successful response bodies. This requires a binary transport.
@@ -46,8 +63,8 @@
 
 - The minimum Node.js version is now 24.11.0, the first Node 24 release supported by tsup 9.
   CI and nightly test that exact release on Ubuntu, the latest 24.x on Windows and Node 26 on Ubuntu.
-- Updated `@noble/curves` and `@noble/hashes` to 2.5.1, `@vanaheimr/dcc` to 0.3.0, globals to 17.15.1,
-  Playwright to 1.66.1, typescript-eslint to 8.77.0 and Vite to 8.4.5.
+- Updated `@noble/curves` to 2.5.2, `@noble/hashes` to 2.5.1 and `@noble/post-quantum` to 0.8.1.
+  Updated globals to 17.15.1, Playwright to 1.66.1, typescript-eslint to 8.77.0 and Vite to 8.4.5.
 
 - `History.takeCheckpoint` takes the status statements a checkpoint names as well, `{ statusStatements }`, as
   `GET ~/history/checkpoints/{checkpointId}/statusStatements` gives them, and checks them where the checkpoint names any,
