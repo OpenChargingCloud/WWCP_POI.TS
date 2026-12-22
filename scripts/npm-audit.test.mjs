@@ -5,7 +5,8 @@ import { auditResult } from './npm-audit.mjs';
 const counts = { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 };
 const clean = { auditReportVersion: 2, vulnerabilities: {}, metadata: { vulnerabilities: counts } };
 const advisory = {
-    ...clean, metadata: { vulnerabilities: { ...counts, high: 1, total: 1 } },
+    ...clean,
+    metadata: { vulnerabilities: { ...counts, high: 1, total: 1 } },
     vulnerabilities: { '@test/package': { name: '@test/package', severity: 'high', fixAvailable: false } },
 };
 
@@ -23,13 +24,22 @@ test('reports findings even when npm audit-level suppresses the nonzero exit', (
 });
 
 test('registry errors, missing fields and contradictory counts never produce a clean summary', () => {
-    for (const report of ['', '{', 'null', '{}', ...[
-        { error: { code: 'ENOAUDIT' } }, { ...clean, error: 'network' },
-        { ...clean, auditReportVersion: 3 }, { ...clean, vulnerabilities: [] },
-        { ...clean, metadata: { vulnerabilities: { total: 0 } } },
-        { ...advisory, metadata: clean.metadata }, { ...advisory, vulnerabilities: { broken: null } },
-        { ...advisory, metadata: { vulnerabilities: { ...counts, low: 1, total: 1 } } },
-    ].map(value => JSON.stringify(value))]) {
+    for (const report of [
+        '',
+        '{',
+        'null',
+        '{}',
+        ...[
+            { error: { code: 'ENOAUDIT' } },
+            { ...clean, error: 'network' },
+            { ...clean, auditReportVersion: 3 },
+            { ...clean, vulnerabilities: [] },
+            { ...clean, metadata: { vulnerabilities: { total: 0 } } },
+            { ...advisory, metadata: clean.metadata },
+            { ...advisory, vulnerabilities: { broken: null } },
+            { ...advisory, metadata: { vulnerabilities: { ...counts, low: 1, total: 1 } } },
+        ].map(value => JSON.stringify(value)),
+    ]) {
         assert.equal(auditResult(report, 0).status, 'audit-incomplete');
         assert.equal(auditResult(report, 1).status, 'audit-incomplete');
     }

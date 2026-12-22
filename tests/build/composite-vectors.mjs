@@ -8,8 +8,21 @@ import { ed25519 } from '@noble/curves/ed25519.js';
 import { ed448 } from '@noble/curves/ed448.js';
 import { p384 } from '@noble/curves/nist.js';
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js';
-import { Attestation, Checkpoint, Commit, COMMIT_CONTEXT, RoamingNetwork, SigningKeyCertificate,
-    auditPath, canonicalJSONBytes, commitsRoot, entityDigest, etagToJSON, parseJSONObject, toHex } from '../../src/index.ts';
+import {
+    Attestation,
+    Checkpoint,
+    Commit,
+    COMMIT_CONTEXT,
+    RoamingNetwork,
+    SigningKeyCertificate,
+    auditPath,
+    canonicalJSONBytes,
+    commitsRoot,
+    entityDigest,
+    etagToJSON,
+    parseJSONObject,
+    toHex,
+} from '../../src/index.ts';
 
 const dir = new URL('../vectors/composite/', import.meta.url);
 const write = process.argv.includes('--write');
@@ -23,11 +36,11 @@ function output(name, document) {
 const input = name => JSON.parse(readFileSync(new URL('../' + name + '.json', dir), 'utf8'));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const profiles = [
-    [39, 'MLDSA44-Ed25519-SHA512',    ml_dsa44, ed25519],
+    [39, 'MLDSA44-Ed25519-SHA512', ml_dsa44, ed25519],
     [46, 'MLDSA65-ECDSA-P384-SHA512', ml_dsa65, p384],
-    [48, 'MLDSA65-Ed25519-SHA512',    ml_dsa65, ed25519],
+    [48, 'MLDSA65-Ed25519-SHA512', ml_dsa65, ed25519],
     [49, 'MLDSA87-ECDSA-P384-SHA512', ml_dsa87, p384],
-    [51, 'MLDSA87-Ed448-SHAKE256',    ml_dsa87, ed448]
+    [51, 'MLDSA87-Ed448-SHAKE256', ml_dsa87, ed448],
 ];
 
 function meter(oid, algorithm, pq, curve) {
@@ -35,20 +48,35 @@ function meter(oid, algorithm, pq, curve) {
     const secret = Buffer.alloc(curve === ed448 ? 57 : curve === p384 ? 48 : 32, oid + 64);
     const raw = Buffer.concat([pair.publicKey, curve === p384 ? curve.getPublicKey(secret, false) : curve.getPublicKey(secret)]);
     const length = n => Buffer.of(0x82, n >> 8, n & 255);
-    const spki = Buffer.concat([Buffer.of(48), length(raw.length + 17),
-        Buffer.from('300a06082b060105050706', 'hex'), Buffer.of(oid, 3), length(raw.length + 1), Buffer.of(0), raw]);
+    const spki = Buffer.concat([
+        Buffer.of(48),
+        length(raw.length + 17),
+        Buffer.from('300a06082b060105050706', 'hex'),
+        Buffer.of(oid, 3),
+        length(raw.length + 1),
+        Buffer.of(0),
+        raw,
+    ]);
     const context = Buffer.from('COMPSIG-' + algorithm);
     return {
         key: { '@id': sha256(spki), key: spki.toString('base64') },
         ocmf(original) {
             const payload = original.split('|')[1];
             const hash = curve === ed448 ? createHash('shake256', { outputLength: 64 }) : createHash('sha512');
-            const message = Buffer.concat([Buffer.from('CompositeAlgorithmSignatures2025'), context, Buffer.of(0),
-                hash.update(payload).digest()]);
-            const signature = Buffer.concat([pq.sign(message, pair.secretKey, { context, extraEntropy: false }),
-                curve === p384 ? curve.sign(message, secret, { format: 'der', extraEntropy: false }) : curve.sign(message, secret)]);
+            const message = Buffer.concat([
+                Buffer.from('CompositeAlgorithmSignatures2025'),
+                context,
+                Buffer.of(0),
+                hash.update(payload).digest(),
+            ]);
+            const signature = Buffer.concat([
+                pq.sign(message, pair.secretKey, { context, extraEntropy: false }),
+                curve === p384
+                    ? curve.sign(message, secret, { format: 'der', extraEntropy: false })
+                    : curve.sign(message, secret),
+            ]);
             return 'OCMF|' + payload + '|' + JSON.stringify({ SA: algorithm, SE: 'base64', SD: signature.toString('base64') });
-        }
+        },
     };
 }
 
@@ -58,8 +86,11 @@ function demoKey(seed) {
 }
 
 function signDemo(seed, bytes) {
-    const key = createPrivateKey({ format: 'der', type: 'pkcs8',
-        key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, seed)]) });
+    const key = createPrivateKey({
+        format: 'der',
+        type: 'pkcs8',
+        key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, seed)]),
+    });
     return sign(null, bytes, key).toString('base64');
 }
 
@@ -69,7 +100,7 @@ const { bootstrap } = input('history-session').poiEvidence;
 output('policy.json', {
     trustAnchor: bootstrap.trustAnchor,
     trustedIdentityKeyIds: bootstrap.keyStatement.identityKeys.map(k => k['@id']),
-    historical: { requirePublication: true, requiredWitnesses: 1, trustedWitnessesJSON: JSON.stringify(witnesses) }
+    historical: { requirePublication: true, requiredWitnesses: 1, trustedWitnessesJSON: JSON.stringify(witnesses) },
 });
 
 function pool(network) {
@@ -77,7 +108,11 @@ function pool(network) {
 }
 
 function makeVersion(version, key) {
-    const { chargingStationProof: proof, commitProof, checkpoints: [{ checkpoint }] } = version;
+    const {
+        chargingStationProof: proof,
+        commitProof,
+        checkpoints: [{ checkpoint }],
+    } = version;
     const network = proof.roamingNetwork;
     // Keep the original, short-lived historical statement. Certify separate test signers.
     for (const [i, cert] of network.operator.signingKeyCertificates.entries()) {
@@ -102,9 +137,10 @@ function makeVersion(version, key) {
     const commit = Commit.parse({ '@id': sha256(canonicalJSONBytes(genesis)), ...genesis });
     const stations = pool(full.effectiveContent).chargingStations;
     const digests = stations.map(item => entityDigest(item, 'chargingStation', 'sha256'));
-    pool(network).chargingStations = { '@size': stations.length, '@leaves': [
-        { '@index': 0, '@auditPath': auditPath('sha256', digests, 0).map(toHex), '@entity': station }
-    ] };
+    pool(network).chargingStations = {
+        '@size': stations.length,
+        '@leaves': [{ '@index': 0, '@auditPath': auditPath('sha256', digests, 0).map(toHex), '@entity': station }],
+    };
     proof.commitId = commit.id;
     for (const [i, attestation] of proof.attestations.entries()) {
         attestation.commitId = commit.id;
@@ -137,8 +173,17 @@ for (const profile of profiles) {
     makeVersion(session.poiEvidence.historicalEvidence.versions[0], signer.key);
     const file = algorithm + '.chargy';
     output(file, session);
-    vectors.push({ file, algorithm, oid: '1.3.6.1.5.5.7.6.' + oid, canonicalId: signer.key['@id'],
-        sha256: sha256(JSON.stringify(session, null, 2) + '\n') });
+    vectors.push({
+        file,
+        algorithm,
+        oid: '1.3.6.1.5.5.7.6.' + oid,
+        canonicalId: signer.key['@id'],
+        sha256: sha256(JSON.stringify(session, null, 2) + '\n'),
+    });
 }
-output('manifest.json', { evaluatedAt: '2026-11-01T00:16:21.000Z', measurementTimes: ['2026-06-01T10:00:00.000Z', '2026-06-01T10:30:00.000Z'], vectors });
+output('manifest.json', {
+    evaluatedAt: '2026-11-01T00:16:21.000Z',
+    measurementTimes: ['2026-06-01T10:00:00.000Z', '2026-06-01T10:30:00.000Z'],
+    vectors,
+});
 console.log(write ? 'Generated five composite sessions.' : 'Five composite sessions reproduced byte for byte.');

@@ -5,20 +5,37 @@ const levels = ['critical', 'high', 'moderate', 'low', 'info'];
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 export function auditResult(json, exitCode) {
-    const incomplete = { status: 'audit-incomplete', text: 'Missing, inconsistent or unsuccessful npm report. Inspect the audit artifact.' };
+    const incomplete = {
+        status: 'audit-incomplete',
+        text: 'Missing, inconsistent or unsuccessful npm report. Inspect the audit artifact.',
+    };
     let report;
-    try { report = JSON.parse(json); }
-    catch { return incomplete; }
-    if (!object(report) || 'error' in report || report.auditReportVersion !== 2 ||
-        !object(report.vulnerabilities) || !object(report.metadata?.vulnerabilities)) return incomplete;
+    try {
+        report = JSON.parse(json);
+    } catch {
+        return incomplete;
+    }
+    if (
+        !object(report) ||
+        'error' in report ||
+        report.auditReportVersion !== 2 ||
+        !object(report.vulnerabilities) ||
+        !object(report.metadata?.vulnerabilities)
+    )
+        return incomplete;
 
     const counts = report.metadata.vulnerabilities;
     const entries = Object.entries(report.vulnerabilities);
     if (counts.total !== entries.length || (exitCode !== 0 && !(exitCode === 1 && entries.length))) return incomplete;
     const rows = [];
     for (const [name, finding] of entries) {
-        if (!object(finding) || finding.name !== name || !levels.includes(finding.severity) ||
-            !/^(@[\w.-]+\/)?[\w.-]+$/.test(name)) return incomplete;
+        if (
+            !object(finding) ||
+            finding.name !== name ||
+            !levels.includes(finding.severity) ||
+            !/^(@[\w.-]+\/)?[\w.-]+$/.test(name)
+        )
+            return incomplete;
         const fix = finding.fixAvailable === false ? 'no' : finding.fixAvailable ? 'yes' : 'unknown';
         rows.push('| `' + name + '` | ' + finding.severity + ' | ' + fix + ' |');
     }
@@ -40,8 +57,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         ['audit-all.json', 'Including build-time dependencies', process.argv[3]],
     ]) {
         let json = '';
-        try { json = readFileSync(file, 'utf8'); }
-        catch { /* Missing output is an incomplete audit. Still render the other report. */ }
+        try {
+            json = readFileSync(file, 'utf8');
+        } catch {
+            /* Missing output is an incomplete audit. Still render the other report. */
+        }
         const result = auditResult(json, Number(code));
         console.log('### ' + title + ' (' + result.status + ')\n\n' + result.text + '\n');
         if (result.status === 'audit-incomplete') process.exitCode = 2;

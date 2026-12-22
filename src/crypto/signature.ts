@@ -16,11 +16,20 @@
  */
 
 import { currentBudget } from '../verificationBudget.ts';
-import { algorithmByName, verifyWith, KEY_TYPE_AKP, KEY_TYPE_EC2, KEY_TYPE_OKP, KEY_TYPE_RSA, type CoseAlgorithm, type CoseKey, type RsaPublicKey } from '@vanaheimr/cose';
+import {
+    algorithmByName,
+    verifyWith,
+    KEY_TYPE_AKP,
+    KEY_TYPE_EC2,
+    KEY_TYPE_OKP,
+    KEY_TYPE_RSA,
+    type CoseAlgorithm,
+    type CoseKey,
+    type RsaPublicKey,
+} from '@vanaheimr/cose';
 
 import { bytesEqual, fromBase64 } from '../encoding/text.ts';
-import { POIError }   from '../errors.ts';
-
+import { POIError } from '../errors.ts';
 
 /**
  * The signature algorithms POI accepts, by their COSE names as Styx writes them (SPECIFICATION.md section 4).
@@ -31,17 +40,33 @@ import { POIError }   from '../errors.ts';
  * salt as long as that hash, RSASSA-PKCS1-v1_5 hashes the signature input as RFC 8017 does (WWCP_POI3 04e3eb7).
  */
 export const SIGNATURE_ALGORITHMS = [
-    'Ed25519', 'Ed448', 'EdDSA',
-    'ES256', 'ES384', 'ES512', 'ES256K',
-    'ESP256', 'ESP384', 'ESP512',
-    'ESB256', 'ESB320', 'ESB384', 'ESB512',
-    'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87',
+    'Ed25519',
+    'Ed448',
+    'EdDSA',
+    'ES256',
+    'ES384',
+    'ES512',
+    'ES256K',
+    'ESP256',
+    'ESP384',
+    'ESP512',
+    'ESB256',
+    'ESB320',
+    'ESB384',
+    'ESB512',
+    'ML-DSA-44',
+    'ML-DSA-65',
+    'ML-DSA-87',
     'ML-DSA-44-Ed25519',
-    'PS256', 'PS384', 'PS512',
-    'RS256', 'RS384', 'RS512',
+    'PS256',
+    'PS384',
+    'PS512',
+    'RS256',
+    'RS384',
+    'RS512',
 ] as const;
 
-export type SignatureAlgorithm = typeof SIGNATURE_ALGORITHMS[number];
+export type SignatureAlgorithm = (typeof SIGNATURE_ALGORITHMS)[number];
 
 /** Additional restriction on a verified signature before it can count towards a quorum. */
 export type SignatureConstraint = (
@@ -63,10 +88,9 @@ function unsignedLength(bytes: Uint8Array): number {
 
 /** The public key as bytes, to compare it: those `verifyWith` takes, or for an RSA key `n` and `e`, each after its length. */
 function publicKeyIdentity(publicKey: Uint8Array | RsaPublicKey): Uint8Array {
-    if (publicKey instanceof Uint8Array)
-        return publicKey;
+    if (publicKey instanceof Uint8Array) return publicKey;
     const identity = new Uint8Array(8 + publicKey.n.length + publicKey.e.length);
-    const view     = new DataView(identity.buffer);
+    const view = new DataView(identity.buffer);
     view.setUint32(0, publicKey.n.length);
     identity.set(publicKey.n, 4);
     view.setUint32(4 + publicKey.n.length, publicKey.e.length);
@@ -74,85 +98,82 @@ function publicKeyIdentity(publicKey: Uint8Array | RsaPublicKey): Uint8Array {
     return identity;
 }
 
-
 /** The COSE algorithm of a name, refusing a name that is not canonical, e.g. `es256`. */
 export function signatureAlgorithm(name: string): CoseAlgorithm {
-
-    const algorithm = (SIGNATURE_ALGORITHMS as readonly string[]).includes(name)
-                          ? algorithmByName(name)
-                          : null;
+    const algorithm = (SIGNATURE_ALGORITHMS as readonly string[]).includes(name) ? algorithmByName(name) : null;
 
     if (algorithm?.name !== name)
         throw new POIError(`Unknown or noncanonical signature algorithm '${name}'!`, { code: 'UNSUPPORTED_ALGORITHM' });
 
     return algorithm;
-
 }
-
 
 /**
  * The public key `verifyWith` takes: `04 ‖ x ‖ y` of an EC2 key, `x` of an OKP key, `pub` of an AKP key (of ML-DSA or of the
  * composite), `n` and `e` of an RSA key.
  */
 function publicKeyOf(key: CoseKey, algorithm: CoseAlgorithm): Uint8Array | RsaPublicKey {
-
     switch (algorithm.family) {
-
         case 'ecdsa':
             if (key.keyType !== KEY_TYPE_EC2 || key.x === null || key.y === null)
-                throw new POIError(`The algorithm '${algorithm.name}' needs an elliptic curve key with x and y!`, { code: 'SIGNATURE_KEY_MISMATCH' });
+                throw new POIError(`The algorithm '${algorithm.name}' needs an elliptic curve key with x and y!`, {
+                    code: 'SIGNATURE_KEY_MISMATCH',
+                });
             return Uint8Array.of(0x04, ...key.x, ...key.y);
 
         case 'eddsa':
             if (key.keyType !== KEY_TYPE_OKP || key.x === null)
-                throw new POIError(`The algorithm '${algorithm.name}' needs an octet key pair!`, { code: 'SIGNATURE_KEY_MISMATCH' });
+                throw new POIError(`The algorithm '${algorithm.name}' needs an octet key pair!`, {
+                    code: 'SIGNATURE_KEY_MISMATCH',
+                });
             return key.x;
 
         case 'mldsa':
         case 'composite':
             if (key.keyType !== KEY_TYPE_AKP || key.pub === null)
-                throw new POIError(`The algorithm '${algorithm.name}' needs an algorithm key pair!`, { code: 'SIGNATURE_KEY_MISMATCH' });
+                throw new POIError(`The algorithm '${algorithm.name}' needs an algorithm key pair!`, {
+                    code: 'SIGNATURE_KEY_MISMATCH',
+                });
             if (key.algorithm?.name !== algorithm.name)
-                throw new POIError(`The algorithm '${algorithm.name}' differs from the one of its key, '${key.algorithm?.name ?? 'none'}'!`, { code: 'SIGNATURE_KEY_MISMATCH' });
+                throw new POIError(
+                    `The algorithm '${algorithm.name}' differs from the one of its key, '${key.algorithm?.name ?? 'none'}'!`,
+                    { code: 'SIGNATURE_KEY_MISMATCH' },
+                );
             return key.pub;
 
         case 'rsapss':
         case 'rsapkcs1':
             if (key.keyType !== KEY_TYPE_RSA || key.n === null || key.e === null)
-                throw new POIError(`The algorithm '${algorithm.name}' needs an RSA key with n and e!`, { code: 'SIGNATURE_KEY_MISMATCH' });
+                throw new POIError(`The algorithm '${algorithm.name}' needs an RSA key with n and e!`, {
+                    code: 'SIGNATURE_KEY_MISMATCH',
+                });
             return { n: key.n, e: key.e };
 
         default:
             throw new POIError(`'${algorithm.name}' is no signature algorithm!`, { code: 'UNSUPPORTED_ALGORITHM' });
-
     }
-
 }
-
 
 /**
  * Verifies a signature of POI: over the given signature input, by the given public key, with the named algorithm, its
  * value in canonical standard Base64. Throws a POIError unless it is valid.
  */
-export function verifySignature(algorithmName: string,
-                                publicKey:     CoseKey,
-                                input:         Uint8Array,
-                                value:         string): void {
-
+export function verifySignature(algorithmName: string, publicKey: CoseKey, input: Uint8Array, value: string): void {
     const algorithm = signatureAlgorithm(algorithmName);
 
-    if (publicKey.isPrivate)
-        throw new POIError('Verification requires a public key!', { code: 'SIGNATURE_KEY_MISMATCH' });
+    if (publicKey.isPrivate) throw new POIError('Verification requires a public key!', { code: 'SIGNATURE_KEY_MISMATCH' });
 
     if (publicKey.algorithm !== null && publicKey.algorithm.name !== algorithm.name)
-        throw new POIError(`The signature algorithm '${algorithm.name}' differs from the algorithm '${publicKey.algorithm.name}' of the key!`, { code: 'SIGNATURE_KEY_MISMATCH' });
+        throw new POIError(
+            `The signature algorithm '${algorithm.name}' differs from the algorithm '${publicKey.algorithm.name}' of the key!`,
+            { code: 'SIGNATURE_KEY_MISMATCH' },
+        );
 
     let signature: Uint8Array;
 
     try {
         signature = fromBase64(value);
-    }
-    catch {
+    } catch {
         throw new POIError('The signature value must be nonempty canonical standard Base64!', { code: 'SIGNATURE_INVALID' });
     }
 
@@ -160,33 +181,40 @@ export function verifySignature(algorithmName: string,
         throw new POIError('The signature value must be nonempty canonical standard Base64!', { code: 'SIGNATURE_INVALID' });
 
     const verificationKey = publicKeyOf(publicKey, algorithm);
-    const keyBytes        = publicKeyIdentity(verificationKey);
+    const keyBytes = publicKeyIdentity(verificationKey);
     const budget = currentBudget();
     const cached = budget?.signatureCache.get(value);
     // Reuse only the primitive's positive result. Validity, role and authorization stay at each call site.
-    if (budget !== undefined && cached?.algorithm === algorithmName &&
-        cached.curve === publicKey.curve && bytesEqual(cached.key, keyBytes) && bytesEqual(cached.input, input)) {
+    if (
+        budget !== undefined &&
+        cached?.algorithm === algorithmName &&
+        cached.curve === publicKey.curve &&
+        bytesEqual(cached.key, keyBytes) &&
+        bytesEqual(cached.input, input)
+    ) {
         budget.cacheHit();
         return;
     }
     budget?.consume('signatureVerifications');
+    budget?.algorithms.add(algorithm.name);
     let valid: boolean;
 
     try {
         valid = verifyWith(algorithm, publicKey.curve, input, signature, verificationKey);
-    }
-    catch (e) {
-        throw new POIError(`The signature is invalid: ${e instanceof Error ? e.message : String(e)}`, { code: 'SIGNATURE_INVALID' });
+    } catch (e) {
+        throw new POIError(`The signature is invalid: ${e instanceof Error ? e.message : String(e)}`, {
+            code: 'SIGNATURE_INVALID',
+        });
     }
 
-    if (!valid)
-        throw new POIError('The signature is invalid!', { code: 'SIGNATURE_INVALID' });
+    if (!valid) throw new POIError('The signature is invalid!', { code: 'SIGNATURE_INVALID' });
 
     // Bound retention independently of the caller's document limit. Never retain mutable views.
-    if (budget !== undefined && budget.signatureCache.size < 128 &&
-        value.length + keyBytes.length + input.length <= 16_384)
+    if (budget !== undefined && budget.signatureCache.size < 128 && value.length + keyBytes.length + input.length <= 16_384)
         budget.signatureCache.set(value, {
-            algorithm: algorithmName, curve: publicKey.curve, key: new Uint8Array(keyBytes), input: new Uint8Array(input),
+            algorithm: algorithmName,
+            curve: publicKey.curve,
+            key: new Uint8Array(keyBytes),
+            input: new Uint8Array(input),
         });
-
 }

@@ -19,21 +19,42 @@ export function inventory(root, prefix = '') {
 }
 
 export function manifest(root, paths) {
-    return paths.map(path => {
-        const file = join(root, path);
-        if (!lstatSync(file).isFile()) throw new Error('Expected regular file at ' + file);
-        return sha256(readFileSync(file)) + '  ' + path + '\n';
-    }).join('');
+    return paths
+        .map(path => {
+            const file = join(root, path);
+            if (!lstatSync(file).isFile()) throw new Error('Expected regular file at ' + file);
+            return sha256(readFileSync(file)) + '  ' + path + '\n';
+        })
+        .join('');
 }
 
-const originalFiles = ['README.md', 'revision.json', 'source/package-lock.json',
-        'source/docs/audit/traceability.md',
-        'reports/requirements.json', 'reports/sbom.cdx.json',
-        'reports/node.json', 'reports/bundle.json', 'reports/browser.json', 'reports/benchmark.json',
-        'reports/accepted.json', 'reports/revoked.json', 'reports/openssl.txt', 'reports/installed.json',
-        'reports/coverage.json', 'reports/vectors.sha256', 'source.sha256', 'dist/index.js'];
-export const requiredFiles = [...originalFiles, 'source/docs/audit/SPECIFICATION.md',
-    'source/docs/audit/specification-review.md', 'reports/reproducibility.json', 'reports/software-boundary.json'];
+const originalFiles = [
+    'README.md',
+    'revision.json',
+    'source/package-lock.json',
+    'source/docs/audit/traceability.md',
+    'reports/requirements.json',
+    'reports/sbom.cdx.json',
+    'reports/node.json',
+    'reports/bundle.json',
+    'reports/browser.json',
+    'reports/benchmark.json',
+    'reports/accepted.json',
+    'reports/revoked.json',
+    'reports/openssl.txt',
+    'reports/installed.json',
+    'reports/coverage.json',
+    'reports/vectors.sha256',
+    'source.sha256',
+    'dist/index.js',
+];
+export const requiredFiles = [
+    ...originalFiles,
+    'source/docs/audit/SPECIFICATION.md',
+    'source/docs/audit/specification-review.md',
+    'reports/reproducibility.json',
+    'reports/software-boundary.json',
+];
 
 export function verify(root, expectedDigest) {
     const files = inventory(root).filter(path => path !== 'SHA256SUMS');
@@ -45,8 +66,7 @@ export function verify(root, expectedDigest) {
     }
     const supplied = readFileSync(join(root, 'SHA256SUMS'), 'utf8');
     const digest = sha256(supplied);
-    if (expectedDigest !== undefined && expectedDigest !== digest)
-        throw new Error('Unexpected SHA256SUMS digest');
+    if (expectedDigest !== undefined && expectedDigest !== digest) throw new Error('Unexpected SHA256SUMS digest');
     // Reconstruct from the actual directory. Never resolve a path supplied by a manifest.
     const actual = manifest(root, files);
     if (supplied !== actual) {

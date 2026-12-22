@@ -16,12 +16,16 @@ registerHooks({
         if (specifier !== '@open-charging-cloud/wwcp-poi') return next(specifier, context);
         used = true;
         return { url: bundle, shortCircuit: true };
-    }
+    },
 });
-const { createWWCPPOIEvidenceVerifier, createVerificationReport } =
-    await import(pathToFileURL(resolve(process.argv[2], 'dist/node/index.js')).href);
-const meterKeyTrust = { association: 'historical-attestation', evaluatedAt: Date.parse(evaluatedAt),
-    verifiers: [createWWCPPOIEvidenceVerifier(policy)] };
+const { createWWCPPOIEvidenceVerifier, createVerificationReport } = await import(
+    pathToFileURL(resolve(process.argv[2], 'dist/node/index.js')).href
+);
+const meterKeyTrust = {
+    association: 'historical-attestation',
+    evaluatedAt: Date.parse(evaluatedAt),
+    verifiers: [createWWCPPOIEvidenceVerifier(policy)],
+};
 
 for (const { file, algorithm, canonicalId } of vectors) {
     const report = async data => (await createVerificationReport([{ name: file, data }], { meterKeyTrust })).sessions[0];
@@ -32,8 +36,7 @@ for (const { file, algorithm, canonicalId } of vectors) {
     const readings = session.measurements.flatMap(m => m.readings);
     assert.equal(readings.length, 2);
     for (const reading of readings) assert.equal(reading.ocmf.signatureAlgorithm, algorithm);
-    for (const doc of session.dimensions.keyEvidence.documents)
-        assert.equal(doc.sources[0].spkiSha256, canonicalId);
+    for (const doc of session.dimensions.keyEvidence.documents) assert.equal(doc.sources[0].spkiSha256, canonicalId);
 
     // Keep the entire authenticated assignment intact. Break one half of the OCMF signature at a time.
     for (const position of [0, -1]) {

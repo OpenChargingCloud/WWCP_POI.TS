@@ -33,7 +33,10 @@ test('requires rebuild evidence in format 2 and accepts legacy format 1', t => {
     unlinkSync(join(root, 'reports/reproducibility.json'));
     assert.throws(() => verify(root), /Missing audit file reports\/reproducibility/);
     writeFileSync(join(root, 'revision.json'), JSON.stringify({ format: 1 }));
-    const hashes = manifest(root, inventory(root).filter(path => path !== 'SHA256SUMS'));
+    const hashes = manifest(
+        root,
+        inventory(root).filter(path => path !== 'SHA256SUMS'),
+    );
     writeFileSync(join(root, 'SHA256SUMS'), hashes);
     assert.equal(verify(root, sha256(hashes)).files, requiredFiles.length - 1);
     writeFileSync(join(root, 'revision.json'), JSON.stringify({ format: 3 }));

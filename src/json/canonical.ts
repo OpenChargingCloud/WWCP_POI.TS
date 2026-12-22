@@ -15,11 +15,10 @@
  * limitations under the License.
  */
 
-import { Decimal }                         from './decimal.ts';
-import { wellFormed }                      from './parse.ts';
-import { isObject, type JSONValue }        from './value.ts';
-import { POIError }                        from '../errors.ts';
-
+import { Decimal } from './decimal.ts';
+import { wellFormed } from './parse.ts';
+import { isObject, type JSONValue } from './value.ts';
+import { POIError } from '../errors.ts';
 
 /**
  * The characters canonical JSON of Styx writes as `\uXXXX` (Styx section 2.3), those .NET's
@@ -32,36 +31,29 @@ const ESCAPED = /[\p{Cc}\p{Co}\p{Cn}\p{Zl}\p{Zp}\uFEFF]|(?! )\p{Zs}/u;
 const SHORT_ESCAPES: Record<number, string> = {
     0x08: '\\b',
     0x09: '\\t',
-    0x0A: '\\n',
-    0x0C: '\\f',
-    0x0D: '\\r',
+    0x0a: '\\n',
+    0x0c: '\\f',
+    0x0d: '\\r',
     0x22: '\\"',
-    0x5C: '\\\\',
+    0x5c: '\\\\',
 };
 
-const hex4 = (codeUnit: number): string =>
-    '\\u' + codeUnit.toString(16).toUpperCase().padStart(4, '0');
+const hex4 = (codeUnit: number): string => '\\u' + codeUnit.toString(16).toUpperCase().padStart(4, '0');
 
 /** Whether a code unit is a printable ASCII character written as it is: neither escaped, nor a quote, nor a backslash. */
-const isPlain = (codeUnit: number): boolean =>
-    codeUnit >= 0x20 && codeUnit < 0x7F && codeUnit !== 0x22 && codeUnit !== 0x5C;
-
+const isPlain = (codeUnit: number): boolean => codeUnit >= 0x20 && codeUnit < 0x7f && codeUnit !== 0x22 && codeUnit !== 0x5c;
 
 /** A string as canonical JSON writes it, in double quotes. */
 export function canonicalString(text: string): string {
-
     let plain = 0;
 
-    while (plain < text.length && isPlain(text.charCodeAt(plain)))
-        plain++;
+    while (plain < text.length && isPlain(text.charCodeAt(plain))) plain++;
 
-    if (plain === text.length)
-        return `"${text}"`;
+    if (plain === text.length) return `"${text}"`;
 
     let result = '"' + text.slice(0, plain);
 
     for (let index = plain; index < text.length; index++) {
-
         const codeUnit = text.charCodeAt(index);
 
         if (isPlain(codeUnit)) {
@@ -71,22 +63,18 @@ export function canonicalString(text: string): string {
 
         // A character beyond the Basic Multilingual Plane is always written as its escaped surrogate pair; an unpaired
         // surrogate as U+FFFD, as .NET does.
-        if (codeUnit >= 0xD800 && codeUnit <= 0xDBFF) {
-
+        if (codeUnit >= 0xd800 && codeUnit <= 0xdbff) {
             const next = text.charCodeAt(index + 1);
 
-            if (next >= 0xDC00 && next <= 0xDFFF) {
+            if (next >= 0xdc00 && next <= 0xdfff) {
                 result += hex4(codeUnit) + hex4(next);
                 index++;
-            }
-            else
-                result += '�';
+            } else result += '�';
 
             continue;
-
         }
 
-        if (codeUnit >= 0xDC00 && codeUnit <= 0xDFFF) {
+        if (codeUnit >= 0xdc00 && codeUnit <= 0xdfff) {
             result += '�';
             continue;
         }
@@ -100,36 +88,27 @@ export function canonicalString(text: string): string {
 
         const character = text.charAt(index);
 
-        result += ESCAPED.test(character)
-                      ? hex4(codeUnit)
-                      : character;
-
+        result += ESCAPED.test(character) ? hex4(codeUnit) : character;
     }
 
     return result + '"';
-
 }
-
 
 /** A number as canonical JSON writes it: an integer as its digits, a decimal keeping its scale, never an exponent. */
 export function canonicalNumber(value: number | Decimal): string {
-
-    if (value instanceof Decimal)
-        return value.toString();
+    if (value instanceof Decimal) return value.toString();
 
     if (!Number.isSafeInteger(value))
-        throw new POIError(`The number ${value} is no safe integer and can not be written as canonical JSON: give it as a Decimal!`);
+        throw new POIError(
+            `The number ${value} is no safe integer and can not be written as canonical JSON: give it as a Decimal!`,
+        );
 
     // -0 is written 0.
     return value === 0 ? '0' : value.toString();
-
 }
 
-
 /** Compares by UTF-16 code units, as `StringComparer.Ordinal` does. */
-export const ordinal = (left: string, right: string): number =>
-    left < right ? -1 : left > right ? 1 : 0;
-
+export const ordinal = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0);
 
 /**
  * The properties of an object in the ordinal order of their names as canonical JSON writes them: an unpaired surrogate
@@ -137,20 +116,18 @@ export const ordinal = (left: string, right: string): number =>
  * refused, as an object must not have two properties of the same name (Styx section 1). Only an object built in code
  * can have them: parseJSON() reads an unpaired surrogate as U+FFFD already.
  */
-function propertiesInOrder(value: Record<string, JSONValue>): [ string, JSONValue ][] {
+function propertiesInOrder(value: Record<string, JSONValue>): [string, JSONValue][] {
+    const properties = Object.entries(value)
+        .map(([property, item]): [string, JSONValue] => [wellFormed(property), item])
+        .sort(([left], [right]) => ordinal(left, right));
 
-    const properties = Object.entries(value).map(([ property, item ]): [ string, JSONValue ] => [ wellFormed(property), item ]).
-                                             sort(([ left ], [ right ]) => ordinal(left, right));
-
-    properties.forEach(([ name ], index) => {
+    properties.forEach(([name], index) => {
         if (index > 0 && name === properties[index - 1]?.[0])
             throw new POIError(`The property '${name}' is named twice and can not be represented as canonical RFC 8259 JSON.`);
     });
 
     return properties;
-
 }
-
 
 /**
  * The canonical JSON of Styx (Styx section 2): properties in the ordinal order of their names as UTF-16 code units,
@@ -158,60 +135,68 @@ function propertiesInOrder(value: Record<string, JSONValue>): [ string, JSONValu
  * value built in code is written as U+FFFD, as .NET writes it; deterministicCbor() refuses such a value.
  */
 export function canonicalJSON(value: JSONValue): string {
+    if (value === null) return 'null';
 
-    if (value === null)
-        return 'null';
+    if (value === true) return 'true';
 
-    if (value === true)
-        return 'true';
+    if (value === false) return 'false';
 
-    if (value === false)
-        return 'false';
+    if (typeof value === 'string') return canonicalString(value);
 
-    if (typeof value === 'string')
-        return canonicalString(value);
+    if (typeof value === 'number' || value instanceof Decimal) return canonicalNumber(value);
 
-    if (typeof value === 'number' || value instanceof Decimal)
-        return canonicalNumber(value);
-
-    if (Array.isArray(value))
-        return '[' + value.map(canonicalJSON).join(',') + ']';
+    if (Array.isArray(value)) return '[' + value.map(canonicalJSON).join(',') + ']';
 
     if (isObject(value))
-        return '{' + propertiesInOrder(value).map(([property, item]) => canonicalString(property) + ':' + canonicalJSON(item)).join(',') + '}';
+        return (
+            '{' +
+            propertiesInOrder(value)
+                .map(([property, item]) => canonicalString(property) + ':' + canonicalJSON(item))
+                .join(',') +
+            '}'
+        );
 
     throw new POIError(`A ${typeof value} can not be written as canonical JSON!`);
-
 }
-
 
 /** The UTF-8 bytes of the canonical JSON, which POI hashes and signs. */
 export function canonicalJSONBytes(value: JSONValue): Uint8Array {
     return new TextEncoder().encode(canonicalJSON(value));
 }
 
-
 /** Indented JSON for people to read, numbers as canonical JSON writes them. */
 export function prettyJSON(value: JSONValue, indent = '  ', prefix = ''): string {
-
     if (Array.isArray(value)) {
-        if (value.length === 0)
-            return '[]';
-        return '[\n' + value.map(item => prefix + indent + prettyJSON(item, indent, prefix + indent)).join(',\n') + '\n' + prefix + ']';
+        if (value.length === 0) return '[]';
+        return (
+            '[\n' +
+            value.map(item => prefix + indent + prettyJSON(item, indent, prefix + indent)).join(',\n') +
+            '\n' +
+            prefix +
+            ']'
+        );
     }
 
     if (isObject(value)) {
         const properties = Object.entries(value);
-        if (properties.length === 0)
-            return '{}';
-        return '{\n' + properties.map(([property, item]) => prefix + indent + JSON.stringify(property) + ': ' + prettyJSON(item, indent, prefix + indent)).join(',\n') + '\n' + prefix + '}';
+        if (properties.length === 0) return '{}';
+        return (
+            '{\n' +
+            properties
+                .map(
+                    ([property, item]) =>
+                        prefix + indent + JSON.stringify(property) + ': ' + prettyJSON(item, indent, prefix + indent),
+                )
+                .join(',\n') +
+            '\n' +
+            prefix +
+            '}'
+        );
     }
 
-    if (typeof value === 'string')
-        return JSON.stringify(value);
+    if (typeof value === 'string') return JSON.stringify(value);
 
     return canonicalJSON(value);
-
 }
 
 /** Count the default prettyJSON UTF-8 bytes without expanding a deeply indented document in memory. */

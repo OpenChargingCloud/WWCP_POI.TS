@@ -1,5 +1,6 @@
 {
   "roots": [
+    "src/report/signature.ts",
     "src/proofs/trustContext.ts",
     "src/verifier/measurementKeys.ts",
     "src/verifier/historicalMeasurements.ts",
@@ -14,7 +15,8 @@
     "src/verifier/qiDigital.ts",
     "src/verifier/trustTransitions.ts",
     "src/verifier/trustList.ts",
-    "src/verifier/observedVersions.ts",
+    "src/verifier/observationArchive.ts",
+    "src/verifier/sourceHeads.ts",
     "src/verifier/epochRecovery.ts",
     "src/history/headSelection.ts",
     "src/verifier/absenceProof.ts",
@@ -29,14 +31,18 @@
       "dependencies": [
         "src/crypto/hash.ts",
         "src/errors.ts",
+        "src/json/canonical.ts",
         "src/json/parse.ts",
         "src/json/value.ts",
         "src/proofs/trustAnchor.ts",
+        "src/verificationBudget.ts",
         "src/verifier/absenceProof.ts",
         "src/verifier/chargingStation.ts",
         "src/verifier/measurementKeys.ts",
+        "src/verifier/observedVersions.ts",
         "src/verifier/offers.ts",
         "src/verifier/qiDigital.ts",
+        "src/verifier/sourceHeads.ts",
         "src/verifier/trustList.ts"
       ],
       "ambient": [
@@ -270,20 +276,16 @@
         "src/errors.ts",
         "src/etags.ts",
         "src/history/changeSet.ts",
-        "src/history/elements.ts",
+        "src/history/changes/dispatch.ts",
+        "src/history/changes/finalize.ts",
+        "src/history/changes/merge.ts",
+        "src/history/changes/owners.ts",
+        "src/history/changes/ownership.ts",
         "src/history/preconditions.ts",
-        "src/json/canonical.ts",
         "src/json/value.ts",
-        "src/keys.ts",
         "src/network/identifications.ts",
         "src/network/poiJSON.ts",
-        "src/network/poiValues.ts",
-        "src/network/reading.ts",
-        "src/network/references.ts",
-        "src/network/roamingNetwork.ts",
-        "src/network/versionTexts.ts",
-        "src/network/writtenForm.ts",
-        "src/proofs/signingKeyCertificate.ts"
+        "src/network/roamingNetwork.ts"
       ],
       "ambient": []
     },
@@ -318,6 +320,182 @@
         "src/network/versionTexts.ts",
         "src/network/writtenForm.ts",
         "src/verificationBudget.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/catalog.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/keys.ts",
+        "src/network/poiJSON.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/dispatch.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/history/changes/embedded.ts",
+        "src/history/changes/entities.ts",
+        "src/history/changes/infrastructure.ts",
+        "src/history/changes/parties.ts",
+        "src/history/changes/properties.ts",
+        "src/json/value.ts",
+        "src/network/reading.ts",
+        "src/network/roamingNetwork.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/embedded.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/history/changes/entities.ts",
+        "src/history/changes/parties.ts",
+        "src/history/changes/properties.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/entities.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/finalize.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/history/changes/entities.ts",
+        "src/history/changes/owners.ts",
+        "src/history/changes/parties.ts",
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/identifications.ts",
+        "src/network/references.ts",
+        "src/network/roamingNetwork.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/infrastructure.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/history/changes/entities.ts",
+        "src/history/changes/properties.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/merge.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/history/changes/dispatch.ts",
+        "src/history/changes/embedded.ts",
+        "src/history/changes/entities.ts",
+        "src/history/changes/finalize.ts",
+        "src/history/changes/parties.ts",
+        "src/history/elements.ts",
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/roamingNetwork.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/owners.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/history/changes/embedded.ts",
+        "src/history/changes/entities.ts",
+        "src/history/changes/parties.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/identifications.ts",
+        "src/network/roamingNetwork.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/ownership.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/history/changes/entities.ts",
+        "src/history/changes/owners.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/roamingNetwork.ts",
+        "src/proofs/signingKeyCertificate.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/parties.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/changes/catalog.ts",
+        "src/history/changes/entities.ts",
+        "src/history/changes/properties.ts",
+        "src/json/value.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading.ts",
+        "src/network/versionTexts.ts",
+        "src/network/writtenForm.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/changes/properties.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/history/changeSet.ts",
+        "src/history/elements.ts",
+        "src/json/value.ts",
+        "src/network/writtenForm.ts"
       ],
       "ambient": []
     },
@@ -529,6 +707,10 @@
         "src/qidigital/network.ts",
         "src/qidigital/parts.ts",
         "src/qidigital/ptbCalibrationCertificate.ts",
+        "src/report/codec.ts",
+        "src/report/model.ts",
+        "src/report/signature.ts",
+        "src/report/verification.ts",
         "src/verificationBudget.ts",
         "src/verificationTrace.ts",
         "src/verifier/absenceProof.ts",
@@ -544,12 +726,14 @@
         "src/verifier/historicalMeasurements.ts",
         "src/verifier/longTermEvidence.ts",
         "src/verifier/measurementKeys.ts",
+        "src/verifier/observationArchive.ts",
         "src/verifier/observedVersions.ts",
         "src/verifier/offers.ts",
         "src/verifier/pricePublication.ts",
         "src/verifier/qiDigital.ts",
         "src/verifier/sessionCost.ts",
         "src/verifier/sessionPrices.ts",
+        "src/verifier/sourceHeads.ts",
         "src/verifier/statusAvailability.ts",
         "src/verifier/trust.ts",
         "src/verifier/trustList.ts",
@@ -758,7 +942,8 @@
         "src/network/measurementPublicKey.ts",
         "src/network/poiJSON.ts",
         "src/network/versionTexts.ts",
-        "src/qidigital/json.ts"
+        "src/qidigital/json.ts",
+        "src/verificationBudget.ts"
       ],
       "ambient": []
     },
@@ -766,18 +951,62 @@
       "file": "src/network/reading.ts",
       "role": "verification",
       "dependencies": [
-        "src/common.ts",
         "src/crypto/hash.ts",
+        "src/json/value.ts",
+        "src/network/evTaler.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading/accreditation.ts",
+        "src/network/reading/infrastructure.ts",
+        "src/network/reading/manufacturers.ts",
+        "src/network/reading/meters.ts",
+        "src/network/reading/operators.ts",
+        "src/network/reading/parking.ts",
+        "src/network/reading/tariffs.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/reading/accreditation.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/canonical.ts",
+        "src/json/value.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading/common.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/reading/common.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/evTaler.ts",
+        "src/network/partyKeys.ts",
+        "src/network/poiJSON.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/reading/infrastructure.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
         "src/json/canonical.ts",
         "src/json/decimal.ts",
         "src/json/value.ts",
-        "src/network/certificates.ts",
-        "src/network/evTaler.ts",
-        "src/network/identifications.ts",
-        "src/network/partyKeys.ts",
         "src/network/poiJSON.ts",
         "src/network/poiValues.ts",
-        "src/network/references.ts",
+        "src/network/reading/common.ts",
+        "src/network/reading/meters.ts",
         "src/network/timeZones.ts",
         "src/network/versionTexts.ts",
         "src/qidigital/json.ts"
@@ -785,20 +1014,201 @@
       "ambient": []
     },
     {
+      "file": "src/network/reading/manufacturers.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/certificates.ts",
+        "src/network/evTaler.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading/common.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/reading/meters.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading/common.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/reading/operators.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/evTaler.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading/common.ts",
+        "src/network/reading/infrastructure.ts",
+        "src/network/reading/meters.ts",
+        "src/network/reading/parking.ts",
+        "src/network/reading/tariffs.ts",
+        "src/network/references.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/reading/parking.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading/common.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/reading/tariffs.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/poiValues.ts",
+        "src/network/reading/common.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
       "file": "src/network/references.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/identifications.ts",
+        "src/network/partyKeys.ts",
+        "src/network/poiJSON.ts",
+        "src/network/references/certificates.ts",
+        "src/network/references/collections.ts",
+        "src/network/references/locations.ts",
+        "src/network/references/models.ts",
+        "src/network/references/offers.ts",
+        "src/network/references/operator.ts",
+        "src/network/references/scope.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references/certificates.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/references/collections.ts",
+        "src/network/references/effective.ts",
+        "src/network/references/scope.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references/collections.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/references/scope.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references/effective.ts",
       "role": "verification",
       "dependencies": [
         "src/common.ts",
         "src/json/canonical.ts",
         "src/json/decimal.ts",
         "src/json/value.ts",
-        "src/network/evTaler.ts",
         "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/references/collections.ts",
+        "src/network/references/scope.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references/locations.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/network/references/collections.ts",
+        "src/network/references/effective.ts",
+        "src/network/references/scope.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references/models.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/decimal.ts",
+        "src/json/value.ts",
+        "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/references/certificates.ts",
+        "src/network/references/collections.ts",
+        "src/network/references/effective.ts",
+        "src/network/references/scope.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references/offers.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/canonical.ts",
+        "src/json/value.ts",
         "src/network/offers.ts",
-        "src/network/partyKeys.ts",
+        "src/network/poiJSON.ts",
+        "src/network/references/collections.ts",
+        "src/network/references/effective.ts",
+        "src/network/references/scope.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references/operator.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/evTaler.ts",
         "src/network/poiJSON.ts",
         "src/network/poiValues.ts",
-        "src/network/versionTexts.ts"
+        "src/network/references/collections.ts",
+        "src/network/references/effective.ts",
+        "src/network/references/offers.ts",
+        "src/network/references/scope.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/references/scope.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/json/value.ts",
+        "src/network/offers.ts",
+        "src/network/poiJSON.ts"
       ],
       "ambient": []
     },
@@ -1152,6 +1562,90 @@
       "ambient": []
     },
     {
+      "file": "src/report/codec.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/metrological-cbor",
+        "src/encoding/cbor.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/report/model.ts",
+        "src/report/schema.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/report/model.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/historicalMeasurements.ts",
+        "src/verifier/measurementKeys.ts",
+        "src/verifier/qiDigital.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/report/schema.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/report/model.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/report/signature.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/cose",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/report/codec.ts",
+        "src/report/model.ts",
+        "src/report/schema.ts",
+        "src/report/verification.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/report/verification.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/network/roamingNetwork.ts",
+        "src/network/timeZoneData.ts",
+        "src/proofs/keyStatement.ts",
+        "src/proofs/trustAnchor.ts",
+        "src/proofs/trustContext.ts",
+        "src/report/model.ts",
+        "src/report/schema.ts",
+        "src/verificationBudget.ts",
+        "src/verificationTrace.ts",
+        "src/verifier/checkpoints.ts",
+        "src/verifier/evidence.ts",
+        "src/verifier/historicalMeasurements.ts",
+        "src/verifier/qiDigital.ts"
+      ],
+      "ambient": []
+    },
+    {
       "file": "src/verificationBudget.ts",
       "role": "verification",
       "dependencies": [
@@ -1452,6 +1946,21 @@
       "ambient": []
     },
     {
+      "file": "src/verifier/observationArchive.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/crypto/hash.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/verificationBudget.ts",
+        "src/verifier/observedVersions.ts"
+      ],
+      "ambient": []
+    },
+    {
       "file": "src/verifier/observedVersions.ts",
       "role": "verification",
       "dependencies": [
@@ -1462,7 +1971,8 @@
         "src/json/canonical.ts",
         "src/json/value.ts",
         "src/proofs/priceStatement.ts",
-        "src/proofs/stationProof.ts"
+        "src/proofs/stationProof.ts",
+        "src/verificationBudget.ts"
       ],
       "ambient": []
     },
@@ -1570,6 +2080,15 @@
         "src/verifier/grossRates.ts",
         "src/verifier/historicalMeasurements.ts",
         "src/verifier/pricePublication.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/verifier/sourceHeads.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/errors.ts",
+        "src/verifier/observedVersions.ts"
       ],
       "ambient": []
     },

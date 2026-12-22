@@ -21,29 +21,27 @@ import { optionalString, optionalTimestamp, requireObject, CONTEXT_PREFIX } from
 import { decodeDeterministicCbor, encodeCbor } from './encoding/cbor.ts';
 import { bytesEqual, DOTNET_BAD_BASE64, fromBase64, isDotNetBase64, toHex } from './encoding/text.ts';
 import { get, isArray, type JSONObject, type JSONValue } from './json/value.ts';
-import { POIError }                           from './errors.ts';
-
+import { POIError } from './errors.ts';
 
 /** What a signing key may sign (SPECIFICATION.md section 4.1); a signing key naming none signs everything of its party. */
 export const KeyUsages = {
-    Infrastructure:   'infrastructure',
+    Infrastructure: 'infrastructure',
     ChargeTransparencyRecords: 'chargeTransparencyRecords',
-    Tariffs:          'tariffs',
-    PriceStatements:  'priceStatements',
+    Tariffs: 'tariffs',
+    PriceStatements: 'priceStatements',
     StatusStatements: 'statusStatements',
     WitnessPublications: 'witnessPublications',
-    Models:           'models',
-    Software:         'software',
-    Certificates:     'certificates',
+    Models: 'models',
+    Software: 'software',
+    Certificates: 'certificates',
     CalibrationCertificates: 'calibrationCertificates',
-    Payments:         'payments',
-    Party:            'party',
+    Payments: 'payments',
+    Party: 'party',
 } as const;
 
-export type KeyUsage = typeof KeyUsages[keyof typeof KeyUsages];
+export type KeyUsage = (typeof KeyUsages)[keyof typeof KeyUsages];
 
 const ALL_USAGES: readonly string[] = Object.values(KeyUsages);
-
 
 export const PUBLIC_KEY_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/publicKey/v1';
 
@@ -51,34 +49,30 @@ export const PUBLIC_KEY_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/publicKey/v1'
 const isDeterministicCbor = (bytes: Uint8Array): boolean => {
     try {
         return bytesEqual(encodeCbor(decodeDeterministicCbor(bytes)), bytes);
-    }
-    catch {
+    } catch {
         return false;
     }
 };
-
 
 /**
  * A key of a party (SPECIFICATION.md section 4.1): a public COSE key, identified by its SHA-256 COSE Key Thumbprint
  * [RFC 9679], with its validity, its holder and what it may sign.
  */
 export class POIPublicKey {
-
     private constructor(
         /** The SHA-256 COSE Key Thumbprint, 64 lowercase hexadecimal digits. */
-        public readonly id:         string,
-        public readonly key:        CoseKey,
+        public readonly id: string,
+        public readonly key: CoseKey,
         /** The deterministic CBOR of the COSE key, as its `key` writes it in Base64. */
-        public readonly keyBytes:   Uint8Array,
-        public readonly notBefore:  number | undefined,
-        public readonly notAfter:   number | undefined,
+        public readonly keyBytes: Uint8Array,
+        public readonly notBefore: number | undefined,
+        public readonly notAfter: number | undefined,
         /** Who holds the private key, e.g. one of the organizations holding the keys of the roaming network operator. */
-        public readonly holder:     string | undefined,
-        public readonly usages:     readonly string[],
+        public readonly holder: string | undefined,
+        public readonly usages: readonly string[],
         /** The JSON it was read from. */
-        public readonly json:       JSONObject
+        public readonly json: JSONObject,
     ) {}
-
 
     /** The holder, or the empty text: keys naming no holder have one holder together (4.1). */
     public get holderOrUnnamed(): string {
@@ -92,10 +86,8 @@ export class POIPublicKey {
 
     /** Whether it is valid at the given point in time, `notBefore` and `notAfter` included. */
     public isValidAt(time: number): boolean {
-        return (this.notBefore === undefined || time >= this.notBefore) &&
-               (this.notAfter  === undefined || time <= this.notAfter);
+        return (this.notBefore === undefined || time >= this.notBefore) && (this.notAfter === undefined || time <= this.notAfter);
     }
-
 
     /**
      * Reads a key as POI writes it, `{ "@id", "key", "notBefore"?, "notAfter"?, "holder"?, "usages"? }`, and refuses it
@@ -105,73 +97,79 @@ export class POIPublicKey {
      * `what` names it where it is no JSON object.
      */
     public static parse(value: JSONValue | undefined, what = 'A public key'): POIPublicKey {
+        const json = requireObject(value, what);
 
-        const json      = requireObject(value, what);
-
-        const id        = optionalString(json, '@id', 'The public key identification');
-        const keyText   = optionalString(json, 'key', 'The public key');
+        const id = optionalString(json, '@id', 'The public key identification');
+        const keyText = optionalString(json, 'key', 'The public key');
 
         if (get(json, '@context') !== undefined && get(json, '@context') !== PUBLIC_KEY_CONTEXT)
             throw new POIError(`The JSON-LD context of the public key '${id ?? ''}' must be '${PUBLIC_KEY_CONTEXT}'!`);
 
-        if (id === undefined || keyText === undefined)
-            throw new POIError('A public key needs its identification and its key!');
+        if (id === undefined || keyText === undefined) throw new POIError('A public key needs its identification and its key!');
 
         let keyBytes: Uint8Array;
-        let key:      CoseKey;
+        let key: CoseKey;
 
         try {
             keyBytes = fromBase64(keyText);
-        }
-        catch {
-            throw new POIError(isDotNetBase64(keyText)
-                                   ? 'A public key must be given as canonical Base64!'
-                                   : `Invalid public key: ${DOTNET_BAD_BASE64}`);
+        } catch {
+            throw new POIError(
+                isDotNetBase64(keyText)
+                    ? 'A public key must be given as canonical Base64!'
+                    : `Invalid public key: ${DOTNET_BAD_BASE64}`,
+            );
         }
 
         try {
             key = CoseKey.parse(keyBytes);
-        }
-        catch (e) {
+        } catch (e) {
             throw new POIError(`Invalid COSE key: ${e instanceof Error ? e.message : String(e)}`);
         }
 
         // The key as the content holds it (SPECIFICATION.md 2 and 4.1): the deterministic CBOR of its COSE key, not another
         // CBOR of the same key, which would be written again as another text than the one hashed.
         if (!isDeterministicCbor(keyBytes))
-            throw new POIError(`Invalid COSE key: Invalid deterministic CBOR: the key of the public key '${id}' is not written as the deterministic CBOR of its COSE key!`);
+            throw new POIError(
+                `Invalid COSE key: Invalid deterministic CBOR: the key of the public key '${id}' is not written as the deterministic CBOR of its COSE key!`,
+            );
 
-        if (key.isPrivate)
-            throw new POIError('A public key must not contain private parts!');
+        if (key.isPrivate) throw new POIError('A public key must not contain private parts!');
 
         const notBefore = optionalTimestamp(json, 'notBefore', `The notBefore of the key '${id}'`);
-        const notAfter  = optionalTimestamp(json, 'notAfter',  `The notAfter of the key '${id}'`);
+        const notAfter = optionalTimestamp(json, 'notAfter', `The notAfter of the key '${id}'`);
 
         const holder = optionalString(json, 'holder', 'The holder of a public key');
 
         if (holder !== undefined && (holder.length === 0 || holder.trim() !== holder))
-            throw new POIError(`The holder of the public key '${id}' must be a nonempty text without leading or trailing white space!`);
+            throw new POIError(
+                `The holder of the public key '${id}' must be a nonempty text without leading or trailing white space!`,
+            );
 
         const usages: string[] = [];
         const usagesJSON = get(json, 'usages');
 
         if (usagesJSON !== undefined) {
-
             if (!isArray(usagesJSON) || usagesJSON.length === 0 || usagesJSON.some(usage => typeof usage !== 'string'))
                 throw new POIError(`The usages of the public key '${id}' must be a nonempty JSON array of texts!`);
 
-            usages.push(...usagesJSON as string[]);
+            usages.push(...(usagesJSON as string[]));
 
             const unknown = usages.find(usage => !ALL_USAGES.includes(usage));
             if (unknown !== undefined)
-                throw new POIError(`The usage '${unknown}' of the public key '${id}' is unknown: it is one of ${[...ALL_USAGES].sort().join(', ')}!`);
+                throw new POIError(
+                    `The usage '${unknown}' of the public key '${id}' is unknown: it is one of ${[...ALL_USAGES].sort().join(', ')}!`,
+                );
 
             if (new Set(usages).size !== usages.length)
                 throw new POIError(`The public key '${id}' names each of its usages once!`);
 
-            if (usages.some((usage, index) => { const before = usages[index - 1]; return before !== undefined && before >= usage; }))
+            if (
+                usages.some((usage, index) => {
+                    const before = usages[index - 1];
+                    return before !== undefined && before >= usage;
+                })
+            )
                 throw new POIError(`The usages of the public key '${id}' are written in their ordinal order!`);
-
         }
 
         // As the constructor of POIPublicKey checks it, after the usages, before the thumbprint.
@@ -182,8 +180,7 @@ export class POIPublicKey {
 
         try {
             thumbprint = toHex(key.thumbprint('sha256'));
-        }
-        catch (e) {
+        } catch (e) {
             throw new POIError(`Invalid public key: ${e instanceof Error ? e.message : String(e)}`);
         }
 
@@ -191,18 +188,13 @@ export class POIPublicKey {
             throw new POIError(`The identification '${id}' of a public key is not its thumbprint '${thumbprint}'!`);
 
         return new POIPublicKey(id, key, keyBytes, notBefore, notAfter, holder, usages, json);
-
     }
-
 
     /** Reads an array of keys, refusing a key given twice. */
     public static parseAll(value: JSONValue | undefined, what: string): POIPublicKey[] {
+        if (value === undefined) return [];
 
-        if (value === undefined)
-            return [];
-
-        if (!isArray(value))
-            throw new POIError(`The ${what} must be a JSON array!`);
+        if (!isArray(value)) throw new POIError(`The ${what} must be a JSON array!`);
 
         const keys = value.map(item => POIPublicKey.parse(item, `A key of the ${what}`));
 
@@ -210,7 +202,5 @@ export class POIPublicKey {
             throw new POIError(`A key of the ${what} must not be given twice!`);
 
         return keys;
-
     }
-
 }

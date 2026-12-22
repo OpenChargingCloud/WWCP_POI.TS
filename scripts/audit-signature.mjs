@@ -23,17 +23,32 @@ function gpg() {
 export function assertValidSignature(status, expected) {
     const records = status.split(/\r?\n/).filter(line => line.startsWith('[GNUPG:] '));
     const valid = records.filter(line => line.startsWith('[GNUPG:] VALIDSIG '));
-    if (records.some(line => /^\[GNUPG:\] (?:BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYEXPIRED|SIGEXPIRED|NO_PUBKEY|FAILURE)\b/.test(line)) ||
-        valid.length !== 1 || valid[0].split(' ')[2] !== signingKey(expected))
+    if (
+        records.some(line =>
+            /^\[GNUPG:\] (?:BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYEXPIRED|SIGEXPIRED|NO_PUBKEY|FAILURE)\b/.test(line),
+        ) ||
+        valid.length !== 1 ||
+        valid[0].split(' ')[2] !== signingKey(expected)
+    )
         throw new Error('Missing, ambiguous, expired, revoked or unexpected OpenPGP signature');
 }
 
 export function verifyArchive(file, fingerprint, signature) {
     const archive = resolve(file);
     const key = signingKey(fingerprint);
-    const status = execFileSync(gpg(), ['--no-options', '--batch', '--no-auto-key-retrieve',
-        '--status-fd=1', '--verify', signature ? '-' : archive + '.asc', archive],
-        { input: signature, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] });
+    const status = execFileSync(
+        gpg(),
+        [
+            '--no-options',
+            '--batch',
+            '--no-auto-key-retrieve',
+            '--status-fd=1',
+            '--verify',
+            signature ? '-' : archive + '.asc',
+            archive,
+        ],
+        { input: signature, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] },
+    );
     assertValidSignature(status, key);
     console.log('Verified archive signature from ' + key);
 }
@@ -51,8 +66,22 @@ export function releaseKey(commit, dirty) {
 export function signArchive(file, fingerprint) {
     const archive = resolve(file);
     const key = signingKey(fingerprint);
-    const result = spawnSync(gpg(), ['--no-options', '--armor', '--detach-sign', '--local-user', key + '!',
-        '--digest-algo', 'SHA256', '--output', '-', archive], { stdio: ['inherit', 'pipe', 'inherit'] });
+    const result = spawnSync(
+        gpg(),
+        [
+            '--no-options',
+            '--armor',
+            '--detach-sign',
+            '--local-user',
+            key + '!',
+            '--digest-algo',
+            'SHA256',
+            '--output',
+            '-',
+            archive,
+        ],
+        { stdio: ['inherit', 'pipe', 'inherit'] },
+    );
     if (result.error) throw result.error;
     if (result.status !== 0 || !result.stdout.length) throw new Error('OpenPGP signing failed');
     verifyArchive(archive, key, result.stdout);

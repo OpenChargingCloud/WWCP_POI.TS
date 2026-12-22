@@ -96,6 +96,11 @@ interface SignatureInputs {
 
 let active: Operation | undefined;
 
+function enter(scope: Operation): void {
+    if (active !== undefined) throw new POIError('Nested verification operation', { code: 'INVALID_POLICY' });
+    active = scope;
+}
+
 /** Internal hook for parsers, cryptographic primitives and collectors. */
 export function currentBudget(): Operation | undefined {
     return active;
@@ -133,8 +138,20 @@ export class VerificationBudget {
     public readonly limits: Required<VerificationLimits>;
     private readonly options: VerificationBudgetOptions;
     private used = false;
+    private observed: readonly string[] = Object.freeze([]);
+
+    /** Hash and signature algorithms reached by this operation, including unsuccessful attempts. */
+    public get algorithms(): readonly string[] {
+        return this.observed;
+    }
     private snapshot: VerificationUsage = {
-        signatureVerifications: 0, signatureCacheHits: 0, materialCacheHits: 0, hashes: 0, meterCandidates: 0, traceSteps: 0, elapsedMs: 0,
+        signatureVerifications: 0,
+        signatureCacheHits: 0,
+        materialCacheHits: 0,
+        hashes: 0,
+        meterCandidates: 0,
+        traceSteps: 0,
+        elapsedMs: 0,
     };
 
     constructor(options: VerificationBudgetOptions = {}) {
@@ -156,35 +173,58 @@ export class VerificationBudget {
             throw new POIError('Use one verification budget per synchronous operation', { code: 'INVALID_POLICY' });
         this.used = true;
         const scope = new Operation(this.limits, this.options);
-        active = scope;
         try {
-            scope.poll();
-            const result = operation();
-            if (result !== null && (typeof result === 'object' || typeof result === 'function') &&
-                'then' in result && typeof result.then === 'function')
-                throw new POIError('Verification budgets require synchronous operations', { code: 'INVALID_POLICY' });
-            return result;
-        }
-        finally {
-            // A verifier may have caught a refusal while testing an alternative candidate.
-            try { scope.poll(); }
-            finally {
-                active = undefined;
-                this.snapshot = { ...scope.counts, elapsedMs: scope.elapsed };
-            }
+            return scope.run<T>(operation);
+        } finally {
+            this.observed = Object.freeze([...scope.algorithms].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+            this.snapshot = { ...scope.counts, elapsedMs: scope.elapsed };
         }
     }
 }
 
-class Operation {
+/** Internal per-request state. Only synchronous sections install it, never across an await. */
+export class Operation {
+    public run<T>(operation: () => T): T {
+        enter(this);
+        try {
+            this.poll();
+            const result = operation();
+            if (
+                result !== null &&
+                (typeof result === 'object' || typeof result === 'function') &&
+                'then' in result &&
+                typeof result.then === 'function'
+            )
+                throw new POIError('Verification budgets require synchronous operations', { code: 'INVALID_POLICY' });
+            return result;
+        } finally {
+            try {
+                this.poll();
+            } finally {
+                active = undefined;
+            }
+        }
+    }
+
+    public readonly algorithms = new Set<string>();
     public readonly signatureCache = new Map<string, SignatureInputs>();
-    public readonly counts = { signatureVerifications: 0, signatureCacheHits: 0, materialCacheHits: 0, hashes: 0, meterCandidates: 0, traceSteps: 0 };
+    public readonly counts = {
+        signatureVerifications: 0,
+        signatureCacheHits: 0,
+        materialCacheHits: 0,
+        hashes: 0,
+        meterCandidates: 0,
+        traceSteps: 0,
+    };
     public elapsed = 0;
     private readonly clock: () => number;
     private readonly start: number;
     private failure?: POIError;
 
-    constructor(public readonly limits: Required<VerificationLimits>, private readonly options: VerificationBudgetOptions) {
+    constructor(
+        public readonly limits: Required<VerificationLimits>,
+        private readonly options: VerificationBudgetOptions,
+    ) {
         this.clock = options.clock ?? ((): number => performance.now());
         this.start = this.clock();
     }
@@ -196,8 +236,7 @@ class Operation {
 
     public poll(): void {
         if (this.failure !== undefined) throw this.failure;
-        if (this.options.signal?.aborted === true)
-            this.stop('VERIFICATION_ABORTED', 'Verification cancelled by the caller');
+        if (this.options.signal?.aborted === true) this.stop('VERIFICATION_ABORTED', 'Verification cancelled by the caller');
         const elapsed = this.clock() - this.start;
         if (!Number.isFinite(elapsed) || elapsed < this.elapsed)
             this.stop('INVALID_POLICY', 'The verification clock must be finite and monotonic');
@@ -208,8 +247,7 @@ class Operation {
 
     public ensure(limit: Limit, amount: number): void {
         this.poll();
-        if (amount > this.limits[limit])
-            this.stop(reasons[limit] ?? 'RESOURCE_LIMIT_EXCEEDED', 'Verification exceeds ' + limit);
+        if (amount > this.limits[limit]) this.stop(reasons[limit] ?? 'RESOURCE_LIMIT_EXCEEDED', 'Verification exceeds ' + limit);
     }
 
     public consume(counter: Counter): void {

@@ -15,35 +15,60 @@
  * limitations under the License.
  */
 
-import { checkContext, onlyProperties, parseTimestamp, requireArray, requireInteger, requireObject, requireString, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
+import {
+    checkContext,
+    onlyProperties,
+    parseTimestamp,
+    requireArray,
+    requireInteger,
+    requireObject,
+    requireString,
+    toTimestamp,
+    CONTEXT_PREFIX,
+} from '../common.ts';
 import { canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { bytesEqual, fromHex, isLowerHex, toHex } from '../encoding/text.ts';
 import { hash, hashAlgorithmOfIdentification, type HashAlgorithm } from '../crypto/hash.ts';
-import { verifySignature }           from '../crypto/signature.ts';
+import { verifySignature } from '../crypto/signature.ts';
 import { leafHash, merkleRootOfLeafHashes, parseAuditPath, rootFromAuditPath } from '../merkle.ts';
 import { KeyUsages, type POIPublicKey } from '../keys.ts';
-import type { Checkpoint }           from '../history/checkpoint.ts';
-import { EpochProfiles }             from '../history/epoch.ts';
-import { ignoringCase }              from '../network/identifications.ts';
+import type { Checkpoint } from '../history/checkpoint.ts';
+import { EpochProfiles } from '../history/epoch.ts';
+import { ignoringCase } from '../network/identifications.ts';
 import { context, evseId, operatorOf, poolId, stationId, tariffId, Thrown, type Id } from '../network/poiJSON.ts';
-import { tariffElement }             from '../network/reading.ts';
-import { trimmed }                   from '../network/versionTexts.ts';
-import { notWritten }                from '../network/writtenForm.ts';
-import { POIError }                  from '../errors.ts';
+import { tariffElement } from '../network/reading.ts';
+import { trimmed } from '../network/versionTexts.ts';
+import { notWritten } from '../network/writtenForm.ts';
+import { POIError } from '../errors.ts';
 
-
-export const PRICE_STATEMENT_CONTEXT        = CONTEXT_PREFIX + 'roamingNetwork/priceStatement/v1';
-export const PRICE_STATEMENT_PROOF_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/priceStatementProof/v1';
+export const PRICE_STATEMENT_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/priceStatement/v1';
+export const PRICE_STATEMENT_PROOF_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/priceStatementProof/v1';
 
 /** The entities a price statement is of (12.1). */
-export const PRICE_STATEMENT_ENTITY_TYPES = [ 'ChargingPool', 'ChargingStation', 'EVSE' ] as const;
+export const PRICE_STATEMENT_ENTITY_TYPES = ['ChargingPool', 'ChargingStation', 'EVSE'] as const;
 
 /** The highest sequence of a price statement (12.1): 2^53 − 1, the highest integer every JSON reader holds exactly; a chain there ends. */
 export const MAX_PRICE_STATEMENT_SEQUENCE = Number.MAX_SAFE_INTEGER;
 
-const PRICE_STATEMENT_PROPERTIES: readonly string[] = [ '@context', 'roamingNetworkId', 'entityType', 'entityId', 'priceStatus', 'validFrom', 'validUntil',
-                                                        'sequence', 'previous', 'after', 'role', 'signer', 'signedAt', 'algorithm', 'keyId', 'value' ];
+const PRICE_STATEMENT_PROPERTIES: readonly string[] = [
+    '@context',
+    'roamingNetworkId',
+    'entityType',
+    'entityId',
+    'priceStatus',
+    'validFrom',
+    'validUntil',
+    'sequence',
+    'previous',
+    'after',
+    'role',
+    'signer',
+    'signedAt',
+    'algorithm',
+    'keyId',
+    'value',
+];
 
 /**
  * A timestamp of a price statement as `TryParseTimestamp` of WWCP_POI3 reads it: undefined where it is not given, null
@@ -51,14 +76,11 @@ const PRICE_STATEMENT_PROPERTIES: readonly string[] = [ '@context', 'roamingNetw
  */
 function writtenTimestamp(json: JSONObject, property: string): number | undefined | null {
     const text = get(json, property);
-    if (text === undefined)
-        return undefined;
-    if (typeof text !== 'string')
-        return null;
+    if (text === undefined) return undefined;
+    if (typeof text !== 'string') return null;
     try {
         return parseTimestamp(text);
-    }
-    catch {
+    } catch {
         return null;
     }
 }
@@ -71,8 +93,8 @@ function writtenTimestamp(json: JSONObject, property: string): number | undefine
 export const priceStatementChainOf = (entityType: string, entityId: string): string =>
     `${entityType}:${ignoringCase(trimmed(entityId).replaceAll('*', ''))}`;
 
-const PRICE_STATUS_CONTEXT   = CONTEXT_PREFIX + 'roamingNetwork/chargingPrices/v1';
-const TARIFF_PRICES_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/chargingTariffPrices/v1';
+const PRICE_STATUS_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/chargingPrices/v1';
+const TARIFF_PRICES_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/chargingTariffPrices/v1';
 
 /**
  * The prices of a charging tariff in a price status as WWCP_POI3 reads them (`ChargingTariffPrices.TryParse`): the
@@ -80,25 +102,24 @@ const TARIFF_PRICES_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/chargingTariffPr
  * a tariff has them, written as a charging tariff holds them; the identification of the tariff, or the error.
  */
 function tariffPrices(value: JSONValue): Id | string {
+    if (!isObject(value)) return 'The prices of a charging tariff must be a JSON object { chargingTariffId, elements }!';
 
-    if (!isObject(value))
-        return 'The prices of a charging tariff must be a JSON object { chargingTariffId, elements }!';
+    const unknown = Object.keys(value).find(key => !['@context', 'chargingTariffId', 'elements'].includes(key));
 
-    const unknown = Object.keys(value).find(key => ![ '@context', 'chargingTariffId', 'elements' ].includes(key));
+    if (unknown !== undefined) return `Unknown property '${unknown}' of the prices of a charging tariff!`;
 
-    if (unknown !== undefined)
-        return `Unknown property '${unknown}' of the prices of a charging tariff!`;
+    const contextError = context(
+        value,
+        TARIFF_PRICES_CONTEXT,
+        `The JSON-LD context of the prices of a charging tariff must be '${TARIFF_PRICES_CONTEXT}'!`,
+    );
 
-    const contextError = context(value, TARIFF_PRICES_CONTEXT, `The JSON-LD context of the prices of a charging tariff must be '${TARIFF_PRICES_CONTEXT}'!`);
-
-    if (contextError !== undefined)
-        return contextError;
+    if (contextError !== undefined) return contextError;
 
     const given = get(value, 'chargingTariffId');
-    const id    = typeof given === 'string' ? tariffId(given) : undefined;
+    const id = typeof given === 'string' ? tariffId(given) : undefined;
 
-    if (id === undefined)
-        return "The prices of a charging tariff need a valid 'chargingTariffId'!";
+    if (id === undefined) return "The prices of a charging tariff need a valid 'chargingTariffId'!";
 
     const elements = get(value, 'elements');
 
@@ -107,8 +128,7 @@ function tariffPrices(value: JSONValue): Id | string {
 
     for (const element of elements) {
         const error = isObject(element) ? tariffElement(element) : 'A charging tariff element must be a JSON object!';
-        if (error !== undefined)
-            return error;
+        if (error !== undefined) return error;
     }
 
     // Written as a charging tariff holds them, as a version holds the elements of a tariff (12.1): an element naming a
@@ -119,7 +139,6 @@ function tariffPrices(value: JSONValue): Id | string {
         return `'${found.path}' of the prices of the charging tariff '${id.text}' is not written as a charging tariff holds it: ${found.reason}!`;
 
     return id;
-
 }
 
 /**
@@ -127,42 +146,36 @@ function tariffPrices(value: JSONValue): Id | string {
  * once; undefined where it reads it.
  */
 function priceStatusError(json: JSONObject): string | undefined {
-
     const prices = get(json, 'prices');
 
-    if (!isArray(prices))
-        return 'A price status must be a JSON object { prices: [ { chargingTariffId, elements }, … ] }!';
+    if (!isArray(prices)) return 'A price status must be a JSON object { prices: [ { chargingTariffId, elements }, … ] }!';
 
     const unknown = Object.keys(json).find(key => key !== '@context' && key !== 'prices');
 
-    if (unknown !== undefined)
-        return `Unknown property '${unknown}' of a price status!`;
+    if (unknown !== undefined) return `Unknown property '${unknown}' of a price status!`;
 
-    const contextError = context(json, PRICE_STATUS_CONTEXT, `The JSON-LD context of a price status must be '${PRICE_STATUS_CONTEXT}'!`);
+    const contextError = context(
+        json,
+        PRICE_STATUS_CONTEXT,
+        `The JSON-LD context of a price status must be '${PRICE_STATUS_CONTEXT}'!`,
+    );
 
-    if (contextError !== undefined)
-        return contextError;
+    if (contextError !== undefined) return contextError;
 
     const named = new Set<string>();
 
     for (const price of prices) {
-
         const id = tariffPrices(price);
 
-        if (typeof id === 'string')
-            return id;
+        if (typeof id === 'string') return id;
 
-        if (named.has(id.key))
-            return `A price status must name the charging tariff '${id.text}' only once!`;
+        if (named.has(id.key)) return `A price status must name the charging tariff '${id.text}' only once!`;
 
         named.add(id.key);
-
     }
 
     return undefined;
-
 }
-
 
 /**
  * A price statement (SPECIFICATION.md section 12): the price status of a charging pool, station or EVSE, ad hoc prices
@@ -170,27 +183,25 @@ function priceStatusError(json: JSONObject): string | undefined {
  * entity by `sequence` and `previous`.
  */
 export class PriceStatement {
-
     private constructor(
-        public readonly roamingNetworkId:  string,
-        public readonly entityType:        string,
-        public readonly entityId:          string,
-        public readonly priceStatus:       JSONObject,
-        public readonly validFrom:         number,
-        public readonly validUntil:        number | undefined,
-        public readonly sequence:          number,
-        public readonly previous:          string | undefined,
-        public readonly after:             string | undefined,
-        public readonly role:              string,
-        public readonly signer:            string,
-        public readonly signedAt:          number,
-        public readonly algorithm:         string,
-        public readonly keyId:             string,
-        public readonly value:             string,
+        public readonly roamingNetworkId: string,
+        public readonly entityType: string,
+        public readonly entityId: string,
+        public readonly priceStatus: JSONObject,
+        public readonly validFrom: number,
+        public readonly validUntil: number | undefined,
+        public readonly sequence: number,
+        public readonly previous: string | undefined,
+        public readonly after: string | undefined,
+        public readonly role: string,
+        public readonly signer: string,
+        public readonly signedAt: number,
+        public readonly algorithm: string,
+        public readonly keyId: string,
+        public readonly value: string,
         /** The statement as signed and hashed: with its `@context`, as it was given. */
-        public readonly json:              JSONObject
+        public readonly json: JSONObject,
     ) {}
-
 
     /**
      * Reads a price statement as `RoamingNetworkPriceStatement.TryParse` of WWCP_POI3 does (12.1), in its order and words:
@@ -198,7 +209,6 @@ export class PriceStatement {
      * validity, `sequence` and `previous`, `after`, role and signer, `signedAt`, the signature, and the validity again.
      */
     public static parse(value: JSONValue | undefined): PriceStatement {
-
         const given = requireObject(value, 'A price statement');
 
         for (const property of Object.keys(given))
@@ -208,21 +218,22 @@ export class PriceStatement {
         if (get(given, '@context') !== undefined && get(given, '@context') !== PRICE_STATEMENT_CONTEXT)
             throw new POIError(`The JSON-LD context of the price statement must be '${PRICE_STATEMENT_CONTEXT}'!`);
 
-        const json             = { ...given, '@context': PRICE_STATEMENT_CONTEXT };
+        const json = { ...given, '@context': PRICE_STATEMENT_CONTEXT };
         const roamingNetworkId = requireString(json, 'roamingNetworkId', 'The roaming network of a price statement');
-        const entityType       = get(json, 'entityType');
+        const entityType = get(json, 'entityType');
 
         if (typeof entityType !== 'string' || !(PRICE_STATEMENT_ENTITY_TYPES as readonly string[]).includes(entityType))
             throw new POIError('The entity type of a price statement must be ChargingPool, ChargingStation or EVSE!');
 
         const entityId = get(json, 'entityId');
-        const member   = typeof entityId !== 'string'
-                             ? undefined
-                             : entityType === 'ChargingPool'
-                                   ? poolId(entityId)
-                                   : entityType === 'ChargingStation'
-                                         ? stationId(entityId)
-                                         : evseId(entityId);
+        const member =
+            typeof entityId !== 'string'
+                ? undefined
+                : entityType === 'ChargingPool'
+                  ? poolId(entityId)
+                  : entityType === 'ChargingStation'
+                    ? stationId(entityId)
+                    : evseId(entityId);
 
         if (typeof entityId !== 'string' || member === undefined)
             throw new POIError(`Missing or invalid identification of the ${entityType} of the price statement!`);
@@ -230,17 +241,14 @@ export class PriceStatement {
         // The price status as WWCP_POI3 reads it, in its words; what it throws reading it, bare, as its TryParse gives it.
         const priceStatus = get(json, 'priceStatus');
 
-        if (!isObject(priceStatus))
-            throw new POIError('A price statement needs its price status!');
+        if (!isObject(priceStatus)) throw new POIError('A price statement needs its price status!');
 
         let priceStatusInvalid: string | undefined;
 
         try {
             priceStatusInvalid = priceStatusError(priceStatus);
-        }
-        catch (e) {
-            if (e instanceof Thrown)
-                throw new POIError(e.message);
+        } catch (e) {
+            if (e instanceof Thrown) throw new POIError(e.message);
             throw e;
         }
 
@@ -254,13 +262,17 @@ export class PriceStatement {
 
         const validUntil = writtenTimestamp(json, 'validUntil');
 
-        if (validUntil === null)
-            throw new POIError('The end of the validity must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
+        if (validUntil === null) throw new POIError('The end of the validity must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
 
         // A whole number from 0 to 2^53 - 1 (12.1), as JSON writes it.
         const sequence = get(json, 'sequence');
 
-        if (typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 0 || sequence > MAX_PRICE_STATEMENT_SEQUENCE)
+        if (
+            typeof sequence !== 'number' ||
+            !Number.isSafeInteger(sequence) ||
+            sequence < 0 ||
+            sequence > MAX_PRICE_STATEMENT_SEQUENCE
+        )
             throw new POIError('Missing or invalid sequence!');
 
         const previous = get(json, 'previous');
@@ -269,7 +281,9 @@ export class PriceStatement {
             throw new POIError('The digest of the statement before must be 64 lowercase hexadecimal digits!');
 
         if ((sequence === 0) !== (previous === undefined))
-            throw new POIError('A price statement names the digest of the one before it, unless it is the first one of its entity!');
+            throw new POIError(
+                'A price statement names the digest of the one before it, unless it is the first one of its entity!',
+            );
 
         const after = get(json, 'after');
 
@@ -280,7 +294,7 @@ export class PriceStatement {
         if (get(json, 'role') !== 'chargingStationOperator')
             throw new POIError("A price statement is signed in the role 'chargingStationOperator'!");
 
-        const signer   = get(json, 'signer');
+        const signer = get(json, 'signer');
         const operator = operatorOf(member);
 
         if (signer !== operator)
@@ -292,41 +306,43 @@ export class PriceStatement {
             throw new POIError('The signing timestamp must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
 
         const algorithm = get(json, 'algorithm');
-        const keyId     = get(json, 'keyId');
-        const sigValue  = get(json, 'value');
+        const keyId = get(json, 'keyId');
+        const sigValue = get(json, 'value');
 
-        if (typeof algorithm !== 'string' || algorithm.length === 0 ||
-            typeof keyId     !== 'string' || keyId.    length === 0 ||
-            typeof sigValue  !== 'string' || sigValue. length === 0)
+        if (
+            typeof algorithm !== 'string' ||
+            algorithm.length === 0 ||
+            typeof keyId !== 'string' ||
+            keyId.length === 0 ||
+            typeof sigValue !== 'string' ||
+            sigValue.length === 0
+        )
             throw new POIError('A price statement requires an algorithm, a key identification and a value!');
 
-        if (validFrom < signedAt)
-            throw new POIError('A price statement is not valid before it was signed!');
+        if (validFrom < signedAt) throw new POIError('A price statement is not valid before it was signed!');
 
         if (validUntil !== undefined && validUntil <= validFrom)
             throw new POIError('A price statement must be valid until after it is valid from!');
 
         return new PriceStatement(
-                   roamingNetworkId,
-                   entityType,
-                   entityId,
-                   priceStatus,
-                   validFrom,
-                   validUntil,
-                   sequence,
-                   previous,
-                   after,
-                   'chargingStationOperator',
-                   operator,
-                   signedAt,
-                   algorithm,
-                   keyId,
-                   sigValue,
-                   json
-               );
-
+            roamingNetworkId,
+            entityType,
+            entityId,
+            priceStatus,
+            validFrom,
+            validUntil,
+            sequence,
+            previous,
+            after,
+            'chargingStationOperator',
+            operator,
+            signedAt,
+            algorithm,
+            keyId,
+            sigValue,
+            json,
+        );
     }
-
 
     /** The signature input (12.1): the statement without `value`, with its `@context`. */
     public signingBytes(): Uint8Array {
@@ -347,7 +363,7 @@ export class PriceStatement {
 
     /** The charging tariffs it names, with their elements. */
     public get prices(): JSONObject[] {
-        return (this.priceStatus['prices'] as JSONObject[]);
+        return this.priceStatus['prices'] as JSONObject[];
     }
 
     /** The key of the chain it is of: its entity, in any spelling (`priceStatementChainOf`). */
@@ -355,19 +371,21 @@ export class PriceStatement {
         return priceStatementChainOf(this.entityType, this.entityId);
     }
 
-
     /**
      * Verifies the statement against the signing keys of the operator of its entity (12.1, 12.4): of this roaming network,
      * signed in its role by the operator its identification names, with one of its signing keys valid at `signedAt` that
      * may sign `priceStatements`, the signature valid.
      */
     public verify(roamingNetworkId: string, operatorId: string, signingKeys: readonly POIPublicKey[]): POIPublicKey {
-
         if (this.roamingNetworkId !== roamingNetworkId)
-            throw new POIError(`The price statement is one of the roaming network '${this.roamingNetworkId}', not of '${roamingNetworkId}'!`);
+            throw new POIError(
+                `The price statement is one of the roaming network '${this.roamingNetworkId}', not of '${roamingNetworkId}'!`,
+            );
 
         if (this.signer !== operatorId || !this.entityId.startsWith(operatorId + '*'))
-            throw new POIError(`The price statement of the ${this.entityType} '${this.entityId}' is not signed by its operator '${operatorId}'!`);
+            throw new POIError(
+                `The price statement of the ${this.entityType} '${this.entityId}' is not signed by its operator '${operatorId}'!`,
+            );
 
         const key = signingKeys.find(signingKey => signingKey.id === this.keyId);
 
@@ -375,20 +393,22 @@ export class PriceStatement {
             throw new POIError(`The key '${this.keyId}' is no signing key of the charging station operator '${operatorId}'!`);
 
         if (!key.isValidAt(this.signedAt))
-            throw new POIError(`The signing key '${key.id}' of the charging station operator '${operatorId}' was not valid when the price statement was signed!`);
+            throw new POIError(
+                `The signing key '${key.id}' of the charging station operator '${operatorId}' was not valid when the price statement was signed!`,
+            );
 
         if (!key.maySign(KeyUsages.PriceStatements))
-            throw new POIError(`The signing key '${key.id}' of the charging station operator '${operatorId}' may not sign 'priceStatements', only '${key.usages.join(', ')}'!`);
+            throw new POIError(
+                `The signing key '${key.id}' of the charging station operator '${operatorId}' may not sign 'priceStatements', only '${key.usages.join(', ')}'!`,
+            );
 
         try {
             verifySignature(this.algorithm, key.key, this.signingBytes(), this.value);
-        }
-        catch (e) {
+        } catch (e) {
             throw new POIError(`The signature of the price statement is invalid: ${e instanceof Error ? e.message : String(e)}`);
         }
 
         return key;
-
     }
 
     /** Whether it is valid at the given point in time: from `validFrom`, until `validUntil` where it names one. */
@@ -398,38 +418,34 @@ export class PriceStatement {
 
     /** Whether it is the next statement of the given one: of the same entity, in any spelling, one sequence more, naming its digest. */
     public follows(previous: PriceStatement): boolean {
-        return this.chain    === previous.chain        &&
-               this.sequence === previous.sequence + 1 &&
-               this.previous === previous.digestHex();
+        return this.chain === previous.chain && this.sequence === previous.sequence + 1 && this.previous === previous.digestHex();
     }
-
 }
-
 
 /** Checks a chain of statements of one entity, as given in their order: each the next of the one before (12.1). */
 export function verifyPriceStatementChain(statements: readonly PriceStatement[]): void {
-
     statements.forEach((statement, index) => {
         const before = statements[index - 1];
         if (before !== undefined && !statement.follows(before))
-            throw new POIError(`The price statement ${statement.sequence} of the ${statement.entityType} '${statement.entityId}' does not follow the one before!`);
+            throw new POIError(
+                `The price statement ${statement.sequence} of the ${statement.entityType} '${statement.entityId}' does not follow the one before!`,
+            );
     });
-
 }
-
 
 /** The statements in the order of the tree of a checkpoint (12.3, `RoamingNetworkPriceStatement.InOrder`). */
 function inOrder(statements: readonly PriceStatement[]): PriceStatement[] {
     // A second signature over the same input is still one publication (12.1).
     // Keep distinct digests at the same sequence so split views remain detectable.
     const distinct = new Map<string, PriceStatement>();
-    for (const statement of statements)
-        distinct.set(statement.digestHex(), statement);
-    return [ ...distinct.values() ].sort((left, right) =>
-        ordinal(left.entityType, right.entityType) ||
-        ordinal(left.entityId,   right.entityId)   ||
-        left.sequence - right.sequence             ||
-        ordinal(left.digestHex(), right.digestHex()));
+    for (const statement of statements) distinct.set(statement.digestHex(), statement);
+    return [...distinct.values()].sort(
+        (left, right) =>
+            ordinal(left.entityType, right.entityType) ||
+            ordinal(left.entityId, right.entityId) ||
+            left.sequence - right.sequence ||
+            ordinal(left.digestHex(), right.digestHex()),
+    );
 }
 
 /**
@@ -437,18 +453,21 @@ function inOrder(statements: readonly PriceStatement[]): PriceStatement[] {
  * identifications, then of their sequences; a leaf the 32 bytes of the digest of a statement, hashed with the identification
  * hash of the epoch of the checkpoint (11.1).
  */
-export function priceStatementsRoot(statements: readonly PriceStatement[], algorithm: HashAlgorithm = 'sha256'): { root: Uint8Array, size: number } {
-
+export function priceStatementsRoot(
+    statements: readonly PriceStatement[],
+    algorithm: HashAlgorithm = 'sha256',
+): { root: Uint8Array; size: number } {
     return rootOfOrdered(inOrder(statements), algorithm);
 }
 
-function rootOfOrdered(ordered: readonly PriceStatement[], algorithm: HashAlgorithm): { root: Uint8Array, size: number } {
-
+function rootOfOrdered(ordered: readonly PriceStatement[], algorithm: HashAlgorithm): { root: Uint8Array; size: number } {
     return {
-        root: merkleRootOfLeafHashes(algorithm, ordered.map(statement => leafHash(algorithm, statement.digest()))),
+        root: merkleRootOfLeafHashes(
+            algorithm,
+            ordered.map(statement => leafHash(algorithm, statement.digest())),
+        ),
         size: ordered.length,
     };
-
 }
 
 /**
@@ -457,7 +476,11 @@ function rootOfOrdered(ordered: readonly PriceStatement[], algorithm: HashAlgori
  * the epoch of the checkpoint (11.1), as WWCP_POI3 checks them. The profiles of that epoch are the given ones, those of
  * the first epoch for a checkpoint of it.
  */
-export function verifyCheckpointPriceStatements(checkpoint: Checkpoint, statements: readonly PriceStatement[], profiles?: EpochProfiles): void {
+export function verifyCheckpointPriceStatements(
+    checkpoint: Checkpoint,
+    statements: readonly PriceStatement[],
+    profiles?: EpochProfiles,
+): void {
     checkCheckpointPriceStatements(checkpoint, statements, profiles);
 }
 
@@ -469,8 +492,12 @@ export type SigningKeysOf = (operatorId: string) => readonly POIPublicKey[];
  * order and words: the tree, then for each statement its roaming network, a split view, `signedAt`, the algorithm of the
  * epoch and, where the signing keys of the operators are given, its signature. Returns them in the order of the tree.
  */
-export function checkCheckpointPriceStatements(checkpoint: Checkpoint, statements: readonly PriceStatement[], profiles?: EpochProfiles, signingKeysOf?: SigningKeysOf): PriceStatement[] {
-
+export function checkCheckpointPriceStatements(
+    checkpoint: Checkpoint,
+    statements: readonly PriceStatement[],
+    profiles?: EpochProfiles,
+    signingKeysOf?: SigningKeysOf,
+): PriceStatement[] {
     if (checkpoint.priceStatements === undefined)
         throw new POIError(`The checkpoint '${checkpoint.id}' names no price statements!`);
 
@@ -483,47 +510,55 @@ export function checkCheckpointPriceStatements(checkpoint: Checkpoint, statement
     const ofChains = new Map<string, string>();
 
     for (const statement of ordered) {
-
         if (statement.roamingNetworkId !== checkpoint.roamingNetworkId)
-            throw new POIError(`The price statement ${statement.digestHex()} is one of the roaming network '${statement.roamingNetworkId}'!`);
+            throw new POIError(
+                `The price statement ${statement.digestHex()} is one of the roaming network '${statement.roamingNetworkId}'!`,
+            );
 
         // Two of one entity and sequence, in any spelling, are a split view a checkpoint does not name.
-        const chain  = `${statement.chain}#${statement.sequence}`;
-        const other  = ofChains.get(chain);
+        const chain = `${statement.chain}#${statement.sequence}`;
+        const other = ofChains.get(chain);
 
         if (other !== undefined && other !== statement.digestHex())
-            throw new POIError(`The checkpoint '${checkpoint.id}' names two price statements ${statement.sequence} of the ${statement.entityType} '${statement.entityId}', ${other} and ${statement.digestHex()}: a split view!`);
+            throw new POIError(
+                `The checkpoint '${checkpoint.id}' names two price statements ${statement.sequence} of the ${statement.entityType} '${statement.entityId}', ${other} and ${statement.digestHex()}: a split view!`,
+            );
 
         ofChains.set(chain, statement.digestHex());
 
         if (statement.signedAt > checkpoint.createdAt)
-            throw new POIError(`The price statement ${statement.digestHex()} was signed after the checkpoint '${checkpoint.id}' was made!`);
+            throw new POIError(
+                `The price statement ${statement.digestHex()} was signed after the checkpoint '${checkpoint.id}' was made!`,
+            );
 
         // Signed with an algorithm of the epoch of the checkpoint (11.1, 12.3), in the words of WWCP_POI3.
         const ofEpoch = profiles ?? (checkpoint.epoch === 1 ? EpochProfiles.FIRST : undefined);
 
         if (ofEpoch === undefined)
-            throw new POIError(`The profiles of the epoch ${checkpoint.epoch} of the checkpoint '${checkpoint.id}' are not known here!`);
+            throw new POIError(
+                `The profiles of the epoch ${checkpoint.epoch} of the checkpoint '${checkpoint.id}' are not known here!`,
+            );
 
         if (!ofEpoch.allowsSignatureAlgorithm(statement.algorithm))
-            throw new POIError(`The signature algorithm '${statement.algorithm}' of the price statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is not one of the epoch ${checkpoint.epoch}` +
-                               (ofEpoch.signatureAlgorithms.length > 0 ? `, ${ofEpoch.signatureAlgorithms.join(', ')}!` : '!'));
+            throw new POIError(
+                `The signature algorithm '${statement.algorithm}' of the price statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is not one of the epoch ${checkpoint.epoch}` +
+                    (ofEpoch.signatureAlgorithms.length > 0 ? `, ${ofEpoch.signatureAlgorithms.join(', ')}!` : '!'),
+            );
 
         if (signingKeysOf !== undefined) {
             const error = signatureErrorOf(statement, signingKeysOf(statement.signer));
             if (error !== undefined)
-                throw new POIError(`The price statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is invalid: ${error}`);
+                throw new POIError(
+                    `The price statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is invalid: ${error}`,
+                );
         }
-
     }
 
     return ordered;
-
 }
 
 /** Why the statement does not verify with the given signing keys of its operator, as `TryVerify(SigningKeys, …)` of WWCP_POI3 words it. */
 function signatureErrorOf(statement: PriceStatement, signingKeys: readonly POIPublicKey[]): string | undefined {
-
     const key = signingKeys.find(signingKey => signingKey.id === statement.keyId);
 
     if (key === undefined)
@@ -537,55 +572,51 @@ function signatureErrorOf(statement: PriceStatement, signingKeys: readonly POIPu
 
     try {
         verifySignature(statement.algorithm, key.key, statement.signingBytes(), statement.value);
-    }
-    catch (e) {
+    } catch (e) {
         return `The signature of the price statement is invalid: ${e instanceof Error ? e.message : String(e)}`;
     }
 
     return undefined;
-
 }
 
 /** Reads the statements of a checkpoint, as `GET ~/history/checkpoints/{checkpointId}/priceStatements` gives them. */
 export const parsePriceStatements = (value: JSONValue | undefined): PriceStatement[] =>
     requireArray(value, 'The price statements').map(statement => PriceStatement.parse(statement));
 
-
 /**
  * The proof that a price statement is named by a checkpoint (12.3): the statement with its index and audit path in the
  * tree of the price statements of the checkpoint. Then it was made before the checkpoint.
  */
 export class PriceStatementProof {
-
     private constructor(
-        public readonly checkpointId:    string,
-        public readonly priceStatement:  PriceStatement,
-        public readonly index:           number,
-        public readonly size:            number,
-        public readonly auditPath:       readonly Uint8Array[],
-        public readonly json:            JSONObject
+        public readonly checkpointId: string,
+        public readonly priceStatement: PriceStatement,
+        public readonly index: number,
+        public readonly size: number,
+        public readonly auditPath: readonly Uint8Array[],
+        public readonly json: JSONObject,
     ) {}
 
-
     public static parse(value: JSONValue | undefined): PriceStatementProof {
-
-        const json          = requireObject(value, 'A proof of a price statement');
-        const checkpointId  = requireString(json, 'checkpointId', 'The checkpoint of a proof of a price statement');
+        const json = requireObject(value, 'A proof of a price statement');
+        const checkpointId = requireString(json, 'checkpointId', 'The checkpoint of a proof of a price statement');
 
         checkContext(json, PRICE_STATEMENT_PROOF_CONTEXT, 'a proof of a price statement');
-        onlyProperties(json, [ '@context', 'checkpointId', 'priceStatement', '@index', '@size', '@auditPath' ], 'A proof of a price statement');
+        onlyProperties(
+            json,
+            ['@context', 'checkpointId', 'priceStatement', '@index', '@size', '@auditPath'],
+            'A proof of a price statement',
+        );
 
         return new PriceStatementProof(
-                   checkpointId,
-                   PriceStatement.parse(get(json, 'priceStatement')),
-                   requireInteger(json, '@index', 0, Number.MAX_SAFE_INTEGER, 'The @index of a proof of a price statement'),
-                   requireInteger(json, '@size',  1, Number.MAX_SAFE_INTEGER, 'The @size of a proof of a price statement'),
-                   parseAuditPath(get(json, '@auditPath'), hashAlgorithmOfIdentification(checkpointId), 'a proof of a price statement'),
-                   json
-               );
-
+            checkpointId,
+            PriceStatement.parse(get(json, 'priceStatement')),
+            requireInteger(json, '@index', 0, Number.MAX_SAFE_INTEGER, 'The @index of a proof of a price statement'),
+            requireInteger(json, '@size', 1, Number.MAX_SAFE_INTEGER, 'The @size of a proof of a price statement'),
+            parseAuditPath(get(json, '@auditPath'), hashAlgorithmOfIdentification(checkpointId), 'a proof of a price statement'),
+            json,
+        );
     }
-
 
     /**
      * Verifies the proof against a checkpoint (12.3): of this checkpoint, of the size of its tree of price statements,
@@ -593,7 +624,6 @@ export class PriceStatementProof {
      * checkpoint must carry and the signature of the statement are the caller's to check.
      */
     public verify(checkpoint: Checkpoint): void {
-
         if (checkpoint.id !== this.checkpointId)
             throw new POIError(`The proof is for the checkpoint '${this.checkpointId}', not for '${checkpoint.id}'!`);
 
@@ -601,21 +631,27 @@ export class PriceStatementProof {
             throw new POIError(`The checkpoint '${checkpoint.id}' names no price statements!`);
 
         if (checkpoint.priceStatements.size !== this.size)
-            throw new POIError(`The proof is for a tree of ${this.size} price statements, the checkpoint names ${checkpoint.priceStatements.size}!`);
+            throw new POIError(
+                `The proof is for a tree of ${this.size} price statements, the checkpoint names ${checkpoint.priceStatements.size}!`,
+            );
 
         if (this.priceStatement.roamingNetworkId !== checkpoint.roamingNetworkId)
             throw new POIError('The price statement is one of another roaming network!');
 
-        const root = rootFromAuditPath(checkpoint.identificationHash, leafHash(checkpoint.identificationHash, this.priceStatement.digest()), this.index, this.size, this.auditPath);
+        const root = rootFromAuditPath(
+            checkpoint.identificationHash,
+            leafHash(checkpoint.identificationHash, this.priceStatement.digest()),
+            this.index,
+            this.size,
+            this.auditPath,
+        );
 
         if (!bytesEqual(root, checkpoint.priceStatements.root))
             throw new POIError('The proof does not lead to the price statements of the checkpoint!');
 
         if (this.priceStatement.signedAt > checkpoint.createdAt)
             throw new POIError('The price statement was signed after the checkpoint naming it!');
-
     }
-
 }
 
 export { fromHex };

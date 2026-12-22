@@ -28,6 +28,12 @@ The verifier checks the assignment at the submitted measurement times. The expec
 The historical result makes no independent time or latest-version claim. The
 [composite audit](composite-audit.md) covers verification of the original OCMF signatures in OpenSSL and ChargyCore.
 
+## Portable reports
+
+The [versioned report](audit/verification-report.md) captures the trace inside a fresh verification
+budget. It binds input provenance, effective policy and decision to the same run and supports
+COSE authentication and independent replay.
+
 ## Integration
 
 Use a fresh collector per operation. Pass the same instance to local trust evaluation and the dependent
@@ -129,10 +135,14 @@ Run `npm run test:coverage:verifier` with the locked development dependencies. O
 `artifacts/verifier-coverage/index.html` to inspect the uncovered branches or read
 `artifacts/verifier-coverage/coverage-summary.json` for the counts. The Node 26 CI job publishes
 both in the `verifier-coverage` artifact. The [configuration](../vitest.verifier.config.ts)
-lists the focused suites and enforces branch minima separately for 35 modules.
+lists the focused suites and enforces branch minima separately for 68 modules.
+The extracted change handlers also share a 72% minimum. Entity readers and reference checks
+each retain a 78% group minimum. Each of the three entry files keeps its previous individual floor.
 
 | Decision under review | Implementation | Examples of negative cases |
 | --- | --- | --- |
+| Is a merged change applied like an ordinary change? | [dispatch.ts](../src/history/changes/dispatch.ts) | [Written value checks, captured old values and pinned replay digests](../tests/networkValidation.test.ts) |
+| Are indexes discarded after a failed review? | [scope.ts](../src/network/references/scope.ts) | [Nested interruption and missing manufacturer on the next review](../tests/networkValidation.test.ts) |
 | Which equipment supplied the key? | [measurementKeys.ts](../src/verifier/measurementKeys.ts) | [Blank or inconsistent meter identity, missing station keys, unsupported method](../tests/measurementKeys.test.ts) |
 | Was the key usable at each reading? | [historicalMeasurements.ts](../src/verifier/historicalMeasurements.ts) | [Compromise at signature time or at the second reading, revoked checkpoint signer](../tests/historicalMeasurements.test.ts) |
 | Can each proof be tied to a checkpoint? | [evidence.ts](../src/verifier/evidence.ts) | [Missing commit, price or preceding checkpoint](../tests/evidence.test.ts) |

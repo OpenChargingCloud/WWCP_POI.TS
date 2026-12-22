@@ -10,14 +10,49 @@ const baseline = join(root, 'docs/audit/software-boundary.json');
 const external = ['@noble/curves', '@noble/hashes', '@vanaheimr/cose', '@vanaheimr/dcc', '@vanaheimr/metrological-cbor'];
 const entry = 'src/index.ts';
 const client = 'src/client.ts';
-const forbidden = new Set(['fetch', 'WebSocket', 'XMLHttpRequest', 'EventSource', 'sendBeacon', 'localStorage',
-    'sessionStorage', 'indexedDB', 'Worker', 'SharedWorker', 'require', 'eval', 'Function', 'process', 'Deno', 'Bun']);
-const seeds = ['proofs/trustContext', 'verifier/measurementKeys', 'verifier/historicalMeasurements',
-    'verifier/checkpoints', 'verifier/checkpointEvidenceRecord', 'verifier/longTermEvidence', 'verifier/evidence', 'verifier/documentKeys',
-    'verifier/archiveRedaction', 'verifier/sessionPrices', 'verifier/sessionCost', 'verifier/qiDigital',
-    'verifier/trustTransitions', 'verifier/trustList', 'verifier/observedVersions', 'verifier/epochRecovery',
-    'history/headSelection', 'verifier/absenceProof', 'verifier/offers', 'verifier/statusAvailability', 'verifier/version']
-    .map(name => 'src/' + name + '.ts');
+const forbidden = new Set([
+    'fetch',
+    'WebSocket',
+    'XMLHttpRequest',
+    'EventSource',
+    'sendBeacon',
+    'localStorage',
+    'sessionStorage',
+    'indexedDB',
+    'Worker',
+    'SharedWorker',
+    'require',
+    'eval',
+    'Function',
+    'process',
+    'Deno',
+    'Bun',
+]);
+const seeds = [
+    'report/signature',
+    'proofs/trustContext',
+    'verifier/measurementKeys',
+    'verifier/historicalMeasurements',
+    'verifier/checkpoints',
+    'verifier/checkpointEvidenceRecord',
+    'verifier/longTermEvidence',
+    'verifier/evidence',
+    'verifier/documentKeys',
+    'verifier/archiveRedaction',
+    'verifier/sessionPrices',
+    'verifier/sessionCost',
+    'verifier/qiDigital',
+    'verifier/trustTransitions',
+    'verifier/trustList',
+    'verifier/observationArchive',
+    'verifier/sourceHeads',
+    'verifier/epochRecovery',
+    'history/headSelection',
+    'verifier/absenceProof',
+    'verifier/offers',
+    'verifier/statusAvailability',
+    'verifier/version',
+].map(name => 'src/' + name + '.ts');
 
 export function inspectModule(file, source) {
     const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
@@ -38,8 +73,12 @@ export function inspectModule(file, source) {
                     reject('forbidden import ' + target);
                 dependencies.add(target);
             } else if (specifier) {
-                if (!external.some(pkg => specifier === pkg || specifier.startsWith(pkg + '/')) ||
-                    specifier.includes('..') || specifier.includes('\\')) reject('unapproved import ' + specifier);
+                if (
+                    !external.some(pkg => specifier === pkg || specifier.startsWith(pkg + '/')) ||
+                    specifier.includes('..') ||
+                    specifier.includes('\\')
+                )
+                    reject('unapproved import ' + specifier);
                 dependencies.add(specifier);
             }
         }
@@ -51,12 +90,14 @@ export function inspectModule(file, source) {
             let parent = node.parent;
             while (ts.isAsExpression(parent) || ts.isParenthesizedExpression(parent)) parent = parent.parent;
             const property = ts.isPropertyAccessExpression(parent) ? parent.name.text : undefined;
-            if (!(file === 'src/crypto/rsa.ts' && property === 'crypto') &&
-                !(file === client && property === 'fetch')) reject('globalThis access');
+            if (!(file === 'src/crypto/rsa.ts' && property === 'crypto') && !(file === client && property === 'fetch'))
+                reject('globalThis access');
             ambient.add('globalThis.' + property);
         }
-        if (ts.isPropertyAccessExpression(node) &&
-            ['Date.now', 'performance.now', 'globalThis.crypto.getRandomValues'].includes(node.getText()))
+        if (
+            ts.isPropertyAccessExpression(node) &&
+            ['Date.now', 'performance.now', 'globalThis.crypto.getRandomValues'].includes(node.getText())
+        )
             ambient.add(node.getText());
         ts.forEachChild(node, visit);
     }
@@ -76,14 +117,14 @@ export function boundary() {
     const core = new Set(seeds);
     for (const file of core) {
         if (!graph[file]) throw new Error('Missing verification entry ' + file);
-        for (const dependency of graph[file].dependencies)
-            if (dependency.startsWith('src/')) core.add(dependency);
+        for (const dependency of graph[file].dependencies) if (dependency.startsWith('src/')) core.add(dependency);
     }
     const matrix = JSON.parse(readFileSync(join(root, 'docs/audit/traceability.json'), 'utf8'));
     for (const { id, implementation } of matrix)
         if (!core.has(implementation.file)) throw new Error(id + ' implementation outside the review boundary');
     const modules = Object.entries(graph).map(([file, info]) => ({
-        file, role: file === entry ? 'exports' : file === client ? 'transport' : core.has(file) ? 'verification' : 'support',
+        file,
+        role: file === entry ? 'exports' : file === client ? 'transport' : core.has(file) ? 'verification' : 'support',
         ...info,
     }));
     return { roots: seeds, modules };
@@ -102,6 +143,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const args = process.argv.slice(2);
     if (args.length && (args.length !== 1 || args[0] !== '--write')) throw new Error('Expected only --write');
     const result = checkBoundary(args.length === 1);
-    console.log(result.modules.length + ' source modules, ' +
-        result.modules.filter(m => m.role === 'verification').length + ' in the verification closure.');
+    console.log(
+        result.modules.length +
+            ' source modules, ' +
+            result.modules.filter(m => m.role === 'verification').length +
+            ' in the verification closure.',
+    );
 }

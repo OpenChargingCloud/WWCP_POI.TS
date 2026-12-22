@@ -16,25 +16,30 @@
  */
 
 import { currentBudget } from '../verificationBudget.ts';
-import { mandatoryText, nonemptyText, onlyProperties, requireObject, timestampAt, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
-import { canonicalJSONBytes }    from '../json/canonical.ts';
+import {
+    mandatoryText,
+    nonemptyText,
+    onlyProperties,
+    requireObject,
+    timestampAt,
+    toTimestamp,
+    CONTEXT_PREFIX,
+} from '../common.ts';
+import { canonicalJSONBytes } from '../json/canonical.ts';
 import { get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
-import { verifySignature }       from '../crypto/signature.ts';
-import { POIPublicKey }          from '../keys.ts';
-import { POIError }              from '../errors.ts';
-import { trimmed }               from '../network/versionTexts.ts';
-
+import { verifySignature } from '../crypto/signature.ts';
+import { POIPublicKey } from '../keys.ts';
+import { POIError } from '../errors.ts';
+import { trimmed } from '../network/versionTexts.ts';
 
 export const KEY_STATEMENT_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/keyStatement/v3';
 
-
 /** One signature of a key statement, by one identity key. */
 export interface KeyStatementSignature {
-    readonly algorithm:  string;
-    readonly keyId:      string;
-    readonly value:      string;
+    readonly algorithm: string;
+    readonly keyId: string;
+    readonly value: string;
 }
-
 
 /**
  * The key statement of a roaming network operator (SPECIFICATION.md section 8.6): its identity keys and its quorum in a
@@ -42,18 +47,16 @@ export interface KeyStatementSignature {
  * each holder certifies its own (see `SigningKeyCertificate`).
  */
 export class KeyStatement {
-
     private constructor(
-        public readonly roamingNetworkId:          string,
-        public readonly roamingNetworkOperatorId:  string,
-        public readonly identityKeys:              readonly POIPublicKey[],
-        public readonly minConsensus:              number,
-        public readonly signedAt:                  number,
-        public readonly validUntil:                number,
-        public readonly signatures:                readonly KeyStatementSignature[],
-        public readonly json:                      JSONObject
+        public readonly roamingNetworkId: string,
+        public readonly roamingNetworkOperatorId: string,
+        public readonly identityKeys: readonly POIPublicKey[],
+        public readonly minConsensus: number,
+        public readonly signedAt: number,
+        public readonly validUntil: number,
+        public readonly signatures: readonly KeyStatementSignature[],
+        public readonly json: JSONObject,
     ) {}
-
 
     /**
      * Reads a key statement as `RoamingNetworkKeyStatement.TryParse` of WWCP_POI3 reads it, in its words and order: its
@@ -62,15 +65,16 @@ export class KeyStatement {
      * property it does not know, identity keys out of the order of their `@id`s, a `validUntil` before its `signedAt`.
      */
     public static parse(value: JSONValue | undefined): KeyStatement {
-
         const json = requireObject(value, 'A key statement');
 
         if (get(json, '@context') !== undefined && get(json, '@context') !== KEY_STATEMENT_CONTEXT)
             throw new POIError(`The JSON-LD context of the key statement must be '${KEY_STATEMENT_CONTEXT}'!`);
 
         // As their types read them: trimmed.
-        const roamingNetworkId          = trimmed(mandatoryText(json, 'roamingNetworkId',         'The roaming network of a key statement'));
-        const roamingNetworkOperatorId  = trimmed(mandatoryText(json, 'roamingNetworkOperatorId', 'The roaming network operator of a key statement'));
+        const roamingNetworkId = trimmed(mandatoryText(json, 'roamingNetworkId', 'The roaming network of a key statement'));
+        const roamingNetworkOperatorId = trimmed(
+            mandatoryText(json, 'roamingNetworkOperatorId', 'The roaming network operator of a key statement'),
+        );
 
         const identityKeysJSON = get(json, 'identityKeys');
 
@@ -80,17 +84,15 @@ export class KeyStatement {
         const identityKeys = (identityKeysJSON ?? []).map(item => {
             try {
                 return POIPublicKey.parse(item);
-            }
-            catch {
+            } catch {
                 throw new POIError('Invalid key in the identityKeys of a key statement!');
             }
         });
 
-        if (identityKeys.length === 0)
-            throw new POIError('A key statement requires its identityKeys!');
+        if (identityKeys.length === 0) throw new POIError('A key statement requires its identityKeys!');
 
-        const signedAt    = timestampAt(json, 'signedAt');
-        const validUntil  = timestampAt(json, 'validUntil');
+        const signedAt = timestampAt(json, 'signedAt');
+        const validUntil = timestampAt(json, 'validUntil');
 
         if (signedAt === undefined || validUntil === undefined)
             throw new POIError('The signedAt and validUntil of a key statement must be written as yyyy-MM-ddTHH:mm:ss.fffZ!');
@@ -107,46 +109,73 @@ export class KeyStatement {
 
         currentBudget()?.ensure('maxSignatures', signaturesJSON.length);
         const signatures = signaturesJSON.map(item => {
-            const algorithm  = isObject(item) ? nonemptyText(item, 'algorithm') : undefined;
-            const keyId      = isObject(item) ? nonemptyText(item, 'keyId')     : undefined;
-            const value      = isObject(item) ? nonemptyText(item, 'value')     : undefined;
+            const algorithm = isObject(item) ? nonemptyText(item, 'algorithm') : undefined;
+            const keyId = isObject(item) ? nonemptyText(item, 'keyId') : undefined;
+            const value = isObject(item) ? nonemptyText(item, 'value') : undefined;
             if (!isObject(item) || algorithm === undefined || keyId === undefined || value === undefined)
                 throw new POIError('Every signature of a key statement requires an algorithm, a key identification and a value!');
-            onlyProperties(item, [ 'algorithm', 'keyId', 'value' ], 'A signature of a key statement');
+            onlyProperties(item, ['algorithm', 'keyId', 'value'], 'A signature of a key statement');
             return { algorithm, keyId, value };
         });
 
-        onlyProperties(json, [ '@context', 'roamingNetworkId', 'roamingNetworkOperatorId', 'identityKeys', 'minConsensus', 'signedAt', 'validUntil', 'signatures' ], 'A key statement');
+        onlyProperties(
+            json,
+            [
+                '@context',
+                'roamingNetworkId',
+                'roamingNetworkOperatorId',
+                'identityKeys',
+                'minConsensus',
+                'signedAt',
+                'validUntil',
+                'signatures',
+            ],
+            'A key statement',
+        );
 
         // As POIPublicKey.Ordered of its constructor refuses them, before their order is looked at.
         if (new Set(identityKeys.map(key => key.id)).size !== identityKeys.length)
             throw new POIError('Invalid key statement: An identity key of a key statement must not be given twice!');
 
-        if (identityKeys.some((key, index) => { const before = identityKeys[index - 1]; return before !== undefined && before.id >= key.id; }))
+        if (
+            identityKeys.some((key, index) => {
+                const before = identityKeys[index - 1];
+                return before !== undefined && before.id >= key.id;
+            })
+        )
             throw new POIError('The identity keys of a key statement are written in the order of their @ids!');
 
         if (validUntil < signedAt)
-            throw new POIError("Invalid key statement: A key statement is not valid until before it was signed. (Parameter 'ValidUntil')");
+            throw new POIError(
+                "Invalid key statement: A key statement is not valid until before it was signed. (Parameter 'ValidUntil')",
+            );
 
         // As its constructor refuses them, after its validity.
         if (new Set(signatures.map(signature => signature.keyId)).size !== signatures.length)
             throw new POIError("Invalid key statement: An identity key signs a key statement once. (Parameter 'Signatures')");
 
-        return new KeyStatement(roamingNetworkId, roamingNetworkOperatorId, identityKeys, minConsensus, signedAt, validUntil, signatures, json);
-
+        return new KeyStatement(
+            roamingNetworkId,
+            roamingNetworkOperatorId,
+            identityKeys,
+            minConsensus,
+            signedAt,
+            validUntil,
+            signatures,
+            json,
+        );
     }
-
 
     /** The statement as it is signed: without `signatures`, with its `@context`, keys embedded without theirs. */
     public content(): JSONObject {
         return {
-            '@context':                  KEY_STATEMENT_CONTEXT,
-            roamingNetworkId:            this.roamingNetworkId,
-            roamingNetworkOperatorId:    this.roamingNetworkOperatorId,
-            identityKeys:                this.identityKeys.map(key => without(key.json, '@context')),
-            minConsensus:                this.minConsensus,
-            signedAt:                    toTimestamp(this.signedAt),
-            validUntil:                  toTimestamp(this.validUntil),
+            '@context': KEY_STATEMENT_CONTEXT,
+            roamingNetworkId: this.roamingNetworkId,
+            roamingNetworkOperatorId: this.roamingNetworkOperatorId,
+            identityKeys: this.identityKeys.map(key => without(key.json, '@context')),
+            minConsensus: this.minConsensus,
+            signedAt: toTimestamp(this.signedAt),
+            validUntil: toTimestamp(this.validUntil),
         };
     }
 
@@ -157,12 +186,14 @@ export class KeyStatement {
 
     /** Verifies one signature with the given identity key. */
     public verifySignature(signature: KeyStatementSignature, identityKey: POIPublicKey): void {
+        if (signature.keyId !== identityKey.id) throw new POIError('The key statement is signed by another key.');
 
-        if (signature.keyId !== identityKey.id)
-            throw new POIError('The key statement is signed by another key.');
-
-        verifySignature(signature.algorithm, identityKey.key, this.signingBytes(signature.algorithm, signature.keyId), signature.value);
-
+        verifySignature(
+            signature.algorithm,
+            identityKey.key,
+            this.signingBytes(signature.algorithm, signature.keyId),
+            signature.value,
+        );
     }
 
     /** Whether it is valid at the given point in time: `signedAt` ≤ time ≤ `validUntil`. */
@@ -170,30 +201,30 @@ export class KeyStatement {
         return this.signedAt <= time && time <= this.validUntil;
     }
 
-
     /** The `@id`s of its identity keys per holder, as it names their holders: what a trust anchor of it pins (8.6). */
     public get holders(): string[][] {
-
         const holders = new Map<string, string[]>();
 
         for (const key of this.identityKeys)
-            holders.set(key.holderOrUnnamed, [ ...(holders.get(key.holderOrUnnamed) ?? []), key.id ]);
+            holders.set(key.holderOrUnnamed, [...(holders.get(key.holderOrUnnamed) ?? []), key.id]);
 
-        return [ ...holders.values() ];
-
+        return [...holders.values()];
     }
-
 
     /**
      * Verifies the statement against identity keys trusted by their `@id`s, each of a holder of its own, as
      * `verifyHolders` does. Returns the holders whose trusted keys signed it.
      */
-    public verify(trustedIdentityKeyIds: Iterable<string>,
-                  otherIdentityKeys:     readonly POIPublicKey[] = [],
-                  options:               { minConsensus?: number, at?: number } = {}): Set<string> {
-
-        return this.verifyHolders([ ...trustedIdentityKeyIds ].map(id => [ id ]), otherIdentityKeys, options).signedBy;
-
+    public verify(
+        trustedIdentityKeyIds: Iterable<string>,
+        otherIdentityKeys: readonly POIPublicKey[] = [],
+        options: { minConsensus?: number; at?: number } = {},
+    ): Set<string> {
+        return this.verifyHolders(
+            [...trustedIdentityKeyIds].map(id => [id]),
+            otherIdentityKeys,
+            options,
+        ).signedBy;
     }
 
     /**
@@ -209,12 +240,17 @@ export class KeyStatement {
      * holders, and the trusted ones it does not name, as it names another key of their holder, or else as a holder of its
      * own the verifier knows.
      */
-    public verifyHolders(trustedHolders:     readonly (readonly string[])[],
-                         otherIdentityKeys:  readonly POIPublicKey[] = [],
-                         options:            { minConsensus?: number, at?: number } = {}): { signedBy: Set<string>, holderOf: Map<string, string> } {
-
-        return this.verifyRequiring(trustedHolders, otherIdentityKeys, Math.max(options.minConsensus ?? 1, this.minConsensus), options.at);
-
+    public verifyHolders(
+        trustedHolders: readonly (readonly string[])[],
+        otherIdentityKeys: readonly POIPublicKey[] = [],
+        options: { minConsensus?: number; at?: number } = {},
+    ): { signedBy: Set<string>; holderOf: Map<string, string> } {
+        return this.verifyRequiring(
+            trustedHolders,
+            otherIdentityKeys,
+            Math.max(options.minConsensus ?? 1, this.minConsensus),
+            options.at,
+        );
     }
 
     /**
@@ -231,78 +267,78 @@ export class KeyStatement {
      * Returns the last key statement, the one of the head of the server that gave them, and the holder of each of its
      * identity keys by its `@id`. Nothing of a chain refused is trusted.
      */
-    public static verifyChain(keyStatements:   readonly KeyStatement[],
-                              trustedHolders:  readonly (readonly string[])[],
-                              options:         { minConsensus?: number, at?: number, otherIdentityKeys?: readonly POIPublicKey[] } = {}): { verified: KeyStatement, holderOf: Map<string, string> } {
+    public static verifyChain(
+        keyStatements: readonly KeyStatement[],
+        trustedHolders: readonly (readonly string[])[],
+        options: { minConsensus?: number; at?: number; otherIdentityKeys?: readonly POIPublicKey[] } = {},
+    ): { verified: KeyStatement; holderOf: Map<string, string> } {
+        const others = options.otherIdentityKeys ?? [];
+        const count = keyStatements.length;
 
-        const others  = options.otherIdentityKeys ?? [];
-        const count   = keyStatements.length;
-
-        let before:      KeyStatement | undefined;
-        let firstError:  string | undefined;
+        let before: KeyStatement | undefined;
+        let firstError: string | undefined;
 
         keyStatements.forEach((statement, index) => {
-
             // A statement but the last was replaced by the one after it: valid then, whatever became of it since.
             const at = keyStatements[index + 1]?.signedAt ?? options.at;
             const of = `The key statement ${String(index + 1)} of ${String(count)}`;
 
             if (before === undefined) {
-
                 // Not yet on trusted ground: as a single statement is verified, or passed over.
                 try {
-                    statement.verifyHolders(trustedHolders, others, { ...(options.minConsensus === undefined ? {} : { minConsensus: options.minConsensus }), ...(at === undefined ? {} : { at }) });
+                    statement.verifyHolders(trustedHolders, others, {
+                        ...(options.minConsensus === undefined ? {} : { minConsensus: options.minConsensus }),
+                        ...(at === undefined ? {} : { at }),
+                    });
                     before = statement;
-                }
-                catch (e) {
-                    if (!(e instanceof POIError))
-                        throw e;
+                } catch (e) {
+                    if (!(e instanceof POIError)) throw e;
                     firstError ??= e.message;
                 }
 
                 return;
-
             }
 
-            if (statement.roamingNetworkId !== before.roamingNetworkId || statement.roamingNetworkOperatorId !== before.roamingNetworkOperatorId)
-                throw new POIError(`${of} is one of the roaming network operator '${statement.roamingNetworkOperatorId}' of '${statement.roamingNetworkId}', not of '${before.roamingNetworkOperatorId}' of '${before.roamingNetworkId}'!`);
+            if (
+                statement.roamingNetworkId !== before.roamingNetworkId ||
+                statement.roamingNetworkOperatorId !== before.roamingNetworkOperatorId
+            )
+                throw new POIError(
+                    `${of} is one of the roaming network operator '${statement.roamingNetworkOperatorId}' of '${statement.roamingNetworkId}', not of '${before.roamingNetworkOperatorId}' of '${before.roamingNetworkId}'!`,
+                );
 
             // Not signed before the one it follows: that one was verified as valid at the `signedAt` of this one.
-            const keys = [ ...before.identityKeys, ...others ];
+            const keys = [...before.identityKeys, ...others];
 
             // By the quorum before, among the keys the statement before names, as it names their holders ...
             try {
                 statement.verifyRequiring(before.holders, keys, before.minConsensus, at);
-            }
-            catch (e) {
-                if (!(e instanceof POIError))
-                    throw e;
+            } catch (e) {
+                if (!(e instanceof POIError)) throw e;
                 throw new POIError(`${of} does not follow the one before: ${e.message}`);
             }
 
             // ... and by its own quorum, among its own keys.
             try {
                 statement.verifyRequiring(statement.holders, keys, statement.minConsensus, at);
-            }
-            catch (e) {
-                if (!(e instanceof POIError))
-                    throw e;
+            } catch (e) {
+                if (!(e instanceof POIError)) throw e;
                 throw new POIError(`${of} is not signed by its own quorum: ${e.message}`);
             }
 
             before = statement;
-
         });
 
         if (before === undefined)
-            throw new POIError(count === 0
-                                   ? 'No key statement is given!'
-                                   : `None of the ${String(count)} key statements is signed by the trusted identity keys: ${firstError ?? ''}`);
+            throw new POIError(
+                count === 0
+                    ? 'No key statement is given!'
+                    : `None of the ${String(count)} key statements is signed by the trusted identity keys: ${firstError ?? ''}`,
+            );
 
         const verified: KeyStatement = before;
 
-        return { verified, holderOf: new Map(verified.identityKeys.map(key => [ key.id, key.holderOrUnnamed ] as const)) };
-
+        return { verified, holderOf: new Map(verified.identityKeys.map(key => [key.id, key.holderOrUnnamed] as const)) };
     }
 
     /**
@@ -310,14 +346,11 @@ export class KeyStatement {
      * (`GET ~/RNs/{RN_Id}/keyStatements`): `{ "keyStatements": [ … ] }`, each read as `parse` reads it.
      */
     public static parseChain(value: JSONValue | undefined): KeyStatement[] {
-
         const statements = get(requireObject(value, 'The key statements'), 'keyStatements');
 
-        if (!isArray(statements))
-            throw new POIError('The keyStatements must be a JSON array of key statements!');
+        if (!isArray(statements)) throw new POIError('The keyStatements must be a JSON array of key statements!');
 
         return statements.map(statement => KeyStatement.parse(statement));
-
     }
 
     /**
@@ -325,11 +358,12 @@ export class KeyStatement {
      * successor of a statement trusted, the quorum of that one alone decides who holds the keys after it (8.6), so a second
      * holder joins the only one. That it is signed by its own quorum, the version embedding it is refused without.
      */
-    public verifyRequiring(trustedHolders:     readonly (readonly string[])[],
-                            otherIdentityKeys:  readonly POIPublicKey[],
-                            required:           number,
-                            at:                 number | undefined): { signedBy: Set<string>, holderOf: Map<string, string> } {
-
+    public verifyRequiring(
+        trustedHolders: readonly (readonly string[])[],
+        otherIdentityKeys: readonly POIPublicKey[],
+        required: number,
+        at: number | undefined,
+    ): { signedBy: Set<string>; holderOf: Map<string, string> } {
         const trusted = new Map<string, number>();
 
         trustedHolders.forEach((keys, holder) => {
@@ -341,76 +375,77 @@ export class KeyStatement {
         });
 
         // The statement names the trusted keys as the verifier knows their holders.
-        const nameOf    = new Map<number, string>();
-        const holderOf  = new Map<string, number>();
+        const nameOf = new Map<number, string>();
+        const holderOf = new Map<string, number>();
 
         for (const identityKey of this.identityKeys) {
-
             const holder = trusted.get(identityKey.id);
 
-            if (holder === undefined)
-                continue;
+            if (holder === undefined) continue;
 
-            const name   = identityKey.holderOrUnnamed;
-            const named  = nameOf.get(holder);
-            const other  = holderOf.get(name);
+            const name = identityKey.holderOrUnnamed;
+            const named = nameOf.get(holder);
+            const other = holderOf.get(name);
 
             if ((named !== undefined && named !== name) || (other !== undefined && other !== holder))
-                throw new POIError(`The key statement names the holder of the trusted identity key '${identityKey.id}' otherwise than it is trusted!`, { code: 'TRUST_MISMATCH' });
+                throw new POIError(
+                    `The key statement names the holder of the trusted identity key '${identityKey.id}' otherwise than it is trusted!`,
+                    { code: 'TRUST_MISMATCH' },
+                );
 
             nameOf.set(holder, name);
             holderOf.set(name, holder);
-
         }
 
-        const nameOfHolder = (holder: number): string =>
-            nameOf.get(holder) ?? `\u0000${trustedHolders[holder]?.[0] ?? ''}`;
+        const nameOfHolder = (holder: number): string => nameOf.get(holder) ?? `\u0000${trustedHolders[holder]?.[0] ?? ''}`;
 
-        const keys      = [ ...this.identityKeys, ...otherIdentityKeys ];
-        const holders   = new Set<number>();
+        const keys = [...this.identityKeys, ...otherIdentityKeys];
+        const holders = new Set<number>();
 
-        const [ only ] = this.signatures;
+        const [only] = this.signatures;
 
         if (only !== undefined && this.signatures.length === 1 && required === 1 && !trusted.has(only.keyId))
-            throw new POIError(`The key statement is signed by the key '${only.keyId}', which is not trusted!`, { code: 'TRUST_QUORUM_NOT_REACHED' });
+            throw new POIError(`The key statement is signed by the key '${only.keyId}', which is not trusted!`, {
+                code: 'TRUST_QUORUM_NOT_REACHED',
+            });
 
         currentBudget()?.ensure('maxSignatures', this.signatures.length);
         for (const signature of this.signatures) {
-
             // By a key neither the statement names nor the verifier was given, e.g. one of the statement before that
             // left with this one: passed over, as it can not be verified here and counts for nothing. Where the
             // statements are followed one after the other, the one before gives it (verifyChain).
             const identityKey = keys.find(key => key.id === signature.keyId);
 
-            if (identityKey === undefined)
-                continue;
+            if (identityKey === undefined) continue;
 
             if (!identityKey.isValidAt(this.signedAt))
-                throw new POIError(`The identity key '${signature.keyId}' was not valid when the key statement was signed!`, { code: 'IDENTITY_KEY_INVALID' });
+                throw new POIError(`The identity key '${signature.keyId}' was not valid when the key statement was signed!`, {
+                    code: 'IDENTITY_KEY_INVALID',
+                });
 
             this.verifySignature(signature, identityKey);
 
             const holder = trusted.get(signature.keyId);
 
-            if (holder !== undefined)
-                holders.add(holder);
-
+            if (holder !== undefined) holders.add(holder);
         }
 
         if (holders.size < required)
-            throw new POIError(`The key statement is signed by trusted identity keys of ${holders.size} holder${holders.size === 1 ? '' : 's'}, not of ${required}!`, { code: 'TRUST_QUORUM_NOT_REACHED' });
+            throw new POIError(
+                `The key statement is signed by trusted identity keys of ${holders.size} holder${holders.size === 1 ? '' : 's'}, not of ${required}!`,
+                { code: 'TRUST_QUORUM_NOT_REACHED' },
+            );
 
         if (at !== undefined && !this.isValidAt(at))
-            throw new POIError(`The key statement is not valid at ${toTimestamp(at)}: it was signed at ${toTimestamp(this.signedAt)} and is valid until ${toTimestamp(this.validUntil)}!`, { code: at > this.validUntil ? 'KEY_STATEMENT_EXPIRED' : 'KEY_STATEMENT_NOT_YET_VALID' });
+            throw new POIError(
+                `The key statement is not valid at ${toTimestamp(at)}: it was signed at ${toTimestamp(this.signedAt)} and is valid until ${toTimestamp(this.validUntil)}!`,
+                { code: at > this.validUntil ? 'KEY_STATEMENT_EXPIRED' : 'KEY_STATEMENT_NOT_YET_VALID' },
+            );
 
-        const trustedThen = new Map(this.identityKeys.map(key => [ key.id, key.holderOrUnnamed ] as const));
+        const trustedThen = new Map(this.identityKeys.map(key => [key.id, key.holderOrUnnamed] as const));
 
-        for (const [id, holder] of trusted)
-            if (!trustedThen.has(id))
-                trustedThen.set(id, nameOfHolder(holder));
+        for (const [id, holder] of trusted) if (!trustedThen.has(id)) trustedThen.set(id, nameOfHolder(holder));
 
-        return { signedBy: new Set([ ...holders ].map(nameOfHolder)), holderOf: trustedThen };
-
+        return { signedBy: new Set([...holders].map(nameOfHolder)), holderOf: trustedThen };
     }
-
 }

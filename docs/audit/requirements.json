@@ -5580,5 +5580,188 @@
       "THR-005",
       "THR-007"
     ]
+  },
+  {
+    "id": "REQ-REPORT-001",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Version the report and bind a typed decision to the local software, clock, policy, limits, algorithm observations and trace.",
+    "threats": [
+      "THR-007",
+      "THR-011",
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-002",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Bind every original input by ordered role, byte length, digest and optional provenance. Embed bytes and target only on opt-in.",
+    "threats": [
+      "THR-001",
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-003",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Check the supplied QI authority independently of a station proof and retain the metrological result.",
+    "threats": [
+      "THR-001",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-004",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Bind the exact order and content of mixed QI JSON and PTB XML inputs.",
+    "threats": [
+      "THR-002",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-005",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Verify the charging session at its stated start against locally pinned authority, EVSE and witnesses.",
+    "threats": [
+      "THR-001",
+      "THR-006",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-006",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Preserve the key decision at each reading and distinguish time and latest-version claims that remain unproven.",
+    "threats": [
+      "THR-002",
+      "THR-003",
+      "THR-007"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-007",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Report interruption separately from invalid evidence. Bound evidence size and reject unexpected input roles.",
+    "threats": [
+      "THR-009",
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-008",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Isolate measurement key caching between verification budgets.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-009",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Require canonical JSON and deterministic Metrological CBOR for the same report.",
+    "threats": [
+      "THR-010",
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-010",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Require a fresh immutable local verification or replay before signing a report. Authenticate negative outcomes without treating them as acceptance.",
+    "threats": [
+      "THR-001",
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-011",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Pin the COSE report signer, algorithm and protected content type, with an attached canonical payload.",
+    "threats": [
+      "THR-001",
+      "THR-010"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-012",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Compare replay under independent local configuration with the original findings, ordered inputs and deterministic resource counts. Exclude only elapsed runtime.",
+    "threats": [
+      "THR-001",
+      "THR-007",
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-JOURNAL-001",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Restore only a scoped observation manifest matching an independent local pin and all referenced originals.",
+    "threats": [
+      "THR-004",
+      "THR-005",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-JOURNAL-002",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Preserve accepted heads, unresolved contradictions and predecessor requirements when compacting a journal.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-JOURNAL-003",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Select only a complete verified response supported by the required number of distinct sources and reject authenticated conflicts.",
+    "threats": [
+      "THR-004",
+      "THR-005",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-JOURNAL-004",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Include an authenticated station head in comparison after a failed price query without counting a complete vote.",
+    "threats": [
+      "THR-005",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-JOURNAL-005",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Share one verification operation across downloads and failover while isolating simultaneous requests.",
+    "threats": [
+      "THR-009"
+    ]
+  },
+  {
+    "id": "REQ-JOURNAL-006",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Stop a client operation at its aggregate deadline or byte limit, including while awaiting transport.",
+    "threats": [
+      "THR-009"
+    ]
   }
 ]

@@ -1,0 +1,11 @@
+# Generated tables and immutable interoperability fixtures
+src/network/ordinalCasing.ts
+src/network/timeZoneData.ts
+tests/vectors/
+docs/audit/SPECIFICATION.md
+
+# Local build and verification output
+artifacts/
+coverage/
+dist/
+node_modules/

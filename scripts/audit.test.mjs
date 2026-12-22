@@ -13,15 +13,21 @@ test('the checked-in matrix covers the declared trace vocabulary and renders det
 
 for (const [label, change, reason] of [
     ['duplicate requirement', data => data.requirements.push(data.requirements[0]), /duplicate requirement/],
-    ['open requirement', data => data.requirements[0].status = 'planned', /open requirement/],
+    ['open requirement', data => (data.requirements[0].status = 'planned'), /open requirement/],
     ['missing row', data => data.matrix.shift(), /missing matrix/],
-    ['orphan row', data => data.matrix[0].id = 'REQ-UNKNOWN-001', /orphan/],
+    ['orphan row', data => (data.matrix[0].id = 'REQ-UNKNOWN-001'), /orphan/],
     ['unknown threat', data => data.requirements[0].threats.push('THR-999'), /unknown threat/],
-    ['missing method', data => data.matrix[0].implementation.symbol = 'TrustContext.unknown', /missing implementation/],
+    ['missing method', data => (data.matrix[0].implementation.symbol = 'TrustContext.unknown'), /missing implementation/],
     ['unknown trace', data => data.matrix[0].steps.push('trust.unknown'), /unknown trace/],
     ['unknown reason', data => data.matrix[0].codes.push('UNKNOWN_REASON'), /unknown reason/],
-    ['unmapped step', data => { for (const row of data.matrix) row.steps = []; }, /Unmapped trace/],
-    ['removed test', data => data.matrix[0].positive.test = 'removed', /missing or ambiguous test/],
+    [
+        'unmapped step',
+        data => {
+            for (const row of data.matrix) row.steps = [];
+        },
+        /Unmapped trace/,
+    ],
+    ['removed test', data => (data.matrix[0].positive.test = 'removed'), /missing or ambiguous test/],
     ['missing refusal', data => delete data.matrix[0].negative, /missing negative/],
 ]) {
     test('rejects ' + label, () => {
@@ -57,10 +63,18 @@ test('the report must contain each expected execution exactly once with a passin
 
 test('session report evidence must match the individual verdict and case polarity', () => {
     for (const change of [
-        row => { row.negative.vector.verdict.field = 'unknown'; },
-        row => { row.negative.vector.verdict.value = 'missing'; },
-        row => { row.positive = row.negative; },
-        row => { delete row.negative.vector.verdict; },
+        row => {
+            row.negative.vector.verdict.field = 'unknown';
+        },
+        row => {
+            row.negative.vector.verdict.value = 'missing';
+        },
+        row => {
+            row.positive = row.negative;
+        },
+        row => {
+            delete row.negative.vector.verdict;
+        },
     ]) {
         const data = structuredClone(original);
         const row = data.matrix.find(r => r.negative.vector?.verdict?.value === 'invalid');
@@ -71,10 +85,18 @@ test('session report evidence must match the individual verdict and case polarit
 
 test('head selection evidence distinguishes quorum backing from a successful selection', () => {
     for (const change of [
-        row => { row.positive.vector.verdict.value++; },
-        row => { row.negative.vector.verdict.field = 'headRevision'; },
-        row => { delete row.negative.vector.verdict; },
-        row => { row.negative = row.positive; },
+        row => {
+            row.positive.vector.verdict.value++;
+        },
+        row => {
+            row.negative.vector.verdict.field = 'headRevision';
+        },
+        row => {
+            delete row.negative.vector.verdict;
+        },
+        row => {
+            row.negative = row.positive;
+        },
     ]) {
         const data = structuredClone(original);
         const row = data.matrix.find(r => r.negative.vector?.group === 'headSelections');

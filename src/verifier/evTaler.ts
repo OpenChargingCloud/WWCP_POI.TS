@@ -17,10 +17,9 @@
 
 import { get, isArray, type JSONObject } from '../json/value.ts';
 import { EV_TALER_PAYMENT_MEANS, evTalerMerchantOf, namesEVTaler, type EVTalerExchange } from '../network/evTaler.ts';
-import { ignoringCase }    from '../network/identifications.ts';
-import { trimmed }         from '../network/versionTexts.ts';
+import { ignoringCase } from '../network/identifications.ts';
+import { trimmed } from '../network/versionTexts.ts';
 import type { VerifiedChargingStation } from './chargingStation.ts';
-
 
 // Where the EVSEs of a verified charging station can be paid for with EV Taler, by which tariff and with which exchanges
 // (ChargingStationOperator.EVTaler.cs, concepts/EVTaler.md 4.1 to 4.3): what an app shows as "EV Taler (provider)", from
@@ -34,27 +33,31 @@ import type { VerifiedChargingStation } from './chargingStation.ts';
  * anew at runtime (SPECIFICATION.md section 12); its currency is the one of the steps.
  */
 export function evTalerTariffOf(station: VerifiedChargingStation, evseId: string): JSONObject | undefined {
-
-    if (get(station.operator, 'evTaler') === undefined ||
+    if (
+        get(station.operator, 'evTaler') === undefined ||
         !station.evses.some(evse => evse['@id'] === evseId) ||
-        !namesEVTaler(get(station.chargingPool, 'paymentOptions')))
+        !namesEVTaler(get(station.chargingPool, 'paymentOptions'))
+    )
         return undefined;
 
-    const tariffs  = station.tariffs.get(evseId) ?? [];
-    const typeOf   = (tariff: JSONObject): unknown => get(tariff, 'tariffType') ?? undefined;
-    const tariff   = tariffs.find(item => typeOf(item) === 'AD_HOC_PAYMENT') ?? tariffs.find(item => typeOf(item) === undefined);
+    const tariffs = station.tariffs.get(evseId) ?? [];
+    const typeOf = (tariff: JSONObject): unknown => get(tariff, 'tariffType') ?? undefined;
+    const tariff = tariffs.find(item => typeOf(item) === 'AD_HOC_PAYMENT') ?? tariffs.find(item => typeOf(item) === undefined);
 
-    if (tariff === undefined || typeof get(tariff, 'currency') !== 'string')
-        return undefined;
+    if (tariff === undefined || typeof get(tariff, 'currency') !== 'string') return undefined;
 
     const paymentMeans = get(tariff, 'paymentMeans');
 
-    if (isArray(paymentMeans) && paymentMeans.length > 0 &&
-        !paymentMeans.some(means => typeof means === 'string' && ignoringCase(trimmed(means)) === ignoringCase(EV_TALER_PAYMENT_MEANS)))
+    if (
+        isArray(paymentMeans) &&
+        paymentMeans.length > 0 &&
+        !paymentMeans.some(
+            means => typeof means === 'string' && ignoringCase(trimmed(means)) === ignoringCase(EV_TALER_PAYMENT_MEANS),
+        )
+    )
         return undefined;
 
     return tariff;
-
 }
 
 /**
@@ -64,14 +67,11 @@ export function evTalerTariffOf(station: VerifiedChargingStation, evseId: string
  * e.g. "EV Taler (Example Exchange, EUR)".
  */
 export function evTalerExchangesAt(station: VerifiedChargingStation, evseId: string): EVTalerExchange[] {
-
-    const tariff   = evTalerTariffOf(station, evseId);
+    const tariff = evTalerTariffOf(station, evseId);
     const currency = tariff === undefined ? undefined : get(tariff, 'currency');
     const merchant = evTalerMerchantOf(get(station.operator, 'evTaler') ?? null);
 
-    if (typeof currency !== 'string' || typeof merchant === 'string')
-        return [];
+    if (typeof currency !== 'string' || typeof merchant === 'string') return [];
 
     return merchant.exchanges.filter(exchange => exchange.currency === trimmed(currency));
-
 }

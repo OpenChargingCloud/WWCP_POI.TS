@@ -97,6 +97,9 @@ dependency or compiler. This external release control has no verifier requiremen
 Use typed results, preserve only necessary metadata and verify the original evidence again.
 The integrator must restrict access and retention. Digests, identifiers and timestamps can
 still correlate sessions. A serialized trace can be edited freely.
+[Signed verification reports](verification-report.md) bind the signer's observations, including
+refusals. Pin the signer independently, check the decision and replay with local trust settings.
+Full reports contain unredacted input bytes. Protect them like the original records.
 
 ## THR-013
 

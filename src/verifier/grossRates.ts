@@ -26,20 +26,32 @@ export type GrossRates = NonNullable<NonNullable<SessionPriceVerification['selec
  * time components each once, with a price not negative, energy and time with a step size of at least one, a flat fee
  * without any, as a FLAT price component has none; none otherwise. Internal: not exported by the package.
  */
-export function grossRates(currency:string,elements:readonly JSONObject[]):GrossRates|undefined {
-    if(elements.length!==1)return undefined;
-    const element=elements[0];if(element===undefined||Object.keys(element).some(key=>key!=='priceComponents'&&key!=='restrictions'))return undefined;
-    if(element['restrictions']!==undefined&&(!isObject(element['restrictions'])||Object.keys(element['restrictions']).length>0))return undefined;
-    const components=element['priceComponents'];if(!Array.isArray(components)||components.length===0)return undefined;
-    const rates:{currency:string;energyPerKWh?:string;flatFee?:string;timePerHour?:string}={currency};
-    for(const raw of components){
-        if(!isObject(raw)||Object.keys(raw).some(key=>!['type','price','stepSize'].includes(key)))return undefined;
-        const type=raw['type'],value=raw['price'],step=raw['stepSize'];
-        if(!isNumber(value)||Decimal.parse(asText(value)).mantissa<0n)return undefined;
+export function grossRates(currency: string, elements: readonly JSONObject[]): GrossRates | undefined {
+    if (elements.length !== 1) return undefined;
+    const element = elements[0];
+    if (element === undefined || Object.keys(element).some(key => key !== 'priceComponents' && key !== 'restrictions'))
+        return undefined;
+    if (
+        element['restrictions'] !== undefined &&
+        (!isObject(element['restrictions']) || Object.keys(element['restrictions']).length > 0)
+    )
+        return undefined;
+    const components = element['priceComponents'];
+    if (!Array.isArray(components) || components.length === 0) return undefined;
+    const rates: { currency: string; energyPerKWh?: string; flatFee?: string; timePerHour?: string } = { currency };
+    for (const raw of components) {
+        if (!isObject(raw) || Object.keys(raw).some(key => !['type', 'price', 'stepSize'].includes(key))) return undefined;
+        const type = raw['type'],
+            value = raw['price'],
+            step = raw['stepSize'];
+        if (!isNumber(value) || Decimal.parse(asText(value)).mantissa < 0n) return undefined;
         // A flat fee has no step size, as a FLAT price component has none; energy and time one of at least one.
-        if(type==='FLAT'?'stepSize' in raw:typeof step!=='number'||!Number.isSafeInteger(step)||step<1)return undefined;
-        const field=type==='ENERGY'?'energyPerKWh':type==='FLAT'?'flatFee':type==='TIME'?'timePerHour':undefined;
-        if(field===undefined||rates[field]!==undefined)return undefined;rates[field]=asText(value);
+        if (type === 'FLAT' ? 'stepSize' in raw : typeof step !== 'number' || !Number.isSafeInteger(step) || step < 1)
+            return undefined;
+        const field =
+            type === 'ENERGY' ? 'energyPerKWh' : type === 'FLAT' ? 'flatFee' : type === 'TIME' ? 'timePerHour' : undefined;
+        if (field === undefined || rates[field] !== undefined) return undefined;
+        rates[field] = asText(value);
     }
     return rates;
 }

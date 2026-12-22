@@ -134,6 +134,8 @@ aborts, no further server is asked, and the reason of the abort is thrown.
 const client = new POIClient(trustAnchor, { timeout: 10_000, maxResponseSize: 4 * 1024 * 1024 });
 ```
 
+Each call shares [transport and verification limits](docs/resource-limits.md#online-requests) across servers.
+
 For offline replay, pass `retainOriginalBytes: true` to the constructor or to `POIClient.trustList`.
 The result includes `originalBytes` for the successful downloads, keyed like `documents`. For example,
 `parseJSONBytes(result.originalBytes.chargingStationProof)` recovers the parsed station proof.
@@ -372,6 +374,12 @@ const diagnostics = JSON.stringify(trace);
 See the [trace reference and offline example](docs/verification-trace.md) for the supported functions,
 decision semantics, privacy considerations and two reproducible runs with different revocation policies.
 
+For a portable [verification report](docs/audit/verification-report.md), use `createVerificationReport`
+with original input bytes and a local plan. Version 1 covers QI bundles, historical meter assignments
+and A10 session evidence. It supports canonical JSON, deterministic Metrological CBOR and signed
+COSE_Sign1. By default, keep the input files separately. Reproduce the decision offline with
+`replayVerificationReport` and independently authorized pins.
+
 ## Resource limits and performance
 
 Use one `VerificationBudget` around synchronous parsing and verification. Place `check` outside
@@ -390,13 +398,30 @@ if (!result.ok && result.incomplete) console.error(result.reasonCode, budget.usa
 The [resource review guide](docs/resource-limits.md) lists the optional limits, scope, cancellation
 semantics and cache boundaries. Run `npm run benchmark` for the offline composite fixture benchmark.
 
+## Network validation and changes
+
+The existing entry modules preserve the order of checks and expose the same functions.
+
+| Entry | Where to follow a decision |
+| --- | --- |
+| [apply.ts](src/history/apply.ts) | [Ownership](src/history/changes/ownership.ts) is checked before mutation. [Merge replay](src/history/changes/merge.ts) and ordinary application share [per-change validation](src/history/changes/dispatch.ts). The changed party is read before comparing written values. [Operator checks](src/history/changes/finalize.ts) run after the last change. |
+| [reading.ts](src/network/reading.ts) | The network reader defines party order. The [entity readers](src/network/reading/) validate individual objects, including meter groups, infrastructure, tariffs and accreditation. |
+| [references.ts](src/network/references.ts) | The network constructor checks [models, certificates, locations and offers](src/network/references/) in protocol order. Nested checks share [lookup indexes](src/network/references/scope.ts) for one synchronous review. |
+
+Run `npm run test:node -- tests/networkValidation.test.ts` to check the pinned merge results,
+first refusal order and index lifetime across repeated checks.
+
 ## Tests
 
 ```bash
 npm run verify
 ```
 
-`verify` checks the audit documentation, reproduces the composite vectors, runs the type checks for Node and browser consumers,
+Run `npm run format` to apply the pinned Prettier configuration to TypeScript sources, examples,
+tests and JavaScript tooling. The generated time zone and casing tables and frozen vectors are excluded.
+`npm run format:check` checks formatting without writing files.
+
+`verify` checks formatting and the audit documentation, reproduces the composite vectors, runs the type checks for Node and browser consumers,
 checks ESLint rules shared with ChargyCore.TS, then runs `npm test` and rebuilds the package.
 The test command runs the following steps.
 
@@ -409,7 +434,7 @@ The test command runs the following steps.
   a session, checked in Chromium (Vitest browser mode with Playwright; once: `npx playwright install chromium`).
 
 For a focused review, run `npm run test:coverage:verifier`. The Node 26 CI job checks a separate
-branch coverage minimum for each of 35 modules and publishes the HTML and JSON reports.
+branch coverage minimum for each of 68 modules and three additional group minima. It publishes the HTML and JSON reports.
 The [verification review guide](docs/verification-trace.md#reviewing-branches-and-refusals) links selected
 decisions to negative tests, including the PTB XML calibration profile. Use `npm run test:coverage` for the full Node test suite.
 
@@ -650,9 +675,54 @@ Historical observations and refused gaps never establish the comparison head.
 Current selection rejects known rollbacks, unresolved forks, missing checkpoint, price or live predecessors, and
 unverified epoch changes. Historical inspection allows older coordinates and never advances current heads. Authenticated
 gaps and rejected conflicting originals remain negative knowledge. A rejected gap cannot advance its head by
-resubmitting the same tip. Station snapshots permit revision jumps without claiming commit ancestry. Limits are 4096
-points and 128 conflicts; storage must fail closed rather than silently evict history. These local rules establish
-neither global freshness nor independently authorized witnesses.
+resubmitting the same tip. Station snapshots permit revision jumps without claiming commit ancestry. The default capacity is
+4096 points. Choose up to 65,536 with `emptyObservedVersions(capacity)`. The 128-conflict limit remains fixed.
+Capacity exhaustion stops the operation without evicting history.
+
+### Comparing multiple origins and saving the journal
+
+```ts
+import {
+    POIClient, compactObservedVersions, emptyObservedVersions, restoreObservedVersions, trustPolicyId,
+} from '@open-charging-cloud/wwcp-poi';
+
+const client = new POIClient(anchor, {
+    retainOriginalBytes: true,
+    budget: { maxRequests: 12, maxTotalBytes: 32 * 1024 * 1024, limits: { maxVerificationTimeMs: 20_000 } },
+});
+const scope = trustPolicyId(client.trustAnchor);
+const before = emptyObservedVersions(8192); // first use only
+const result = await client.compareChargingStation({ evseId }, { at, before, minimumSources: 2 });
+const archive = compactObservedVersions(result.state, scope);
+// Persist originals by digest, then atomically replace the manifest and protected local pin.
+// This in-memory round trip illustrates the lookup. On restart use the independent latest pin.
+const restored = restoreObservedVersions(archive.manifest, scope, archive.sha256, id => archive.originals.get(id));
+```
+
+The client queries the configured origins in order, once per origin, under one anchor and evaluation time.
+Redirects are refused for comparison. Custom fetch implementations must honor this policy. The client
+compares station revisions and active entity prices, retaining supplied authenticated predecessors.
+A proof remains an observation if its price request fails. An invalid station proof contributes no vote.
+`compareSourceHeads` provides the same local selection rule for already authenticated, distinct sources.
+
+| Status | Meaning |
+| --- | --- |
+| `agreed` | At least `minimumSources` (default 2) support all highest heads together. `selected` is the first such complete answer. |
+| `insufficient` | Too few complete answers verified. |
+| `divergent` | Enough complete answers verified, but too few contain all highest heads together. |
+| `rejected` | The observation policy refused the batch. Inspect `issues` and retained conflicts. |
+
+Save `state` even when selection fails. Only agreement advances current heads. A station or price
+fork blocks selection regardless of vote count. Agreement cannot establish global freshness, prove
+that all active prices were disclosed, or establish that endpoint operators are independent. The existing
+`chargingStation` method still returns the first successful response.
+
+Compaction replaces original text fields with SHA-256 references in a canonical local manifest.
+Identical texts share storage across points, conflicts and transitions. Restoration checks the scope,
+manifest pin and each original before returning the hydrated state. Protect the latest pin against
+rollback and use compare-and-swap on concurrent updates. Never bootstrap from a server-supplied pin
+or start a fresh journal on read failure. The archive retains the observation texts, which can be
+pretty-printed projections. Keep downloaded wire bytes separately for offline verification.
 
 
 ### CPO envelope authority and compact trust succession

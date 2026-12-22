@@ -41,11 +41,7 @@ import {
     type HistoricalMeterPolicy,
 } from './historicalMeasurements.ts';
 import { POIPublicKey } from '../keys.ts';
-import {
-    verifyPricePublication,
-    type WitnessPublicationPolicy,
-    type PricePublicationVerification,
-} from './pricePublication.ts';
+import { verifyPricePublication, type WitnessPublicationPolicy, type PricePublicationVerification } from './pricePublication.ts';
 import {
     verifyCustomerConsentReceipt,
     type CustomerConsentPolicy,
@@ -118,23 +114,16 @@ export class SessionPriceAgreement {
         for (const field of ['startDocumentSHA256', 'priceStatementDigest'])
             if (!isLowerHex(requireString(json, field), 32))
                 throw new POIError('Invalid price assignment digest', { code: 'PRICE_AGREEMENT_INVALID' });
-        return new SessionPriceAgreement(
-            json,
-            requireTimestamp(json, 'chargingStarted'),
-            requireTimestamp(json, 'signedAt'),
-        );
+        return new SessionPriceAgreement(json, requireTimestamp(json, 'chargingStarted'), requireTimestamp(json, 'signedAt'));
     }
     public signingBytes(): Uint8Array {
         const { value: _, ...signed } = this.json;
         return canonicalJSONBytes(signed);
     }
     public verify(station: VerifiedChargingStation): void {
-        if (
-            this.json['roamingNetworkId'] !== station.roamingNetwork.id ||
-            this.json['signer'] !== station.operator['@id']
-        )
+        if (this.json['roamingNetworkId'] !== station.roamingNetwork.id || this.json['signer'] !== station.operator['@id'])
             throw new POIError('Foreign price assignment authority', { code: 'PRICE_AGREEMENT_INVALID' });
-        const key = station.operatorSigningKeys.find((item) => item.id === this.json['keyId']);
+        const key = station.operatorSigningKeys.find(item => item.id === this.json['keyId']);
         if (
             key === undefined ||
             !key.isValidAt(this.signedAt) ||
@@ -142,12 +131,7 @@ export class SessionPriceAgreement {
             !key.maySign('priceStatements')
         )
             throw new POIError('Unauthorized/expired price assignment key', { code: 'PRICE_AGREEMENT_INVALID' });
-        verifySignature(
-            requireString(this.json, 'algorithm'),
-            key.key,
-            this.signingBytes(),
-            requireString(this.json, 'value'),
-        );
+        verifySignature(requireString(this.json, 'algorithm'), key.key, this.signingBytes(), requireString(this.json, 'value'));
     }
 }
 export interface SessionPriceEvidence {
@@ -181,9 +165,7 @@ export function parseSessionPriceEvidence(value: JSONValue): SessionPriceEvidenc
     );
     if (json['@context'] !== SESSION_PRICE_EVIDENCE_CONTEXT) throw new POIError('Unsupported session price evidence');
     const publicationReceipts =
-        json['publicationReceipts'] === undefined
-            ? []
-            : requireArray(json['publicationReceipts'], 'Publication receipts');
+        json['publicationReceipts'] === undefined ? [] : requireArray(json['publicationReceipts'], 'Publication receipts');
     const witnessCandidates =
         json['witnessCandidates'] === undefined
             ? []
@@ -205,7 +187,7 @@ export function parseSessionPriceEvidence(value: JSONValue): SessionPriceEvidenc
         checkpoints: (json['checkpoints'] === undefined
             ? []
             : limitedList('maxCheckpoints', requireArray(json['checkpoints'], 'Price checkpoints'))
-        ).map((item) => {
+        ).map(item => {
             const entry = requireObject(item, 'A price checkpoint entry');
             onlyProperties(entry, ['checkpoint', 'operator'], 'A price checkpoint entry');
             return {
@@ -268,12 +250,7 @@ export function verifySessionPriceEvidence(
     policy: SessionPricePolicy = {},
     trace?: VerificationTrace,
 ): SessionPriceVerification {
-    return traced(
-        trace,
-        'price.verify',
-        () => priceReport(current, value, request, policy, true, trace),
-        describePrice,
-    );
+    return traced(trace, 'price.verify', () => priceReport(current, value, request, policy, true, trace), describePrice);
 }
 
 /** Diagnostic report. A selected tariff may still lack required publication evidence. */
@@ -284,12 +261,7 @@ export function assessSessionPriceEvidence(
     policy: SessionPricePolicy = {},
     trace?: VerificationTrace,
 ): SessionPriceVerification {
-    return traced(
-        trace,
-        'price.assess',
-        () => priceReport(current, value, request, policy, false, trace),
-        describePrice,
-    );
+    return traced(trace, 'price.assess', () => priceReport(current, value, request, policy, false, trace), describePrice);
 }
 
 function describePrice(report: SessionPriceVerification): {
@@ -334,12 +306,13 @@ function priceReport(
     if (report.applicability === 'unsupported') priceFailures.push('PRICE_PROFILE_UNSUPPORTED');
     if (report.applicability === 'invalid') priceFailures.push('PRICE_INVALID');
     if (report.publicationBeforeStart === 'invalid') priceFailures.push('PRICE_PUBLICATION_INVALID');
-    const reasonCodes: POIErrorCode[] = [ ...priceFailures ];
+    const reasonCodes: POIErrorCode[] = [...priceFailures];
     if (report.customerConsent === 'invalid') reasonCodes.push('CONSENT_INVALID');
     if (!checkpointPolicy.satisfied) reasonCodes.push(publicationCode);
     // WWCP_POI3 (SessionPriceEvidence) adds it where its checks reach their end, a price selected, an unsupported profile
     // included, for requirePublication only.
-    const reachedEnd = report.applicability === 'bound' || report.applicability === 'unbound' || report.applicability === 'unsupported';
+    const reachedEnd =
+        report.applicability === 'bound' || report.applicability === 'unbound' || report.applicability === 'unsupported';
     const diagnostics =
         policy.requirePublication === true && report.publication !== 'valid' && reachedEnd
             ? [...report.diagnostics, 'Required price publication evidence is incomplete']
@@ -367,9 +340,7 @@ function priceReport(
     );
     trace?.record(
         'price.consent',
-        report.customerConsent === 'not-proven' || report.customerConsent === 'invalid'
-            ? report.customerConsent
-            : 'valid',
+        report.customerConsent === 'not-proven' || report.customerConsent === 'invalid' ? report.customerConsent : 'valid',
     );
     if (strict && checkpointPolicy.required && !checkpointPolicy.satisfied && priceFailures.length === 0)
         throw new POIError('Required price publication evidence is ' + report.publication, { code: publicationCode });
@@ -383,23 +354,17 @@ type PriceCandidate = VerifiedPrice & { tariff: JSONObject; price: JSONObject };
 
 function validatePriceRequest(current: PriceAuthority, request: SessionPriceRequest, policy: SessionPricePolicy): void {
     const { chargingStarted, startDocumentSHA256 } = request;
-    if (
-        !Number.isFinite(chargingStarted) ||
-        chargingStarted > current.evaluatedAt ||
-        !isLowerHex(startDocumentSHA256, 32)
-    )
+    if (!Number.isFinite(chargingStarted) || chargingStarted > current.evaluatedAt || !isLowerHex(startDocumentSHA256, 32))
         throw new POIError('Invalid original price context');
 
     const consent = policy.consentPolicy;
     if (
-        (consent?.expectedEphemeralKeyThumbprint !== undefined &&
-            !isLowerHex(consent.expectedEphemeralKeyThumbprint, 32)) ||
+        (consent?.expectedEphemeralKeyThumbprint !== undefined && !isLowerHex(consent.expectedEphemeralKeyThumbprint, 32)) ||
         (consent?.expectedReceiptSHA256 !== undefined && !isLowerHex(consent.expectedReceiptSHA256, 32))
     )
         throw new POIError('Invalid customer consent evaluation context', { code: 'INVALID_POLICY' });
     for (const item of policy.revocations ?? [])
-        if (!Number.isFinite(item.invalidFrom))
-            throw new POIError('Invalid compromise time', { code: 'INVALID_POLICY' });
+        if (!Number.isFinite(item.invalidFrom)) throw new POIError('Invalid compromise time', { code: 'INVALID_POLICY' });
 }
 
 // §14.4. Check all supplied signatures before checking which prices applied at the signed start.
@@ -409,14 +374,12 @@ function verifyPriceSignatures(
     now: number,
     policy: SessionPricePolicy,
 ): PriceStatement[] {
-    const statements = evidence.priceStatements.map((item) => PriceStatement.parse(item));
+    const statements = evidence.priceStatements.map(item => PriceStatement.parse(item));
     for (const statement of statements) {
         statement.verify(station.roamingNetwork.id, asText(station.operator['@id']), station.operatorSigningKeys);
         if (
             statement.signedAt > now ||
-            (policy.revocations ?? []).some(
-                (item) => item.keyId === statement.keyId && statement.signedAt >= item.invalidFrom,
-            )
+            (policy.revocations ?? []).some(item => item.keyId === statement.keyId && statement.signedAt >= item.invalidFrom)
         )
             throw new POIError('Future/revoked CPO price signature', { code: 'PRICE_INVALID' });
     }
@@ -439,7 +402,7 @@ function verifyAssignment(
         agreement.chargingStarted !== request.chargingStarted ||
         json['startDocumentSHA256'] !== request.startDocumentSHA256 ||
         signedAt > now ||
-        policy.revocations?.some((item) => item.keyId === json['keyId'] && signedAt >= item.invalidFrom) === true
+        policy.revocations?.some(item => item.keyId === json['keyId'] && signedAt >= item.invalidFrom) === true
     )
         throw new POIError('Price assignment does not match this original session', {
             code: 'PRICE_AGREEMENT_INVALID',
@@ -455,12 +418,11 @@ function eligiblePrices(
     const candidates: PriceCandidate[] = [];
     for (const { statement, digest } of active.values()) {
         for (const price of statement.prices) {
-            const tariff = tariffs.find((item) => item['@id'] === price['chargingTariffId']);
+            const tariff = tariffs.find(item => item['@id'] === price['chargingTariffId']);
             if (tariff === undefined) continue;
             if (
                 agreement !== undefined &&
-                (digest !== agreement.json['priceStatementDigest'] ||
-                    tariff['@id'] !== agreement.json['chargingTariffId'])
+                (digest !== agreement.json['priceStatementDigest'] || tariff['@id'] !== agreement.json['chargingTariffId'])
             )
                 continue;
             candidates.push({ statement, digest, tariff, price });
@@ -515,8 +477,8 @@ function verifyPriceInterval(after: Checkpoint, head: Checkpoint, entries: reado
         throw new POIError('Invalid checkpoint temporal order', { code: 'CHECKPOINT_LINE_INVALID' });
     verifyCheckpointLine(
         entries
-            .map((entry) => entry.checkpoint)
-            .filter((cp) => cp.epoch === after.epoch && cp.sequence >= after.sequence && cp.sequence <= head.sequence)
+            .map(entry => entry.checkpoint)
+            .filter(cp => cp.epoch === after.epoch && cp.sequence >= after.sequence && cp.sequence <= head.sequence)
             .sort((a, b) => a.sequence - b.sequence),
     );
 }
@@ -534,7 +496,7 @@ function checkPricePublication(
         return { publication, checkpointIds, witnessedBy: [] };
     try {
         const entries = priceCheckpoints(current, evidence, policy, trace);
-        const byId = new Map(entries.map((entry) => [entry.checkpoint.id, entry]));
+        const byId = new Map(entries.map(entry => [entry.checkpoint.id, entry]));
         for (const raw of evidence.priceProofs) {
             const { checked, digest, after } = verifyPriceProof(raw, byId, station, digests);
             if (digest !== selectedDigest) continue;
@@ -566,31 +528,23 @@ function partyExclusions(
 ): { excludedKeyMaterial: string[]; excludedIdentities: string[] } {
     const operator = proof.roamingNetwork['operator'];
     const operatorJSON = isObject(operator) ? operator : {};
-    const authorities = [
-        operatorJSON,
-        ...evidence.checkpoints.map((entry) => (isObject(entry.operator) ? entry.operator : {})),
-    ];
+    const authorities = [operatorJSON, ...evidence.checkpoints.map(entry => (isObject(entry.operator) ? entry.operator : {}))];
     const partyKeys = [
         ...station.operatorSigningKeys,
         ...POIPublicKey.parseAll(station.operator['identityKeys'] ?? [], 'CPO identity keys'),
     ];
     for (const authority of authorities) {
         partyKeys.push(...POIPublicKey.parseAll(authority['identityKeys'] ?? [], 'RNO identity keys'));
-        const certificates = Array.isArray(authority['signingKeyCertificates'])
-            ? authority['signingKeyCertificates']
-            : [];
+        const certificates = Array.isArray(authority['signingKeyCertificates']) ? authority['signingKeyCertificates'] : [];
         for (const certificate of certificates)
             if (isObject(certificate) && certificate['signingKey'] !== undefined)
                 partyKeys.push(POIPublicKey.parse(certificate['signingKey']));
     }
-    const excludedKeyMaterial = partyKeys.map((key) => toHex(key.key.thumbprint()));
+    const excludedKeyMaterial = partyKeys.map(key => toHex(key.key.thumbprint()));
 
     return {
         excludedKeyMaterial,
-        excludedIdentities: [
-            asText(station.operator['@id']),
-            ...authorities.map((authority) => asText(authority['@id'])),
-        ],
+        excludedIdentities: [asText(station.operator['@id']), ...authorities.map(authority => asText(authority['@id']))],
     };
 }
 
@@ -606,12 +560,7 @@ function evaluateSessionPrice(
     if (evidence.evseId !== request.evseId)
         throw new POIError('Price evidence belongs to another EVSE', { code: 'METER_IDENTITY_MISMATCH' });
     const proof = ChargingStationProof.parse(evidence.proof);
-    const context = historicalOperatorContext(
-        current,
-        proof.roamingNetwork['operator'] ?? null,
-        request.chargingStarted,
-        trace,
-    );
+    const context = historicalOperatorContext(current, proof.roamingNetwork['operator'] ?? null, request.chargingStarted, trace);
     const station = verifyChargingStation(context, evidence.proof, { evseId: request.evseId }, trace);
     const base = {
         station,
@@ -741,7 +690,7 @@ function assessSelectedPrice(
     const { current, evidence, request, policy, proof, station } = review;
     const diagnostics: string[] = [];
     const currency = requireString(selected.tariff, 'currency');
-    const elements = requireArray(selected.price['elements'], 'Signed price elements').map((item) =>
+    const elements = requireArray(selected.price['elements'], 'Signed price elements').map(item =>
         requireObject(item, 'A signed price element'),
     );
     const rates = grossRates(currency, elements);
@@ -770,8 +719,8 @@ function assessSelectedPrice(
         checkpoints:
             publication === 'valid'
                 ? evidence.checkpoints
-                      .map((entry) => Checkpoint.parse(entry.checkpoint))
-                      .filter((cp) => checkpointIds.includes(cp.id))
+                      .map(entry => Checkpoint.parse(entry.checkpoint))
+                      .filter(cp => checkpointIds.includes(cp.id))
                 : [],
 
         excludedKeyMaterial,
@@ -801,8 +750,7 @@ function assessSelectedPrice(
             tariff: selected.tariff,
             currency,
             elements,
-            ...(rates === undefined ||
-            ![...GROSS_PRICE_PROFILES.values()].includes(asText(agreement?.json['pricingProfile']))
+            ...(rates === undefined || ![...GROSS_PRICE_PROFILES.values()].includes(asText(agreement?.json['pricingProfile']))
                 ? {}
                 : { rates }),
         },

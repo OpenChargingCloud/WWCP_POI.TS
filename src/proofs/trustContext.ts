@@ -17,15 +17,15 @@
 
 import { currentBudget } from '../verificationBudget.ts';
 import { traced, type VerificationTrace } from '../verificationTrace.ts';
-import {FIRST_EPOCH,type Epoch} from '../history/epoch.ts';
-import { timeOf }                from '../common.ts';
-import { canonicalJSONBytes }    from '../json/canonical.ts';
-import { toHex }                 from '../encoding/text.ts';
-import { hash }                  from '../crypto/hash.ts';
-import type { POIPublicKey }     from '../keys.ts';
-import type { KeyStatement }     from './keyStatement.ts';
-import { TrustAnchor }           from './trustAnchor.ts';
-import { POIError, type POIErrorCode }              from '../errors.ts';
+import { FIRST_EPOCH, type Epoch } from '../history/epoch.ts';
+import { timeOf } from '../common.ts';
+import { canonicalJSONBytes } from '../json/canonical.ts';
+import { toHex } from '../encoding/text.ts';
+import { hash } from '../crypto/hash.ts';
+import type { POIPublicKey } from '../keys.ts';
+import type { KeyStatement } from './keyStatement.ts';
+import { TrustAnchor } from './trustAnchor.ts';
+import { POIError, type POIErrorCode } from '../errors.ts';
 
 export interface TrustEvaluationOptions {
     readonly trustedIdentityKeyIds: Iterable<string>;
@@ -68,13 +68,27 @@ export class TrustContext {
     public readonly requiredConsensus: number;
     public readonly validUntil: number;
 
-    private constructor(anchor: TrustAnchor, holders: readonly (readonly string[])[],
-                        private readonly statement: KeyStatement, public readonly evaluatedAt: number,public readonly epoch:Epoch=FIRST_EPOCH,public readonly epochs:readonly Epoch[]=[FIRST_EPOCH]) {
+    private constructor(
+        anchor: TrustAnchor,
+        holders: readonly (readonly string[])[],
+        private readonly statement: KeyStatement,
+        public readonly evaluatedAt: number,
+        public readonly epoch: Epoch = FIRST_EPOCH,
+        public readonly epochs: readonly Epoch[] = [FIRST_EPOCH],
+    ) {
         this.anchor = frozenAnchor(anchor);
         this.trustedHolders = Object.freeze(holders.map(holder => Object.freeze([...holder])));
         // The wire format permits no empty groups. Removing empty groups never splits a holder or reduces the quorum.
-        this.authorizedAnchor = frozenAnchor(TrustAnchor.create(anchor.id, anchor.urls,
-            holders.filter(holder => holder.length > 0), anchor.minConsensus, anchor.name, anchor.description));
+        this.authorizedAnchor = frozenAnchor(
+            TrustAnchor.create(
+                anchor.id,
+                anchor.urls,
+                holders.filter(holder => holder.length > 0),
+                anchor.minConsensus,
+                anchor.name,
+                anchor.description,
+            ),
+        );
         this.roamingNetworkId = statement.roamingNetworkId;
         this.roamingNetworkOperatorId = statement.roamingNetworkOperatorId;
         this.keyStatementDigest = statementDigest(statement);
@@ -84,29 +98,55 @@ export class TrustContext {
     }
 
     /** Attach only profiles established by a verified transition; the bootstrap keeps the first epoch. */
-    public static withEpoch(reference:TrustContext,epoch:Epoch,epochs:readonly Epoch[]=[epoch]):TrustContext {
-        return new TrustContext(reference.anchor,reference.trustedHolders,reference.statement,reference.evaluatedAt,epoch,Object.freeze([...epochs]));
+    public static withEpoch(reference: TrustContext, epoch: Epoch, epochs: readonly Epoch[] = [epoch]): TrustContext {
+        return new TrustContext(
+            reference.anchor,
+            reference.trustedHolders,
+            reference.statement,
+            reference.evaluatedAt,
+            epoch,
+            Object.freeze([...epochs]),
+        );
     }
-    public static create(anchor: TrustAnchor, statement: KeyStatement, options: TrustEvaluationOptions, trace?: VerificationTrace): TrustContext {
+    public static create(
+        anchor: TrustAnchor,
+        statement: KeyStatement,
+        options: TrustEvaluationOptions,
+        trace?: VerificationTrace,
+    ): TrustContext {
         const result = TrustContext.evaluate(anchor, statement, options, trace);
         if (result.context === undefined)
             throw new POIError(result.verificationError ?? 'No locally authorized trust quorum', { code: result.reasonCode });
         return result.context;
     }
 
-    public static evaluate(anchor: TrustAnchor, statement: KeyStatement, options: TrustEvaluationOptions, trace?: VerificationTrace): TrustEvaluation {
-        return traced<TrustEvaluation>(trace, 'trust.evaluate', () => TrustContext.checkTrust(anchor, statement, options, trace), result => ({
-            result: result.context === undefined ? 'invalid' : 'valid',
-            reasonCode: result.reasonCode, inputDigest: result.context?.keyStatementDigest,
-            evaluatedAt: result.context?.evaluatedAt,
-        }));
+    public static evaluate(
+        anchor: TrustAnchor,
+        statement: KeyStatement,
+        options: TrustEvaluationOptions,
+        trace?: VerificationTrace,
+    ): TrustEvaluation {
+        return traced<TrustEvaluation>(
+            trace,
+            'trust.evaluate',
+            () => TrustContext.checkTrust(anchor, statement, options, trace),
+            result => ({
+                result: result.context === undefined ? 'invalid' : 'valid',
+                reasonCode: result.reasonCode,
+                inputDigest: result.context?.keyStatementDigest,
+                evaluatedAt: result.context?.evaluatedAt,
+            }),
+        );
     }
 
-    private static checkTrust(anchor: TrustAnchor, statement: KeyStatement, options: TrustEvaluationOptions,
-                              trace?: VerificationTrace): TrustEvaluation {
+    private static checkTrust(
+        anchor: TrustAnchor,
+        statement: KeyStatement,
+        options: TrustEvaluationOptions,
+        trace?: VerificationTrace,
+    ): TrustEvaluation {
         const at = timeOf(options.at);
-        if (!Number.isFinite(at))
-            throw new POIError('Invalid trust evaluation time', { code: 'INVALID_TIME' });
+        if (!Number.isFinite(at)) throw new POIError('Invalid trust evaluation time', { code: 'INVALID_TIME' });
         if (statement.roamingNetworkId !== anchor.id)
             throw new POIError('The key statement belongs to another roaming network', { code: 'TRUST_MISMATCH' });
         const trusted = new Set(options.trustedIdentityKeyIds);
@@ -132,8 +172,7 @@ export class TrustContext {
                 }
                 try {
                     statement.verifySignature(signature, key);
-                }
-                catch (error) {
+                } catch (error) {
                     currentBudget()?.poll();
                     trace?.record('trust.signature', 'invalid', { keyId: key.id, reasonCode: 'SIGNATURE_INVALID' });
                     throw error;
@@ -143,17 +182,22 @@ export class TrustContext {
                     // A key not valid when it signed counts for nothing: the statement fails for it (keysValid).
                     const group = holders.find(holder => holder.includes(key.id));
                     trace.record('trust.signature', 'valid', {
-                        keyId: key.id, holderId: key.holder, signedAt: statement.signedAt,
-                        disposition: !validAtSigning ? 'time' : group === undefined ? 'unauthorized' :
-                            group.some(id => signedBy.has(id)) ? 'duplicate' : 'counted',
+                        keyId: key.id,
+                        holderId: key.holder,
+                        signedAt: statement.signedAt,
+                        disposition: !validAtSigning
+                            ? 'time'
+                            : group === undefined
+                              ? 'unauthorized'
+                              : group.some(id => signedBy.has(id))
+                                ? 'duplicate'
+                                : 'counted',
                     });
                 }
-                if (!validAtSigning)
-                    keysValid = false;
+                if (!validAtSigning) keysValid = false;
                 signedBy.add(signature.keyId);
             }
-        }
-        catch (error) {
+        } catch (error) {
             currentBudget()?.poll();
             signaturesValid = false;
             reasonCode = 'SIGNATURE_INVALID';
@@ -164,8 +208,7 @@ export class TrustContext {
         try {
             statement.verifyHolders(holders, options.otherIdentityKeys, { minConsensus: anchor.minConsensus, at });
             quorumValid = true;
-        }
-        catch (error) {
+        } catch (error) {
             currentBudget()?.poll();
             reasonCode ??= error instanceof POIError ? error.reasonCode : 'TRUST_QUORUM_NOT_REACHED';
             verificationError ??= error instanceof Error ? error.message : String(error);
@@ -174,19 +217,25 @@ export class TrustContext {
         if (!validityValid) reasonCode ??= 'IDENTITY_KEY_INVALID';
         const requiredConsensus = Math.max(anchor.minConsensus, statement.minConsensus);
         trace?.record('trust.quorum', quorumValid ? 'valid' : 'invalid', {
-            evaluatedAt: at, counted: trustedHolderCount, required: requiredConsensus, reasonCode,
+            evaluatedAt: at,
+            counted: trustedHolderCount,
+            required: requiredConsensus,
+            reasonCode,
         });
         return Object.freeze({
             signatures: signaturesValid ? 'valid' : 'invalid',
             signers: trustedHolderCount > 0 ? 'valid' : 'invalid',
             quorum: quorumValid ? 'valid' : 'invalid',
             validity: validityValid ? 'valid' : 'invalid',
-            trustedHolderCount, requiredConsensus,
+            trustedHolderCount,
+            requiredConsensus,
             ...(reasonCode === undefined ? {} : { reasonCode }),
-            signatureCount: statement.signatures.length, canTrustKeys: signaturesValid && validityValid,
+            signatureCount: statement.signatures.length,
+            canTrustKeys: signaturesValid && validityValid,
             ...(verificationError === undefined ? {} : { verificationError }),
             ...(signaturesValid && quorumValid && validityValid
-                ? { context: new TrustContext(anchor, holders, statement, at) } : {})
+                ? { context: new TrustContext(anchor, holders, statement, at) }
+                : {}),
         });
     }
 
@@ -198,15 +247,24 @@ export class TrustContext {
     }
 
     /** Rechecks supplied signatures and binds their signed content to the verified statement. */
-    public verifyStatement(statement: KeyStatement, otherIdentityKeys: readonly POIPublicKey[] = [],
-                           at?: number | Date | string): ReturnType<KeyStatement['verifyHolders']> {
+    public verifyStatement(
+        statement: KeyStatement,
+        otherIdentityKeys: readonly POIPublicKey[] = [],
+        at?: number | Date | string,
+    ): ReturnType<KeyStatement['verifyHolders']> {
         const time = this.evaluationTime(at);
-        if (statement.roamingNetworkId !== this.roamingNetworkId ||
+        if (
+            statement.roamingNetworkId !== this.roamingNetworkId ||
             statement.roamingNetworkOperatorId !== this.roamingNetworkOperatorId ||
-            statementDigest(statement) !== this.keyStatementDigest)
-            throw new POIError('The operator or key statement differs from the authorized trust context', { code: 'TRUST_MISMATCH' });
-        return statement.verifyHolders(this.trustedHolders, otherIdentityKeys,
-            { minConsensus: this.anchor.minConsensus, at: time });
+            statementDigest(statement) !== this.keyStatementDigest
+        )
+            throw new POIError('The operator or key statement differs from the authorized trust context', {
+                code: 'TRUST_MISMATCH',
+            });
+        return statement.verifyHolders(this.trustedHolders, otherIdentityKeys, {
+            minConsensus: this.anchor.minConsensus,
+            at: time,
+        });
     }
 }
 
@@ -222,8 +280,7 @@ function statementDigest(statement: KeyStatement): string {
 
 function frozenAnchor(anchor: TrustAnchor): TrustAnchor {
     const copy = TrustAnchor.parse(anchor.toQRCode());
-    for (const holder of copy.holders)
-        Object.freeze(holder);
+    for (const holder of copy.holders) Object.freeze(holder);
     Object.freeze(copy.holders);
     Object.freeze(copy.urls);
     Object.freeze(copy.name);

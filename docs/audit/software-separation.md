@@ -1,7 +1,7 @@
 # Software separation for external review
 
 The unit of review is the TypeScript source module. Start with the [reviewed graph](software-boundary.json).
-Its `roots` list names 21 entry modules for key selection, historical measurements, long-term evidence, proofs,
+Its `roots` list names 23 entry modules for verification reports, key selection, historical measurements, long-term evidence, proofs,
 trust transitions, prices, cost and related decisions. Follow each module's `dependencies`
 to find all local code that could contribute, including type imports and re-exports.
 The [matrix](traceability.md) must point inside that set.

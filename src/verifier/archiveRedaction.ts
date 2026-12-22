@@ -17,30 +17,39 @@
 
 import { currentBudget } from '../verificationBudget.ts';
 import { traced, type VerificationTrace } from '../verificationTrace.ts';
-import { onlyProperties, optionalString, requireArray, requireInteger, requireObject, requireString, requireTimestamp, timeOf, toTimestamp } from '../common.ts';
-import { canonicalJSONBytes, ordinal }                    from '../json/canonical.ts';
+import {
+    onlyProperties,
+    optionalString,
+    requireArray,
+    requireInteger,
+    requireObject,
+    requireString,
+    requireTimestamp,
+    timeOf,
+    toTimestamp,
+} from '../common.ts';
+import { canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { clone, get, isArray, isObject, set, without, type JSONObject, type JSONValue } from '../json/value.ts';
-import { bytesEqual, isLowerHex, toHex }                  from '../encoding/text.ts';
+import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
 import { hashAlgorithmOfIdentification, isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
-import { etagToJSON, parseETags, sameETag, sameETags, type ETag }    from '../etags.ts';
+import { etagToJSON, parseETags, sameETag, sameETags, type ETag } from '../etags.ts';
 import { auditPath, leafHash, merkleRootOfLeafHashes, merkleTreeHeadToJSON } from '../merkle.ts';
 import { ARCHIVE_SEGMENT_CONTEXT, parseArchiveSegmentInfo } from '../history/archive.ts';
-import { COMMIT_CONTEXT, Commit }                         from '../history/commit.ts';
-import { Checkpoint }                                     from '../history/checkpoint.ts';
-import { RoamingNetwork }                                 from '../network/roamingNetwork.ts';
+import { COMMIT_CONTEXT, Commit } from '../history/commit.ts';
+import { Checkpoint } from '../history/checkpoint.ts';
+import { RoamingNetwork } from '../network/roamingNetwork.ts';
 import { CHILD_ARRAYS, entityDigest, prunedTree, skeleton, type TreeNodeKind } from '../network/tree.ts';
-import { PriceStatement, priceStatementsRoot }            from '../proofs/priceStatement.ts';
-import { StatusStatement, statusStatementsRoot }          from '../proofs/statusStatement.ts';
-import type { TrustContext }                              from '../proofs/trustContext.ts';
-import { verifyCheckpointLine }                          from './checkpoints.ts';
+import { PriceStatement, priceStatementsRoot } from '../proofs/priceStatement.ts';
+import { StatusStatement, statusStatementsRoot } from '../proofs/statusStatement.ts';
+import type { TrustContext } from '../proofs/trustContext.ts';
+import { verifyCheckpointLine } from './checkpoints.ts';
 import { HistoricalTrustContext, verifyAuthorizedCheckpoint, type HistoricalMeterPolicy } from './historicalMeasurements.ts';
-import { POIError }                                       from '../errors.ts';
-
+import { POIError } from '../errors.ts';
 
 /** One entity targeted for GDPR Art. 17 erasure inside an `archiveSegment/v1` (SPECIFICATION.md 10.6, 10.7 p. 1). */
 export interface ArchiveRedactionTarget {
     readonly entityType: string;
-    readonly entityId:   string;
+    readonly entityId: string;
 }
 
 /** Counts batches, including multiple entries naming the same checkpoint. Authority refers to the
@@ -77,120 +86,110 @@ export interface VerifiedArchiveSegment {
     readonly statusCoverage: ArchiveVerificationCoverage;
     /** Commit IDs without coverage, including the base if applicable. */
     readonly uncoveredCommitIds: readonly string[];
-    readonly segmentNumber:                 number;
-    readonly rootCommitId:                  string;
-    readonly endCommitId:                   string;
-    readonly fromRevision:                  number;
-    readonly toRevision:                    number;
-    readonly baseRedacted:                  boolean;
-    readonly redactedCommitIds:             readonly string[];
+    readonly segmentNumber: number;
+    readonly rootCommitId: string;
+    readonly endCommitId: string;
+    readonly fromRevision: number;
+    readonly toRevision: number;
+    readonly baseRedacted: boolean;
+    readonly redactedCommitIds: readonly string[];
     /** The checkpoints given whose commits Merkle tree the segment's commits match. */
-    readonly verifiedCheckpointIds:         readonly string[];
+    readonly verifiedCheckpointIds: readonly string[];
     /**
      * The batches of archived price statements, as WWCP_POI3 counts them: also those of a checkpoint not given, whose
      * root nothing checked.
      */
-    readonly archivedPriceCheckpointCount:  number;
+    readonly archivedPriceCheckpointCount: number;
     /** The batches of archived status statements, counted as those of price statements. */
     readonly archivedStatusCheckpointCount: number;
 }
 
-
 const ARRAY_ENTITY_TYPES: Readonly<Record<string, readonly string[]>> = {
-    chargingStationOperators:          [ 'ChargingStationOperator' ],
-    chargingPools:                     [ 'ChargingPool' ],
-    chargingStations:                  [ 'ChargingStation' ],
-    EVSEs:                             [ 'EVSE' ],
-    chargingTariffs:                   [ 'ChargingTariff' ],
-    EVSETemplates:                     [ 'EVSETemplate' ],
-    chargingStationTemplates:          [ 'ChargingStationTemplate' ],
-    chargingPoolTemplates:             [ 'ChargingPoolTemplate' ],
-    chargingTariffTemplates:           [ 'ChargingTariffTemplate' ],
-    energyMeterTemplates:              [ 'EnergyMeterTemplate' ],
-    EVSEGroups:                        [ 'EVSEGroup' ],
-    chargingStationGroups:             [ 'ChargingStationGroup' ],
-    chargingPoolGroups:                [ 'ChargingPoolGroup' ],
-    chargingTariffGroups:              [ 'ChargingTariffGroup' ],
-    energyMeterGroups:                 [ 'EnergyMeterGroup' ],
-    chargingTariffOffers:              [ 'ChargingTariffOffer' ],
-    parkingSpaces:                     [ 'ParkingSpace' ],
-    eMobilityProviders:                [ 'EMobilityProvider' ],
-    gridOperators:                     [ 'GridOperator' ],
-    gridConnectionPoints:              [ 'GridConnectionPoint' ],
-    parkingOperators:                  [ 'ParkingOperator' ],
-    parkingGarages:                    [ 'ParkingGarage' ],
-    parkingSensors:                    [ 'ParkingSensor' ],
-    parkingSpaceTemplates:             [ 'ParkingSpaceTemplate' ],
-    parkingSpaceGroups:                [ 'ParkingSpaceGroup' ],
-    parkingProducts:                   [ 'ParkingProduct' ],
-    chargingStationManufacturers:      [ 'ChargingStationManufacturer' ],
-    chargingStationModels:             [ 'ChargingStationModel' ],
-    energyMeterManufacturers:          [ 'EnergyMeterManufacturer' ],
-    energyMeterModels:                 [ 'EnergyMeterModel' ],
-    transparencySoftwareManufacturers: [ 'TransparencySoftwareManufacturer' ],
-    transparencySoftware:              [ 'TransparencySoftware' ],
-    conformityAssessmentBodies:        [ 'ConformityAssessmentBody' ],
-    certificates:                      [ 'ConformityCertificate', 'Certificate' ],
-    calibrationLaboratories:           [ 'CalibrationLaboratory' ],
+    chargingStationOperators: ['ChargingStationOperator'],
+    chargingPools: ['ChargingPool'],
+    chargingStations: ['ChargingStation'],
+    EVSEs: ['EVSE'],
+    chargingTariffs: ['ChargingTariff'],
+    EVSETemplates: ['EVSETemplate'],
+    chargingStationTemplates: ['ChargingStationTemplate'],
+    chargingPoolTemplates: ['ChargingPoolTemplate'],
+    chargingTariffTemplates: ['ChargingTariffTemplate'],
+    energyMeterTemplates: ['EnergyMeterTemplate'],
+    EVSEGroups: ['EVSEGroup'],
+    chargingStationGroups: ['ChargingStationGroup'],
+    chargingPoolGroups: ['ChargingPoolGroup'],
+    chargingTariffGroups: ['ChargingTariffGroup'],
+    energyMeterGroups: ['EnergyMeterGroup'],
+    chargingTariffOffers: ['ChargingTariffOffer'],
+    parkingSpaces: ['ParkingSpace'],
+    eMobilityProviders: ['EMobilityProvider'],
+    gridOperators: ['GridOperator'],
+    gridConnectionPoints: ['GridConnectionPoint'],
+    parkingOperators: ['ParkingOperator'],
+    parkingGarages: ['ParkingGarage'],
+    parkingSensors: ['ParkingSensor'],
+    parkingSpaceTemplates: ['ParkingSpaceTemplate'],
+    parkingSpaceGroups: ['ParkingSpaceGroup'],
+    parkingProducts: ['ParkingProduct'],
+    chargingStationManufacturers: ['ChargingStationManufacturer'],
+    chargingStationModels: ['ChargingStationModel'],
+    energyMeterManufacturers: ['EnergyMeterManufacturer'],
+    energyMeterModels: ['EnergyMeterModel'],
+    transparencySoftwareManufacturers: ['TransparencySoftwareManufacturer'],
+    transparencySoftware: ['TransparencySoftware'],
+    conformityAssessmentBodies: ['ConformityAssessmentBody'],
+    certificates: ['ConformityCertificate', 'Certificate'],
+    calibrationLaboratories: ['CalibrationLaboratory'],
 };
 
 function matchesTargetInArray(childArrayName: string, childId: string, targetKeys: ReadonlySet<string>): boolean {
     const types = ARRAY_ENTITY_TYPES[childArrayName];
     if (types !== undefined) {
-        for (const t of types)
-            if (targetKeys.has(`${t}\u0000${childId}`))
-                return true;
+        for (const t of types) if (targetKeys.has(`${t}\u0000${childId}`)) return true;
     }
     for (const entry of targetKeys) {
-        if (entry.endsWith(`\u0000${childId}`))
-            return true;
+        if (entry.endsWith(`\u0000${childId}`)) return true;
     }
     return false;
 }
 
 function containsEntityId(value: JSONValue | undefined, targetId: string): boolean {
-    if (value === undefined || value === null)
-        return false;
+    if (value === undefined || value === null) return false;
     if (isObject(value)) {
-        if (get(value, '@id') === targetId)
-            return true;
-        for (const v of Object.values(value))
-            if (containsEntityId(v, targetId))
-                return true;
+        if (get(value, '@id') === targetId) return true;
+        for (const v of Object.values(value)) if (containsEntityId(v, targetId)) return true;
         return false;
     }
-    if (isArray(value))
-        return value.some(item => containsEntityId(item, targetId));
+    if (isArray(value)) return value.some(item => containsEntityId(item, targetId));
     return false;
 }
 
-function pruneTargetsFromNode(fullEntity:  JSONObject,
-                              currentKind: TreeNodeKind,
-                              algorithm:   HashAlgorithm,
-                              targetKeys:  ReadonlySet<string>): { pruned: JSONObject; removedAny: boolean } {
-
+function pruneTargetsFromNode(
+    fullEntity: JSONObject,
+    currentKind: TreeNodeKind,
+    algorithm: HashAlgorithm,
+    targetKeys: ReadonlySet<string>,
+): { pruned: JSONObject; removedAny: boolean } {
     let removedAny = false;
-    const result   = clone(skeleton(fullEntity, currentKind, algorithm));
+    const result = clone(skeleton(fullEntity, currentKind, algorithm));
 
-    for (const [ arrName, childKind ] of Object.entries(CHILD_ARRAYS[currentKind])) {
+    for (const [arrName, childKind] of Object.entries(CHILD_ARRAYS[currentKind])) {
         const rawArr = get(fullEntity, arrName);
-        if (!isArray(rawArr) || rawArr.length === 0 || !rawArr.every(isObject))
-            continue;
+        if (!isArray(rawArr) || rawArr.length === 0 || !rawArr.every(isObject)) continue;
 
-        const keptIndices:   number[] = [];
+        const keptIndices: number[] = [];
         const childEntities: JSONObject[] = [];
         let removedHere = false;
 
         for (let i = 0; i < rawArr.length; i++) {
             const childObj = rawArr[i];
-            if (childObj === undefined)
-                continue;
+            if (childObj === undefined) continue;
             const rawChildId = get(childObj, '@id');
-            const childId    = typeof rawChildId === 'string' ? rawChildId : '';
+            const childId = typeof rawChildId === 'string' ? rawChildId : '';
 
             if (childId.length > 0 && matchesTargetInArray(arrName, childId, targetKeys)) {
                 removedHere = true;
-                removedAny  = true;
+                removedAny = true;
                 continue;
             }
 
@@ -200,10 +199,9 @@ function pruneTargetsFromNode(fullEntity:  JSONObject,
                 childEntities.push(nested.pruned);
                 if (nested.removedAny) {
                     removedHere = true;
-                    removedAny  = true;
+                    removedAny = true;
                 }
-            }
-            else {
+            } else {
                 keptIndices.push(i);
                 childEntities.push(clone(childObj));
             }
@@ -211,87 +209,96 @@ function pruneTargetsFromNode(fullEntity:  JSONObject,
 
         if (!removedHere) {
             set(result, arrName, clone(rawArr));
-        }
-        else if (keptIndices.length === 0) {
+        } else if (keptIndices.length === 0) {
             const leafHashes = rawArr.map(c => entityDigest(c, childKind, algorithm));
-            set(result, arrName, merkleTreeHeadToJSON({
-                root: merkleRootOfLeafHashes(algorithm, leafHashes),
-                size: leafHashes.length,
-            }));
-        }
-        else {
+            set(
+                result,
+                arrName,
+                merkleTreeHeadToJSON({
+                    root: merkleRootOfLeafHashes(algorithm, leafHashes),
+                    size: leafHashes.length,
+                }),
+            );
+        } else {
             const leafHashes = rawArr.map(c => entityDigest(c, childKind, algorithm));
             const leaves: JSONObject[] = [];
             for (let k = 0; k < keptIndices.length; k++) {
                 const idx = keptIndices[k];
                 const ent = childEntities[k];
-                if (idx === undefined || ent === undefined)
-                    continue;
+                if (idx === undefined || ent === undefined) continue;
                 leaves.push({
-                    '@index':     idx,
+                    '@index': idx,
                     '@auditPath': auditPath(algorithm, leafHashes, idx).map(h => toHex(h)),
-                    '@entity':    ent,
+                    '@entity': ent,
                 });
             }
             set(result, arrName, {
-                '@size':   leafHashes.length,
+                '@size': leafHashes.length,
                 '@leaves': leaves,
             });
         }
     }
 
     return { pruned: result, removedAny };
-
 }
-
 
 /**
  * Redacts all occurrences of `targets` from an `archiveSegment/v1` JSON document while preserving `base.commit.eTags`
  * (via `base.prunedRoamingNetwork`) and `{ @id, revision, eTags, parentIds }` on redacted commits so checkpoint Merkle
  * verification under SPECIFICATION.md sections 10.4 and 10.6 continues to hold.
  */
-export function redactArchiveSegment(segmentValue: JSONValue,
-                                     targets:      readonly ArchiveRedactionTarget[],
-                                     erasedAt:     number | Date | string,
-                                     reason?:      string): JSONObject {
-
+export function redactArchiveSegment(
+    segmentValue: JSONValue,
+    targets: readonly ArchiveRedactionTarget[],
+    erasedAt: number | Date | string,
+    reason?: string,
+): JSONObject {
     const segment = clone(requireObject(segmentValue, 'An archive segment'));
-    if (targets.length === 0)
-        throw new POIError('Archive redaction requires at least one target!', { code: 'ARCHIVE_INVALID' });
+    if (targets.length === 0) throw new POIError('Archive redaction requires at least one target!', { code: 'ARCHIVE_INVALID' });
 
     const targetKeys = new Set<string>();
     for (const t of targets) {
-        if (typeof t.entityType !== 'string' || t.entityType.trim() === '' || t.entityType.trim() !== t.entityType ||
-            typeof t.entityId   !== 'string' || t.entityId.trim()   === '' || t.entityId.trim()   !== t.entityId)
+        if (
+            typeof t.entityType !== 'string' ||
+            t.entityType.trim() === '' ||
+            t.entityType.trim() !== t.entityType ||
+            typeof t.entityId !== 'string' ||
+            t.entityId.trim() === '' ||
+            t.entityId.trim() !== t.entityId
+        )
             throw new POIError('Invalid archive redaction target!', { code: 'ARCHIVE_INVALID' });
         targetKeys.add(`${t.entityType}\u0000${t.entityId}`);
     }
 
-    const baseObj    = requireObject(get(segment, 'base'), 'The base of an archive segment');
+    const baseObj = requireObject(get(segment, 'base'), 'The base of an archive segment');
     const rootCommit = Commit.parse(get(baseObj, 'commit'));
 
     if (isObject(get(baseObj, 'roamingNetwork'))) {
-        const parsedRn   = RoamingNetwork.parse(get(baseObj, 'roamingNetwork'));
+        const parsedRn = RoamingNetwork.parse(get(baseObj, 'roamingNetwork'));
         const effTreeTag = rootCommit.eTags.find(e => e.format === 'effectiveTree');
-        if (effTreeTag === undefined)
-            throw new POIError('Base commit has no effectiveTree ETag!', { code: 'ARCHIVE_INVALID' });
+        if (effTreeTag === undefined) throw new POIError('Base commit has no effectiveTree ETag!', { code: 'ARCHIVE_INVALID' });
 
-        const { pruned, removedAny } = pruneTargetsFromNode(parsedRn.effectiveContent, 'roamingNetwork', effTreeTag.algorithm, targetKeys);
+        const { pruned, removedAny } = pruneTargetsFromNode(
+            parsedRn.effectiveContent,
+            'roamingNetwork',
+            effTreeTag.algorithm,
+            targetKeys,
+        );
         if (removedAny) {
             const newBase = without(baseObj, 'roamingNetwork');
-            set(newBase, 'hashAlgorithm',        effTreeTag.algorithm);
+            set(newBase, 'hashAlgorithm', effTreeTag.algorithm);
             set(newBase, 'prunedRoamingNetwork', pruned);
             set(segment, 'base', newBase);
         }
     }
 
     const commitsArr = requireArray(get(segment, 'commits'), 'Archive segment commits');
-    const erasedIso  = toTimestamp(timeOf(erasedAt));
+    const erasedIso = toTimestamp(timeOf(erasedAt));
     const newCommits: JSONValue[] = [];
 
     for (let i = 0; i < commitsArr.length; i++) {
         const commitObj = clone(requireObject(commitsArr[i], `Commit ${String(i)} in archive segment`));
-        const csVal     = get(commitObj, 'changeSet');
+        const csVal = get(commitObj, 'changeSet');
 
         if (!isObject(csVal) || !isArray(get(csVal, 'changes'))) {
             newCommits.push(commitObj);
@@ -299,13 +306,12 @@ export function redactArchiveSegment(segmentValue: JSONValue,
         }
 
         const matchedMap = new Map<string, ArchiveRedactionTarget>();
-        for (const ch of (get(csVal, 'changes') as readonly JSONValue[])) {
-            if (!isObject(ch))
-                continue;
+        for (const ch of get(csVal, 'changes') as readonly JSONValue[]) {
+            if (!isObject(ch)) continue;
             const rawEType = get(ch, 'entityType');
-            const rawEId   = get(ch, 'entityId');
-            const eType    = typeof rawEType === 'string' ? rawEType : undefined;
-            const eId      = typeof rawEId   === 'string' ? rawEId   : undefined;
+            const rawEId = get(ch, 'entityId');
+            const eType = typeof rawEType === 'string' ? rawEType : undefined;
+            const eId = typeof rawEId === 'string' ? rawEId : undefined;
 
             if (eType !== undefined && eId !== undefined && targetKeys.has(`${eType}\u0000${eId}`)) {
                 matchedMap.set(`${eType}\u0000${eId}`, { entityType: eType, entityId: eId });
@@ -319,8 +325,8 @@ export function redactArchiveSegment(segmentValue: JSONValue,
         }
 
         if (matchedMap.size > 0) {
-            const orderedEntities = [ ...matchedMap.values() ].sort((a, b) =>
-                ordinal(a.entityType, b.entityType) || ordinal(a.entityId, b.entityId)
+            const orderedEntities = [...matchedMap.values()].sort(
+                (a, b) => ordinal(a.entityType, b.entityType) || ordinal(a.entityId, b.entityId),
             );
             const stripped = without(without(commitObj, 'changeSet'), 'signatures');
             const redactedMeta: JSONObject = {
@@ -330,28 +336,24 @@ export function redactArchiveSegment(segmentValue: JSONValue,
             };
             set(stripped, 'redacted', redactedMeta);
             newCommits.push(stripped);
-        }
-        else {
+        } else {
             newCommits.push(commitObj);
         }
     }
 
     set(segment, 'commits', newCommits);
     return segment;
-
 }
-
 
 function validateRedactedMetadata(value: JSONValue | undefined): void {
     const red = requireObject(value, 'A commit redaction record');
-    onlyProperties(red, [ 'erasedAt', 'entities', 'reason' ], 'A commit redaction record');
+    onlyProperties(red, ['erasedAt', 'entities', 'reason'], 'A commit redaction record');
     requireTimestamp(red, 'erasedAt', 'Redaction erasedAt');
     const entities = requireArray(get(red, 'entities'), 'Redaction entities');
-    if (entities.length === 0)
-        throw new POIError('Redaction entities must be a non-empty array!', { code: 'ARCHIVE_INVALID' });
+    if (entities.length === 0) throw new POIError('Redaction entities must be a non-empty array!', { code: 'ARCHIVE_INVALID' });
     for (const ent of entities) {
         const obj = requireObject(ent, 'A redacted entity reference');
-        onlyProperties(obj, [ 'entityType', 'entityId' ], 'A redacted entity reference');
+        onlyProperties(obj, ['entityType', 'entityId'], 'A redacted entity reference');
         const et = requireString(obj, 'entityType');
         const ei = requireString(obj, 'entityId');
         if (et.trim() === '' || ei.trim() === '')
@@ -361,7 +363,6 @@ function validateRedactedMetadata(value: JSONValue | undefined): void {
     if (reason?.trim() === '')
         throw new POIError('Redaction reason must be a non-empty string when present!', { code: 'ARCHIVE_INVALID' });
 }
-
 
 /**
  * Verifies an unredacted or GDPR-redacted `archiveSegment/v1` JSON document against `checkpoints`:
@@ -377,141 +378,212 @@ function validateRedactedMetadata(value: JSONValue | undefined): void {
  * `archivedStatusCheckpointCount` all the same, as WWCP_POI3 counts it. Which batches were checked, the caller knows by
  * their `checkpointId`: those of the checkpoints it gave.
  */
-export function verifyArchiveSegment(segmentValue: JSONValue,
-                                     checkpoints:  readonly (Checkpoint | JSONValue)[] = [],
-                                     trace?: VerificationTrace): VerifiedArchiveSegment {
-
+export function verifyArchiveSegment(
+    segmentValue: JSONValue,
+    checkpoints: readonly (Checkpoint | JSONValue)[] = [],
+    trace?: VerificationTrace,
+): VerifiedArchiveSegment {
     return traced(trace, 'archive.integrity', () => checkSegment(segmentValue, checkpoints, false, trace));
 }
 
 /** Require a continuous authenticated checkpoint line covering the base, all commits and every supplied batch.
  * A later segment can begin with the previous segment's signed boundary head. Its earlier tree is outside this segment. */
-export function verifyTrustedArchiveSegment(current: TrustContext | HistoricalTrustContext,
-                                            segmentValue: JSONValue,
-                                            evidence: readonly ArchiveCheckpointEvidence[],
-                                            policy: Omit<HistoricalMeterPolicy, 'requirePublication'> = {},
-                                            trace?: VerificationTrace): TrustedArchiveSegment {
-    return traced(trace, 'archive.verify', () => verifyWithAuthority(current, segmentValue, evidence, policy, trace),
-                  result => ({ commitId: result.endCommitId, evaluatedAt: current.evaluatedAt }));
+export function verifyTrustedArchiveSegment(
+    current: TrustContext | HistoricalTrustContext,
+    segmentValue: JSONValue,
+    evidence: readonly ArchiveCheckpointEvidence[],
+    policy: Omit<HistoricalMeterPolicy, 'requirePublication'> = {},
+    trace?: VerificationTrace,
+): TrustedArchiveSegment {
+    return traced(
+        trace,
+        'archive.verify',
+        () => verifyWithAuthority(current, segmentValue, evidence, policy, trace),
+        result => ({ commitId: result.endCommitId, evaluatedAt: current.evaluatedAt }),
+    );
 }
 
-function verifyWithAuthority(current: TrustContext | HistoricalTrustContext, segmentValue: JSONValue,
-                             evidence: readonly ArchiveCheckpointEvidence[],
-                             policy: Omit<HistoricalMeterPolicy, 'requirePublication'>, trace?: VerificationTrace): TrustedArchiveSegment {
+function verifyWithAuthority(
+    current: TrustContext | HistoricalTrustContext,
+    segmentValue: JSONValue,
+    evidence: readonly ArchiveCheckpointEvidence[],
+    policy: Omit<HistoricalMeterPolicy, 'requirePublication'>,
+    trace?: VerificationTrace,
+): TrustedArchiveSegment {
     if (current instanceof HistoricalTrustContext) current.assertActive();
     currentBudget()?.ensure('maxCheckpoints', evidence.length);
     if (evidence.length === 0)
         throw new POIError('A trusted archive requires authenticated checkpoints', { code: 'CHECKPOINT_MISSING' });
 
-    const checked = evidence.map(({ checkpoint, operator }) =>
-        verifyAuthorizedCheckpoint(current, checkpoint instanceof Checkpoint ? checkpoint : Checkpoint.parse(checkpoint), operator, policy, trace)
-    ).sort((a, b) => a.checkpoint.sequence - b.checkpoint.sequence);
+    const checked = evidence
+        .map(({ checkpoint, operator }) =>
+            verifyAuthorizedCheckpoint(
+                current,
+                checkpoint instanceof Checkpoint ? checkpoint : Checkpoint.parse(checkpoint),
+                operator,
+                policy,
+                trace,
+            ),
+        )
+        .sort((a, b) => a.checkpoint.sequence - b.checkpoint.sequence);
     const checkpoints = checked.map(item => item.checkpoint);
     verifyCheckpointLine(checkpoints);
     const result = checkSegment(segmentValue, checkpoints, true, trace);
     if (result.uncoveredCommitIds.length > 0)
-        throw new POIError('The authenticated checkpoint line does not cover every archive commit', { code: 'ARCHIVE_COVERAGE_MISSING' });
+        throw new POIError('The authenticated checkpoint line does not cover every archive commit', {
+            code: 'ARCHIVE_COVERAGE_MISSING',
+        });
     if (result.priceCoverage.missingCheckpointIds.length > 0 || result.statusCoverage.missingCheckpointIds.length > 0)
         throw new POIError('An archived statement batch lacks an authenticated checkpoint', { code: 'CHECKPOINT_MISSING' });
 
     if (current instanceof HistoricalTrustContext) current.assertActive();
     return {
         ...result,
-        authorities: checked.map(({ checkpoint, signedBy, witnessedBy }) => ({ checkpointId: checkpoint.id, signedBy, witnessedBy })),
+        authorities: checked.map(({ checkpoint, signedBy, witnessedBy }) => ({
+            checkpointId: checkpoint.id,
+            signedBy,
+            witnessedBy,
+        })),
     };
 }
 
-function checkSegment(segmentValue: JSONValue, checkpoints: readonly (Checkpoint | JSONValue)[], authenticated: boolean,
-                      trace?: VerificationTrace): VerifiedArchiveSegment {
+function checkSegment(
+    segmentValue: JSONValue,
+    checkpoints: readonly (Checkpoint | JSONValue)[],
+    authenticated: boolean,
+    trace?: VerificationTrace,
+): VerifiedArchiveSegment {
     currentBudget()?.ensure('maxCheckpoints', checkpoints.length);
     const segment = requireObject(segmentValue, 'An archive segment');
-    onlyProperties(segment, [ '@context', 'info', 'base', 'commits', 'checkpointPriceStatements', 'checkpointStatusStatements' ], 'An archive segment');
+    onlyProperties(
+        segment,
+        ['@context', 'info', 'base', 'commits', 'checkpointPriceStatements', 'checkpointStatusStatements'],
+        'An archive segment',
+    );
 
     if (get(segment, '@context') !== undefined && get(segment, '@context') !== ARCHIVE_SEGMENT_CONTEXT)
         throw new POIError('Invalid archive segment @context!', { code: 'ARCHIVE_INVALID' });
 
-    const info       = parseArchiveSegmentInfo(get(segment, 'info'));
-    const baseObj    = requireObject(get(segment, 'base'), 'Archive segment base');
-    onlyProperties(baseObj, [ '@context', 'timestamp', 'commit', 'roamingNetwork', 'prunedRoamingNetwork', 'hashAlgorithm',
-                              'effectiveLastChanges', 'runtimeStatus', 'epoch', 'checkpoint', 'attestations', 'keyStatements' ],
-                   'An archive segment base');
+    const info = parseArchiveSegmentInfo(get(segment, 'info'));
+    const baseObj = requireObject(get(segment, 'base'), 'Archive segment base');
+    onlyProperties(
+        baseObj,
+        [
+            '@context',
+            'timestamp',
+            'commit',
+            'roamingNetwork',
+            'prunedRoamingNetwork',
+            'hashAlgorithm',
+            'effectiveLastChanges',
+            'runtimeStatus',
+            'epoch',
+            'checkpoint',
+            'attestations',
+            'keyStatements',
+        ],
+        'An archive segment base',
+    );
 
     const rootCommit = Commit.parse(get(baseObj, 'commit'));
     if (rootCommit.id !== info.rootId || rootCommit.revision !== info.fromRevision)
         throw new POIError('Archive segment base commit does not match info rootId / fromRevision!', { code: 'ARCHIVE_INVALID' });
 
-    const hasFullRn   = get(baseObj, 'roamingNetwork')       !== undefined;
+    const hasFullRn = get(baseObj, 'roamingNetwork') !== undefined;
     const hasPrunedRn = get(baseObj, 'prunedRoamingNetwork') !== undefined;
     if (hasFullRn === hasPrunedRn)
-        throw new POIError('Archive segment base must carry either roamingNetwork or prunedRoamingNetwork!', { code: 'ARCHIVE_INVALID' });
+        throw new POIError('Archive segment base must carry either roamingNetwork or prunedRoamingNetwork!', {
+            code: 'ARCHIVE_INVALID',
+        });
 
     let baseRedacted = false;
     if (hasFullRn) {
         const baseRn = RoamingNetwork.parse(get(baseObj, 'roamingNetwork'));
         if (baseRn.id !== rootCommit.roamingNetworkId || !baseRn.matchesCommitETags(rootCommit.eTags))
-            throw new POIError('Archive segment base roamingNetwork does not match base commit ETags!', { code: 'ARCHIVE_ROOT_MISMATCH' });
-    }
-    else {
-        baseRedacted    = true;
-        const prunedRn  = requireObject(get(baseObj, 'prunedRoamingNetwork'), 'Archive segment base prunedRoamingNetwork');
-        const hashAlg   = get(baseObj, 'hashAlgorithm');
+            throw new POIError('Archive segment base roamingNetwork does not match base commit ETags!', {
+                code: 'ARCHIVE_ROOT_MISMATCH',
+            });
+    } else {
+        baseRedacted = true;
+        const prunedRn = requireObject(get(baseObj, 'prunedRoamingNetwork'), 'Archive segment base prunedRoamingNetwork');
+        const hashAlg = get(baseObj, 'hashAlgorithm');
         if (!isHashAlgorithm(hashAlg))
             throw new POIError("Redacted archive segment base requires a valid 'hashAlgorithm'!", { code: 'ARCHIVE_INVALID' });
 
-        const tree        = prunedTree(prunedRn, hashAlg);
+        const tree = prunedTree(prunedRn, hashAlg);
         const computedTag: ETag = { format: 'effectiveTree', algorithm: hashAlg, digest: tree.root };
         const expectedTag = rootCommit.eTags.find(e => e.format === 'effectiveTree' && e.algorithm === hashAlg);
         if (expectedTag === undefined || !sameETag(expectedTag, computedTag))
-            throw new POIError('Redacted base prunedRoamingNetwork does not reconstruct base commit effectiveTree ETag!', { code: 'ARCHIVE_ROOT_MISMATCH' });
+            throw new POIError('Redacted base prunedRoamingNetwork does not reconstruct base commit effectiveTree ETag!', {
+                code: 'ARCHIVE_ROOT_MISMATCH',
+            });
     }
 
-    const commitsArr        = requireArray(get(segment, 'commits'), 'Archive segment commits');
+    const commitsArr = requireArray(get(segment, 'commits'), 'Archive segment commits');
     currentBudget()?.ensure('maxArchiveCommits', commitsArr.length);
     if (commitsArr.length !== info.size)
-        throw new POIError(`Archive segment commits count (${String(commitsArr.length)}) does not match info.size (${String(info.size)})!`, { code: 'ARCHIVE_INVALID' });
+        throw new POIError(
+            `Archive segment commits count (${String(commitsArr.length)}) does not match info.size (${String(info.size)})!`,
+            { code: 'ARCHIVE_INVALID' },
+        );
 
     const redactedCommitIds: string[] = [];
-    const commitLeavesById  = new Map<string, CommitLeaf>();
+    const commitLeavesById = new Map<string, CommitLeaf>();
     commitLeavesById.set(rootCommit.id, { commitId: rootCommit.id, eTags: rootCommit.eTags, revision: rootCommit.revision });
 
     let prevCommitId = rootCommit.id;
     let prevRevision = rootCommit.revision;
-    const rnId       = rootCommit.roamingNetworkId;
+    const rnId = rootCommit.roamingNetworkId;
 
     for (let i = 0; i < commitsArr.length; i++) {
-        const cObj         = commitsArr[i];
+        const cObj = commitsArr[i];
         if (!isObject(cObj))
             throw new POIError(`Archive segment commit ${String(i)} must be a JSON object!`, { code: 'ARCHIVE_INVALID' });
-        const expectedId   = info.commitIds[i];
+        const expectedId = info.commitIds[i];
         const epoch = get(cObj, 'epoch');
         if (authenticated && (epoch === undefined ? 1 : epoch) !== rootCommit.epoch)
             throw new POIError('Archive commits must belong to the same epoch', { code: 'ARCHIVE_INVALID' });
         // Redacted where it names what was redacted, as WWCP_POI3 reads it.
-        const isRedacted   = isObject(get(cObj, 'redacted'));
+        const isRedacted = isObject(get(cObj, 'redacted'));
 
         if (!isRedacted) {
             const parsedCommit = Commit.parse(cObj);
-            if (parsedCommit.id               !== expectedId       ||
-                parsedCommit.roamingNetworkId !== rnId             ||
-                parsedCommit.revision         !== prevRevision + 1 ||
-                !parsedCommit.parentIds.includes(prevCommitId))
-                throw new POIError(`Unredacted commit '${parsedCommit.id}' violates segment chain invariants!`, { code: 'ARCHIVE_INVALID' });
+            if (
+                parsedCommit.id !== expectedId ||
+                parsedCommit.roamingNetworkId !== rnId ||
+                parsedCommit.revision !== prevRevision + 1 ||
+                !parsedCommit.parentIds.includes(prevCommitId)
+            )
+                throw new POIError(`Unredacted commit '${parsedCommit.id}' violates segment chain invariants!`, {
+                    code: 'ARCHIVE_INVALID',
+                });
 
-            commitLeavesById.set(parsedCommit.id, { commitId: parsedCommit.id, eTags: parsedCommit.eTags, revision: parsedCommit.revision });
+            commitLeavesById.set(parsedCommit.id, {
+                commitId: parsedCommit.id,
+                eTags: parsedCommit.eTags,
+                revision: parsedCommit.revision,
+            });
             prevCommitId = parsedCommit.id;
             prevRevision = parsedCommit.revision;
-        }
-        else {
+        } else {
             if (get(cObj, 'changeSet') !== undefined || get(cObj, 'signatures') !== undefined)
-                throw new POIError(`Redacted commit '${String(expectedId)}' must omit changeSet and signatures!`, { code: 'ARCHIVE_INVALID' });
+                throw new POIError(`Redacted commit '${String(expectedId)}' must omit changeSet and signatures!`, {
+                    code: 'ARCHIVE_INVALID',
+                });
 
-            onlyProperties(cObj, [ '@id', '@context', 'roamingNetworkId', 'epoch', 'revision', 'eTags', 'parentIds', 'redacted' ], 'A redacted archive commit');
+            onlyProperties(
+                cObj,
+                ['@id', '@context', 'roamingNetworkId', 'epoch', 'revision', 'eTags', 'parentIds', 'redacted'],
+                'A redacted archive commit',
+            );
             if (get(cObj, '@context') !== undefined && get(cObj, '@context') !== COMMIT_CONTEXT)
                 throw new POIError('Invalid @context on redacted archived commit!', { code: 'ARCHIVE_INVALID' });
 
             const cid = requireString(cObj, '@id');
-            if (!isLowerHex(cid) || ![ 64, 96, 128 ].includes(cid.length) || cid !== expectedId)
-                throw new POIError(`Redacted commit @id '${cid}' does not match info.commitIds[${String(i)}]!`, { code: 'ARCHIVE_INVALID' });
+            if (!isLowerHex(cid) || ![64, 96, 128].includes(cid.length) || cid !== expectedId)
+                throw new POIError(`Redacted commit @id '${cid}' does not match info.commitIds[${String(i)}]!`, {
+                    code: 'ARCHIVE_INVALID',
+                });
 
             if (requireString(cObj, 'roamingNetworkId') !== rnId)
                 throw new POIError('Redacted commit roamingNetworkId mismatch!', { code: 'ARCHIVE_INVALID' });
@@ -522,7 +594,9 @@ function checkSegment(segmentValue: JSONValue, checkpoints: readonly (Checkpoint
 
             const pArr = requireArray(get(cObj, 'parentIds'), 'Redacted commit parentIds').map(p => requireString({ p }, 'p'));
             if (pArr.length === 0 || !pArr.includes(prevCommitId))
-                throw new POIError(`Redacted commit '${cid}' parentIds do not reference previous commit!`, { code: 'ARCHIVE_INVALID' });
+                throw new POIError(`Redacted commit '${cid}' parentIds do not reference previous commit!`, {
+                    code: 'ARCHIVE_INVALID',
+                });
 
             const etags = parseETags(get(cObj, 'eTags'), true, 'Redacted commit eTags');
             if (etags.length === 0)
@@ -540,56 +614,82 @@ function checkSegment(segmentValue: JSONValue, checkpoints: readonly (Checkpoint
     if (prevCommitId !== info.endId || prevRevision !== info.toRevision)
         throw new POIError('Archive segment does not terminate at info.endId / info.toRevision!', { code: 'ARCHIVE_INVALID' });
 
-    const parsedCheckpoints = checkpoints.map(cp => cp instanceof Checkpoint ? cp : Checkpoint.parse(cp))
-                                         .sort((a, b) => a.sequence - b.sequence);
+    const parsedCheckpoints = checkpoints
+        .map(cp => (cp instanceof Checkpoint ? cp : Checkpoint.parse(cp)))
+        .sort((a, b) => a.sequence - b.sequence);
     const { provenCommits, verifiedCheckpointIds } = checkCommitRoots(
-        info, rootCommit, commitLeavesById, parsedCheckpoints, authenticated,
+        info,
+        rootCommit,
+        commitLeavesById,
+        parsedCheckpoints,
+        authenticated,
     );
 
     trace?.record('archive.commits', provenCommits.size === commitLeavesById.size ? 'valid' : 'not-proven', {
-        commitId: info.endId, counted: provenCommits.size, required: commitLeavesById.size,
+        commitId: info.endId,
+        counted: provenCommits.size,
+        required: commitLeavesById.size,
     });
     if (redactedCommitIds.some(cid => !provenCommits.has(cid)))
-        throw new POIError('Every redacted commit in an archive segment must be proven by a checkpoint commits Merkle tree!', { code: 'ARCHIVE_COVERAGE_MISSING' });
+        throw new POIError('Every redacted commit in an archive segment must be proven by a checkpoint commits Merkle tree!', {
+            code: 'ARCHIVE_COVERAGE_MISSING',
+        });
 
-    const cpById = new Map(parsedCheckpoints.map(cp => [ cp.id, cp ] as const));
-    const priceCoverage = checkBatches(segment, cpById, authenticated, 'price',
-                                       value => PriceStatement.parse(value), priceStatementsRoot, trace);
-    const statusCoverage = checkBatches(segment, cpById, authenticated, 'status',
-                                        value => StatusStatement.parse(value), statusStatementsRoot, trace);
+    const cpById = new Map(parsedCheckpoints.map(cp => [cp.id, cp] as const));
+    const priceCoverage = checkBatches(
+        segment,
+        cpById,
+        authenticated,
+        'price',
+        value => PriceStatement.parse(value),
+        priceStatementsRoot,
+        trace,
+    );
+    const statusCoverage = checkBatches(
+        segment,
+        cpById,
+        authenticated,
+        'status',
+        value => StatusStatement.parse(value),
+        statusStatementsRoot,
+        trace,
+    );
 
     return {
         priceCoverage,
         statusCoverage,
-        uncoveredCommitIds:            [...commitLeavesById.keys()].filter(id => !provenCommits.has(id)),
-        segmentNumber:                 info.number,
-        rootCommitId:                  info.rootId,
-        endCommitId:                   info.endId,
-        fromRevision:                  info.fromRevision,
-        toRevision:                    info.toRevision,
+        uncoveredCommitIds: [...commitLeavesById.keys()].filter(id => !provenCommits.has(id)),
+        segmentNumber: info.number,
+        rootCommitId: info.rootId,
+        endCommitId: info.endId,
+        fromRevision: info.fromRevision,
+        toRevision: info.toRevision,
         baseRedacted,
         redactedCommitIds,
         verifiedCheckpointIds,
-        archivedPriceCheckpointCount:  priceCoverage.parsed,
+        archivedPriceCheckpointCount: priceCoverage.parsed,
         archivedStatusCheckpointCount: statusCoverage.parsed,
     };
-
 }
 
 type CommitLeaf = { commitId: string; eTags: readonly ETag[]; revision: number };
 
 // §10.6. A checkpoint covers the slice since the preceding boundary. The first
 // checkpoint may authenticate the segment base directly when earlier commits are absent.
-function checkCommitRoots(info: ReturnType<typeof parseArchiveSegmentInfo>, rootCommit: Commit,
-                          commitLeavesById: ReadonlyMap<string, CommitLeaf>,
-                          parsedCheckpoints: readonly Checkpoint[], authenticated: boolean): {
+function checkCommitRoots(
+    info: ReturnType<typeof parseArchiveSegmentInfo>,
+    rootCommit: Commit,
+    commitLeavesById: ReadonlyMap<string, CommitLeaf>,
+    parsedCheckpoints: readonly Checkpoint[],
+    authenticated: boolean,
+): {
     provenCommits: Set<string>;
     verifiedCheckpointIds: string[];
 } {
     const rnId = rootCommit.roamingNetworkId;
     const verifiedCheckpointIds: string[] = [];
-    const provenCommits          = new Set<string>();
-    let prevBoundaryId           = info.rootId;
+    const provenCommits = new Set<string>();
+    let prevBoundaryId = info.rootId;
     // Index the first boundary once, preserving the original first-match semantics.
     const after = new Map<string, number>();
     info.commitIds.forEach((id, index) => {
@@ -599,56 +699,66 @@ function checkCommitRoots(info: ReturnType<typeof parseArchiveSegmentInfo>, root
     for (const cp of parsedCheckpoints) {
         const head = commitLeavesById.get(cp.commitId);
         if (authenticated) {
-            if (head === undefined || cp.roamingNetworkId !== rnId || cp.epoch !== rootCommit.epoch ||
-                cp.revision !== head.revision || !sameETags(cp.eTags, head.eTags))
-                throw new POIError('Authenticated checkpoint head does not match the archive segment', { code: 'CHECKPOINT_INVALID' });
+            if (
+                head === undefined ||
+                cp.roamingNetworkId !== rnId ||
+                cp.epoch !== rootCommit.epoch ||
+                cp.revision !== head.revision ||
+                !sameETags(cp.eTags, head.eTags)
+            )
+                throw new POIError('Authenticated checkpoint head does not match the archive segment', {
+                    code: 'CHECKPOINT_INVALID',
+                });
             if (cp === parsedCheckpoints[0] && cp.commitId === info.rootId && info.fromRevision > 0) {
                 // The signed head authenticates this base directly. Do not claim to have rebuilt its earlier Merkle tree.
                 provenCommits.add(info.rootId);
                 continue;
             }
         }
-        if (head === undefined)
-            continue;
+        if (head === undefined) continue;
 
         const slice: CommitLeaf[] = [];
         if (cp.commitId === info.rootId || (cp.isFinal && cp.commitId === prevBoundaryId)) {
             const single = commitLeavesById.get(cp.commitId);
-            if (single !== undefined)
-                slice.push(single);
-        }
-        else {
+            if (single !== undefined) slice.push(single);
+        } else {
             if (cp.sequence === 0 && info.fromRevision === 0 && prevBoundaryId === info.rootId) {
                 const genesisLeaf = commitLeavesById.get(info.rootId);
-                if (genesisLeaf !== undefined)
-                    slice.push(genesisLeaf);
+                if (genesisLeaf !== undefined) slice.push(genesisLeaf);
             }
-            const start = prevBoundaryId === info.rootId ? 0 : after.get(prevBoundaryId) ?? info.commitIds.length;
+            const start = prevBoundaryId === info.rootId ? 0 : (after.get(prevBoundaryId) ?? info.commitIds.length);
             for (let index = start; index < info.commitIds.length; index++) {
                 const cid = info.commitIds[index];
                 if (cid === undefined) break;
                 const item = commitLeavesById.get(cid);
-                if (item !== undefined)
-                    slice.push(item);
-                if (cid === cp.commitId)
-                    break;
+                if (item !== undefined) slice.push(item);
+                if (cid === cp.commitId) break;
             }
         }
 
         if (slice.length !== cp.commits.size)
-            throw new POIError(`Checkpoint '${cp.id}' commits size ${String(cp.commits.size)} does not match segment slice size ${String(slice.length)}!`, { code: 'ARCHIVE_ROOT_MISMATCH' });
+            throw new POIError(
+                `Checkpoint '${cp.id}' commits size ${String(cp.commits.size)} does not match segment slice size ${String(slice.length)}!`,
+                { code: 'ARCHIVE_ROOT_MISMATCH' },
+            );
 
-        const leafHashes = slice.map(l => leafHash(cp.identificationHash, canonicalJSONBytes({
-            commitId: l.commitId,
-            eTags:    l.eTags.map(e => etagToJSON(e, 'hex')),
-            revision: l.revision,
-        })));
+        const leafHashes = slice.map(l =>
+            leafHash(
+                cp.identificationHash,
+                canonicalJSONBytes({
+                    commitId: l.commitId,
+                    eTags: l.eTags.map(e => etagToJSON(e, 'hex')),
+                    revision: l.revision,
+                }),
+            ),
+        );
         const computedRoot = merkleRootOfLeafHashes(cp.identificationHash, leafHashes);
         if (!bytesEqual(computedRoot, cp.commits.root))
-            throw new POIError(`Checkpoint '${cp.id}' commits Merkle root does not match archive segment commits!`, { code: 'ARCHIVE_ROOT_MISMATCH' });
+            throw new POIError(`Checkpoint '${cp.id}' commits Merkle root does not match archive segment commits!`, {
+                code: 'ARCHIVE_ROOT_MISMATCH',
+            });
 
-        for (const l of slice)
-            provenCommits.add(l.commitId);
+        for (const l of slice) provenCommits.add(l.commitId);
 
         verifiedCheckpointIds.push(cp.id);
         prevBoundaryId = cp.commitId;
@@ -659,41 +769,50 @@ function checkCommitRoots(info: ReturnType<typeof parseArchiveSegmentInfo>, root
 
 // Parse every batch even when its checkpoint is absent. Only a matching root
 // contributes to integrity coverage. Authority requires a verified checkpoint line.
-function checkBatches<T>(segment: JSONObject, cpById: ReadonlyMap<string, Checkpoint>,
-                         authenticated: boolean, kind: 'price' | 'status',
-                         parse: (value: JSONValue) => T,
-                         root: (statements: T[], algorithm: HashAlgorithm) => { size: number; root: Uint8Array },
-                         trace?: VerificationTrace): ArchiveVerificationCoverage {
+function checkBatches<T>(
+    segment: JSONObject,
+    cpById: ReadonlyMap<string, Checkpoint>,
+    authenticated: boolean,
+    kind: 'price' | 'status',
+    parse: (value: JSONValue) => T,
+    root: (statements: T[], algorithm: HashAlgorithm) => { size: number; root: Uint8Array },
+    trace?: VerificationTrace,
+): ArchiveVerificationCoverage {
     const field = kind === 'price' ? 'priceStatements' : 'statusStatements';
     const name = kind === 'price' ? 'checkpointPriceStatements' : 'checkpointStatusStatements';
     const raw = get(segment, name);
     const batches = raw === undefined ? [] : requireArray(raw, name);
     const missing: string[] = [];
     for (const entry of batches) {
-        const batch  = requireObject(entry, `An archived ${field} entry`);
-        onlyProperties(batch, [ 'checkpointId', field ], `An archived ${field} entry`);
-        const cpId  = requireString(batch, 'checkpointId');
+        const batch = requireObject(entry, `An archived ${field} entry`);
+        onlyProperties(batch, ['checkpointId', field], `An archived ${field} entry`);
+        const cpId = requireString(batch, 'checkpointId');
         const statements = requireArray(get(batch, field), `Archived ${field}`);
         if (statements.length === 0)
             throw new POIError(`Archived ${field} for checkpoint '${cpId}' must be non-empty!`, { code: 'ARCHIVE_INVALID' });
 
         const parsed = statements.map(s => parse(s));
-        const cp     = cpById.get(cpId);
+        const cp = cpById.get(cpId);
         if (cp !== undefined) {
-            const alg      = hashAlgorithmOfIdentification(cp.id);
+            const alg = hashAlgorithmOfIdentification(cp.id);
             const computed = root(parsed, alg);
             if (cp[field]?.size !== computed.size || !bytesEqual(computed.root, cp[field].root))
-                throw new POIError(`Archived ${field} root mismatch for checkpoint '${cp.id}'!`, { code: 'ARCHIVE_ROOT_MISMATCH' });
-        }
-        else missing.push(cpId);
+                throw new POIError(`Archived ${field} root mismatch for checkpoint '${cp.id}'!`, {
+                    code: 'ARCHIVE_ROOT_MISMATCH',
+                });
+        } else missing.push(cpId);
         trace?.record('archive.batch', cp === undefined ? 'missing' : 'valid', {
-            checkpointId: cpId, disposition: kind, reasonCode: cp === undefined ? 'CHECKPOINT_MISSING' : undefined,
+            checkpointId: cpId,
+            disposition: kind,
+            reasonCode: cp === undefined ? 'CHECKPOINT_MISSING' : undefined,
         });
     }
 
     const integrityVerified = batches.length - missing.length;
     return {
-        supplied: batches.length, parsed: batches.length, integrityVerified,
+        supplied: batches.length,
+        parsed: batches.length,
+        integrityVerified,
         authorityVerified: authenticated ? integrityVerified : 0,
         missingCheckpointIds: [...new Set(missing)],
     };

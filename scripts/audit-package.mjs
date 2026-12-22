@@ -13,7 +13,10 @@ const root = resolve(import.meta.dirname, '..');
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const write = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trimEnd();
-const names = (...args) => git('ls-files', '-z', ...args).split('\0').filter(Boolean);
+const names = (...args) =>
+    git('ls-files', '-z', ...args)
+        .split('\0')
+        .filter(Boolean);
 
 export function snapshot(allowDirty) {
     const commit = git('rev-parse', 'HEAD');
@@ -34,16 +37,23 @@ export function snapshot(allowDirty) {
 export function requirementResults(data, report) {
     const checked = validate(data, report);
     return {
-        declared: data.requirements.length, passed: checked.entries.size,
-        traceSteps: checked.stepCount, testDeclarations: checked.caseCount, executions: checked.executions,
+        declared: data.requirements.length,
+        passed: checked.entries.size,
+        traceSteps: checked.stepCount,
+        testDeclarations: checked.caseCount,
+        executions: checked.executions,
         specification: checked.specification,
         results: data.requirements.map(({ id }) => {
             const row = checked.entries.get(id);
             const cases = kind => {
                 const { file, test } = row[kind];
-                return report.testResults.filter(s => s.name === file)
-                    .flatMap(s => s.assertionResults.filter(t => t.title === test)
-                        .map(t => ({ file, fullName: t.fullName, status: t.status })));
+                return report.testResults
+                    .filter(s => s.name === file)
+                    .flatMap(s =>
+                        s.assertionResults
+                            .filter(t => t.title === test)
+                            .map(t => ({ file, fullName: t.fullName, status: t.status })),
+                    );
             };
             return { id, positive: cases('positive'), negative: cases('negative') };
         }),
@@ -71,14 +81,21 @@ function packageAudit(allowDirty, sign) {
     console.log('Preparing ' + run);
     const paths = file => relative(root, file).replaceAll('\\', '/');
     // npm pack needs writable scratch space. Only reproduce() needs the provisioned dependency cache.
-    const env = { ...process.env, npm_config_cache: join(run, 'npm-cache'),
-        npm_config_offline: 'true', npm_config_update_notifier: 'false' };
+    const env = {
+        ...process.env,
+        npm_config_cache: join(run, 'npm-cache'),
+        npm_config_offline: 'true',
+        npm_config_update_notifier: 'false',
+    };
 
     function command(label, args, extra = {}) {
         console.log('Checking ' + label);
         const output = execFileSync(process.execPath, args, {
-            cwd: root, env: { ...env, ...extra }, encoding: 'utf8',
-            stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 64 * 1024 * 1024,
+            cwd: root,
+            env: { ...env, ...extra },
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'inherit'],
+            maxBuffer: 64 * 1024 * 1024,
         });
         steps.push(label);
         return output;
@@ -92,15 +109,25 @@ function packageAudit(allowDirty, sign) {
     const hashes = manifest(source, inventory(source));
     if (sha256(hashes) !== start.sourceSHA256) throw new Error('Source changed during copy');
     writeFileSync(join(folder, 'source.sha256'), hashes);
-    writeFileSync(join(reports, 'vectors.sha256'), manifest(source, start.files.filter(f => f.startsWith('tests/vectors/'))));
+    writeFileSync(
+        join(reports, 'vectors.sha256'),
+        manifest(
+            source,
+            start.files.filter(f => f.startsWith('tests/vectors/')),
+        ),
+    );
 
     const sbom = npmJSON('sbom', '--package-lock-only', '--sbom-format=cyclonedx');
-    if (sbom.bomFormat !== 'CycloneDX' || sbom.metadata.component.name !== pkg.name ||
-        sbom.metadata.component.version !== pkg.version || !sbom.components.length) throw new Error('Unexpected lockfile SBOM');
+    if (
+        sbom.bomFormat !== 'CycloneDX' ||
+        sbom.metadata.component.name !== pkg.name ||
+        sbom.metadata.component.version !== pkg.version ||
+        !sbom.components.length
+    )
+        throw new Error('Unexpected lockfile SBOM');
     write(join(reports, 'sbom.cdx.json'), sbom);
     write(join(reports, 'installed.json'), npmJSON('ls', '--all', '--json'));
-    for (const task of ['audit:check', 'vectors:check', 'typecheck', 'lint', 'build'])
-        command(task, [npm, 'run', task]);
+    for (const task of ['audit:check', 'vectors:check', 'typecheck', 'lint', 'build']) command(task, [npm, 'run', task]);
     const reproduction = reproduce(join(reports, 'reproducibility.json'), true);
     steps.push('build:reproduce --against-dist');
     const boundary = checkBoundary();
@@ -109,20 +136,38 @@ function packageAudit(allowDirty, sign) {
     const openssl = command('OpenSSL', ['tests/build/verify-composite-openssl.mjs']);
     writeFileSync(join(reports, 'openssl.txt'), openssl);
     for (const outcome of ['accepted', 'revoked']) {
-        const result = command(outcome, ['--import', 'tsx', 'examples/verification-trace.ts',
-            ...(outcome === 'revoked' ? ['--revoked'] : [])]);
+        const result = command(outcome, [
+            '--import',
+            'tsx',
+            'examples/verification-trace.ts',
+            ...(outcome === 'revoked' ? ['--revoked'] : []),
+        ]);
         write(join(reports, outcome + '.json'), JSON.parse(result));
     }
+
+    // Keep the canonical JSON bytes. Pretty-printing would invalidate the report profile.
+    const exampleReport = join(reports, 'verification-report.json');
+    writeFileSync(exampleReport, command('verification report', ['--import', 'tsx', 'examples/verification-report.ts']));
+    command('offline replay', ['--import', 'tsx', 'examples/verification-report.ts', '--json', paths(exampleReport)]);
 
     const totals = {};
     // Surface missing Chromium installations before starting the long coverage run.
     for (const suite of ['browser', 'bundle', 'node']) {
         const reportFile = join(reports, suite + '.json');
-        const args = ['node_modules/vitest/vitest.mjs', 'run', '--config',
+        const args = [
+            'node_modules/vitest/vitest.mjs',
+            'run',
+            '--config',
             suite === 'node' ? 'vitest.config.ts' : 'vitest.' + suite + '.config.ts',
-            '--reporter=json', '--outputFile=' + paths(reportFile)];
-        if (suite === 'node') args.push('--coverage', '--coverage.reporter=json-summary',
-            '--coverage.reportsDirectory=' + paths(join(run, 'coverage')));
+            '--reporter=json',
+            '--outputFile=' + paths(reportFile),
+        ];
+        if (suite === 'node')
+            args.push(
+                '--coverage',
+                '--coverage.reporter=json-summary',
+                '--coverage.reportsDirectory=' + paths(join(run, 'coverage')),
+            );
         command(suite, args);
         const report = read(reportFile);
         if (!report.success || !report.numTotalTests || report.numPassedTests !== report.numTotalTests)
@@ -138,10 +183,13 @@ function packageAudit(allowDirty, sign) {
 
     const coverage = read(join(run, 'coverage', 'coverage-summary.json'));
     if (!coverage.total?.branches?.total) throw new Error('Missing branch coverage');
-    write(join(reports, 'coverage.json'), Object.fromEntries(Object.entries(coverage)
-        .map(([file, value]) => [file === 'total' ? file : paths(file), value])));
-    command('benchmark', ['--import', 'tsx', 'tests/build/verification-benchmark.mjs'],
-        { WWCP_BENCHMARK_OUTPUT: join(reports, 'benchmark.json') });
+    write(
+        join(reports, 'coverage.json'),
+        Object.fromEntries(Object.entries(coverage).map(([file, value]) => [file === 'total' ? file : paths(file), value])),
+    );
+    command('benchmark', ['--import', 'tsx', 'tests/build/verification-benchmark.mjs'], {
+        WWCP_BENCHMARK_OUTPUT: join(reports, 'benchmark.json'),
+    });
     const build = join(root, 'dist');
     for (const file of inventory(build)) {
         const to = join(folder, 'dist', file);
@@ -152,36 +200,77 @@ function packageAudit(allowDirty, sign) {
     if (JSON.stringify(start) !== JSON.stringify(snapshot(allowDirty)))
         throw new Error('Checkout changed during review. Start a new run.');
     write(join(folder, 'revision.json'), {
-        format: 2, name: pkg.name, version: pkg.version, commit: start.commit, dirty,
+        format: 2,
+        name: pkg.name,
+        version: pkg.version,
+        commit: start.commit,
+        dirty,
         expectedSigningFingerprint: fingerprint ?? null,
-        changes: start.changes, sourceSHA256: start.sourceSHA256, started, completed: new Date().toISOString(),
-        node: process.version, npm: npmVersion, openssl: process.versions.openssl,
-        platform: process.platform, arch: process.arch, steps, totals,
+        changes: start.changes,
+        sourceSHA256: start.sourceSHA256,
+        started,
+        completed: new Date().toISOString(),
+        node: process.version,
+        npm: npmVersion,
+        openssl: process.versions.openssl,
+        platform: process.platform,
+        arch: process.arch,
+        steps,
+        totals,
     });
     const requirements = read(join(reports, 'requirements.json'));
     const summary = [
-        '# WWCP_POI.TS ' + pkg.version + ' verification report', '',
+        '# WWCP_POI.TS ' + pkg.version + ' verification report',
+        '',
         dirty ? '**DRAFT. The source includes uncommitted changes.**' : 'Clean Git checkout at capture.',
         fingerprint ? 'Verify the detached archive signature with your independent key pin.' : 'Unsigned audit archive.',
-        '', 'Base commit `' + start.commit + '`', '', 'Source inventory SHA-256 `' + start.sourceSHA256 + '`',
-        '', '[Review procedure](source/docs/audit/README.md) · [Revision and environment](revision.json) · [Matrix](source/docs/audit/traceability.md)',
-        '', '| Evidence | Result |', '| --- | --- |',
+        '',
+        'Base commit `' + start.commit + '`',
+        '',
+        'Source inventory SHA-256 `' + start.sourceSHA256 + '`',
+        '',
+        '[Review procedure](source/docs/audit/README.md) · [Revision and environment](revision.json) · [Matrix](source/docs/audit/traceability.md)',
+        '',
+        '| Evidence | Result |',
+        '| --- | --- |',
         ...Object.entries(totals).map(([name, count]) => '| [' + name + '](reports/' + name + '.json) | ' + count + ' passed |'),
-        '| [Catalogue](reports/requirements.json) | ' + requirements.passed + '/' + requirements.declared +
+        '| [Catalogue](reports/requirements.json) | ' +
+            requirements.passed +
+            '/' +
+            requirements.declared +
             ' requirements with passing mapped tests |',
         '| [Specification review](source/docs/audit/specification-review.md) | ' +
-            requirements.specification.counts.partial + ' ranges with partial evidence |',
-        '| [Independent rebuilds](reports/reproducibility.json) | ' + Object.keys(reproduction.builds[0].files).length +
+            requirements.specification.counts.partial +
+            ' ranges with partial evidence |',
+        '| [Independent rebuilds](reports/reproducibility.json) | ' +
+            Object.keys(reproduction.builds[0].files).length +
             ' matching files and identical npm archives |',
         '| [Software boundary](reports/software-boundary.json) | ' +
-            boundary.modules.filter(m => m.role === 'verification').length + ' verification modules |',
-        ...Object.entries(coverage.total).filter(([, value]) => value.total).map(([key, value]) =>
-            '| [Node ' + key + '](reports/coverage.json) | ' + value.covered + '/' + value.total + ' (' + value.pct + '%) |'),
-        '', '[Accepted trace](reports/accepted.json) · [Refusal](reports/revoked.json) · [OpenSSL](reports/openssl.txt) · [Benchmark](reports/benchmark.json)',
-        '', '[CycloneDX lockfile SBOM](reports/sbom.cdx.json) · [Installed dependencies](reports/installed.json) · [Vector digests](reports/vectors.sha256)',
-        '', 'Use an independently trusted copy of scripts/verify-audit.mjs and the manifest digest from the producer.',
+            boundary.modules.filter(m => m.role === 'verification').length +
+            ' verification modules |',
+        ...Object.entries(coverage.total)
+            .filter(([, value]) => value.total)
+            .map(
+                ([key, value]) =>
+                    '| [Node ' +
+                    key +
+                    '](reports/coverage.json) | ' +
+                    value.covered +
+                    '/' +
+                    value.total +
+                    ' (' +
+                    value.pct +
+                    '%) |',
+            ),
+        '',
+        '[Accepted trace](reports/accepted.json) · [Refusal](reports/revoked.json) · [OpenSSL](reports/openssl.txt) · [Benchmark](reports/benchmark.json)',
+        '',
+        '[CycloneDX lockfile SBOM](reports/sbom.cdx.json) · [Installed dependencies](reports/installed.json) · [Vector digests](reports/vectors.sha256)',
+        '',
+        'Use an independently trusted copy of scripts/verify-audit.mjs and the manifest digest from the producer.',
         'The manifest covers all regular files except itself. The catalogue covers the declared review scope only.',
-        'The captured source contains public test keys. Never deploy them as trust anchors.', '',
+        'The captured source contains public test keys. Never deploy them as trust anchors.',
+        '',
     ];
     writeFileSync(join(folder, 'README.md'), summary.join('\n'));
     writeFileSync(join(folder, 'SHA256SUMS'), manifest(folder, inventory(folder)));

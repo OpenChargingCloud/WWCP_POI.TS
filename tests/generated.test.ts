@@ -2,9 +2,23 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import {
-    auditPath, canonicalJSON, canonicalJSONBytes, check, leafHash, merkleRoot, parseJSON, parseJSONBytes, parseJSONObject,
-    POIError, RoamingNetwork, rootFromAuditPath, VerificationBudget, verifyAbsenceProofAgainstETag,
-    verifyCheckpointEvidenceChain, type HashAlgorithm, type JSONObject,
+    auditPath,
+    canonicalJSON,
+    canonicalJSONBytes,
+    check,
+    leafHash,
+    merkleRoot,
+    parseJSON,
+    parseJSONBytes,
+    parseJSONObject,
+    POIError,
+    RoamingNetwork,
+    rootFromAuditPath,
+    VerificationBudget,
+    verifyAbsenceProofAgainstETag,
+    verifyCheckpointEvidenceChain,
+    type HashAlgorithm,
+    type JSONObject,
 } from '../src/index.ts';
 import { buildAbsenceProof } from '../src/verifier/absenceProof.ts';
 import { evidenceExample } from '../examples/long-term-evidence.ts';
@@ -50,8 +64,7 @@ it('rejects invalid indices and detects altered or incomplete Merkle paths', () 
         const path = auditPath('sha256', hashes, index);
         const recover = (p: Uint8Array[]): Uint8Array => rootFromAuditPath('sha256', defined(hashes[index]), index, size, p);
         const root = recover(path);
-        for (const invalid of [-1, NaN, index + 0.5, size])
-            expect(() => auditPath('sha256', hashes, invalid)).toThrow(POIError);
+        for (const invalid of [-1, NaN, index + 0.5, size]) expect(() => auditPath('sha256', hashes, invalid)).toThrow(POIError);
         expect(() => recover(path.slice(1))).toThrow(POIError);
         expect(() => recover([...path, root])).toThrow(POIError);
         const changed = path.map(p => p.slice());
@@ -78,14 +91,20 @@ it('proves only missing IDs in generated sorted station sets', () => {
         const size = below(14) + 2;
         const id = (n: number): string => 'DE*GEF*S' + String(n).padStart(3, '0');
         pool['chargingStations'] = Array.from({ length: size }, (_, i) => ({
-            ...station, '@id': id(i * 2 + 2), EVSEs: [{ ...evse, '@id': 'DE*GEF*E' + String(i + 1) }],
+            ...station,
+            '@id': id(i * 2 + 2),
+            EVSEs: [{ ...evse, '@id': 'DE*GEF*E' + String(i + 1) }],
         }));
         const net = RoamingNetwork.parse(network);
         const tag = net.effectiveTreeETag('sha256');
         const gap = below(size + 1);
         const query = {
-            path: [{ childArray: 'chargingStationOperators', id: 'DE*GEF' }, { childArray: 'chargingPools', id: 'DE*GEF*P1' }],
-            childArray: 'chargingStations', targetIds: [id(gap * 2 + 1)],
+            path: [
+                { childArray: 'chargingStationOperators', id: 'DE*GEF' },
+                { childArray: 'chargingPools', id: 'DE*GEF*P1' },
+            ],
+            childArray: 'chargingStations',
+            targetIds: [id(gap * 2 + 1)],
         };
         const commit = { id: 'a'.repeat(64), revision: 0 };
         const proof = buildAbsenceProof(net, commit, query);
@@ -109,7 +128,10 @@ it('round trips canonical JSON across key order, decimal scale and UTF-8 byte bu
         const budget = new VerificationBudget({ limits: { maxDocumentBytes: bytes.length } });
         expect(budget.run(() => canonicalJSONBytes(parseJSONBytes(bytes)))).toEqual(bytes);
         const short = new VerificationBudget({ limits: { maxDocumentBytes: bytes.length - 1 } });
-        expect(check(() => short.run(() => parseJSONBytes(bytes)))).toMatchObject({ reasonCode: 'DOCUMENT_TOO_LARGE', incomplete: true });
+        expect(check(() => short.run(() => parseJSONBytes(bytes)))).toMatchObject({
+            reasonCode: 'DOCUMENT_TOO_LARGE',
+            incomplete: true,
+        });
     });
 });
 
@@ -118,8 +140,10 @@ it('refuses malformed UTF-8 and duplicate JSON names with stable reasons', () =>
         const name = 'x' + String(below(1000));
         const invalid = Uint8Array.of(34, 128 + below(64), 34);
         expect(check(() => parseJSONBytes(invalid))).toMatchObject({ ok: false, reasonCode: 'INVALID_JSON' });
-        expect(check(() => parseJSON(`{"${name}":0,"\\u0078${name.slice(1)}":1}`)))
-            .toMatchObject({ ok: false, reasonCode: 'INVALID_JSON' });
+        expect(check(() => parseJSON(`{"${name}":0,"\\u0078${name.slice(1)}":1}`))).toMatchObject({
+            ok: false,
+            reasonCode: 'INVALID_JSON',
+        });
     });
 });
 
@@ -130,7 +154,10 @@ it('enforces generated nesting limits at the exact boundary', () => {
         const allowed = new VerificationBudget({ limits: { maxNestingDepth: depth } });
         expect(allowed.run(() => canonicalJSON(parseJSON(text)))).toBe(text);
         const refused = new VerificationBudget({ limits: { maxNestingDepth: depth - 1 } });
-        expect(check(() => refused.run(() => parseJSON(text)))).toMatchObject({ reasonCode: 'NESTING_LIMIT_EXCEEDED', incomplete: true });
+        expect(check(() => refused.run(() => parseJSON(text)))).toMatchObject({
+            reasonCode: 'NESTING_LIMIT_EXCEEDED',
+            incomplete: true,
+        });
     });
 });
 
@@ -140,8 +167,9 @@ it('reparses accepted byte mutations to identical canonical bytes', () => {
         const offset = below(input.length);
         input[offset] = defined(input[offset]) ^ (1 << below(8));
         let parsed;
-        try { parsed = parseJSONBytes(input); }
-        catch (error) {
+        try {
+            parsed = parseJSONBytes(input);
+        } catch (error) {
             expect(error).toBeInstanceOf(POIError);
             return;
         }
@@ -158,7 +186,8 @@ it('rejects generated single-field changes even with matching observation digest
         const fullRecordSHA512 = createHash('sha512').update(canonicalJSONBytes(record)).digest('hex');
         const pins = [defined(observations[0]), { ...defined(observations[1]), fullRecordSHA512 }];
         const changed = [defined(chain[0]), { ...defined(chain[1]), record }];
-        expect(() => verifyCheckpointEvidenceChain(authority, targets, changed, pins, policy))
-            .toThrow(expect.objectContaining({ stage: 'record', index: 1, reasonCode: 'CHECKPOINT_QUORUM_NOT_REACHED' }));
+        expect(() => verifyCheckpointEvidenceChain(authority, targets, changed, pins, policy)).toThrow(
+            expect.objectContaining({ stage: 'record', index: 1, reasonCode: 'CHECKPOINT_QUORUM_NOT_REACHED' }),
+        );
     }, 5);
 });

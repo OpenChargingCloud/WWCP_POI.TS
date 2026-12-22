@@ -17,7 +17,6 @@
 
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 
-
 // Hardware revisions, firmware versions and serial numbers as WWCP_POI reads them, as HardwareRevision, FirmwareVersion and
 // SerialNumber (WWCP_POI2, since c31e5e3 and 3672b06): a text exactly as it is given, not empty and neither beginning nor
 // ending with whitespace, compared ordinally, case included. The models of charging stations and energy meters name each
@@ -26,9 +25,7 @@ import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json
 // naming another where it reads it (`reading.ts`); whether a station, a meter or a certificate names a revision or version
 // of its model it checks with the references (`references.ts`).
 
-
-export const objectsOf = (value: JSONValue | undefined): JSONObject[] =>
-    isArray(value) ? value.filter(isObject) : [];
+export const objectsOf = (value: JSONValue | undefined): JSONObject[] => (isArray(value) ? value.filter(isObject) : []);
 
 /**
  * Whether a UTF-16 code unit is whitespace as `Char.IsWhiteSpace` tells it, which `String.Trim` and
@@ -36,28 +33,35 @@ export const objectsOf = (value: JSONValue | undefined): JSONObject[] =>
  * is not. All of them are within the Basic Multilingual Plane.
  */
 const isWhitespace = (codeUnit: number): boolean =>
-    (codeUnit >= 0x09 && codeUnit <= 0x0D) || codeUnit === 0x20 || codeUnit === 0x85 || codeUnit === 0xA0 || codeUnit === 0x1680 ||
-    (codeUnit >= 0x2000 && codeUnit <= 0x200A) || codeUnit === 0x2028 || codeUnit === 0x2029 || codeUnit === 0x202F ||
-    codeUnit === 0x205F || codeUnit === 0x3000;
+    (codeUnit >= 0x09 && codeUnit <= 0x0d) ||
+    codeUnit === 0x20 ||
+    codeUnit === 0x85 ||
+    codeUnit === 0xa0 ||
+    codeUnit === 0x1680 ||
+    (codeUnit >= 0x2000 && codeUnit <= 0x200a) ||
+    codeUnit === 0x2028 ||
+    codeUnit === 0x2029 ||
+    codeUnit === 0x202f ||
+    codeUnit === 0x205f ||
+    codeUnit === 0x3000;
 
 /** Whether the given value is a text `TryParse` takes: not empty, neither beginning nor ending with whitespace. */
 export const isText = (value: JSONValue): boolean =>
-    typeof value === 'string' && value.length > 0 && !isWhitespace(value.charCodeAt(0)) && !isWhitespace(value.charCodeAt(value.length - 1));
+    typeof value === 'string' &&
+    value.length > 0 &&
+    !isWhitespace(value.charCodeAt(0)) &&
+    !isWhitespace(value.charCodeAt(value.length - 1));
 
 /** The given text as `String.Trim` gives it, as the identifications of WWCP_POI take it. */
 export function trimmed(text: string): string {
-
     let start = 0;
-    let end   = text.length;
+    let end = text.length;
 
-    while (start < end && isWhitespace(text.charCodeAt(start)))
-        start++;
+    while (start < end && isWhitespace(text.charCodeAt(start))) start++;
 
-    while (end > start && isWhitespace(text.charCodeAt(end - 1)))
-        end--;
+    while (end > start && isWhitespace(text.charCodeAt(end - 1))) end--;
 
     return start === 0 && end === text.length ? text : text.slice(start, end);
-
 }
 
 export const MODEL_VERSIONS = { hardwareRevisions: 'hardware revision', firmwareVersions: 'firmware version' };
@@ -69,7 +73,6 @@ export const MODEL_VERSIONS = { hardwareRevisions: 'hardware revision', firmware
  * with, `whose` in words.
  */
 export function versionTwice(holder: JSONObject, whose: string): string | undefined {
-
     for (const [property, description] of Object.entries(MODEL_VERSIONS)) {
         const versions = get(holder, property);
         if (isArray(versions) && new Set(versions).size !== versions.length)
@@ -77,6 +80,4 @@ export function versionTwice(holder: JSONObject, whose: string): string | undefi
     }
 
     return undefined;
-
 }
-

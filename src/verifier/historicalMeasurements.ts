@@ -99,29 +99,29 @@ export function checkpointPolicyResult(
 export function parseHistoricalMeterEvidence(value: JSONValue): HistoricalMeterEvidence {
     const json = requireObject(value, 'Historical meter evidence');
     onlyProperties(json, ['@context', 'EVSEId', 'versions'], 'Historical meter evidence');
-    if (json['@context'] !== HISTORICAL_METER_EVIDENCE_CONTEXT)
-        throw new POIError('Unsupported historical meter evidence');
-    const versions = limitedList('maxHistoricalVersions', requireArray(json['versions'], 'Historical station versions')).map((item) => {
-        const version = requireObject(item, 'A historical station version');
-        onlyProperties(version, ['chargingStationProof', 'commitProof', 'checkpoints'], 'A historical station version');
-        return {
-            proof: requireObject(version['chargingStationProof'], 'A historical station proof'),
-            ...(version['commitProof'] === undefined ? {} : { commitProof: version['commitProof'] }),
-            checkpoints: (version['checkpoints'] === undefined
-                ? []
-                : limitedList('maxCheckpoints', requireArray(version['checkpoints'], 'Historical checkpoints'))
-            ).map((item) => {
-                const entry = requireObject(item, 'A checkpoint with its signing authority');
-                onlyProperties(entry, ['checkpoint', 'operator'], 'A historical checkpoint entry');
-                return {
-                    checkpoint: requireObject(entry['checkpoint'], 'A checkpoint'),
-                    operator: requireObject(entry['operator'], 'Its operator'),
-                };
-            }),
-        };
-    });
-    if (versions.length === 0)
-        throw new POIError('Historical station evidence is empty', { code: 'METER_COVERAGE_MISSING' });
+    if (json['@context'] !== HISTORICAL_METER_EVIDENCE_CONTEXT) throw new POIError('Unsupported historical meter evidence');
+    const versions = limitedList('maxHistoricalVersions', requireArray(json['versions'], 'Historical station versions')).map(
+        item => {
+            const version = requireObject(item, 'A historical station version');
+            onlyProperties(version, ['chargingStationProof', 'commitProof', 'checkpoints'], 'A historical station version');
+            return {
+                proof: requireObject(version['chargingStationProof'], 'A historical station proof'),
+                ...(version['commitProof'] === undefined ? {} : { commitProof: version['commitProof'] }),
+                checkpoints: (version['checkpoints'] === undefined
+                    ? []
+                    : limitedList('maxCheckpoints', requireArray(version['checkpoints'], 'Historical checkpoints'))
+                ).map(item => {
+                    const entry = requireObject(item, 'A checkpoint with its signing authority');
+                    onlyProperties(entry, ['checkpoint', 'operator'], 'A historical checkpoint entry');
+                    return {
+                        checkpoint: requireObject(entry['checkpoint'], 'A checkpoint'),
+                        operator: requireObject(entry['operator'], 'Its operator'),
+                    };
+                }),
+            };
+        },
+    );
+    if (versions.length === 0) throw new POIError('Historical station evidence is empty', { code: 'METER_COVERAGE_MISSING' });
     return { evseId: requireString(json, 'EVSEId'), versions };
 }
 
@@ -209,7 +209,7 @@ export class HistoricalTrustContext {
             !Number.isFinite(now) ||
             authorities.length === 0 ||
             authorities.some(
-                (item) =>
+                item =>
                     item.context.roamingNetworkId !== reference.roamingNetworkId ||
                     item.context.roamingNetworkOperatorId !== reference.roamingNetworkOperatorId ||
                     !Number.isFinite(item.from) ||
@@ -217,7 +217,7 @@ export class HistoricalTrustContext {
             )
         )
             throw new POIError('Invalid historical authority lineage', { code: 'AUTHORITY_LINEAGE_INVALID' });
-        const lineage = Object.freeze(authorities.map((item) => Object.freeze({ ...item })));
+        const lineage = Object.freeze(authorities.map(item => Object.freeze({ ...item })));
         return new HistoricalTrustContext(reference, now, clock, lineage);
     }
 
@@ -232,7 +232,7 @@ export class HistoricalTrustContext {
     public authorityAt(at: number): TrustContext | undefined {
         this.assertActive();
         if (this.authorities.length === 0) return undefined;
-        const matches = this.authorities.filter((item) => at >= item.from && at < item.until);
+        const matches = this.authorities.filter(item => at >= item.from && at < item.until);
         if (matches.length !== 1)
             throw new POIError('No unambiguous authorized policy covers this historical time', {
                 code: 'AUTHORITY_LINEAGE_INVALID',
@@ -246,7 +246,8 @@ export class HistoricalTrustContext {
             throw new POIError('Invalid authority review interval', { code: 'INVALID_TIME' });
         if (!this.authorities.length) return; // A single, locally pinned authority.
         currentBudget()?.ensure('maxHistoricalVersions', this.authorities.length);
-        const intervals = this.authorities.filter(item => item.until > from && item.from <= through)
+        const intervals = this.authorities
+            .filter(item => item.until > from && item.from <= through)
             .sort((a, b) => a.from - b.from);
         let next = from;
         for (const interval of intervals) {
@@ -254,8 +255,7 @@ export class HistoricalTrustContext {
                 throw new POIError('Gap or overlap in historical authority', { code: 'AUTHORITY_LINEAGE_INVALID' });
             next = interval.until;
         }
-        if (next <= through)
-            throw new POIError('Incomplete historical authority', { code: 'AUTHORITY_LINEAGE_INVALID' });
+        if (next <= through) throw new POIError('Incomplete historical authority', { code: 'AUTHORITY_LINEAGE_INVALID' });
     }
     public static create(
         anchor: TrustAnchor,
@@ -301,7 +301,7 @@ export function verifyHistoricalMeterEvidence(
         trace,
         'meter.history',
         () => verifyHistory(current, value, request, policy, trace),
-        (result) => ({ evaluatedAt: result.checkedAt, inputDigest: current.keyStatementDigest }),
+        result => ({ evaluatedAt: result.checkedAt, inputDigest: current.keyStatementDigest }),
     );
 }
 
@@ -322,16 +322,15 @@ function verifyHistory(
     if (current instanceof HistoricalTrustContext) current.assertActive();
     const requirements = checkpointPolicyResult(policy, 'missing');
     for (const revocation of policy.revocations ?? [])
-        if (!Number.isFinite(revocation.invalidFrom))
-            throw new POIError('Invalid compromise time', { code: 'INVALID_POLICY' });
+        if (!Number.isFinite(revocation.invalidFrom)) throw new POIError('Invalid compromise time', { code: 'INVALID_POLICY' });
     const revoked = (id: string, at: number): boolean =>
-        (policy.revocations ?? []).some((item) => item.keyId === id && at >= item.invalidFrom);
+        (policy.revocations ?? []).some(item => item.keyId === id && at >= item.invalidFrom);
     const evidence = parseHistoricalMeterEvidence(value);
     if (evidence.evseId !== request.evseId)
         throw new POIError('Historical evidence belongs to another EVSE', { code: 'METER_IDENTITY_MISMATCH' });
     currentBudget()?.ensure('maxMeasurementTimes', request.measurementTimes.length);
     const times = [...new Set(request.measurementTimes)];
-    if (times.length === 0 || times.some((time) => !Number.isFinite(time) || time > current.evaluatedAt))
+    if (times.length === 0 || times.some(time => !Number.isFinite(time) || time > current.evaluatedAt))
         throw new POIError('Historical verification needs finite, non-future original measurement times', {
             code: 'INVALID_TIME',
         });
@@ -340,7 +339,7 @@ function verifyHistory(
         budget.ensure('maxMeterCandidates', budget.counts.meterCandidates + times.length * evidence.versions.length);
     // A profile constraint must not hide a conflicting assignment for the same time.
     const { keyAlgorithm, ...selection } = request;
-    const versions = evidence.versions.map((version) => ({
+    const versions = evidence.versions.map(version => ({
         ...version,
         parsed: ChargingStationProof.parse(version.proof),
     }));
@@ -380,13 +379,13 @@ function verifyHistory(
     if (current instanceof HistoricalTrustContext) current.assertActive();
     trace?.record('meter.independent-time', 'not-proven');
     trace?.record('meter.latest-version', 'not-proven');
-    const checkpointPolicy = publication.some((item) => item.publication === 'missing')
+    const checkpointPolicy = publication.some(item => item.publication === 'missing')
         ? requirements
         : checkpointPolicyResult(policy, 'valid');
     return Object.freeze({
         checkpointPolicy,
         bindings: Object.freeze(bindings),
-        versions: Object.freeze(publication.map((item) => Object.freeze(item))),
+        versions: Object.freeze(publication.map(item => Object.freeze(item))),
         checkedAt: current.evaluatedAt,
         timeBasis: 'signed-measurement-timestamps',
         independentTime: 'not-proven',
@@ -420,7 +419,7 @@ function selectHistoricalBinding(
                     checkCandidateRevocations(version, assignment.verified, assignment.binding, context, time, revoked, trace);
                     return assignment.binding;
                 },
-                (candidate) => ({ keyId: candidate.key.canonicalId }),
+                candidate => ({ keyId: candidate.key.canonicalId }),
                 trace && { evaluatedAt: time, commitId: version.parsed.commitId },
             );
             matches.push({ binding, version });
@@ -432,16 +431,13 @@ function selectHistoricalBinding(
         }
     }
     if (matches.length === 0)
-        throw new POIError(
-            `No historical EVSE/meter/key coverage at ${new Date(time).toISOString()}: ${errors.join('; ')}`,
-            {
-                code:
-                    errors.length === 1 && cause instanceof POIError && cause.reasonCode !== 'INVALID_DATA'
-                        ? cause.reasonCode
-                        : 'METER_COVERAGE_MISSING',
-                cause: errors.length === 1 ? cause : undefined,
-            },
-        );
+        throw new POIError(`No historical EVSE/meter/key coverage at ${new Date(time).toISOString()}: ${errors.join('; ')}`, {
+            code:
+                errors.length === 1 && cause instanceof POIError && cause.reasonCode !== 'INVALID_DATA'
+                    ? cause.reasonCode
+                    : 'METER_COVERAGE_MISSING',
+            cause: errors.length === 1 ? cause : undefined,
+        });
     const identities = new Set(
         matches.map(({ binding }) => `${binding.meterSource}:${binding.meterId}:${binding.key.canonicalId}`),
     );
@@ -472,7 +468,7 @@ function checkCandidateRevocations(
     const holders = new Set<string>();
     for (const attestation of verified.attestations) {
         const { keyId, signedAt } = attestation;
-        const certificate = trust.operator.signingKeyCertificates.find((item) => item.signingKey.id === keyId);
+        const certificate = trust.operator.signingKeyCertificates.find(item => item.signingKey.id === keyId);
         const holder = trust.holderOf(attestation);
         if (certificate === undefined || holder === undefined) {
             trace?.record('meter.revocation', 'ignored', { keyId, signedAt, disposition: 'unauthorized' });
@@ -500,7 +496,7 @@ function checkCandidateRevocations(
     const compromised =
         revoked(key.id, time) ||
         revoked(key.canonicalId, time) ||
-        key.certificateThumbprints.some((thumbprint) => revoked(thumbprint, time));
+        key.certificateThumbprints.some(thumbprint => revoked(thumbprint, time));
     const quorum = holders.size >= context.requiredConsensus;
     trace?.record('meter.revocation', compromised || !quorum ? 'invalid' : 'valid', {
         keyId: key.canonicalId,
@@ -535,8 +531,8 @@ function verifyHistoricalPublication(
             continue;
         }
         const proof = CheckpointProof.parse(version.commitProof);
-        const entries = version.checkpoints.map((entry) => ({ ...entry, parsed: Checkpoint.parse(entry.checkpoint) }));
-        const entry = entries.find((item) => item.parsed.id === proof.checkpointId);
+        const entries = version.checkpoints.map(entry => ({ ...entry, parsed: Checkpoint.parse(entry.checkpoint) }));
+        const entry = entries.find(item => item.parsed.id === proof.checkpointId);
         if (entry === undefined)
             throw new POIError('The checkpoint of the historical commit proof is missing', {
                 code: 'CHECKPOINT_MISSING',
@@ -615,8 +611,8 @@ function authorizeCheckpoint(
     if (checkpoint.roamingNetworkId !== current.roamingNetworkId || checkpoint.createdAt > current.evaluatedAt)
         throw new POIError('Foreign or future checkpoint', { code: 'CHECKPOINT_INVALID' });
     const revoked = (id: string, at: number): boolean =>
-        (policy.revocations ?? []).some((item) => item.keyId === id && at >= item.invalidFrom);
-    const profile = current.epochs.find((epoch) => epoch.number === checkpoint.epoch)?.profiles;
+        (policy.revocations ?? []).some(item => item.keyId === id && at >= item.invalidFrom);
+    const profile = current.epochs.find(epoch => epoch.number === checkpoint.epoch)?.profiles;
     if (profile === undefined)
         throw new POIError('The checkpoint epoch has no verified transition from the local policy', {
             code: 'AUTHORITY_LINEAGE_INVALID',
@@ -655,7 +651,7 @@ function authorizeCheckpoint(
                 const context = historicalOperatorContext(current, operator, signedAt, trace);
                 required = Math.max(required, context.requiredConsensus);
                 const trust = OperatorTrust.fromOperatorJSON(context, operator);
-                const certificate = trust.operator.signingKeyCertificates.find((item) => item.signingKey.id === keyId);
+                const certificate = trust.operator.signingKeyCertificates.find(item => item.signingKey.id === keyId);
                 const key = trust.signingKeyOf(signature);
                 const holder = trust.holderOf(signature);
                 if (certificate === undefined || key === undefined || holder === undefined) {
@@ -679,9 +675,7 @@ function authorizeCheckpoint(
                 });
                 holders.add(holder);
             } else if (signature.role === 'witness') {
-                const witness = policy.witnesses?.find(
-                    (item) => item.witness === signature.signer && item.key.id === keyId,
-                );
+                const witness = policy.witnesses?.find(item => item.witness === signature.signer && item.key.id === keyId);
                 if (witness?.key.maySign('party') !== true) {
                     ignore('unauthorized');
                     continue;

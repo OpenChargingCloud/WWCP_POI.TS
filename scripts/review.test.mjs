@@ -51,11 +51,18 @@ test('the reviewed graph isolates transport, including re-exports and type impor
     assert.equal(graph.modules.length, graph.files.length);
     assert.equal(graph.modules.find(m => m.file === 'src/client.ts').role, 'transport');
     for (const text of [
-        "import { POIClient } from '../client.ts';", "export * from '../index.ts';",
-        "import type { Fetch } from '../client.ts';", "import fs from 'node:fs';",
-        "import '../../tests/helpers.ts';", "import('external');", "require('fs');",
-        "fetch('url');", "globalThis['fetch']('url');", "new WebSocket('url');",
-    ]) assert.throws(() => inspectModule('src/verifier/example.ts', text), /separation/);
+        "import { POIClient } from '../client.ts';",
+        "export * from '../index.ts';",
+        "import type { Fetch } from '../client.ts';",
+        "import fs from 'node:fs';",
+        "import '../../tests/helpers.ts';",
+        "import('external');",
+        "require('fs');",
+        "fetch('url');",
+        "globalThis['fetch']('url');",
+        "new WebSocket('url');",
+    ])
+        assert.throws(() => inspectModule('src/verifier/example.ts', text), /separation/);
     assert.throws(() => inspectModule('src/index.ts', 'doSomething();'), /only re-export/);
 });
 
@@ -71,8 +78,10 @@ test('require one valid pinned signer and refuse drafts, expired or ambiguous si
     assert.throws(() => assertValidSignature('[GNUPG:] GOODSIG 1234 Example', key), /unexpected/);
 });
 
-test('detached GnuPG verification rejects different bytes and a different signer pin',
-    { skip: process.env.WWCP_TEST_GPG !== '1' }, t => {
+test(
+    'detached GnuPG verification rejects different bytes and a different signer pin',
+    { skip: process.env.WWCP_TEST_GPG !== '1' },
+    t => {
         const parent = resolve(tmpdir());
         const home = mkdtempSync(join(parent, 'poi-gpg-'));
         const original = process.env.GNUPGHOME;
@@ -83,10 +92,23 @@ test('detached GnuPG verification rejects different bytes and a different signer
             assert.equal(dirname(home), parent);
             rmSync(home, { recursive: true, force: true });
         });
-        execFileSync('gpg', ['--batch', '--pinentry-mode', 'loopback', '--passphrase', '',
-            '--quick-generate-key', 'WWCP audit test <test@example.invalid>', 'ed25519', 'sign', '1d']);
+        execFileSync('gpg', [
+            '--batch',
+            '--pinentry-mode',
+            'loopback',
+            '--passphrase',
+            '',
+            '--quick-generate-key',
+            'WWCP audit test <test@example.invalid>',
+            'ed25519',
+            'sign',
+            '1d',
+        ]);
         const listing = execFileSync('gpg', ['--with-colons', '--list-secret-keys'], { encoding: 'utf8' });
-        const key = listing.split('\n').find(line => line.startsWith('fpr:')).split(':')[9];
+        const key = listing
+            .split('\n')
+            .find(line => line.startsWith('fpr:'))
+            .split(':')[9];
         const archive = join(home, 'test.tar.gz');
         writeFileSync(archive, 'fixture');
         signArchive(archive, key);
@@ -94,4 +116,5 @@ test('detached GnuPG verification rejects different bytes and a different signer
         assert.throws(() => verifyArchive(archive, 'A'.repeat(40)), /unexpected/);
         writeFileSync(archive, 'changed');
         assert.throws(() => verifyArchive(archive, key));
-    });
+    },
+);

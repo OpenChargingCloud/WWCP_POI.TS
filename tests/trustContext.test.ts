@@ -2,8 +2,19 @@ import { createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { CoseCurves, CoseKey } from '@vanaheimr/cose';
-import { ChargingStationProof, KeyStatement, OperatorTrust, POIPublicKey, RoamingNetworkOperator, TrustAnchor, TrustContext,
-         parseJSON, toBase64, toHex, verifyChargingStation } from '../src/index.ts';
+import {
+    ChargingStationProof,
+    KeyStatement,
+    OperatorTrust,
+    POIPublicKey,
+    RoamingNetworkOperator,
+    TrustAnchor,
+    TrustContext,
+    parseJSON,
+    toBase64,
+    toHex,
+    verifyChargingStation,
+} from '../src/index.ts';
 import type { JSONObject, JSONValue } from '../src/index.ts';
 import { historicalOperatorContext } from '../src/verifier/historicalMeasurements.ts';
 import { checkHolderSuccession } from '../src/verifier/trustTransitions.ts';
@@ -11,12 +22,16 @@ import { checkHolderSuccession } from '../src/verifier/trustTransitions.ts';
 const at = Date.parse('2026-10-31T12:00:00.000Z');
 
 function testKey(seed: number, holder: string): { publicKey: POIPublicKey; sign: (bytes: Uint8Array) => string } {
-    const privateKey = createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, seed)]), format: 'der', type: 'pkcs8' });
+    const privateKey = createPrivateKey({
+        key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, seed)]),
+        format: 'der',
+        type: 'pkcs8',
+    });
     const raw = createPublicKey(privateKey).export({ format: 'der', type: 'spki' }).subarray(-32);
     const publicKey = CoseKey.fromOkpPublicKey(CoseCurves.Ed25519, raw);
     return {
         publicKey: POIPublicKey.parse({ '@id': toHex(publicKey.thumbprint()), key: toBase64(publicKey.toBytes()), holder }),
-        sign: (bytes): string => sign(null, bytes, privateKey).toString('base64')
+        sign: (bytes): string => sign(null, bytes, privateKey).toString('base64'),
     };
 }
 
@@ -26,22 +41,36 @@ const anchor = TrustAnchor.create('QA', ['https://poi.example/RNs/QA'], [ids.sli
 
 function statement(changes: JSONObject = {}, signers: readonly number[] = [0, 1, 2]): KeyStatement {
     const value: JSONObject = {
-        roamingNetworkId: 'QA', roamingNetworkOperatorId: 'RNO', minConsensus: 2,
-        identityKeys: keys.map(key => key.publicKey).sort((a, b) => a.id.localeCompare(b.id)).map(key => key.json),
-        signedAt: '2026-01-01T00:00:00.000Z', validUntil: '2030-01-01T00:00:00.000Z',
-        signatures: [{ algorithm: 'Ed25519', keyId: ids[0] ?? '', value: 'placeholder' }], ...changes
+        roamingNetworkId: 'QA',
+        roamingNetworkOperatorId: 'RNO',
+        minConsensus: 2,
+        identityKeys: keys
+            .map(key => key.publicKey)
+            .sort((a, b) => a.id.localeCompare(b.id))
+            .map(key => key.json),
+        signedAt: '2026-01-01T00:00:00.000Z',
+        validUntil: '2030-01-01T00:00:00.000Z',
+        signatures: [{ algorithm: 'Ed25519', keyId: ids[0] ?? '', value: 'placeholder' }],
+        ...changes,
     };
     const unsigned = KeyStatement.parse(value);
-    return KeyStatement.parse({ ...value, signatures: signers.map(index => {
-        const key = keys[index];
-        if (key === undefined) throw new Error('Missing public test key');
-        return { algorithm: 'Ed25519', keyId: key.publicKey.id,
-            value: key.sign(unsigned.signingBytes('Ed25519', key.publicKey.id)) };
-    }) });
+    return KeyStatement.parse({
+        ...value,
+        signatures: signers.map(index => {
+            const key = keys[index];
+            if (key === undefined) throw new Error('Missing public test key');
+            return {
+                algorithm: 'Ed25519',
+                keyId: key.publicKey.id,
+                value: key.sign(unsigned.signingBytes('Ed25519', key.publicKey.id)),
+            };
+        }),
+    });
 }
 
 const signed = statement();
-const context = (): TrustContext => TrustContext.create(anchor, signed, { trustedIdentityKeyIds: [ids[0] ?? '', ids[2] ?? ''], at });
+const context = (): TrustContext =>
+    TrustContext.create(anchor, signed, { trustedIdentityKeyIds: [ids[0] ?? '', ids[2] ?? ''], at });
 
 describe('Locally authorized TrustContext', () => {
     const local = TrustAnchor.create(anchor.id, anchor.urls, anchor.holders, 1);
@@ -49,23 +78,34 @@ describe('Locally authorized TrustContext', () => {
     const weakStatement = statement({ minConsensus: 1 });
     const weak = TrustContext.create(local, weakStatement, { trustedIdentityKeyIds: ids, at });
     const historical = (value: KeyStatement, id = 'RNO'): JSONObject => ({
-        '@id': id, keyStatement: value.json, identityKeys: value.json['identityKeys'] ?? [],
+        '@id': id,
+        keyStatement: value.json,
+        identityKeys: value.json['identityKeys'] ?? [],
     });
 
     test('permits preserved or raised effective quorum on verified contexts', () => {
-        expect(() => { checkHolderSuccession(weak, strong); }).not.toThrow();
-        expect(() => { checkHolderSuccession(strong, strong); }).not.toThrow();
+        expect(() => {
+            checkHolderSuccession(weak, strong);
+        }).not.toThrow();
+        expect(() => {
+            checkHolderSuccession(strong, strong);
+        }).not.toThrow();
         expect(historicalOperatorContext(strong, historical(signed), at).requiredConsensus).toBe(2);
     });
 
     test('refuses a lower effective quorum in succession and historical lookup without a timeline', () => {
-        expect(() => { checkHolderSuccession(strong, weak); }).toThrow(/reduce/);
+        expect(() => {
+            checkHolderSuccession(strong, weak);
+        }).toThrow(/reduce/);
         expect(() => historicalOperatorContext(strong, historical(weakStatement), at)).toThrow(/weaken/);
     });
 
     test('binds historical operator, statement operator and network independently', () => {
-        for (const value of [historical(signed, 'OTHER'), historical(statement({ roamingNetworkOperatorId: 'OTHER' })),
-            historical(statement({ roamingNetworkId: 'OTHER' }))])
+        for (const value of [
+            historical(signed, 'OTHER'),
+            historical(statement({ roamingNetworkOperatorId: 'OTHER' })),
+            historical(statement({ roamingNetworkId: 'OTHER' })),
+        ])
             expect(() => historicalOperatorContext(strong, value, at)).toThrow(/another authorized network/);
     });
 
@@ -112,23 +152,30 @@ describe('Locally authorized TrustContext', () => {
     });
 
     test('expired, future, tampered and wrong-network statements fail despite accepted keys', () => {
-        for (const value of [statement({ validUntil: '2026-01-02T00:00:00.000Z' }),
-                             statement({ signedAt: '2027-01-01T00:00:00.000Z' }),
-                             statement({ roamingNetworkId: 'OTHER' }),
-                             KeyStatement.parse({ ...signed.json, roamingNetworkOperatorId: 'FORGED' })])
+        for (const value of [
+            statement({ validUntil: '2026-01-02T00:00:00.000Z' }),
+            statement({ signedAt: '2027-01-01T00:00:00.000Z' }),
+            statement({ roamingNetworkId: 'OTHER' }),
+            KeyStatement.parse({ ...signed.json, roamingNetworkOperatorId: 'FORGED' }),
+        ])
             expect(() => TrustContext.create(anchor, value, { trustedIdentityKeyIds: ids, at })).toThrow();
         expect(() => TrustContext.create(anchor, signed, { trustedIdentityKeyIds: ids, at: NaN })).toThrow();
     });
 
     test('binds to the RNO and exact signed statement, even if replacements have genuine signatures', () => {
         const trusted = context();
-        for (const other of [statement({ roamingNetworkOperatorId: 'OTHER-RNO' }),
-                             statement({ validUntil: '2029-01-01T00:00:00.000Z' })])
+        for (const other of [
+            statement({ roamingNetworkOperatorId: 'OTHER-RNO' }),
+            statement({ validUntil: '2029-01-01T00:00:00.000Z' }),
+        ])
             expect(() => trusted.verifyStatement(other)).toThrow(/differs/);
         expect(trusted.verifyStatement(statement({}, [0, 2])).signedBy.size).toBe(2);
         expect(() => trusted.verifyStatement(statement({}, [0, 1]))).toThrow();
-        expect(trusted.verifyStatement(KeyStatement.parse({ ...signed.content(),
-            signatures: signed.signatures.map(signature => ({ ...signature })) })).signedBy.size).toBe(2);
+        expect(
+            trusted.verifyStatement(
+                KeyStatement.parse({ ...signed.content(), signatures: signed.signatures.map(signature => ({ ...signature })) }),
+            ).signedBy.size,
+        ).toBe(2);
     });
 
     test('a context is tied to its evaluation time and requires recreation for another time', () => {
@@ -146,7 +193,11 @@ describe('Locally authorized TrustContext', () => {
 
     test('diagnostics allow importing unknown signers without creating a trusted context', () => {
         expect(TrustContext.evaluate(anchor, signed, { trustedIdentityKeyIds: [], at })).toMatchObject({
-            signatures: 'valid', signers: 'invalid', quorum: 'invalid', validity: 'valid', canTrustKeys: true
+            signatures: 'valid',
+            signers: 'invalid',
+            quorum: 'invalid',
+            validity: 'valid',
+            canTrustKeys: true,
         });
         const extra = TrustAnchor.create(anchor.id, anchor.urls, [...anchor.holders, ['ff'.repeat(32)]], 2);
         const trusted = TrustContext.create(extra, signed, { trustedIdentityKeyIds: ids, at });
@@ -173,8 +224,9 @@ describe('TrustContext in the public verifier APIs', () => {
 
     test('the same real proof passes through the context and legacy APIs', () => {
         expect(proof.verify(trusted).attestedBy).toEqual(verified.attestedBy);
-        expect(verifyChargingStation(trusted, proof, { evseId: vector.evseId }).chargingStation['@id'])
-            .toBe(verifyChargingStation(pinned, proof, { evseId: vector.evseId, at: vector.at }).chargingStation['@id']);
+        expect(verifyChargingStation(trusted, proof, { evseId: vector.evseId }).chargingStation['@id']).toBe(
+            verifyChargingStation(pinned, proof, { evseId: vector.evseId, at: vector.at }).chargingStation['@id'],
+        );
         expect(OperatorTrust.fromOperatorJSON(trusted, operator).statementSignedBy.size).toBe(2);
     });
 
@@ -194,8 +246,10 @@ describe('TrustContext in the public verifier APIs', () => {
     });
 
     test('the context accepts the same signed statement embedded or with its explicit context', () => {
-        const explicit = KeyStatement.parse({ ...verified.keyStatement.content(),
-            signatures: verified.keyStatement.signatures.map(signature => ({ ...signature })) });
+        const explicit = KeyStatement.parse({
+            ...verified.keyStatement.content(),
+            signatures: verified.keyStatement.signatures.map(signature => ({ ...signature })),
+        });
         expect(trusted.verifyStatement(explicit).signedBy.size).toBe(2);
     });
 });

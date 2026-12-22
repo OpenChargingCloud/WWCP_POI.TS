@@ -2,8 +2,16 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-    parseJSON, parseJSONObject, POIPublicKey, RoamingNetworkOperator, TrustAnchor, TrustContext,
-    verifyCheckpointEvidenceChain, type EvidenceChainPolicy, type JSONObject, type EvidenceObservation,
+    parseJSON,
+    parseJSONObject,
+    POIPublicKey,
+    RoamingNetworkOperator,
+    TrustAnchor,
+    TrustContext,
+    verifyCheckpointEvidenceChain,
+    type EvidenceChainPolicy,
+    type JSONObject,
+    type EvidenceObservation,
 } from '../src/index.ts';
 
 interface Vector {
@@ -32,7 +40,9 @@ export function evidenceExample(): {
     const rno = RoamingNetworkOperator.parse(operator, anchor.id);
     if (!rno.keyStatement) throw new Error('Missing operator key statement');
     const authority = TrustContext.create(anchor, rno.keyStatement, {
-        trustedIdentityKeyIds: anchor.keys, otherIdentityKeys: rno.identityKeys, at: Date.parse('2026-10-20T12:20:00Z'),
+        trustedIdentityKeyIds: anchor.keys,
+        otherIdentityKeys: rno.identityKeys,
+        at: Date.parse('2026-10-20T12:20:00Z'),
     });
     const targets = vector.checkpoints.map(text => ({ checkpoint: parseJSONObject(text), operator }));
     const chain = [vector.previousRecord, vector.record].map(text => ({ record: parseJSONObject(text), operator }));
@@ -40,15 +50,20 @@ export function evidenceExample(): {
     const observations = [
         {
             observedAt: Date.parse('2026-10-20T12:13:00Z'),
-            fullRecordSHA512: '74b549cbe4bdeb138e9ce5def5b49e72de9ac6c99899e91afb6bc441fcff6b7fe94d6ceaa71c5adf44ab343f7c6d3dd27311f8593ce0ea1b1c7aa8030d83820b',
+            fullRecordSHA512:
+                '74b549cbe4bdeb138e9ce5def5b49e72de9ac6c99899e91afb6bc441fcff6b7fe94d6ceaa71c5adf44ab343f7c6d3dd27311f8593ce0ea1b1c7aa8030d83820b',
         },
         {
             observedAt: Date.parse('2026-10-20T12:15:00Z'),
-            fullRecordSHA512: 'ee6c3ff58bae328f7eb5afc28eb386df5d8525207f83b506d94a1159733c208f97c1f9e0c67f57ae3cec11644e82db9001cb9bfdc7e26facd1e7e8e082863451',
+            fullRecordSHA512:
+                'ee6c3ff58bae328f7eb5afc28eb386df5d8525207f83b506d94a1159733c208f97c1f9e0c67f57ae3cec11644e82db9001cb9bfdc7e26facd1e7e8e082863451',
         },
     ];
-    const lifetime = { from: Date.parse('2026-01-01T00:00:00Z'), until: Date.parse('2027-01-01T00:00:00Z'),
-        renewBefore: Date.parse('2028-01-01T00:00:00Z') };
+    const lifetime = {
+        from: Date.parse('2026-01-01T00:00:00Z'),
+        until: Date.parse('2027-01-01T00:00:00Z'),
+        renewBefore: Date.parse('2028-01-01T00:00:00Z'),
+    };
     const policy: EvidenceChainPolicy = {
         version: 'example-1',
         hashes: {
@@ -57,8 +72,10 @@ export function evidenceExample(): {
             sha512: lifetime,
         },
         signatures: {
-            Ed25519: { ...lifetime, minPublicKeyBytes: 32 }, ES256: { ...lifetime, minPublicKeyBytes: 65 },
-            'ML-DSA-65': { ...lifetime, minPublicKeyBytes: 1952 }, 'ML-DSA-87': { ...lifetime, minPublicKeyBytes: 2592 },
+            Ed25519: { ...lifetime, minPublicKeyBytes: 32 },
+            ES256: { ...lifetime, minPublicKeyBytes: 65 },
+            'ML-DSA-65': { ...lifetime, minPublicKeyBytes: 1952 },
+            'ML-DSA-87': { ...lifetime, minPublicKeyBytes: 2592 },
         },
         recordAlgorithms: ['ML-DSA-65', 'ML-DSA-87'],
         witnesses: vector.witnesses.map(w => ({ witness: w.witness, key: POIPublicKey.parse(parseJSON(w.key)) })),

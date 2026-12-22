@@ -16,12 +16,11 @@
  */
 
 import { CONTEXT_PREFIX } from '../common.ts';
-import { ordinal }        from '../json/canonical.ts';
+import { ordinal } from '../json/canonical.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { LANGUAGES, tokenText, type I18NText } from '../qidigital/json.ts';
-import { ignoringCase }   from './identifications.ts';
-import { trimmed }        from './versionTexts.ts';
-
+import { ignoringCase } from './identifications.ts';
+import { trimmed } from './versionTexts.ts';
 
 // EV Taler (WWCP_POI concepts/EVTaler.md, phase 1): paying for charging with GNU Taler, step by step. A charging station
 // operator names its merchant at a GNU Taler merchant backend and the exchanges whose coins it accepts (`evTaler`, of
@@ -32,53 +31,53 @@ import { trimmed }        from './versionTexts.ts';
 // JSON-LD context, the languages of a name and payment options out of their order, untrimmed or empty, with the content
 // (`notWrittenAsHeld`).
 
-export const EV_TALER_MERCHANT_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/evTalerMerchant/v1';
-export const EV_TALER_EXCHANGE_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/evTalerExchange/v1';
+export const EV_TALER_MERCHANT_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/evTalerMerchant/v1';
+export const EV_TALER_EXCHANGE_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/evTalerExchange/v1';
 
 /** The payment option of a charging pool, and the payment means of a charging tariff, that name EV Taler. */
-export const EV_TALER_PAYMENT_OPTION    = 'EVTaler';
-export const EV_TALER_PAYMENT_MEANS     = 'EV_TALER';
+export const EV_TALER_PAYMENT_OPTION = 'EVTaler';
+export const EV_TALER_PAYMENT_MEANS = 'EV_TALER';
 
 /** The alphabet of Crockford's Base32, in which GNU Taler writes its keys: no I, L, O and U. */
 const CROCKFORD_BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 /** What WWCP_POI reads of a merchant and of an exchange (`EVTalerMerchant.PropertyKeys`, `EVTalerExchange.PropertyKeys`). */
-const MERCHANT_PROPERTIES  = [ '@context', 'merchantBaseURL', 'merchantPublicKey', 'exchanges', 'offersURL' ];
-const EXCHANGE_PROPERTIES  = [ '@context', 'masterPublicKey', 'baseURL', 'currency', 'name' ];
+const MERCHANT_PROPERTIES = ['@context', 'merchantBaseURL', 'merchantPublicKey', 'exchanges', 'offersURL'];
+const EXCHANGE_PROPERTIES = ['@context', 'masterPublicKey', 'baseURL', 'currency', 'name'];
 
 /** The ISO 4217 codes of the currencies of Styx (`Currency`), as `Currency.TryParseISO` takes them: XXX is none. */
-const CURRENCIES = new Set(`EUR CHF USD CZK GBP HRK PLN RON RSD RUB SEK AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF
+const CURRENCIES = new Set(
+    `EUR CHF USD CZK GBP HRK PLN RON RSD RUB SEK AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF
                             BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CLP CNY COP CRC CUP CVE DJF DKK DOP DZD EGP ERN ETB FJD FKP
                             GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW
                             KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO
                             NOK NPR NZD OMR PAB PEN PGK PHP PKR PYG QAR RWF SAR SBD SCR SDG SGD SHP SLE SOS SRD SSP STN SVC SYP SZL
                             THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX UYU UZS VED VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW
-                            ZWG`.split(/\s+/u));
-
+                            ZWG`.split(/\s+/u),
+);
 
 /** An exchange of GNU Taler whose coins a charging station operator accepts (`EVTalerExchange`), as WWCP_POI holds it. */
 export interface EVTalerExchange {
-    readonly masterPublicKey:  string;
-    readonly baseURL:          string;
-    readonly currency:         string;
+    readonly masterPublicKey: string;
+    readonly baseURL: string;
+    readonly currency: string;
     /** Its name, as drivers see it: the provider of "EV Taler (provider)". */
-    readonly name:             I18NText;
+    readonly name: I18NText;
 }
 
 /** The merchant of a charging station operator at a GNU Taler merchant backend (`EVTalerMerchant`), as WWCP_POI holds it. */
 export interface EVTalerMerchant {
-    readonly merchantBaseURL:    string;
-    readonly merchantPublicKey:  string;
+    readonly merchantBaseURL: string;
+    readonly merchantPublicKey: string;
     /** At least one, in the ordinal order of their master public keys, each once. */
-    readonly exchanges:          readonly EVTalerExchange[];
+    readonly exchanges: readonly EVTalerExchange[];
     /**
      * Where drivers ask for offers, if the operator makes them (WWCP_POI 62390ca, concepts/EVTaler.md section 6): the POI_API
      * base of the roaming network at the server that makes them for the operator, e.g. "https://poi.gef.example/RNs/QA/";
      * HTTPS, ending in '/'. An app posts to its "EVSEs/{EVSE_Id}/evTaler/sessions".
      */
-    readonly offersURL?:         string;
+    readonly offersURL?: string;
 }
-
 
 /**
  * Whether the given value is an EdDSA public key as GNU Taler writes it (`EVTalerMerchant.IsTalerPublicKey`): its 32 bytes
@@ -86,7 +85,9 @@ export interface EVTalerMerchant {
  * same key is refused, so that it is compared with the one of a contract as a text.
  */
 export const isTalerPublicKey = (value: JSONValue | undefined): value is string =>
-    typeof value === 'string' && /^[0-9A-HJKMNP-TV-Z]{52}$/u.test(value) && (CROCKFORD_BASE32.indexOf(value.charAt(51)) & 0x0F) === 0;
+    typeof value === 'string' &&
+    /^[0-9A-HJKMNP-TV-Z]{52}$/u.test(value) &&
+    (CROCKFORD_BASE32.indexOf(value.charAt(51)) & 0x0f) === 0;
 
 /**
  * A URL as Hermod reads it (`URL.TryParse`), as far as a base URL needs it: trimmed, with the scheme https unless it names
@@ -94,132 +95,112 @@ export const isTalerPublicKey = (value: JSONValue | undefined): value is string 
  * writes again: as given, trimmed, the scheme put in front where it named none.
  */
 export interface HermodURL {
-    readonly text:      string;
-    readonly scheme:    string;
-    readonly user:      boolean;
-    readonly query:     boolean;
-    readonly fragment:  boolean;
+    readonly text: string;
+    readonly scheme: string;
+    readonly user: boolean;
+    readonly query: boolean;
+    readonly fragment: boolean;
 }
 
 const DOMAIN_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/u;
 
 /** Whether the given text is an IPv6 address, as within the brackets of a host: groups of hex digits, one '::', an IPv4 address last. */
 function isIPv6(text: string): boolean {
-
     const address = text.replace(/%[^%]+$/u, '');
-    const halves  = address.split('::');
+    const halves = address.split('::');
 
-    if (halves.length > 2)
-        return false;
+    if (halves.length > 2) return false;
 
     const groupsOf = (half: string): string[] | undefined => {
-        if (half === '')
-            return [];
+        if (half === '') return [];
         const groups = half.split(':');
-        const last   = groups[groups.length - 1] ?? '';
-        const ipv4   = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/u.test(last);
-        if (ipv4)
-            groups.splice(groups.length - 1, 1, '0', '0');
+        const last = groups[groups.length - 1] ?? '';
+        const ipv4 = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/u.test(last);
+        if (ipv4) groups.splice(groups.length - 1, 1, '0', '0');
         return groups.every(group => /^[0-9A-Fa-f]{1,4}$/u.test(group)) ? groups : undefined;
     };
 
-    const [ head = '', tail ] = halves;
+    const [head = '', tail] = halves;
     const before = groupsOf(head);
-    const after  = tail === undefined ? [] : groupsOf(tail);
+    const after = tail === undefined ? [] : groupsOf(tail);
 
-    if (before === undefined || after === undefined)
-        return false;
+    if (before === undefined || after === undefined) return false;
 
     return tail === undefined ? before.length === 8 : before.length + after.length <= 7;
-
 }
 
 export function hermodURL(given: string): HermodURL | undefined {
-
     let text = trimmed(given);
 
-    if (text.length === 0)
-        return undefined;
+    if (text.length === 0) return undefined;
 
-    if (!text.includes('://'))
-        text = `https://${text}`;
+    if (!text.includes('://')) text = `https://${text}`;
 
     const scheme = text.slice(0, text.indexOf('://'));
 
-    if (!/^[A-Za-z][A-Za-z0-9+.-]*$/u.test(scheme))
-        return undefined;
+    if (!/^[A-Za-z][A-Za-z0-9+.-]*$/u.test(scheme)) return undefined;
 
     let rest = text.slice(scheme.length + 3);
 
     const fragmentAt = rest.indexOf('#');
-    const fragment   = fragmentAt >= 0;
-    if (fragment)
-        rest = rest.slice(0, fragmentAt);
+    const fragment = fragmentAt >= 0;
+    if (fragment) rest = rest.slice(0, fragmentAt);
 
     const queryAt = rest.indexOf('?');
-    const query   = queryAt >= 0;
-    if (query)
-        rest = rest.slice(0, queryAt);
+    const query = queryAt >= 0;
+    if (query) rest = rest.slice(0, queryAt);
 
-    const pathAt  = rest.indexOf('/');
+    const pathAt = rest.indexOf('/');
     let authority = pathAt >= 0 ? rest.slice(0, pathAt) : rest;
 
-    const userAt  = authority.lastIndexOf('@');
-    const user    = userAt >= 0;
-    if (user)
-        authority = authority.slice(userAt + 1);
+    const userAt = authority.lastIndexOf('@');
+    const user = userAt >= 0;
+    if (user) authority = authority.slice(userAt + 1);
 
     const bracketEnd = authority.startsWith('[') ? authority.indexOf(']') : -1;
 
-    if (authority.startsWith('[') && bracketEnd < 0)
-        return undefined;
+    if (authority.startsWith('[') && bracketEnd < 0) return undefined;
 
-    const portAt  = authority.indexOf(':', bracketEnd + 1);
-    const host    = trimmed(portAt >= 0 ? authority.slice(0, portAt) : authority);
-    const port    = portAt >= 0 ? authority.slice(portAt + 1) : undefined;
+    const portAt = authority.indexOf(':', bracketEnd + 1);
+    const host = trimmed(portAt >= 0 ? authority.slice(0, portAt) : authority);
+    const port = portAt >= 0 ? authority.slice(portAt + 1) : undefined;
 
-    const hostOK  = host.startsWith('[')
-                        ? host.endsWith(']') && isIPv6(host.slice(1, -1))
-                        : host.length > 0 && host.length <= 253 && host.replace(/\.$/u, '').split('.').every(label => DOMAIN_LABEL.test(label));
+    const hostOK = host.startsWith('[')
+        ? host.endsWith(']') && isIPv6(host.slice(1, -1))
+        : host.length > 0 &&
+          host.length <= 253 &&
+          host
+              .replace(/\.$/u, '')
+              .split('.')
+              .every(label => DOMAIN_LABEL.test(label));
 
-    if (!hostOK || (port !== undefined && port !== '' && (!/^\d+$/u.test(port) || Number(port) > 65535)))
-        return undefined;
+    if (!hostOK || (port !== undefined && port !== '' && (!/^\d+$/u.test(port) || Number(port) > 65535))) return undefined;
 
     return { text, scheme: scheme.toLowerCase(), user, query, fragment };
-
 }
 
 /** The error, when the given URL is no base URL of GNU Taler: HTTPS, without user information, query and fragment, ending in '/'. */
 function invalidBaseURL(url: HermodURL, description: string): string | undefined {
+    if (url.scheme !== 'https') return `The ${description} '${url.text}' must be an HTTPS URL!`;
 
-    if (url.scheme !== 'https')
-        return `The ${description} '${url.text}' must be an HTTPS URL!`;
+    if (url.user) return `The ${description} '${url.text}' must not name a user!`;
 
-    if (url.user)
-        return `The ${description} '${url.text}' must not name a user!`;
+    if (url.query || url.fragment) return `The ${description} '${url.text}' must have neither a query nor a fragment!`;
 
-    if (url.query || url.fragment)
-        return `The ${description} '${url.text}' must have neither a query nor a fragment!`;
-
-    if (!url.text.endsWith('/'))
-        return `The ${description} '${url.text}' must end with '/'!`;
+    if (!url.text.endsWith('/')) return `The ${description} '${url.text}' must end with '/'!`;
 
     return undefined;
-
 }
 
 /** A text of the given property as `POIJSON.TryParseText` reads it with `URL.TryParse`: none, a URL, or its error. */
 function urlOf(json: JSONObject, property: string, description: string): HermodURL | string | undefined {
-
     const value = get(json, property);
 
-    if (value === undefined)
-        return undefined;
+    if (value === undefined) return undefined;
 
     const url = typeof value === 'string' ? hermodURL(value) : undefined;
 
     return url ?? `Invalid ${description} '${tokenText(value)}'!`;
-
 }
 
 /**
@@ -227,17 +208,14 @@ function urlOf(json: JSONObject, property: string, description: string): HermodU
  * text of a language, written in any case, also by its number; the rest left out without a word.
  */
 function lenientI18N(value: JSONObject): I18NText {
-
     const texts = new Map<string, string>();
 
-    for (const [ key, text ] of Object.entries(value)) {
+    for (const [key, text] of Object.entries(value)) {
         const language = trimmed(key).toLowerCase();
-        if (typeof text === 'string' && (LANGUAGES.has(language) || /^[+-]?\d+$/u.test(language)))
-            texts.set(language, text);
+        if (typeof text === 'string' && (LANGUAGES.has(language) || /^[+-]?\d+$/u.test(language))) texts.set(language, text);
     }
 
-    return [ ...texts ];
-
+    return [...texts];
 }
 
 /** The first property of the given object WWCP_POI does not read, of those it does. */
@@ -249,11 +227,9 @@ const unread = (json: JSONObject, properties: readonly string[]): string | undef
  * property it does not read, a base URL as Hermod writes it, trimmed and with its scheme, a currency by its code.
  */
 function notWrittenAsRead(json: JSONObject, read: EVTalerMerchant | EVTalerExchange): string | undefined {
-
     if ('merchantPublicKey' in read) {
         const property = unread(json, MERCHANT_PROPERTIES);
-        if (property !== undefined)
-            return `The EV Taler merchant must not name the property '${property}'!`;
+        if (property !== undefined) return `The EV Taler merchant must not name the property '${property}'!`;
         if (get(json, 'merchantBaseURL') !== read.merchantBaseURL)
             return `The merchant base URL '${tokenText(get(json, 'merchantBaseURL') ?? '')}' is written as '${read.merchantBaseURL}'!`;
         if (read.offersURL !== undefined && get(json, 'offersURL') !== read.offersURL)
@@ -261,23 +237,24 @@ function notWrittenAsRead(json: JSONObject, read: EVTalerMerchant | EVTalerExcha
         return undefined;
     }
 
-    const exchange = (error: string): string =>
-        `Invalid exchange of an EV Taler merchant: ${error}`;
+    const exchange = (error: string): string => `Invalid exchange of an EV Taler merchant: ${error}`;
 
     const property = unread(json, EXCHANGE_PROPERTIES);
     if (property !== undefined)
         return exchange(`The exchange '${read.masterPublicKey}' must not name the property '${property}'!`);
     if (get(json, 'baseURL') !== read.baseURL)
-        return exchange(`The base URL '${tokenText(get(json, 'baseURL') ?? '')}' of the exchange '${read.masterPublicKey}' is written as '${read.baseURL}'!`);
+        return exchange(
+            `The base URL '${tokenText(get(json, 'baseURL') ?? '')}' of the exchange '${read.masterPublicKey}' is written as '${read.baseURL}'!`,
+        );
     if (get(json, 'currency') !== read.currency)
-        return exchange(`The currency '${tokenText(get(json, 'currency') ?? '')}' of the exchange '${read.masterPublicKey}' is written as '${read.currency}'!`);
+        return exchange(
+            `The currency '${tokenText(get(json, 'currency') ?? '')}' of the exchange '${read.masterPublicKey}' is written as '${read.currency}'!`,
+        );
     return undefined;
-
 }
 
 /** The exchange of a merchant as `EVTalerExchange.TryParse` reads it, its error otherwise. */
 function exchangeOf(json: JSONObject): EVTalerExchange | string {
-
     const context = get(json, '@context');
 
     if (context !== undefined && context !== EV_TALER_EXCHANGE_CONTEXT)
@@ -290,11 +267,9 @@ function exchangeOf(json: JSONObject): EVTalerExchange | string {
 
     const baseURL = urlOf(json, 'baseURL', 'base URL of an exchange');
 
-    if (typeof baseURL === 'string')
-        return baseURL;
+    if (typeof baseURL === 'string') return baseURL;
 
-    if (baseURL === undefined)
-        return `The exchange '${masterPublicKey}' needs its base URL!`;
+    if (baseURL === undefined) return `The exchange '${masterPublicKey}' needs its base URL!`;
 
     const currency = get(json, 'currency');
 
@@ -303,21 +278,17 @@ function exchangeOf(json: JSONObject): EVTalerExchange | string {
 
     const nameJSON = get(json, 'name');
 
-    if (nameJSON !== undefined && nameJSON !== null && !isObject(nameJSON))
-        return "JSON property 'name' is not an object!";
+    if (nameJSON !== undefined && nameJSON !== null && !isObject(nameJSON)) return "JSON property 'name' is not an object!";
 
     const urlError = invalidBaseURL(baseURL, `base URL of the exchange '${masterPublicKey}'`);
 
-    if (urlError !== undefined)
-        return `${urlError} (Parameter 'BaseURL')`;
+    if (urlError !== undefined) return `${urlError} (Parameter 'BaseURL')`;
 
     const name = isObject(nameJSON) ? lenientI18N(nameJSON) : [];
 
-    if (name.length === 0)
-        return `The exchange '${masterPublicKey}' needs its name, as drivers see it! (Parameter 'Name')`;
+    if (name.length === 0) return `The exchange '${masterPublicKey}' needs its name, as drivers see it! (Parameter 'Name')`;
 
     return { masterPublicKey, baseURL: baseURL.text, currency: trimmed(currency), name };
-
 }
 
 /**
@@ -325,12 +296,9 @@ function exchangeOf(json: JSONObject): EVTalerExchange | string {
  * order of their master public keys; its error otherwise, as WWCP_POI words it.
  */
 export function evTalerMerchantOf(value: JSONValue): EVTalerMerchant | string {
+    if (!isObject(value)) return 'The EV Taler merchant must be a JSON object!';
 
-    if (!isObject(value))
-        return 'The EV Taler merchant must be a JSON object!';
-
-    const invalid = (error: string): string =>
-        `Invalid EV Taler merchant: ${error}`;
+    const invalid = (error: string): string => `Invalid EV Taler merchant: ${error}`;
 
     const context = get(value, '@context');
 
@@ -339,82 +307,76 @@ export function evTalerMerchantOf(value: JSONValue): EVTalerMerchant | string {
 
     const merchantBaseURL = urlOf(value, 'merchantBaseURL', 'merchant base URL');
 
-    if (typeof merchantBaseURL === 'string')
-        return invalid(merchantBaseURL);
+    if (typeof merchantBaseURL === 'string') return invalid(merchantBaseURL);
 
-    if (merchantBaseURL === undefined)
-        return invalid('An EV Taler merchant needs its merchant base URL!');
+    if (merchantBaseURL === undefined) return invalid('An EV Taler merchant needs its merchant base URL!');
 
     const merchantPublicKey = get(value, 'merchantPublicKey');
 
     if (!isTalerPublicKey(merchantPublicKey))
-        return invalid(`An EV Taler merchant needs its merchant public key, as GNU Taler writes it, not '${merchantPublicKey === undefined ? '' : tokenText(merchantPublicKey)}'!`);
+        return invalid(
+            `An EV Taler merchant needs its merchant public key, as GNU Taler writes it, not '${merchantPublicKey === undefined ? '' : tokenText(merchantPublicKey)}'!`,
+        );
 
     const exchangesJSON = get(value, 'exchanges');
 
-    if (!isArray(exchangesJSON))
-        return invalid('The exchanges of an EV Taler merchant must be a JSON array!');
+    if (!isArray(exchangesJSON)) return invalid('The exchanges of an EV Taler merchant must be a JSON array!');
 
     const exchanges: EVTalerExchange[] = [];
-    const read:      (readonly [ JSONObject, EVTalerExchange ])[] = [];
+    const read: (readonly [JSONObject, EVTalerExchange])[] = [];
 
     for (const exchangeJSON of exchangesJSON) {
-
-        if (!isObject(exchangeJSON))
-            return invalid('An exchange of an EV Taler merchant must be a JSON object!');
+        if (!isObject(exchangeJSON)) return invalid('An exchange of an EV Taler merchant must be a JSON object!');
 
         const exchange = exchangeOf(exchangeJSON);
 
-        if (typeof exchange === 'string')
-            return invalid(`Invalid exchange of an EV Taler merchant: ${exchange}`);
+        if (typeof exchange === 'string') return invalid(`Invalid exchange of an EV Taler merchant: ${exchange}`);
 
         exchanges.push(exchange);
-        read.push([ exchangeJSON, exchange ]);
-
+        read.push([exchangeJSON, exchange]);
     }
 
     // Where drivers ask for offers, if given, read after the exchanges and checked after the merchant base URL, as
     // WWCP_POI 62390ca reads and checks it.
     const offersURL = urlOf(value, 'offersURL', 'offers URL of an EV Taler merchant');
 
-    if (typeof offersURL === 'string')
-        return invalid(offersURL);
+    if (typeof offersURL === 'string') return invalid(offersURL);
 
     const urlError = invalidBaseURL(merchantBaseURL, 'merchant base URL');
 
-    if (urlError !== undefined)
-        return invalid(`${urlError} (Parameter 'MerchantBaseURL')`);
+    if (urlError !== undefined) return invalid(`${urlError} (Parameter 'MerchantBaseURL')`);
 
     const offersURLError = offersURL === undefined ? undefined : invalidBaseURL(offersURL, 'offers URL');
 
-    if (offersURLError !== undefined)
-        return invalid(`${offersURLError} (Parameter 'OffersURL')`);
+    if (offersURLError !== undefined) return invalid(`${offersURLError} (Parameter 'OffersURL')`);
 
-    if (exchanges.length === 0)
-        return invalid("A merchant accepts at least one exchange! (Parameter 'Exchanges')");
+    if (exchanges.length === 0) return invalid("A merchant accepts at least one exchange! (Parameter 'Exchanges')");
 
     if (new Set(exchanges.map(exchange => exchange.masterPublicKey)).size !== exchanges.length)
         return invalid("An exchange must not be given twice! (Parameter 'Exchanges')");
 
     const merchant: EVTalerMerchant = {
-        merchantBaseURL:    merchantBaseURL.text,
+        merchantBaseURL: merchantBaseURL.text,
         merchantPublicKey,
-        exchanges:          exchanges.sort((left, right) => ordinal(left.masterPublicKey, right.masterPublicKey)),
+        exchanges: exchanges.sort((left, right) => ordinal(left.masterPublicKey, right.masterPublicKey)),
         ...(offersURL === undefined ? {} : { offersURL: offersURL.text }),
     };
 
     // What WWCP_POI takes and writes otherwise, after all it refuses: the merchant, then its exchanges as given.
-    const notWritten = notWrittenAsRead(value, merchant) ?? read.map(([ json, exchange ]) => notWrittenAsRead(json, exchange)).find(error => error !== undefined);
+    const notWritten =
+        notWrittenAsRead(value, merchant) ??
+        read.map(([json, exchange]) => notWrittenAsRead(json, exchange)).find(error => error !== undefined);
 
     return notWritten === undefined ? merchant : invalid(notWritten);
-
 }
-
 
 /** Whether the given payment options, as `PaymentOptions` compares them without case, name EVTaler. */
 export const namesEVTaler = (paymentOptions: JSONValue | undefined): boolean =>
-    isArray(paymentOptions) && paymentOptions.some(option => typeof option === 'string' && ignoringCase(trimmed(option)) === ignoringCase(EV_TALER_PAYMENT_OPTION));
+    isArray(paymentOptions) &&
+    paymentOptions.some(
+        option => typeof option === 'string' && ignoringCase(trimmed(option)) === ignoringCase(EV_TALER_PAYMENT_OPTION),
+    );
 
 /** The payment option as drivers see it at an EVSE whose EV Taler tariff is in its currency, in the languages of its name. */
 export const paymentOptionName = (exchange: EVTalerExchange): I18NText =>
-    exchange.name.map(([ language, text ]) => [ language, `EV Taler (${text}, ${exchange.currency})` ] as const);
+    exchange.name.map(([language, text]) => [language, `EV Taler (${text}, ${exchange.currency})`] as const);

@@ -867,7 +867,7 @@
   {
     "id": "REQ-OWNER-001",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -982,7 +982,7 @@
   {
     "id": "REQ-OWNER-006",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -13431,7 +13431,7 @@
   {
     "id": "REQ-OWNER-008",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -13575,7 +13575,7 @@
   {
     "id": "REQ-OWNER-014",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -13604,7 +13604,7 @@
   {
     "id": "REQ-OWNER-015",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -13633,7 +13633,7 @@
   {
     "id": "REQ-OWNER-016",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -13662,7 +13662,7 @@
   {
     "id": "REQ-OWNER-017",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -13691,7 +13691,7 @@
   {
     "id": "REQ-OWNER-018",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -13720,7 +13720,7 @@
   {
     "id": "REQ-OWNER-019",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -14097,7 +14097,7 @@
   {
     "id": "REQ-OWNER-032",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -14116,7 +14116,7 @@
   {
     "id": "REQ-OWNER-033",
     "implementation": {
-      "file": "src/history/apply.ts",
+      "file": "src/history/changes/ownership.ts",
       "symbol": "checkOwnership"
     },
     "steps": [],
@@ -15557,6 +15557,422 @@
       "file": "tests/statusStatements.test.ts",
       "test": "refuses a status statement more than 1,000,000 beyond the one before, before the chain is followed",
       "expected": "Refuse a statement more than one million beyond the one before, in the words of WWCP_POI3, before the chain."
+    }
+  },
+  {
+    "id": "REQ-REPORT-001",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "createVerificationReport"
+    },
+    "steps": [
+      "qi.bundle",
+      "qi.ptb.parse"
+    ],
+    "codes": [
+      "REPORT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "binds the effective policy, evaluation time, software and trace to A17",
+      "expected": "A17 exposes its effective policy, evaluation time, version and trace."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "rejects duplicate fields, noncanonical encodings, unknown decisions and malformed metadata",
+      "expected": "An unsupported version, unknown decision, unrecognized step or incorrect count fails import."
+    }
+  },
+  {
+    "id": "REQ-REPORT-002",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "createVerificationReport"
+    },
+    "steps": [
+      "qi.ptb.parse"
+    ],
+    "codes": [
+      "REPORT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "preserves original octets and provenance only with explicit disclosure",
+      "expected": "Digest mode omits bytes and target. Full mode preserves the snapshot even if caller buffers change."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "preserves original octets and provenance only with explicit disclosure",
+      "expected": "Changed provenance or inconsistent embedded bytes fail validation."
+    }
+  },
+  {
+    "id": "REQ-REPORT-003",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "createVerificationReport"
+    },
+    "steps": [
+      "qi.bundle",
+      "qi.document",
+      "qi.target"
+    ],
+    "codes": [
+      "TRUST_MISMATCH",
+      "REPORT_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/qidigital.test.ts",
+      "test": "replays a QI report against a pinned anchor and the original station proof",
+      "expected": "Pinned authority and the station proof reproduce a full chain."
+    },
+    "negative": {
+      "file": "tests/qidigital.test.ts",
+      "test": "replays a QI report against a pinned anchor and the original station proof",
+      "expected": "Changing the local pin prevents reproduction."
+    }
+  },
+  {
+    "id": "REQ-REPORT-004",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "replayVerificationReport"
+    },
+    "steps": [
+      "qi.document",
+      "qi.ptb.signature"
+    ],
+    "codes": [
+      "SIGNATURE_INVALID",
+      "REPORT_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "binds original JSON and XML documents to a single metrological decision",
+      "expected": "The combined documents establish the chain."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "binds original JSON and XML documents to a single metrological decision",
+      "expected": "Reordering inputs fails replay. Changing a signed measurement fails signature verification."
+    }
+  },
+  {
+    "id": "REQ-REPORT-005",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "createVerificationReport"
+    },
+    "steps": [
+      "session.evidence"
+    ],
+    "codes": [
+      "TRUST_MISMATCH",
+      "STATION_SELECTION_INVALID"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "replays session evidence at charging start with independently pinned authority and witnesses",
+      "expected": "Two witnessed checkpoints and the original charging start survive replay."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "replays session evidence at charging start with independently pinned authority and witnesses",
+      "expected": "An unrelated authority, witness list or EVSE cannot authorize the session."
+    }
+  },
+  {
+    "id": "REQ-REPORT-006",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "createVerificationReport"
+    },
+    "steps": [
+      "meter.history",
+      "meter.selection",
+      "meter.independent-time",
+      "meter.latest-version"
+    ],
+    "codes": [
+      "METER_KEY_REVOKED"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "replays both witnessed readings from the container and detached historical inputs",
+      "expected": "The detached and container forms select identical keys without promoting time or freshness."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "distinguishes a compromised meter at the second reading from a later revocation",
+      "expected": "Compromise effective exactly at the second reading is recorded as a refusal."
+    }
+  },
+  {
+    "id": "REQ-REPORT-007",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "createVerificationReport"
+    },
+    "steps": [
+      "qi.bundle"
+    ],
+    "codes": [
+      "DOCUMENT_TOO_LARGE",
+      "RESOURCE_LIMIT_EXCEEDED",
+      "VERIFICATION_BUDGET_EXCEEDED",
+      "VERIFICATION_TIMEOUT",
+      "VERIFICATION_ABORTED",
+      "REPORT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "keeps interruptions distinct from negative findings and excludes only elapsed time from replay",
+      "expected": "A deterministic budget interruption is reproducible and stays incomplete."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "bounds evidence, refuses unconsumed inputs and rejects malformed local settings",
+      "expected": "Oversized evidence, ignored input roles and malformed settings are refused."
+    }
+  },
+  {
+    "id": "REQ-REPORT-008",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "createVerificationReport"
+    },
+    "steps": [
+      "qi.bundle"
+    ],
+    "codes": [
+      "VERIFICATION_BUDGET_EXCEEDED"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "charges the same hashes with cold and warm measurement key caches",
+      "expected": "Repeated runs use identical counts."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "charges the same hashes with cold and warm measurement key caches",
+      "expected": "A warm process cannot make an insufficient hash budget pass."
+    }
+  },
+  {
+    "id": "REQ-REPORT-009",
+    "implementation": {
+      "file": "src/report/codec.ts",
+      "symbol": "decodeVerificationReportMcbor"
+    },
+    "steps": [],
+    "codes": [
+      "REPORT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "reproduces canonical JSON, deterministic mCBOR and COSE bytes with a fixed clock",
+      "expected": "A fixed clock produces frozen JSON, CBOR and COSE digests."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "rejects duplicate fields, noncanonical encodings, unknown decisions and malformed metadata",
+      "expected": "Duplicate keys, malformed CBOR, noncanonical data and inconsistent metadata are refused."
+    }
+  },
+  {
+    "id": "REQ-REPORT-010",
+    "implementation": {
+      "file": "src/report/signature.ts",
+      "symbol": "signVerificationReportCose"
+    },
+    "steps": [
+      "qi.target"
+    ],
+    "codes": [
+      "REPORT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "authenticates refusals and requires a fresh local run before signing",
+      "expected": "A replayed refusal can be signed while retaining the same finding."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "authenticates refusals and requires a fresh local run before signing",
+      "expected": "Imported, copied and authenticated but unreplayed reports cannot be signed."
+    }
+  },
+  {
+    "id": "REQ-REPORT-011",
+    "implementation": {
+      "file": "src/report/signature.ts",
+      "symbol": "verifyVerificationReportCose"
+    },
+    "steps": [],
+    "codes": [
+      "REPORT_SIGNER_UNTRUSTED",
+      "SIGNATURE_INVALID",
+      "REPORT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "accepts algorithm-pinned ML-DSA and composite report keys and refuses an implicit algorithm",
+      "expected": "Pinned ML-DSA and composite public keys verify their reports."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "rejects a wrong signer, modified signature, missing tag and foreign protected content type",
+      "expected": "A different key, algorithm context, content type, missing tag or changed signature fails."
+    }
+  },
+  {
+    "id": "REQ-REPORT-012",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "replayVerificationReport"
+    },
+    "steps": [
+      "qi.bundle"
+    ],
+    "codes": [
+      "REPORT_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "keeps interruptions distinct from negative findings and excludes only elapsed time from replay",
+      "expected": "A new elapsed runtime is permitted. A different hash count is refused."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "refuses changed policy, provenance, decisions and semantically equivalent JSON reformatting on replay",
+      "expected": "Changing the local policy, original bytes, provenance or decision prevents reproduction."
+    }
+  },
+  {
+    "id": "REQ-JOURNAL-001",
+    "implementation": {
+      "file": "src/verifier/observationArchive.ts",
+      "symbol": "restoreObservedVersions"
+    },
+    "steps": [],
+    "codes": [
+      "INVALID_DATA"
+    ],
+    "positive": {
+      "file": "tests/observationHistory.test.ts",
+      "test": "round trips a compact index beyond 4096 points and still rejects old forks and rollbacks",
+      "expected": "Every coordinate survives the round trip, with one read per distinct original."
+    },
+    "negative": {
+      "file": "tests/observationHistory.test.ts",
+      "test": "refuses substituted manifests, wrong scopes, missing originals and corrupt originals",
+      "expected": "Reject changes to the manifest, scope or an original."
+    }
+  },
+  {
+    "id": "REQ-JOURNAL-002",
+    "implementation": {
+      "file": "src/verifier/observationArchive.ts",
+      "symbol": "compactObservedVersions"
+    },
+    "steps": [],
+    "codes": [
+      "INVALID_DATA"
+    ],
+    "positive": {
+      "file": "tests/observationHistory.test.ts",
+      "test": "keeps unresolved conflicts, rejected gaps, transitions and closed epochs across reload",
+      "expected": "Conflict evidence, transition input and a rejected gap survive reload."
+    },
+    "negative": {
+      "file": "tests/observationHistory.test.ts",
+      "test": "refuses substituted manifests, wrong scopes, missing originals and corrupt originals",
+      "expected": "A journal without the original point for its accepted head cannot be archived."
+    }
+  },
+  {
+    "id": "REQ-JOURNAL-003",
+    "implementation": {
+      "file": "src/verifier/sourceHeads.ts",
+      "symbol": "compareSourceHeads"
+    },
+    "steps": [],
+    "codes": [
+      "INVALID_DATA",
+      "INVALID_POLICY"
+    ],
+    "positive": {
+      "file": "tests/observationHistory.test.ts",
+      "test": "requires complete matching heads and uses supplied authenticated predecessors",
+      "expected": "Two responses agree on the latest complete heads after a supplied bridge."
+    },
+    "negative": {
+      "file": "tests/observationHistory.test.ts",
+      "test": "quarantines authenticated forks even against two agreeing sources or with missing prices",
+      "expected": "A station or price fork prevents selection even against two matching sources."
+    }
+  },
+  {
+    "id": "REQ-JOURNAL-004",
+    "implementation": {
+      "file": "src/verifier/sourceHeads.ts",
+      "symbol": "compareSourceHeads"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/clientBudget.test.ts",
+      "test": "verifies every configured origin and selects only a complete supported response",
+      "expected": "Verified origins suffice despite another failed endpoint."
+    },
+    "negative": {
+      "file": "tests/clientBudget.test.ts",
+      "test": "retains a verified station after a failed price query without counting a complete vote",
+      "expected": "The single complete vote is insufficient and no current head advances."
+    }
+  },
+  {
+    "id": "REQ-JOURNAL-005",
+    "implementation": {
+      "file": "src/verificationBudget.ts",
+      "symbol": "Operation.run"
+    },
+    "steps": [],
+    "codes": [
+      "VERIFICATION_BUDGET_EXCEEDED",
+      "RESOURCE_LIMIT_EXCEEDED"
+    ],
+    "positive": {
+      "file": "tests/clientBudget.test.ts",
+      "test": "shares HTTP request and byte limits across failover and leaves simultaneous calls independent",
+      "expected": "Concurrent requests each fit their exact limits."
+    },
+    "negative": {
+      "file": "tests/clientBudget.test.ts",
+      "test": "never resets cryptographic work after a valid proof with a failed price download",
+      "expected": "A server switch does not restore spent hashes."
+    }
+  },
+  {
+    "id": "REQ-JOURNAL-006",
+    "implementation": {
+      "file": "src/verificationBudget.ts",
+      "symbol": "Operation.poll"
+    },
+    "steps": [],
+    "codes": [
+      "VERIFICATION_TIMEOUT",
+      "RESOURCE_LIMIT_EXCEEDED"
+    ],
+    "positive": {
+      "file": "tests/clientBudget.test.ts",
+      "test": "shares HTTP request and byte limits across failover and leaves simultaneous calls independent",
+      "expected": "A failed first response counts towards the exact byte ceiling."
+    },
+    "negative": {
+      "file": "tests/clientBudget.test.ts",
+      "test": "stops at the shared deadline even during failover or an unresponsive fetch",
+      "expected": "Both a sequence of failures and an unresponsive adapter stop at the deadline."
     }
   }
 ]

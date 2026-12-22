@@ -15,72 +15,151 @@
  * limitations under the License.
  */
 
-import { checkContext, onlyProperties, optionalString, optionalTimestamp, requireArray, requireInteger, requireObject, requireString, requireTimestamp, timestampAt, toTimestamp, CONTEXT_PREFIX } from '../common.ts';
+import {
+    checkContext,
+    onlyProperties,
+    optionalString,
+    optionalTimestamp,
+    requireArray,
+    requireInteger,
+    requireObject,
+    requireString,
+    requireTimestamp,
+    timestampAt,
+    toTimestamp,
+    CONTEXT_PREFIX,
+} from '../common.ts';
 import { canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
 import { hash, hashAlgorithmOfIdentification, type HashAlgorithm } from '../crypto/hash.ts';
-import { verifySignature }               from '../crypto/signature.ts';
+import { verifySignature } from '../crypto/signature.ts';
 import { leafHash, merkleRootOfLeafHashes, parseAuditPath, rootFromAuditPath } from '../merkle.ts';
-import { KeyUsages, type POIPublicKey }  from '../keys.ts';
-import type { Checkpoint }               from '../history/checkpoint.ts';
-import type { SigningKeysOf }            from './priceStatement.ts';
-import { EpochProfiles }                 from '../history/epoch.ts';
-import { ignoringCase }                  from '../network/identifications.ts';
+import { KeyUsages, type POIPublicKey } from '../keys.ts';
+import type { Checkpoint } from '../history/checkpoint.ts';
+import type { SigningKeysOf } from './priceStatement.ts';
+import { EpochProfiles } from '../history/epoch.ts';
+import { ignoringCase } from '../network/identifications.ts';
 import { evseId, exactText, operatorOf, poolId, providerId, stationId } from '../network/poiJSON.ts';
-import { trimmed }                       from '../network/versionTexts.ts';
-import { POIError }                      from '../errors.ts';
+import { trimmed } from '../network/versionTexts.ts';
+import { POIError } from '../errors.ts';
 
-
-export const STATUS_STATEMENT_CONTEXT        = CONTEXT_PREFIX + 'roamingNetwork/statusStatement/v1';
-export const STATUS_RESERVATION_CONTEXT      = CONTEXT_PREFIX + 'roamingNetwork/statusReservation/v1';
-export const STATUS_STATEMENT_PROOF_CONTEXT  = CONTEXT_PREFIX + 'roamingNetwork/statusStatementProof/v1';
+export const STATUS_STATEMENT_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/statusStatement/v1';
+export const STATUS_RESERVATION_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/statusReservation/v1';
+export const STATUS_STATEMENT_PROOF_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/statusStatementProof/v1';
 
 /** The entities an operational status statement may cover (SPECIFICATION.md section 12.6). */
-export const STATUS_STATEMENT_ENTITY_TYPES = [ 'ChargingPool', 'ChargingStation', 'EVSE' ] as const;
-export type StatusStatementEntityType = typeof STATUS_STATEMENT_ENTITY_TYPES[number];
+export const STATUS_STATEMENT_ENTITY_TYPES = ['ChargingPool', 'ChargingStation', 'EVSE'] as const;
+export type StatusStatementEntityType = (typeof STATUS_STATEMENT_ENTITY_TYPES)[number];
 
 /** The highest sequence of an operational status statement: 2^53 - 1. */
 export const MAX_STATUS_STATEMENT_SEQUENCE = Number.MAX_SAFE_INTEGER;
 
-const RESERVATION_PROPERTIES: readonly string[] = [ '@context', 'reservationId', 'expiresAt', 'eMobilityProviderId', 'holderCommitment' ];
-const STATEMENT_PROPERTIES:   readonly string[] = [ '@context', 'roamingNetworkId', 'entityType', 'entityId', 'status', 'adminStatus', 'reservation',
-                                                    'validFrom', 'validUntil', 'sequence', 'previous', 'after', 'role', 'signer', 'signedAt',
-                                                    'algorithm', 'keyId', 'value' ];
+const RESERVATION_PROPERTIES: readonly string[] = [
+    '@context',
+    'reservationId',
+    'expiresAt',
+    'eMobilityProviderId',
+    'holderCommitment',
+];
+const STATEMENT_PROPERTIES: readonly string[] = [
+    '@context',
+    'roamingNetworkId',
+    'entityType',
+    'entityId',
+    'status',
+    'adminStatus',
+    'reservation',
+    'validFrom',
+    'validUntil',
+    'sequence',
+    'previous',
+    'after',
+    'role',
+    'signer',
+    'signedAt',
+    'algorithm',
+    'keyId',
+    'value',
+];
 
 /** Canonical operational status values of an EVSE (SPECIFICATION.md section 12.6). */
 export const EVSE_STATUSES = [
-    'available', 'blocked', 'charging', 'doorNotClosed', 'error', 'inDeployment',
-    'inoperative', 'occupied', 'offline', 'outOfOrder', 'outOfService', 'pluggedIn',
-    'removed', 'reserved', 'unavailable', 'unknown', 'unspecified', 'waitingForPlugin',
+    'available',
+    'blocked',
+    'charging',
+    'doorNotClosed',
+    'error',
+    'inDeployment',
+    'inoperative',
+    'occupied',
+    'offline',
+    'outOfOrder',
+    'outOfService',
+    'pluggedIn',
+    'removed',
+    'reserved',
+    'unavailable',
+    'unknown',
+    'unspecified',
+    'waitingForPlugin',
 ] as const;
 
 /** Canonical operational status values of a ChargingStation or ChargingPool (SPECIFICATION.md section 12.6). */
 export const STATION_AND_POOL_STATUSES = [
-    'available', 'charging', 'error', 'inDeployment', 'offline', 'outOfService',
-    'partialAvailable', 'planned', 'removed', 'reserved', 'unknown', 'unspecified',
+    'available',
+    'charging',
+    'error',
+    'inDeployment',
+    'offline',
+    'outOfService',
+    'partialAvailable',
+    'planned',
+    'removed',
+    'reserved',
+    'unknown',
+    'unspecified',
 ] as const;
 
 /** Canonical administrative status values of an EVSE (SPECIFICATION.md section 12.6). */
 export const EVSE_ADMIN_STATUSES = [
-    'blocked', 'inDeployment', 'internalUse', 'operational', 'outOfService', 'planned', 'unknown', 'unspecified',
+    'blocked',
+    'inDeployment',
+    'internalUse',
+    'operational',
+    'outOfService',
+    'planned',
+    'unknown',
+    'unspecified',
 ] as const;
 
 /** Canonical administrative status values of a ChargingStation or ChargingPool (SPECIFICATION.md section 12.6). */
 export const STATION_AND_POOL_ADMIN_STATUSES = [
-    'inDeployment', 'internalUse', 'operational', 'outOfService', 'planned', 'unknown', 'unspecified',
+    'inDeployment',
+    'internalUse',
+    'operational',
+    'outOfService',
+    'planned',
+    'unknown',
+    'unspecified',
 ] as const;
 
 /** Operational status values counting as usable (`upMs`) when `adminStatus` is absent or `"operational"` (14.11). */
 export const USABLE_STATUSES = [
-    'available', 'partialAvailable', 'charging', 'reserved', 'waitingForPlugin', 'pluggedIn', 'occupied',
+    'available',
+    'partialAvailable',
+    'charging',
+    'reserved',
+    'waitingForPlugin',
+    'pluggedIn',
+    'occupied',
 ] as const;
 
-const EVSE_STATUS_SET             = new Set<string>(EVSE_STATUSES);
+const EVSE_STATUS_SET = new Set<string>(EVSE_STATUSES);
 const STATION_AND_POOL_STATUS_SET = new Set<string>(STATION_AND_POOL_STATUSES);
-const EVSE_ADMIN_STATUS_SET       = new Set<string>(EVSE_ADMIN_STATUSES);
-const STATION_ADMIN_STATUS_SET    = new Set<string>(STATION_AND_POOL_ADMIN_STATUSES);
-const USABLE_STATUS_SET           = new Set<string>(USABLE_STATUSES);
+const EVSE_ADMIN_STATUS_SET = new Set<string>(EVSE_ADMIN_STATUSES);
+const STATION_ADMIN_STATUS_SET = new Set<string>(STATION_AND_POOL_ADMIN_STATUSES);
+const USABLE_STATUS_SET = new Set<string>(USABLE_STATUSES);
 
 /**
  * The key of the chain of operational status statements of an entity (SPECIFICATION.md section 12.6): its type and its
@@ -91,45 +170,37 @@ export const statusStatementChainOf = (entityType: string, entityId: string): st
 
 /** Whether `status` is a canonical operational status of `entityType`. */
 export function isValidOperationalStatus(entityType: string, status: string): boolean {
-    if (entityType === 'EVSE')
-        return EVSE_STATUS_SET.has(status);
-    if (entityType === 'ChargingStation' || entityType === 'ChargingPool')
-        return STATION_AND_POOL_STATUS_SET.has(status);
+    if (entityType === 'EVSE') return EVSE_STATUS_SET.has(status);
+    if (entityType === 'ChargingStation' || entityType === 'ChargingPool') return STATION_AND_POOL_STATUS_SET.has(status);
     return false;
 }
 
 /** Whether `adminStatus` is a canonical administrative status of `entityType`. */
 export function isValidAdminStatus(entityType: string, adminStatus: string): boolean {
-    if (entityType === 'EVSE')
-        return EVSE_ADMIN_STATUS_SET.has(adminStatus);
-    if (entityType === 'ChargingStation' || entityType === 'ChargingPool')
-        return STATION_ADMIN_STATUS_SET.has(adminStatus);
+    if (entityType === 'EVSE') return EVSE_ADMIN_STATUS_SET.has(adminStatus);
+    if (entityType === 'ChargingStation' || entityType === 'ChargingPool') return STATION_ADMIN_STATUS_SET.has(adminStatus);
     return false;
 }
 
 /** Whether `status` and optional `adminStatus` classify an interval as usable (`"up"`) in availability audits (14.11). */
 export function isUsableStatus(status: string, adminStatus?: string): boolean {
-    return (adminStatus === undefined || adminStatus === 'operational') &&
-           USABLE_STATUS_SET.has(status);
+    return (adminStatus === undefined || adminStatus === 'operational') && USABLE_STATUS_SET.has(status);
 }
-
 
 /**
  * Privacy-preserving reservation metadata embedded in a `StatusStatement` whose `status` is `"reserved"`
  * (SPECIFICATION.md section 12.6).
  */
 export class StatusReservation {
-
     private constructor(
-        public readonly reservationId:        string,
-        public readonly expiresAt:            number | undefined,
-        public readonly eMobilityProviderId:  string | undefined,
-        public readonly holderCommitment:     string | undefined,
-        public readonly json:                 JSONObject
+        public readonly reservationId: string,
+        public readonly expiresAt: number | undefined,
+        public readonly eMobilityProviderId: string | undefined,
+        public readonly holderCommitment: string | undefined,
+        public readonly json: JSONObject,
     ) {}
 
     public static parse(value: JSONValue | undefined, embedded = false): StatusReservation {
-
         const json = requireObject(value, 'A status reservation');
 
         for (const property of Object.keys(json))
@@ -137,8 +208,7 @@ export class StatusReservation {
                 throw new POIError(`Unknown property '${property}' of a status reservation!`);
 
         if (get(json, '@context') !== undefined) {
-            if (embedded)
-                throw new POIError("An embedded status reservation must not carry '@context'!");
+            if (embedded) throw new POIError("An embedded status reservation must not carry '@context'!");
             checkContext(json, STATUS_RESERVATION_CONTEXT, 'a status reservation');
         }
 
@@ -154,18 +224,17 @@ export class StatusReservation {
         const rawProvider = optionalString(json, 'eMobilityProviderId', 'The eMobilityProviderId of a status reservation');
         // General party IDs retain their separator. A signed reservation requires DE-EMP form (12.6).
         if (rawProvider !== undefined && providerId(rawProvider)?.key.replace('*', '-') !== rawProvider)
-            throw new POIError('The eMobilityProviderId of a status reservation must be a canonical e-mobility provider identification!');
+            throw new POIError(
+                'The eMobilityProviderId of a status reservation must be a canonical e-mobility provider identification!',
+            );
 
         const holderCommitment = optionalString(json, 'holderCommitment', 'The holderCommitment of a status reservation');
         if (holderCommitment !== undefined && !isLowerHex(holderCommitment, 32))
             throw new POIError('The holderCommitment of a status reservation must be 64 lowercase hexadecimal digits!');
 
         return new StatusReservation(reservationId, expiresAt, rawProvider, holderCommitment, json);
-
     }
-
 }
-
 
 /**
  * An optional CPO-signed operational status statement (SPECIFICATION.md section 12.6): proves operational status,
@@ -173,32 +242,29 @@ export class StatusReservation {
  * station or EVSE, chained per entity by `sequence` and `previous`.
  */
 export class StatusStatement {
-
     private constructor(
-        public readonly roamingNetworkId:  string,
-        public readonly entityType:        StatusStatementEntityType,
-        public readonly entityId:          string,
-        public readonly status:            string,
-        public readonly adminStatus:       string | undefined,
-        public readonly reservation:       StatusReservation | undefined,
-        public readonly validFrom:         number,
-        public readonly validUntil:        number | undefined,
-        public readonly sequence:          number,
-        public readonly previous:          string | undefined,
-        public readonly after:             string | undefined,
-        public readonly role:              string,
-        public readonly signer:            string,
-        public readonly signedAt:          number,
-        public readonly algorithm:         string,
-        public readonly keyId:             string,
-        public readonly value:             string,
+        public readonly roamingNetworkId: string,
+        public readonly entityType: StatusStatementEntityType,
+        public readonly entityId: string,
+        public readonly status: string,
+        public readonly adminStatus: string | undefined,
+        public readonly reservation: StatusReservation | undefined,
+        public readonly validFrom: number,
+        public readonly validUntil: number | undefined,
+        public readonly sequence: number,
+        public readonly previous: string | undefined,
+        public readonly after: string | undefined,
+        public readonly role: string,
+        public readonly signer: string,
+        public readonly signedAt: number,
+        public readonly algorithm: string,
+        public readonly keyId: string,
+        public readonly value: string,
         /** The statement as signed and hashed: with its `@context`, as it was given. */
-        public readonly json:              JSONObject
+        public readonly json: JSONObject,
     ) {}
 
-
     public static parse(value: JSONValue | undefined): StatusStatement {
-
         const given = requireObject(value, 'A status statement');
 
         // Unknown properties first, then the context, in the order and words of WWCP_POI3.
@@ -208,7 +274,7 @@ export class StatusStatement {
 
         checkContext(given, STATUS_STATEMENT_CONTEXT, 'a status statement');
 
-        const json             = { ...given, '@context': STATUS_STATEMENT_CONTEXT };
+        const json = { ...given, '@context': STATUS_STATEMENT_CONTEXT };
         const roamingNetworkId = requireString(json, 'roamingNetworkId', 'The roaming network of a status statement');
 
         if (exactText(roamingNetworkId) === undefined)
@@ -220,22 +286,23 @@ export class StatusStatement {
             throw new POIError('The entity type of a status statement must be ChargingPool, ChargingStation or EVSE!');
 
         const entityType = entityTypeRaw as StatusStatementEntityType;
-        const entityId   = requireString(json, 'entityId', 'The entity of a status statement');
+        const entityId = requireString(json, 'entityId', 'The entity of a status statement');
 
         if (exactText(entityId) === undefined)
             throw new POIError(`Missing or invalid identification of the ${entityType} of the status statement!`);
 
-        const parsedMember = entityType === 'ChargingPool'
-                                 ? poolId(entityId)
-                                 : entityType === 'ChargingStation'
-                                       ? stationId(entityId)
-                                       : evseId(entityId);
+        const parsedMember =
+            entityType === 'ChargingPool'
+                ? poolId(entityId)
+                : entityType === 'ChargingStation'
+                  ? stationId(entityId)
+                  : evseId(entityId);
 
         if (parsedMember === undefined)
             throw new POIError(`Missing or invalid identification of the ${entityType} of the status statement!`);
 
         const expectedSigner = operatorOf(parsedMember);
-        const status         = get(json, 'status');
+        const status = get(json, 'status');
 
         if (typeof status !== 'string' || !isValidOperationalStatus(entityType, status))
             throw new POIError(`Missing or invalid operational status of the ${entityType} status statement!`);
@@ -246,40 +313,42 @@ export class StatusStatement {
             throw new POIError(`Invalid administrative status of the ${entityType} status statement!`);
 
         const rawReservation = get(json, 'reservation');
-        let   reservation: StatusReservation | undefined;
+        let reservation: StatusReservation | undefined;
 
         if (rawReservation !== undefined) {
             if (status !== 'reserved')
                 throw new POIError("A status statement may carry a reservation only when its status is 'reserved'!");
             try {
                 reservation = StatusReservation.parse(rawReservation, true);
-            }
-            catch (error) {
+            } catch (error) {
                 if (error instanceof POIError)
                     throw new POIError(`Invalid reservation of the status statement: ${error.message}`);
                 throw error;
             }
         }
 
-        const signedAt   = requireTimestamp (json, 'signedAt',   'The signedAt of a status statement');
-        const validFrom  = requireTimestamp (json, 'validFrom',  'The validFrom of a status statement');
+        const signedAt = requireTimestamp(json, 'signedAt', 'The signedAt of a status statement');
+        const validFrom = requireTimestamp(json, 'validFrom', 'The validFrom of a status statement');
         const validUntil = optionalTimestamp(json, 'validUntil', 'The validUntil of a status statement');
-        const sequence   = get(json, 'sequence');
-        const previous   = optionalString   (json, 'previous',   'The previous of a status statement');
-        const after      = optionalString   (json, 'after',      'The after of a status statement');
+        const sequence = get(json, 'sequence');
+        const previous = optionalString(json, 'previous', 'The previous of a status statement');
+        const after = optionalString(json, 'after', 'The after of a status statement');
 
-        if (typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 0 || sequence > MAX_STATUS_STATEMENT_SEQUENCE)
+        if (
+            typeof sequence !== 'number' ||
+            !Number.isSafeInteger(sequence) ||
+            sequence < 0 ||
+            sequence > MAX_STATUS_STATEMENT_SEQUENCE
+        )
             throw new POIError('Missing or invalid sequence!');
 
-        if (validFrom < signedAt)
-            throw new POIError('A status statement is not valid before it was signed!');
+        if (validFrom < signedAt) throw new POIError('A status statement is not valid before it was signed!');
 
         if (validUntil !== undefined && validUntil <= validFrom)
             throw new POIError('A status statement must be valid until after it is valid from!');
 
         if (reservation?.expiresAt !== undefined) {
-            if (reservation.expiresAt < validFrom)
-                throw new POIError('The reservation expiresAt must not be before validFrom!');
+            if (reservation.expiresAt < validFrom) throw new POIError('The reservation expiresAt must not be before validFrom!');
             if (validUntil !== undefined && reservation.expiresAt > validUntil)
                 throw new POIError('The reservation expiresAt must not be after validUntil!');
         }
@@ -288,7 +357,9 @@ export class StatusStatement {
             throw new POIError('The digest of the statement before must be 64 lowercase hexadecimal digits!');
 
         if ((sequence === 0) !== (previous === undefined))
-            throw new POIError('A status statement names the digest of the one before it, unless it is the first one of its entity!');
+            throw new POIError(
+                'A status statement names the digest of the one before it, unless it is the first one of its entity!',
+            );
 
         if (after !== undefined && !isLowerHex(after, 32) && !isLowerHex(after, 48) && !isLowerHex(after, 64))
             throw new POIError('The checkpoint a status statement was made after must be a checkpoint identification!');
@@ -297,42 +368,42 @@ export class StatusStatement {
         if (get(json, 'role') !== 'chargingStationOperator')
             throw new POIError("A status statement is signed in the role 'chargingStationOperator'!");
 
-        const role   = 'chargingStationOperator';
+        const role = 'chargingStationOperator';
         const signer = requireString(json, 'signer', 'The signer of a status statement');
 
         if (signer !== expectedSigner)
-            throw new POIError(`A status statement of the ${entityType} '${entityId}' is signed by its operator '${expectedSigner}'!`);
+            throw new POIError(
+                `A status statement of the ${entityType} '${entityId}' is signed by its operator '${expectedSigner}'!`,
+            );
 
         const algorithm = requireString(json, 'algorithm', 'The algorithm of a status statement');
-        const keyId     = requireString(json, 'keyId',     'The keyId of a status statement');
-        const sigValue  = requireString(json, 'value',     'The value of a status statement');
+        const keyId = requireString(json, 'keyId', 'The keyId of a status statement');
+        const sigValue = requireString(json, 'value', 'The value of a status statement');
 
         if (exactText(algorithm) === undefined || exactText(keyId) === undefined || sigValue.length === 0)
             throw new POIError('A status statement requires an algorithm, a key identification and a value!');
 
         return new StatusStatement(
-                   roamingNetworkId,
-                   entityType,
-                   entityId,
-                   status,
-                   adminStatus,
-                   reservation,
-                   validFrom,
-                   validUntil,
-                   sequence,
-                   previous,
-                   after,
-                   role,
-                   signer,
-                   signedAt,
-                   algorithm,
-                   keyId,
-                   sigValue,
-                   json
-               );
-
+            roamingNetworkId,
+            entityType,
+            entityId,
+            status,
+            adminStatus,
+            reservation,
+            validFrom,
+            validUntil,
+            sequence,
+            previous,
+            after,
+            role,
+            signer,
+            signedAt,
+            algorithm,
+            keyId,
+            sigValue,
+            json,
+        );
     }
-
 
     /** The signature input (12.6): the statement without `value`, with its `@context`. */
     public signingBytes(): Uint8Array {
@@ -364,12 +435,15 @@ export class StatusStatement {
      * `statusStatements`.
      */
     public verify(roamingNetworkId: string, operatorId: string, signingKeys: readonly POIPublicKey[]): POIPublicKey {
-
         if (this.roamingNetworkId !== roamingNetworkId)
-            throw new POIError(`The status statement is one of the roaming network '${this.roamingNetworkId}', not of '${roamingNetworkId}'!`);
+            throw new POIError(
+                `The status statement is one of the roaming network '${this.roamingNetworkId}', not of '${roamingNetworkId}'!`,
+            );
 
         if (this.signer !== operatorId)
-            throw new POIError(`The status statement of the ${this.entityType} '${this.entityId}' is not signed by its operator '${operatorId}'!`);
+            throw new POIError(
+                `The status statement of the ${this.entityType} '${this.entityId}' is not signed by its operator '${operatorId}'!`,
+            );
 
         const key = signingKeys.find(signingKey => signingKey.id === this.keyId);
 
@@ -377,20 +451,22 @@ export class StatusStatement {
             throw new POIError(`The key '${this.keyId}' is no signing key of the charging station operator '${operatorId}'!`);
 
         if (!key.isValidAt(this.signedAt))
-            throw new POIError(`The signing key '${key.id}' of the charging station operator '${operatorId}' was not valid when the status statement was signed!`);
+            throw new POIError(
+                `The signing key '${key.id}' of the charging station operator '${operatorId}' was not valid when the status statement was signed!`,
+            );
 
         if (!key.maySign(KeyUsages.StatusStatements))
-            throw new POIError(`The signing key '${key.id}' of the charging station operator '${operatorId}' may not sign 'statusStatements', only '${key.usages.join(', ')}'!`);
+            throw new POIError(
+                `The signing key '${key.id}' of the charging station operator '${operatorId}' may not sign 'statusStatements', only '${key.usages.join(', ')}'!`,
+            );
 
         try {
             verifySignature(this.algorithm, key.key, this.signingBytes(), this.value);
-        }
-        catch (e) {
+        } catch (e) {
             throw new POIError(`The signature of the status statement is invalid: ${e instanceof Error ? e.message : String(e)}`);
         }
 
         return key;
-
     }
 
     /** Whether it is valid at the given point in time: from `validFrom`, until `validUntil` where it names one. */
@@ -400,60 +476,61 @@ export class StatusStatement {
 
     /** Whether it directly follows `previous`: same entity chain, `sequence + 1`, naming its digest. */
     public follows(previous: StatusStatement): boolean {
-        return this.chain    === previous.chain        &&
-               this.sequence === previous.sequence + 1 &&
-               this.previous === previous.digestHex();
+        return this.chain === previous.chain && this.sequence === previous.sequence + 1 && this.previous === previous.digestHex();
     }
-
 }
-
 
 /** Checks a contiguous chain of status statements of one entity, in their order, with non-decreasing `validFrom` (12.6, 14.11). */
 export function verifyStatusStatementChain(statements: readonly StatusStatement[]): void {
-
     statements.forEach((statement, index) => {
         const before = statements[index - 1];
         if (before !== undefined) {
             if (!statement.follows(before))
-                throw new POIError(`The status statement ${statement.sequence} of the ${statement.entityType} '${statement.entityId}' does not follow the one before!`);
+                throw new POIError(
+                    `The status statement ${statement.sequence} of the ${statement.entityType} '${statement.entityId}' does not follow the one before!`,
+                );
             if (statement.validFrom < before.validFrom)
-                throw new POIError(`The status statement ${statement.sequence} of the ${statement.entityType} '${statement.entityId}' has validFrom before statement ${before.sequence}!`);
+                throw new POIError(
+                    `The status statement ${statement.sequence} of the ${statement.entityType} '${statement.entityId}' has validFrom before statement ${before.sequence}!`,
+                );
         }
     });
-
 }
-
 
 const inOrder = (statements: readonly StatusStatement[]): StatusStatement[] => {
     const distinct = new Map<string, StatusStatement>();
     for (const statement of statements) {
         const hex = statement.digestHex();
-        if (!distinct.has(hex))
-            distinct.set(hex, statement);
+        if (!distinct.has(hex)) distinct.set(hex, statement);
     }
-    return [ ...distinct.values() ].sort((left, right) =>
-        ordinal(left.entityType, right.entityType) ||
-        ordinal(left.entityId,   right.entityId)   ||
-        left.sequence - right.sequence             ||
-        ordinal(left.digestHex(), right.digestHex()));
+    return [...distinct.values()].sort(
+        (left, right) =>
+            ordinal(left.entityType, right.entityType) ||
+            ordinal(left.entityId, right.entityId) ||
+            left.sequence - right.sequence ||
+            ordinal(left.digestHex(), right.digestHex()),
+    );
 };
 
 /**
  * The root of the tree of the status statements a checkpoint names (12.6): ordered by `(entityType, entityId, sequence, digest)`,
  * each leaf the 32 bytes of the digest of a statement, hashed with the identification hash of the epoch of the checkpoint.
  */
-export function statusStatementsRoot(statements: readonly StatusStatement[], algorithm: HashAlgorithm = 'sha256'): { root: Uint8Array, size: number } {
-
+export function statusStatementsRoot(
+    statements: readonly StatusStatement[],
+    algorithm: HashAlgorithm = 'sha256',
+): { root: Uint8Array; size: number } {
     return rootOfOrdered(inOrder(statements), algorithm);
 }
 
-function rootOfOrdered(ordered: readonly StatusStatement[], algorithm: HashAlgorithm): { root: Uint8Array, size: number } {
-
+function rootOfOrdered(ordered: readonly StatusStatement[], algorithm: HashAlgorithm): { root: Uint8Array; size: number } {
     return {
-        root: merkleRootOfLeafHashes(algorithm, ordered.map(statement => leafHash(algorithm, statement.digest()))),
+        root: merkleRootOfLeafHashes(
+            algorithm,
+            ordered.map(statement => leafHash(algorithm, statement.digest())),
+        ),
         size: ordered.length,
     };
-
 }
 
 /**
@@ -461,7 +538,11 @@ function rootOfOrdered(ordered: readonly StatusStatement[], algorithm: HashAlgor
  * each signed at or before `checkpoint.createdAt`, and each with an algorithm of the epoch of the checkpoint (11.1), as
  * WWCP_POI3 checks them. The profiles of that epoch are the given ones, those of the first epoch for a checkpoint of it.
  */
-export function verifyCheckpointStatusStatements(checkpoint: Checkpoint, statements: readonly StatusStatement[], profiles?: EpochProfiles): void {
+export function verifyCheckpointStatusStatements(
+    checkpoint: Checkpoint,
+    statements: readonly StatusStatement[],
+    profiles?: EpochProfiles,
+): void {
     checkCheckpointStatusStatements(checkpoint, statements, profiles);
 }
 
@@ -470,8 +551,12 @@ export function verifyCheckpointStatusStatements(checkpoint: Checkpoint, stateme
  * order and words: the tree, then for each statement its roaming network, a split view, `signedAt`, the algorithm of the
  * epoch and, where the signing keys of the operators are given, its signature. Returns them in the order of the tree.
  */
-export function checkCheckpointStatusStatements(checkpoint: Checkpoint, statements: readonly StatusStatement[], profiles?: EpochProfiles, signingKeysOf?: SigningKeysOf): StatusStatement[] {
-
+export function checkCheckpointStatusStatements(
+    checkpoint: Checkpoint,
+    statements: readonly StatusStatement[],
+    profiles?: EpochProfiles,
+    signingKeysOf?: SigningKeysOf,
+): StatusStatement[] {
     if (checkpoint.statusStatements === undefined)
         throw new POIError(`The checkpoint '${checkpoint.id}' names no status statements!`);
 
@@ -484,46 +569,54 @@ export function checkCheckpointStatusStatements(checkpoint: Checkpoint, statemen
     const ofChains = new Map<string, string>();
 
     for (const statement of ordered) {
-
         if (statement.roamingNetworkId !== checkpoint.roamingNetworkId)
-            throw new POIError(`The status statement ${statement.digestHex()} is one of the roaming network '${statement.roamingNetworkId}'!`);
+            throw new POIError(
+                `The status statement ${statement.digestHex()} is one of the roaming network '${statement.roamingNetworkId}'!`,
+            );
 
         const chain = `${statement.chain}#${statement.sequence}`;
         const other = ofChains.get(chain);
 
         if (other !== undefined && other !== statement.digestHex())
-            throw new POIError(`The checkpoint '${checkpoint.id}' names two status statements ${statement.sequence} of the ${statement.entityType} '${statement.entityId}', ${other} and ${statement.digestHex()}: a split view!`);
+            throw new POIError(
+                `The checkpoint '${checkpoint.id}' names two status statements ${statement.sequence} of the ${statement.entityType} '${statement.entityId}', ${other} and ${statement.digestHex()}: a split view!`,
+            );
 
         ofChains.set(chain, statement.digestHex());
 
         if (statement.signedAt > checkpoint.createdAt)
-            throw new POIError(`The status statement ${statement.digestHex()} was signed after the checkpoint '${checkpoint.id}' was made!`);
+            throw new POIError(
+                `The status statement ${statement.digestHex()} was signed after the checkpoint '${checkpoint.id}' was made!`,
+            );
 
         // Signed with an algorithm of the epoch of the checkpoint (11.1, 12.6), in the words of WWCP_POI3.
         const ofEpoch = profiles ?? (checkpoint.epoch === 1 ? EpochProfiles.FIRST : undefined);
 
         if (ofEpoch === undefined)
-            throw new POIError(`The profiles of the epoch ${checkpoint.epoch} of the checkpoint '${checkpoint.id}' are not known here!`);
+            throw new POIError(
+                `The profiles of the epoch ${checkpoint.epoch} of the checkpoint '${checkpoint.id}' are not known here!`,
+            );
 
         if (!ofEpoch.allowsSignatureAlgorithm(statement.algorithm))
-            throw new POIError(`The signature algorithm '${statement.algorithm}' of the status statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is not one of the epoch ${checkpoint.epoch}` +
-                               (ofEpoch.signatureAlgorithms.length > 0 ? `, ${ofEpoch.signatureAlgorithms.join(', ')}!` : '!'));
+            throw new POIError(
+                `The signature algorithm '${statement.algorithm}' of the status statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is not one of the epoch ${checkpoint.epoch}` +
+                    (ofEpoch.signatureAlgorithms.length > 0 ? `, ${ofEpoch.signatureAlgorithms.join(', ')}!` : '!'),
+            );
 
         if (signingKeysOf !== undefined) {
             const error = signatureErrorOf(statement, signingKeysOf(statement.signer));
             if (error !== undefined)
-                throw new POIError(`The status statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is invalid: ${error}`);
+                throw new POIError(
+                    `The status statement ${statement.digestHex()} of the checkpoint '${checkpoint.id}' is invalid: ${error}`,
+                );
         }
-
     }
 
     return ordered;
-
 }
 
 /** Why the statement does not verify with the given signing keys of its operator, as `TryVerify(SigningKeys, …)` of WWCP_POI3 words it. */
 function signatureErrorOf(statement: StatusStatement, signingKeys: readonly POIPublicKey[]): string | undefined {
-
     const key = signingKeys.find(signingKey => signingKey.id === statement.keyId);
 
     if (key === undefined)
@@ -541,13 +634,11 @@ function signatureErrorOf(statement: StatusStatement, signingKeys: readonly POIP
 
     try {
         verifySignature(statement.algorithm, key.key, statement.signingBytes(), statement.value);
-    }
-    catch (e) {
+    } catch (e) {
         return `The signature of the status statement is invalid: ${e instanceof Error ? e.message : String(e)}`;
     }
 
     return undefined;
-
 }
 
 /** Reads an array of status statements (or `{ "statusStatements": [ … ] }`). */
@@ -557,48 +648,45 @@ export function parseStatusStatements(value: JSONValue | undefined): StatusState
     return requireArray(value, 'The status statements').map(item => StatusStatement.parse(item));
 }
 
-
 /**
  * The proof that an operational status statement is named by a checkpoint (SPECIFICATION.md section 12.6).
  */
 export class StatusStatementProof {
-
     private constructor(
-        public readonly checkpointId:     string,
-        public readonly statusStatement:  StatusStatement,
-        public readonly index:            number,
-        public readonly size:             number,
-        public readonly auditPath:        readonly Uint8Array[],
-        public readonly json:             JSONObject
+        public readonly checkpointId: string,
+        public readonly statusStatement: StatusStatement,
+        public readonly index: number,
+        public readonly size: number,
+        public readonly auditPath: readonly Uint8Array[],
+        public readonly json: JSONObject,
     ) {}
 
-
     public static parse(value: JSONValue | undefined): StatusStatementProof {
-
-        const json         = requireObject(value, 'A proof of a status statement');
+        const json = requireObject(value, 'A proof of a status statement');
         const checkpointId = requireString(json, 'checkpointId', 'The checkpoint of a proof of a status statement');
 
         checkContext(json, STATUS_STATEMENT_PROOF_CONTEXT, 'a proof of a status statement');
-        onlyProperties(json, [ '@context', 'checkpointId', 'statusStatement', '@index', '@size', '@auditPath' ], 'A proof of a status statement');
+        onlyProperties(
+            json,
+            ['@context', 'checkpointId', 'statusStatement', '@index', '@size', '@auditPath'],
+            'A proof of a status statement',
+        );
 
-        if (!isLowerHex(checkpointId) || ![ 64, 96, 128 ].includes(checkpointId.length))
+        if (!isLowerHex(checkpointId) || ![64, 96, 128].includes(checkpointId.length))
             throw new POIError('Missing or invalid checkpoint identification!');
 
         return new StatusStatementProof(
-                   checkpointId,
-                   StatusStatement.parse(get(json, 'statusStatement')),
-                   requireInteger(json, '@index', 0, Number.MAX_SAFE_INTEGER, 'The @index of a proof of a status statement'),
-                   requireInteger(json, '@size',  1, Number.MAX_SAFE_INTEGER, 'The @size of a proof of a status statement'),
-                   parseAuditPath(get(json, '@auditPath'), hashAlgorithmOfIdentification(checkpointId), 'a proof of a status statement'),
-                   json
-               );
-
+            checkpointId,
+            StatusStatement.parse(get(json, 'statusStatement')),
+            requireInteger(json, '@index', 0, Number.MAX_SAFE_INTEGER, 'The @index of a proof of a status statement'),
+            requireInteger(json, '@size', 1, Number.MAX_SAFE_INTEGER, 'The @size of a proof of a status statement'),
+            parseAuditPath(get(json, '@auditPath'), hashAlgorithmOfIdentification(checkpointId), 'a proof of a status statement'),
+            json,
+        );
     }
-
 
     /** Verifies this inclusion proof against a checkpoint (12.6). */
     public verify(checkpoint: Checkpoint): void {
-
         if (checkpoint.id !== this.checkpointId)
             throw new POIError(`The proof is for the checkpoint '${this.checkpointId}', not for '${checkpoint.id}'!`);
 
@@ -606,19 +694,27 @@ export class StatusStatementProof {
             throw new POIError(`The checkpoint '${checkpoint.id}' names no status statements!`);
 
         if (checkpoint.statusStatements.size !== this.size)
-            throw new POIError(`The proof is for a tree of ${this.size} status statements, the checkpoint names ${checkpoint.statusStatements.size}!`);
+            throw new POIError(
+                `The proof is for a tree of ${this.size} status statements, the checkpoint names ${checkpoint.statusStatements.size}!`,
+            );
 
         if (this.statusStatement.roamingNetworkId !== checkpoint.roamingNetworkId)
             throw new POIError('The status statement is one of another roaming network!');
 
-        const root = rootFromAuditPath(checkpoint.identificationHash, leafHash(checkpoint.identificationHash, this.statusStatement.digest()), this.index, this.size, this.auditPath);
+        const root = rootFromAuditPath(
+            checkpoint.identificationHash,
+            leafHash(checkpoint.identificationHash, this.statusStatement.digest()),
+            this.index,
+            this.size,
+            this.auditPath,
+        );
 
         if (!bytesEqual(root, checkpoint.statusStatements.root))
             throw new POIError('The proof does not lead to the status statements of the checkpoint!');
 
         if (this.statusStatement.signedAt > checkpoint.createdAt)
-            throw new POIError(`Status statement '${this.statusStatement.digestHex()}' was signed after checkpoint '${checkpoint.id}' was created!`);
-
+            throw new POIError(
+                `Status statement '${this.statusStatement.digestHex()}' was signed after checkpoint '${checkpoint.id}' was created!`,
+            );
     }
-
 }

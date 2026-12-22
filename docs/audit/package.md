@@ -54,6 +54,7 @@ as incomplete. Start a new run after correcting any failure.
 | reports/reproducibility.json | Compare both npm archive hashes, the file inventories and the captured distribution. |
 | reports/software-boundary.json | Inspect the [module roles](software-separation.md), dependencies, host APIs and source digests. |
 | reports/coverage.json | Inspect the full Node run's statement, line, function and branch counts. The focused per-module CI thresholds are a separate check. |
+| reports/verification-report.json | Replay the A17 report with the [offline example](verification-report.md). The package builder checks replay before archiving the original canonical JSON. |
 | reports/accepted.json, revoked.json, openssl.txt | Compare the local revocation decision and the independent composite signature checks. |
 | reports/vectors.sha256 | Compare the checked-in fixtures by path relative to source. |
 | reports/sbom.cdx.json, installed.json | Compare the CycloneDX lockfile inventory with the installed npm tree. Platform-specific optional dependencies may differ. |

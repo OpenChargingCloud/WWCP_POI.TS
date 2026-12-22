@@ -17,7 +17,6 @@
 
 import { ignoringCase } from './identifications.ts';
 
-
 // The countries of Styx (`Country`, Illias/I18N/Country.cs), by which an address names its country and an operator or a
 // provider its own in its identification: their ISO 3166-1 alpha-2 and alpha-3 codes, their numeric codes, their calling
 // codes (ITU-T E.164) and their names, in the order Styx declares them, which decides a calling code of more than one
@@ -280,33 +279,32 @@ YY|YYY|999|999|Testland
 
 /** A country of Styx. */
 export interface Country {
-    readonly alpha2:   string;
-    readonly alpha3:   string;
-    readonly numeric:  number;
-    readonly calling:  number;
-    readonly names:    readonly string[];
+    readonly alpha2: string;
+    readonly alpha3: string;
+    readonly numeric: number;
+    readonly calling: number;
+    readonly names: readonly string[];
 }
 
-const ALL: readonly Country[] = TABLE.trim().split('\n').map(line => {
-    const [ alpha2 = '', alpha3 = '', numeric = '', calling = '', ...names ] = line.split('|');
-    return { alpha2, alpha3, numeric: Number(numeric), calling: Number(calling), names };
-});
+const ALL: readonly Country[] = TABLE.trim()
+    .split('\n')
+    .map(line => {
+        const [alpha2 = '', alpha3 = '', numeric = '', calling = '', ...names] = line.split('|');
+        return { alpha2, alpha3, numeric: Number(numeric), calling: Number(calling), names };
+    });
 
 /** The countries by a key of theirs, each key of the country Styx declares first. */
 const by = (keys: (country: Country) => readonly (string | number)[]): ReadonlyMap<string | number, Country> => {
     const countries = new Map<string | number, Country>();
-    for (const country of ALL)
-        for (const key of keys(country))
-            if (!countries.has(key))
-                countries.set(key, country);
+    for (const country of ALL) for (const key of keys(country)) if (!countries.has(key)) countries.set(key, country);
     return countries;
 };
 
-const ALPHA2   = by(country => [ country.alpha2 ]);
-const ALPHA3   = by(country => [ country.alpha3 ]);
-const NUMERIC  = by(country => [ country.numeric ]);
-const CALLING  = by(country => country.calling === 0 ? [] : [ country.calling ]);
-const NAMES    = by(country => country.names);
+const ALPHA2 = by(country => [country.alpha2]);
+const ALPHA3 = by(country => [country.alpha3]);
+const NUMERIC = by(country => [country.numeric]);
+const CALLING = by(country => (country.calling === 0 ? [] : [country.calling]));
+const NAMES = by(country => country.names);
 
 /** The ISO 3166-1 alpha-2 codes of the countries, as `Country.TryParseAlpha2Code` takes them, in upper case. */
 export const COUNTRIES: ReadonlySet<string> = new Set(ALL.map(country => country.alpha2));
@@ -320,13 +318,13 @@ const uint16 = (text: string): number | undefined =>
  * numeric code, its calling code, or one of its names as written, e.g. `DE`, `deu`, `276`, `49` or `Deutschland`.
  */
 export function countryOf(text: string): Country | undefined {
-
-    const code   = ignoringCase(text);
+    const code = ignoringCase(text);
     const number = uint16(text);
 
-    return text === '' ? undefined
-                       : ALPHA2.get(code) ?? ALPHA3.get(code) ??
-                         (number === undefined ? undefined : NUMERIC.get(number) ?? CALLING.get(number)) ??
-                         NAMES.get(text);
-
+    return text === ''
+        ? undefined
+        : (ALPHA2.get(code) ??
+              ALPHA3.get(code) ??
+              (number === undefined ? undefined : (NUMERIC.get(number) ?? CALLING.get(number))) ??
+              NAMES.get(text));
 }

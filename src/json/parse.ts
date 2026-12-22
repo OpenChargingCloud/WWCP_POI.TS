@@ -16,14 +16,12 @@
  */
 
 import { currentBudget } from '../verificationBudget.ts';
-import { Decimal }                                         from './decimal.ts';
+import { Decimal } from './decimal.ts';
 import { normalizeNumber, set, type JSONObject, type JSONValue } from './value.ts';
-import { POIError }                                        from '../errors.ts';
-
+import { POIError } from '../errors.ts';
 
 /** How deep a document may nest, so that a hostile one can not exhaust the stack. */
 const MAX_DEPTH = 256;
-
 
 /**
  * Parses JSON text (RFC 8259) as POI reads it to hash it again (Styx section 1, SPECIFICATION.md section 1):
@@ -32,7 +30,6 @@ const MAX_DEPTH = 256;
  * ETag and signature over it.
  */
 export function parseJSON(text: string): JSONValue {
-
     const budget = currentBudget();
     if (budget !== undefined) {
         // UTF-8 needs at least one and at most three bytes per UTF-16 code unit.
@@ -40,29 +37,25 @@ export function parseJSON(text: string): JSONValue {
         if (text.length * 3 > budget.limits.maxDocumentBytes)
             budget.ensure('maxDocumentBytes', new TextEncoder().encode(text).length);
     }
-    const parser  = new Parser(text);
+    const parser = new Parser(text);
     parser.skipWhitespace();
 
-    const value   = parser.parseValue(0);
+    const value = parser.parseValue(0);
     parser.skipWhitespace();
 
-    if (!parser.atEnd)
-        parser.fail('more than one JSON value');
+    if (!parser.atEnd) parser.fail('more than one JSON value');
 
     return value;
-
 }
 
 /** Parses JSON text that must be an object. */
 export function parseJSONObject(text: string): JSONObject {
-
     const value = parseJSON(text);
 
     if (typeof value !== 'object' || value === null || Array.isArray(value) || value instanceof Decimal)
         throw new POIError('The JSON text is no JSON object!', { code: 'INVALID_JSON' });
 
     return value;
-
 }
 
 /** Parses UTF-8 encoded JSON, e.g. the body of an HTTP response. A byte order mark is refused. */
@@ -81,44 +74,36 @@ export function decodeJSONBytes(bytes: Uint8Array): string {
     }
 }
 
-
 /**
  * The string with every unpaired surrogate replaced by U+FFFD, as Json.NET reads it in WWCP_POI3: so that a property is
  * ordered and compared by the character canonical JSON writes for it (Styx section 2.3), and deterministic CBOR can
  * carry it in UTF-8. A surrogate pair, escaped or not, stays the character it encodes.
  */
 export function wellFormed(text: string): string {
-
     let result = '';
-    let start  = 0;
+    let start = 0;
 
     for (let index = 0; index < text.length; index++) {
-
         const codeUnit = text.charCodeAt(index);
 
-        if (codeUnit < 0xD800 || codeUnit > 0xDFFF)
-            continue;
+        if (codeUnit < 0xd800 || codeUnit > 0xdfff) continue;
 
-        if (codeUnit <= 0xDBFF) {
+        if (codeUnit <= 0xdbff) {
             const next = text.charCodeAt(index + 1);
-            if (next >= 0xDC00 && next <= 0xDFFF) {
+            if (next >= 0xdc00 && next <= 0xdfff) {
                 index++;
                 continue;
             }
         }
 
         result += text.slice(start, index) + '\uFFFD';
-        start   = index + 1;
-
+        start = index + 1;
     }
 
     return result + text.slice(start);
-
 }
 
-
 class Parser {
-
     private position = 0;
 
     constructor(private readonly text: string) {}
@@ -134,45 +119,43 @@ class Parser {
     public skipWhitespace(): void {
         while (this.position < this.text.length) {
             const c = this.text.charCodeAt(this.position);
-            if (c === 0x20 || c === 0x09 || c === 0x0A || c === 0x0D)
-                this.position++;
-            else
-                break;
+            if (c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d) this.position++;
+            else break;
         }
     }
 
     public parseValue(depth: number): JSONValue {
-
         currentBudget()?.ensure('maxNestingDepth', depth);
-        if (depth > MAX_DEPTH)
-            this.fail(`nested deeper than ${MAX_DEPTH}`);
+        if (depth > MAX_DEPTH) this.fail(`nested deeper than ${MAX_DEPTH}`);
 
         const c = this.text[this.position];
 
         switch (c) {
-            case '{':  return this.parseObject(depth);
-            case '[':  return this.parseArray(depth);
-            case '"':  return this.parseString();
-            case 't':  return this.literal('true',  true);
-            case 'f':  return this.literal('false', false);
-            case 'n':  return this.literal('null',  null);
+            case '{':
+                return this.parseObject(depth);
+            case '[':
+                return this.parseArray(depth);
+            case '"':
+                return this.parseString();
+            case 't':
+                return this.literal('true', true);
+            case 'f':
+                return this.literal('false', false);
+            case 'n':
+                return this.literal('null', null);
             default:
-                if (c === '-' || (c !== undefined && c >= '0' && c <= '9'))
-                    return this.parseNumber();
+                if (c === '-' || (c !== undefined && c >= '0' && c <= '9')) return this.parseNumber();
                 return this.fail(c === undefined ? 'unexpected end' : `unexpected '${c}'`);
         }
-
     }
 
     private literal<T extends JSONValue>(word: string, value: T): T {
-        if (!this.text.startsWith(word, this.position))
-            this.fail(`expected '${word}'`);
+        if (!this.text.startsWith(word, this.position)) this.fail(`expected '${word}'`);
         this.position += word.length;
         return value;
     }
 
     private parseObject(depth: number): JSONObject {
-
         const object: JSONObject = {};
         const names = new Set<string>();
 
@@ -185,22 +168,18 @@ class Parser {
         }
 
         for (;;) {
-
             this.skipWhitespace();
 
-            if (this.text[this.position] !== '"')
-                this.fail('expected a property name');
+            if (this.text[this.position] !== '"') this.fail('expected a property name');
 
             const name = this.parseString();
 
-            if (names.has(name))
-                this.fail(`the property '${name}' is named twice`);
+            if (names.has(name)) this.fail(`the property '${name}' is named twice`);
 
             names.add(name);
             this.skipWhitespace();
 
-            if (this.text[this.position] !== ':')
-                this.fail(`expected ':'`);
+            if (this.text[this.position] !== ':') this.fail(`expected ':'`);
 
             this.position++;
             this.skipWhitespace();
@@ -221,13 +200,10 @@ class Parser {
             }
 
             this.fail(`expected ',' or '}'`);
-
         }
-
     }
 
     private parseArray(depth: number): JSONValue[] {
-
         const array: JSONValue[] = [];
 
         this.position++;
@@ -239,7 +215,6 @@ class Parser {
         }
 
         for (;;) {
-
             this.skipWhitespace();
             array.push(this.parseValue(depth + 1));
             this.skipWhitespace();
@@ -257,23 +232,18 @@ class Parser {
             }
 
             this.fail(`expected ',' or ']'`);
-
         }
-
     }
 
     private parseString(): string {
-
         this.position++;
 
-        let result      = '';
-        let start       = this.position;
-        let surrogates  = false;
+        let result = '';
+        let start = this.position;
+        let surrogates = false;
 
         for (;;) {
-
-            if (this.position >= this.text.length)
-                this.fail('unterminated string');
+            if (this.position >= this.text.length) this.fail('unterminated string');
 
             const c = this.text.charCodeAt(this.position);
 
@@ -283,12 +253,10 @@ class Parser {
                 return surrogates ? wellFormed(result) : result;
             }
 
-            if (c < 0x20)
-                this.fail('a control character within a string');
+            if (c < 0x20) this.fail('a control character within a string');
 
-            if (c !== 0x5C) {
-                if (c >= 0xD800 && c <= 0xDFFF)
-                    surrogates = true;
+            if (c !== 0x5c) {
+                if (c >= 0xd800 && c <= 0xdfff) surrogates = true;
                 this.position++;
                 continue;
             }
@@ -299,21 +267,35 @@ class Parser {
             const escape = this.text[this.position];
 
             switch (escape) {
-                case '"':  result += '"';   break;
-                case '\\': result += '\\';  break;
-                case '/':  result += '/';   break;
-                case 'b':  result += '\b';  break;
-                case 'f':  result += '\f';  break;
-                case 'n':  result += '\n';  break;
-                case 'r':  result += '\r';  break;
-                case 't':  result += '\t';  break;
+                case '"':
+                    result += '"';
+                    break;
+                case '\\':
+                    result += '\\';
+                    break;
+                case '/':
+                    result += '/';
+                    break;
+                case 'b':
+                    result += '\b';
+                    break;
+                case 'f':
+                    result += '\f';
+                    break;
+                case 'n':
+                    result += '\n';
+                    break;
+                case 'r':
+                    result += '\r';
+                    break;
+                case 't':
+                    result += '\t';
+                    break;
                 case 'u': {
                     const hex = this.text.slice(this.position + 1, this.position + 5);
-                    if (!/^[0-9a-fA-F]{4}$/.test(hex))
-                        this.fail('an invalid \\u escape');
+                    if (!/^[0-9a-fA-F]{4}$/.test(hex)) this.fail('an invalid \\u escape');
                     const codeUnit = Number.parseInt(hex, 16);
-                    if (codeUnit >= 0xD800 && codeUnit <= 0xDFFF)
-                        surrogates = true;
+                    if (codeUnit >= 0xd800 && codeUnit <= 0xdfff) surrogates = true;
                     result += String.fromCharCode(codeUnit);
                     this.position += 4;
                     break;
@@ -324,25 +306,19 @@ class Parser {
 
             this.position++;
             start = this.position;
-
         }
-
     }
 
     private parseNumber(): number | Decimal {
-
         const match = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/y;
         match.lastIndex = this.position;
 
         const found = match.exec(this.text);
 
-        if (found === null)
-            this.fail('an invalid number');
+        if (found === null) this.fail('an invalid number');
 
         this.position += found[0].length;
 
         return normalizeNumber(Decimal.parse(found[0]));
-
     }
-
 }

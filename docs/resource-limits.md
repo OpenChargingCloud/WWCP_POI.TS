@@ -29,7 +29,8 @@ if (!result.ok && result.incomplete) {
 Here `context` is an already authorized trust context. To include its construction, call
 `TrustContext.create` inside the same callback. The [benchmark](../tests/build/verification-benchmark.mjs)
 does this for each measured operation. The defaults apply only when the caller uses a budget.
-Existing unscoped calls keep their existing format, certificate, authorization and HTTP restrictions.
+Unscoped offline calls retain their format, certificate and authorization checks. HTTP clients create
+a budget per call as described below.
 
 Always make decisions from the outer result. A caught interruption is sticky until the operation
 exits, even if a nested verifier normally ignores a rejected signer or tries a different station version.
@@ -38,6 +39,28 @@ or perform irreversible actions in the callback. A normal invalid signature rema
 The [trace](verification-trace.md) marks pending parents `incomplete` where a step could be recorded.
 A zero-step budget can prevent recording the root. A timeout at the final check can occur after
 individual checks succeeded. A trace alone never authorizes a result.
+
+## Online requests
+
+All `POIClient` operations, including static trust list discovery and multi-origin comparison,
+start a fresh budget. Set `budget` on the constructor or the trust list options. The defaults are
+32 requests (`maxRequests`), 64 MiB total (`maxTotalBytes`) and the verification limits below
+(`budget.limits`). Request counts include failed fetch attempts. Bytes count decoded body chunks
+read by the client, including bodies later refused. Content-Length alone does not spend the budget.
+A non-streaming adapter allocates its whole response before the client can check its size.
+
+The original per-response `timeout` and `maxResponseSize` remain local to each attempt.
+A local failure permits failover within the shared limits. An aggregate interruption rejects the
+whole call, even after enough sources have answered. The monotonic deadline covers waiting, parsing,
+verification and retries. Setting the response timeout to Infinity leaves this deadline in force.
+An already aborted caller signal prevents any request. An in-flight caller abort preserves its reason.
+A stalled adapter is raced against cancellation. External work can continue if the adapter ignores
+its abort signal. Streaming reads request cancellation on excess.
+
+Each synchronous verification phase re-enters the same operation. No ambient budget is installed
+while awaiting I/O. Concurrent calls do not share counters or caches. As with offline budgets,
+synchronous CPU work is interrupted at polling points. `budget.clock` is a monotonic millisecond
+clock for deterministic testing, separate from the protocol evaluation time.
 
 ## Local defaults and units
 

@@ -15,6 +15,7 @@ uses the same signed file twice. Only the local compromise decision changes.
 | Do fresh builds match the shipped bytes? | [Reproduction procedure](reproducibility.md) |
 | Which source symbol, tests and observations correspond to a condition? | [Traceability matrix](traceability.md) |
 | Which checks address a specific threat? | [Reverse index](traceability.md#threat-index) |
+| How do I reproduce a signed or unsigned verification decision? | [Verification reports](verification-report.md) |
 | How can I collect or verify the evidence offline? | [Audit package](package.md) |
 
 ## Scope and baseline

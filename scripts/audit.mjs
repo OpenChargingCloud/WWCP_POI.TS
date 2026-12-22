@@ -36,6 +36,15 @@ function inspect(file) {
         if ((file === 'src/verificationTrace.ts' || file === 'src/errors.ts') && ts.isVariableStatement(node)) {
             for (const item of node.declarationList.declarations) {
                 const name = item.name.getText();
+                if (name === 'refusalCodes') {
+                    const values = item.initializer.expression;
+                    requireThat(
+                        ts.isArrayLiteralExpression(values) && values.elements.every(ts.isStringLiteral),
+                        'Expected literal reason codes',
+                    );
+                    for (const value of values.elements) codes.add(value.text);
+                    continue;
+                }
                 if (name !== 'requirements' && name !== 'measurementKeyReasons') continue;
                 const object = ts.isAsExpression(item.initializer) ? item.initializer.expression : item.initializer;
                 requireThat(ts.isObjectLiteralExpression(object), 'Expected literal map for ' + name);
@@ -45,10 +54,6 @@ function inspect(file) {
                 }
             }
         }
-        if (ts.isTypeAliasDeclaration(node) && node.name.text === 'POIErrorCode') {
-            for (const type of node.type.types)
-                if (ts.isLiteralTypeNode(type)) codes.add(type.literal.text);
-        }
         if (!node.name || !node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
         if (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) symbols.add(node.name.text);
         if (ts.isClassDeclaration(node)) {
@@ -57,9 +62,14 @@ function inspect(file) {
         }
     }
     function visit(node) {
-        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) &&
-            ['test', 'it'].includes(node.expression.text) && node.arguments.length >= 2 &&
-            ts.isStringLiteralLike(node.arguments[0])) tests.push(node.arguments[0].text);
+        if (
+            ts.isCallExpression(node) &&
+            ts.isIdentifier(node.expression) &&
+            ['test', 'it'].includes(node.expression.text) &&
+            node.arguments.length >= 2 &&
+            ts.isStringLiteralLike(node.arguments[0])
+        )
+            tests.push(node.arguments[0].text);
         ts.forEachChild(node, visit);
     }
     if (file.startsWith('tests/')) visit(ast);
@@ -74,18 +84,23 @@ const unique = values => Array.isArray(values) && new Set(values).size === value
 // Conformance cases obtain their Vitest title from a frozen vector instead of a literal.
 // An accepted session report can contain an adverse decision on one axis.
 const priceVerdicts = {
-    signatures:             { positive: ['valid'], negative: ['invalid', 'missing'] },
-    agreement:              { positive: ['valid'], negative: ['invalid', 'missing'] },
-    applicability:          { positive: ['bound'], negative: ['missing', 'unbound', 'invalid', 'unsupported', 'ambiguous'] },
-    publication:            { positive: ['valid'], negative: ['missing', 'invalid', 'incomplete'] },
+    signatures: { positive: ['valid'], negative: ['invalid', 'missing'] },
+    agreement: { positive: ['valid'], negative: ['invalid', 'missing'] },
+    applicability: { positive: ['bound'], negative: ['missing', 'unbound', 'invalid', 'unsupported', 'ambiguous'] },
+    publication: { positive: ['valid'], negative: ['missing', 'invalid', 'incomplete'] },
     publicationBeforeStart: { positive: ['witnessed-before-signed-start'], negative: ['not-proven', 'invalid'] },
-    customerConsent:        { positive: ['bilateral-receipt-verified', 'driver-pinned-receipt-verified'], negative: ['invalid', 'not-proven'] },
+    customerConsent: {
+        positive: ['bilateral-receipt-verified', 'driver-pinned-receipt-verified'],
+        negative: ['invalid', 'not-proven'],
+    },
 };
 
 function checkVector(sample, kind, check) {
     const { file, group, id } = sample.vector;
-    check(sample.file === 'tests/conformance.test.ts' && /^tests\/vectors\/poi-[a-z-]+\.json$/.test(file),
-        'invalid vector source');
+    check(
+        sample.file === 'tests/conformance.test.ts' && /^tests\/vectors\/poi-[a-z-]+\.json$/.test(file),
+        'invalid vector source',
+    );
     if (!vectors.has(file)) vectors.set(file, json(file));
     const cases = vectors.get(file)[group];
     check(Array.isArray(cases) && cases.filter(v => v.id === id).length === 1, 'missing or ambiguous vector ' + id);
@@ -94,20 +109,33 @@ function checkVector(sample, kind, check) {
     if (selection) {
         // A successful selection can still leave the head without an authenticated quorum.
         const { field, value } = sample.vector.verdict ?? {};
-        check(vector.expected === 'accepted' && field === 'headQuorumAnchoredRevision' &&
-            vector.result?.[field] === value &&
-            (kind === 'positive' ? Number.isSafeInteger(value) && value >= 0 : value === null),
-            'wrong head quorum verdict ' + id);
+        check(
+            vector.expected === 'accepted' &&
+                field === 'headQuorumAnchoredRevision' &&
+                vector.result?.[field] === value &&
+                (kind === 'positive' ? Number.isSafeInteger(value) && value >= 0 : value === null),
+            'wrong head quorum verdict ' + id,
+        );
     } else if (sample.vector.verdict !== undefined) {
         const { field, value } = sample.vector.verdict ?? {};
-        check(file === 'tests/vectors/poi-verifier.json' && group === 'vectors' && vector.kind === 'sessionPrice' &&
-            vector.expected === 'accepted' &&
-            typeof field === 'string' && Object.hasOwn(priceVerdicts, field) &&
-            priceVerdicts[field][kind].includes(value) && vector.result?.[field] === value,
-            'wrong session price verdict ' + id);
+        check(
+            file === 'tests/vectors/poi-verifier.json' &&
+                group === 'vectors' &&
+                vector.kind === 'sessionPrice' &&
+                vector.expected === 'accepted' &&
+                typeof field === 'string' &&
+                Object.hasOwn(priceVerdicts, field) &&
+                priceVerdicts[field][kind].includes(value) &&
+                vector.result?.[field] === value,
+            'wrong session price verdict ' + id,
+        );
     } else check(vector.expected === (kind === 'positive' ? 'accepted' : 'refused'), 'wrong vector outcome ' + id);
-    check(!vector.knownDeviations?.includes('wwcp-poi.ts') && !vector.notApplicable?.includes('wwcp-poi.ts') &&
-        !vector.requires?.length, 'vector is not passing evidence for TypeScript ' + id);
+    check(
+        !vector.knownDeviations?.includes('wwcp-poi.ts') &&
+            !vector.notApplicable?.includes('wwcp-poi.ts') &&
+            !vector.requires?.length,
+        'vector is not passing evidence for TypeScript ' + id,
+    );
     const label = file.endsWith('/poi-refusals.json') ? vector.kind : vector.expected;
     check(sample.test === id + (selection ? '' : ' (' + label + ')') + ': ' + vector.description, 'changed vector title ' + id);
 }
@@ -138,15 +166,20 @@ export function validate({ requirements, matrix, threats }, report) {
         const check = (ok, message) => requireThat(ok, id + ' - ' + message);
         check(/^REQ-[A-Z]+-\d{3}$/.test(id) && textField(rule), 'invalid ID or rule');
         check(status === 'implemented', 'open requirement');
-        check(/^(WWCP\/POI \d+(?:\.\d+)?(, \d+(?:\.\d+)?)*|Example A10|Local policy|Implementation profile)$/.test(source), 'unknown source');
+        check(
+            /^(WWCP\/POI \d+(?:\.\d+)?(, \d+(?:\.\d+)?)*|Example A10|Local policy|Implementation profile)$/.test(source),
+            'unknown source',
+        );
         check(unique(risks) && risks.length && risks.every(risk => threatIds.includes(risk)), 'missing or unknown threat');
         const entry = entries.get(id);
         check(entry, 'missing matrix entry');
         if (entry.suites !== undefined)
             check(unique(entry.suites) && entry.suites.length && entry.suites.every(textField), 'invalid suite names');
         const impl = entry.implementation;
-        check(/^src\/(\w+\/)*\w+\.ts$/.test(impl?.file) && inspect(impl.file).symbols.has(impl.symbol),
-            'missing implementation ' + impl?.symbol);
+        check(
+            /^src\/(\w+\/)*\w+\.ts$/.test(impl?.file) && inspect(impl.file).symbols.has(impl.symbol),
+            'missing implementation ' + impl?.symbol,
+        );
         check(unique(entry.steps) && unique(entry.codes), 'invalid steps or codes');
         for (const step of entry.steps) {
             check(steps.has(step), 'unknown trace step ' + step);
@@ -155,16 +188,23 @@ export function validate({ requirements, matrix, threats }, report) {
         for (const code of entry.codes) check(codes.has(code), 'unknown reason code ' + code);
         for (const kind of ['positive', 'negative']) {
             const sample = entry[kind];
-            check(/^tests\/\w+\.test\.ts$/.test(sample?.file) && textField(sample.test) && textField(sample.expected),
-                'missing ' + kind + ' case');
+            check(
+                /^tests\/\w+\.test\.ts$/.test(sample?.file) && textField(sample.test) && textField(sample.expected),
+                'missing ' + kind + ' case',
+            );
             const key = sample.file + '#' + sample.test;
             if (sample.vector) checkVector(sample, kind, check);
-            else check(inspect(sample.file).tests.filter(title => title === sample.test).length === 1,
-                       'missing or ambiguous test ' + key);
+            else
+                check(
+                    inspect(sample.file).tests.filter(title => title === sample.test).length === 1,
+                    'missing or ambiguous test ' + key,
+                );
             if (report) {
                 const matches = runs.get(key) ?? [];
-                check(matches.length === (entry.suites?.length ?? 1) && matches.every(t => t.status === 'passed'),
-                    'missing, ambiguous or unsuccessful test result for ' + key);
+                check(
+                    matches.length === (entry.suites?.length ?? 1) && matches.every(t => t.status === 'passed'),
+                    'missing, ambiguous or unsuccessful test result for ' + key,
+                );
                 for (const suite of entry.suites ?? [])
                     check(matches.filter(t => t.ancestorTitles.join(' ') === suite).length === 1, 'missing suite ' + suite);
             }
@@ -186,42 +226,90 @@ const link = (label, file) => '[' + label + '](../../' + file + ')';
 
 export function render(data, { entries, threatIds, caseCount, stepCount, specification }) {
     const header = '<!-- Generated by npm run audit:generate. Edit the JSON sources. -->\n\n';
-    const catalog = [header + '# Verification requirements', '',
+    const catalog = [
+        header + '# Verification requirements',
+        '',
         'See the [specification review](specification-review.md) and [traceability matrix](traceability.md).',
-        'Each row states an acceptance criterion for this review. Source references give its context.', '',
-        '| Requirement | Source | Acceptance criterion | Threats |', '| --- | --- | --- | --- |'];
-    const matrix = [header + '# Requirements traceability matrix', '',
-        'The [catalogue](requirements.md) covers ' + data.requirements.length + ' requirements, ' + stepCount +
-        ' trace IDs and ' + caseCount + ' distinct Node test declarations.',
+        'Each row states an acceptance criterion for this review. Source references give its context.',
+        '',
+        '| Requirement | Source | Acceptance criterion | Threats |',
+        '| --- | --- | --- | --- |',
+    ];
+    const matrix = [
+        header + '# Requirements traceability matrix',
+        '',
+        'The [catalogue](requirements.md) covers ' +
+            data.requirements.length +
+            ' requirements, ' +
+            stepCount +
+            ' trace IDs and ' +
+            caseCount +
+            ' distinct Node test declarations.',
         'These are mappings. Use [the review procedure](README.md) for execution evidence.',
         'Trace IDs and reason codes are selected observations across the call path. A dash means no dedicated mapping.',
-        'One test may exercise both sides of a boundary.', '',
-        '## Threat index', '', '| Threat | Requirements |', '| --- | --- |'];
+        'One test may exercise both sides of a boundary.',
+        '',
+        '## Threat index',
+        '',
+        '| Threat | Requirements |',
+        '| --- | --- |',
+    ];
     for (const threat of threatIds) {
         const ids = data.requirements.filter(row => row.threats.includes(threat)).map(row => anchor('traceability', row.id));
-        matrix.push('| ' + anchor('threat-model', threat) + ' | ' + (ids.join(', ') || 'External control, see threat entry') + ' |');
+        matrix.push(
+            '| ' + anchor('threat-model', threat) + ' | ' + (ids.join(', ') || 'External control, see threat entry') + ' |',
+        );
     }
     for (const { id, source, rule, threats } of data.requirements) {
         const { implementation, steps, codes, positive, negative, suites } = entries.get(id);
         const risks = threats.map(risk => anchor('threat-model', risk)).join(', ');
-        catalog.push('| ' + anchor('traceability', id) + ' | ' + source + ' | ' + rule.replaceAll('|', '\\|') + ' | ' + risks + ' |');
-        matrix.push('', '## ' + id, '', rule, '', source + ' · ' + risks, '',
+        catalog.push(
+            '| ' + anchor('traceability', id) + ' | ' + source + ' | ' + rule.replaceAll('|', '\\|') + ' | ' + risks + ' |',
+        );
+        matrix.push(
+            '',
+            '## ' + id,
+            '',
+            rule,
+            '',
+            source + ' · ' + risks,
+            '',
             '- Implementation ' + link(code(implementation.symbol), implementation.file),
             ...(suites ? ['- Required suites ' + list(suites)] : []),
-            '- Trace ' + list(steps), '- Reasons ' + list(codes), '',
-            '| Case | Test | Expected observation |', '| --- | --- | --- |');
-        for (const [label, sample] of [['Positive', positive], ['Negative', negative]]) {
+            '- Trace ' + list(steps),
+            '- Reasons ' + list(codes),
+            '',
+            '| Case | Test | Expected observation |',
+            '| --- | --- | --- |',
+        );
+        for (const [label, sample] of [
+            ['Positive', positive],
+            ['Negative', negative],
+        ]) {
             const title = sample.vector ? link(code(sample.vector.id), sample.vector.file) : sample.test.replaceAll('|', '\\|');
             const verdict = sample.vector?.verdict;
             const observation = sample.vector
-                ? sample.test.slice(sample.test.indexOf(': ') + 2) + (verdict ? ' (' + verdict.field + ' = ' + verdict.value + ')' : '')
+                ? sample.test.slice(sample.test.indexOf(': ') + 2) +
+                  (verdict ? ' (' + verdict.field + ' = ' + verdict.value + ')' : '')
                 : sample.expected;
-            matrix.push('| ' + label + ' | ' + link(code(sample.file.slice(6)), sample.file) + ' — ' +
-                title + ' | ' + observation.replaceAll('|', '\\|') + ' |');
+            matrix.push(
+                '| ' +
+                    label +
+                    ' | ' +
+                    link(code(sample.file.slice(6)), sample.file) +
+                    ' — ' +
+                    title +
+                    ' | ' +
+                    observation.replaceAll('|', '\\|') +
+                    ' |',
+            );
         }
     }
-    return { 'requirements.md': catalog.join('\n') + '\n', 'traceability.md': matrix.join('\n') + '\n',
-        'specification-review.md': renderSpecification(specification) };
+    return {
+        'requirements.md': catalog.join('\n') + '\n',
+        'traceability.md': matrix.join('\n') + '\n',
+        'specification-review.md': renderSpecification(specification),
+    };
 }
 
 export function checkGenerated(file, expected, actual) {
@@ -239,8 +327,17 @@ function main(args) {
         if (write) writeFileSync(resolve(root, file), content);
         else checkGenerated(file, content, read(file));
     }
-    console.log('Catalogue coverage ' + result.entries.size + '/' + data.requirements.length + ' mapped, ' +
-        result.stepCount + ' trace IDs, ' + result.caseCount + ' distinct test references.');
+    console.log(
+        'Catalogue coverage ' +
+            result.entries.size +
+            '/' +
+            data.requirements.length +
+            ' mapped, ' +
+            result.stepCount +
+            ' trace IDs, ' +
+            result.caseCount +
+            ' distinct test references.',
+    );
     if (run) console.log(result.executions + ' mapped test executions passed in the supplied report.');
 }
 

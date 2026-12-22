@@ -5,8 +5,15 @@ import { cpus } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { Buffer } from 'node:buffer';
 import {
-    KeyStatement, parseJSONObject, parseJSON, parseTrustedWitnesses, TrustAnchor, TrustContext,
-    VerificationBudget, VerificationTrace, verifyHistoricalMeterEvidence,
+    KeyStatement,
+    parseJSONObject,
+    parseJSON,
+    parseTrustedWitnesses,
+    TrustAnchor,
+    TrustContext,
+    VerificationBudget,
+    VerificationTrace,
+    verifyHistoricalMeterEvidence,
 } from '../../src/index.ts';
 
 const args = process.argv.slice(2);
@@ -18,7 +25,8 @@ const read = file => readFileSync(new URL('../vectors/composite/' + file, import
 const manifest = JSON.parse(read('manifest.json'));
 const local = JSON.parse(read('policy.json'));
 const policy = {
-    requirePublication: true, requiredWitnesses: 1,
+    requirePublication: true,
+    requiredWitnesses: 1,
     witnesses: parseTrustedWitnesses(parseJSON(local.historical.trustedWitnessesJSON)),
 };
 const anchor = TrustAnchor.parse(local.trustAnchor);
@@ -31,7 +39,9 @@ function distribution(values) {
     const mid = Math.floor(values.length / 2);
     return {
         median: values.length % 2 ? ordered[mid] : (ordered[mid - 1] + ordered[mid]) / 2,
-        p95: rank(0.95), p99: rank(0.99), max: ordered.at(-1),
+        p95: rank(0.95),
+        p99: rank(0.99),
+        max: ordered.at(-1),
     };
 }
 
@@ -39,10 +49,16 @@ function benchmark(vector, readings, copies, collect = true, limited = true) {
     const text = read(vector.file);
     if (createHash('sha256').update(text).digest('hex') !== vector.sha256) throw new Error('Fixture digest mismatch');
     const request = {
-        evseId: 'DE*POI*E1*1', meterSerialNumber: 'CHARGY-POI-METER-001', meterId: 'DE*POI*M1',
-        keyFormat: 'spki-der', signatureMethod: 'OCMF', keyAlgorithm: vector.algorithm, keyId: vector.canonicalId,
+        evseId: 'DE*POI*E1*1',
+        meterSerialNumber: 'CHARGY-POI-METER-001',
+        meterId: 'DE*POI*M1',
+        keyFormat: 'spki-der',
+        signatureMethod: 'OCMF',
+        keyAlgorithm: vector.algorithm,
+        keyId: vector.canonicalId,
         measurementTimes: Array.from({ length: readings }, (_, i) =>
-            readings === 1 ? first : first + Math.round((last - first) * i / (readings - 1))),
+            readings === 1 ? first : first + Math.round(((last - first) * i) / (readings - 1)),
+        ),
     };
     const elapsed = [];
     const heapDeltas = [];
@@ -53,7 +69,12 @@ function benchmark(vector, readings, copies, collect = true, limited = true) {
         const budget = limited ? new VerificationBudget() : undefined;
         const verify = () => {
             const poi = parseJSONObject(text).poiEvidence;
-            const current = TrustContext.create(anchor, KeyStatement.parse(poi.bootstrap.keyStatement.keyStatement), options, trace);
+            const current = TrustContext.create(
+                anchor,
+                KeyStatement.parse(poi.bootstrap.keyStatement.keyStatement),
+                options,
+                trace,
+            );
             const history = poi.historicalEvidence;
             // Repeated signed versions exercise selection without asserting a new commit or a new signature.
             if (copies !== 1) history.versions = Array.from({ length: copies }, () => history.versions[0]);
@@ -64,8 +85,12 @@ function benchmark(vector, readings, copies, collect = true, limited = true) {
         const result = budget ? budget.run(verify) : verify();
         const ms = performance.now() - start;
         const delta = process.memoryUsage().heapUsed - before;
-        if (result.bindings.length !== readings || result.bindings.some(b => b.key.canonicalId !== vector.canonicalId) ||
-            result.versions.length !== 1 || result.versions[0].publication !== 'witnessed-checkpoint')
+        if (
+            result.bindings.length !== readings ||
+            result.bindings.some(b => b.key.canonicalId !== vector.canonicalId) ||
+            result.versions.length !== 1 ||
+            result.versions[0].publication !== 'witnessed-checkpoint'
+        )
             throw new Error('Unexpected assignment in ' + vector.file);
         if (i < 0) continue;
         elapsed.push(ms);
@@ -82,29 +107,57 @@ function benchmark(vector, readings, copies, collect = true, limited = true) {
         traceBytes = size;
     }
     return {
-        algorithm: vector.algorithm, fixtureSHA256: vector.sha256, fixtureBytes: Buffer.byteLength(text),
-        readings, versionCopies: copies, trace: collect, budget: limited, traceBytes, counters,
-        milliseconds: distribution(elapsed), heapDeltaBytes: distribution(heapDeltas),
+        algorithm: vector.algorithm,
+        fixtureSHA256: vector.sha256,
+        fixtureBytes: Buffer.byteLength(text),
+        readings,
+        versionCopies: copies,
+        trace: collect,
+        budget: limited,
+        traceBytes,
+        counters,
+        milliseconds: distribution(elapsed),
+        heapDeltaBytes: distribution(heapDeltas),
     };
 }
 
 const cases = manifest.vectors.map(vector => benchmark(vector, 2, 1));
 const representative = manifest.vectors.find(v => v.algorithm === 'MLDSA65-ECDSA-P384-SHA512');
-cases.push(benchmark(representative, 1, 1), benchmark(representative, 8, 1),
-           benchmark(representative, 2, 4), benchmark(representative, 2, 1, false),
-           benchmark(representative, 2, 1, true, false));
+cases.push(
+    benchmark(representative, 1, 1),
+    benchmark(representative, 8, 1),
+    benchmark(representative, 2, 4),
+    benchmark(representative, 2, 1, false),
+    benchmark(representative, 2, 1, true, false),
+);
 const report = {
-    version: 1, node: process.version, platform: process.platform, architecture: process.arch,
-    cpu: cpus()[0]?.model, samples, warmup, processMaxRssKiB: process.resourceUsage().maxRSS, cases,
+    version: 1,
+    node: process.version,
+    platform: process.platform,
+    architecture: process.arch,
+    cpu: cpus()[0]?.model,
+    samples,
+    warmup,
+    processMaxRssKiB: process.resourceUsage().maxRSS,
+    cases,
 };
 const dir = new URL('../../artifacts/', import.meta.url);
 mkdirSync(dir, { recursive: true });
 const output = process.env.WWCP_BENCHMARK_OUTPUT ?? new URL('verification-benchmark.json', dir);
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
-console.table(cases.map(item => ({
-    algorithm: item.algorithm, readings: item.readings, copies: item.versionCopies, trace: item.trace, budget: item.budget,
-    medianMs: item.milliseconds.median.toFixed(2), p95Ms: item.milliseconds.p95.toFixed(2),
-    p99Ms: item.milliseconds.p99.toFixed(2), signatures: item.counters?.signatureVerifications,
-    hashes: item.counters?.hashes, traceBytes: item.traceBytes,
-})));
+console.table(
+    cases.map(item => ({
+        algorithm: item.algorithm,
+        readings: item.readings,
+        copies: item.versionCopies,
+        trace: item.trace,
+        budget: item.budget,
+        medianMs: item.milliseconds.median.toFixed(2),
+        p95Ms: item.milliseconds.p95.toFixed(2),
+        p99Ms: item.milliseconds.p99.toFixed(2),
+        signatures: item.counters?.signatureVerifications,
+        hashes: item.counters?.hashes,
+        traceBytes: item.traceBytes,
+    })),
+);
 console.log('Full measurements in ' + output);

@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- Split change application, network reading and reference checks into domain modules. Existing
+  entry points remain available. Merge and ordinary changes use the same per-change validation.
+  Deferred checks belong to the individual change, and reference indexes expire with the outer review.
+- Added regression tests for merge digests, captured old values, refusal order and index isolation.
+  Added individual branch floors for the extracted modules and retained aggregate coverage checks.
+- Added pinned Prettier formatting and CI checks for source, examples, tests and tooling.
+  Generated tables and frozen interoperability vectors are excluded.
+
+- Added local observation archives with scoped SHA-256 manifests and deduplicated originals.
+  An explicit point capacity can exceed the existing 4096 default without dropping fork evidence.
+- Added `POIClient.compareChargingStation` and offline head comparison. Only matching complete
+  responses can advance heads. Authenticated conflicts survive an unsuccessful selection.
+- All HTTP client methods now share a per-call budget across downloads, failover and verification.
+  Defaults are 32 requests, 64 MiB of decoded bodies and 30 seconds total. Review these limits
+  when migrating clients that previously used long or unlimited per-response timeouts.
+
+- Added v1 verification reports for QI bundles, historical meter keys and A10 session evidence.
+  Capture ordered input digests or full original bytes, policy, trust pins, time basis, algorithm
+  observations, resource use and decisions. Export canonical JSON or deterministic Metrological CBOR,
+  authenticate COSE_Sign1 reports under a pinned key and replay with independent local inputs.
+- Isolated network measurement key caches per verification budget. Prior runs no longer change
+  hash counts or allow a later verification to pass with insufficient budget.
+- Added twelve report criteria to the audit matrix, four coverage thresholds and an offline
+  A17 report example to the audit package.
+
 - Added 14 PTB XML calibration criteria to the audit catalogue. The optional verification trace now
   distinguishes parsing, laboratory lookup, each signature, accreditation, equipment identity,
   revocation, conformity, recalibration and bundle target selection. Waived failures remain visible.
@@ -9,8 +34,8 @@
   history replay and application, network reading and references. Added snapshot and DCC regressions.
 
 - Updated the direct `@vanaheimr/metrological-cbor` dependency to 0.14.0. Decoding preserves leading
-  U+FEFF in CBOR text and keeps byte strings independent of reused Node buffers. COSE 0.17.0 and
-  DCC 0.3.0 still require the 0.13.x series.
+  U+FEFF in CBOR text and keeps byte strings independent of reused Node buffers. COSE 0.18.0 shares
+  this version. DCC 0.3.0 still requires the 0.13.x series.
 
 - Binary HTTP responses follow the same strict UTF-8 and BOM rules as offline JSON. Set
   `retainOriginalBytes` to preserve the successful response bodies. This requires a binary transport.
