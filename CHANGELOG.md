@@ -50,9 +50,11 @@
   including leading U+FEFF in text and byte strings independent of reused Node buffers.
 - Updated the direct `@vanaheimr/cose` dependency to 0.20.0. WWCP/POI verifies signed reports
   with pinned keys and does not use the new certificate chain option.
-- Updated `@vanaheimr/dcc` to 0.4.0. DCC still requires COSE 0.19.x and shares Metrological
-  CBOR 0.15.0 with WWCP/POI. The XML parser rejects non-breaking spaces
-  outside the root element. Ordinary trailing XML whitespace remains part of the original text.
+- Updated `@vanaheimr/dcc` to 0.5.0. DCC now shares COSE 0.20.0 and Metrological CBOR 0.15.0
+  with WWCP/POI, one copy of each. The XML parser rejects non-breaking spaces outside the root
+  element. Ordinary trailing XML whitespace remains part of the original text. The binding of
+  X.509 chains in COSE signatures of DCC 0.5.0 does not concern WWCP/POI, which reads XML
+  certificates and their XML signatures only.
 
 - Binary HTTP responses follow the same strict UTF-8 and BOM rules as offline JSON. Set
   `retainOriginalBytes` to preserve the successful response bodies. This requires a binary transport.
