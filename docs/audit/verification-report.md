@@ -25,14 +25,9 @@ New audit packages include the JSON under `reports/verification-report.json`.
 
 ```ts
 import {
-    createVerificationReport,
-    serializeVerificationReport,
-    encodeVerificationReportToMcbor,
-    signVerificationReportCose,
-    verifyVerificationReportCose,
-    replayVerificationReport,
-    type VerificationReportPlan,
-    type ReportInput,
+    createVerificationReport, serializeVerificationReport, encodeVerificationReportToMcbor,
+    signVerificationReportCose, verifyVerificationReportCose, replayVerificationReport,
+    type VerificationReportPlan, type ReportInput,
 } from '@open-charging-cloud/wwcp-poi';
 
 // network and xml are original Uint8Array inputs. The pin below belongs only to the A17 fixture.
@@ -75,11 +70,11 @@ label and a receipt time may be attached to each input. Neither causes retrieval
 When using the HTTP client, enable `retainOriginalBytes` and preserve the original response bodies.
 Text parsing followed by reserialization may change a digest even when the document still verifies.
 
-| Profile            | Ordered roles                                                                                                            | Local authority and time                                                                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `qi-bundle`        | `network` or `trust-anchor` followed by `station-proof`, then JSON `document` inputs followed by `ptb-xml` inputs        | Pin SHA-256 of the original network or anchor bytes. Verify at `evaluatedAt`. An accepted bundle may be partial. Check its `complianceLevel`.                                          |
-| `historical-meter` | `trust-anchor`, then a Chargy `session` or separate `key-statement` and `historical-evidence`, then optional `witnesses` | Pin anchor bytes and set `policy.trustedIdentityKeyIds`. Evaluate trust at `evaluatedAt`. Supply `target.measurementTimes` and the meter selection independently.                      |
-| `session-evidence` | A10 `session-evidence`, then optional `witnesses`                                                                        | Pin SHA-256 of the UTF-8 bytes of the decoded `trustAnchor` string independently. Require the selected EVSE. The proof and prices are evaluated at the charging start in the evidence. |
+| Profile | Ordered roles | Local authority and time |
+| --- | --- | --- |
+| `qi-bundle` | `network` or `trust-anchor` followed by `station-proof`, then JSON `document` inputs followed by `ptb-xml` inputs | Pin SHA-256 of the original network or anchor bytes. Verify at `evaluatedAt`. An accepted bundle may be partial. Check its `complianceLevel`. |
+| `historical-meter` | `trust-anchor`, then a Chargy `session` or separate `key-statement` and `historical-evidence`, then optional `witnesses` | Pin anchor bytes and set `policy.trustedIdentityKeyIds`. Evaluate trust at `evaluatedAt`. Supply `target.measurementTimes` and the meter selection independently. |
+| `session-evidence` | A10 `session-evidence`, then optional `witnesses` | Pin SHA-256 of the UTF-8 bytes of the decoded `trustAnchor` string independently. Require the selected EVSE. The proof and prices are evaluated at the charging start in the evidence. |
 
 The historical and session profiles accept `policy.witnessesSha256` for the exact witness list bytes.
 A witness input and pin must appear together. Set `requiredWitnesses` explicitly when required.

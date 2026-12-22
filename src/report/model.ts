@@ -23,7 +23,7 @@ import type { HistoricalMeterPolicy } from '../verifier/historicalMeasurements.t
 import type { QIDigitalBundlePolicy, QIDigitalComplianceLevel, VerifyQIDigitalBundleBaseRequest } from '../verifier/qiDigital.ts';
 
 export const REPORT_VERSION = 1;
-export const REPORT_SOFTWARE = Object.freeze({ name: '@open-charging-cloud/wwcp-poi', version: '0.8.0' });
+export const REPORT_SOFTWARE = Object.freeze({ name: '@open-charging-cloud/wwcp-poi', version: '0.9.0' });
 export const REPORT_CONTENT_TYPE = 'application/vnd.openchargingcloud.wwcp-poi-verification-report+cbor';
 export const MAX_REPORT_BYTES = 32 * 1024 * 1024;
 export const MAX_EVIDENCE_BYTES = 16 * 1024 * 1024;
