@@ -12,6 +12,7 @@
   `maintainedBy` of a grid connection point whose grid operator has no signing keys where one of two holders signed with a
   signing key and the other with an identity key. Such a change set is taken now. One holder signing with several keys
   still counts once.
+- The vectors of WWCPPOIConformanceTests `7432ec3`, with such a change set signed by keys of two kinds (D41).
 
 ## 0.9.0 (2026-12-22)
 
