@@ -15,9 +15,13 @@
  * limitations under the License.
  */
 
-import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
+import { POIError }            from '../errors.ts';
+import { asText, get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { POIPublicKey }        from '../keys.ts';
-import { energyMetersOf }      from '../network/identifications.ts';
+import { energyMetersOf, ignoringCase } from '../network/identifications.ts';
+import { writtenTimestampOf }  from '../network/poiJSON.ts';
+import { calibrationLaboratory } from '../network/reading.ts';
+import { trimmed }             from '../network/versionTexts.ts';
 import { RoamingNetwork }      from '../network/roamingNetwork.ts';
 import type { VerifiedChargingStation } from '../verifier/chargingStation.ts';
 import { idOf, sameId }        from './json.ts';
@@ -74,6 +78,65 @@ export function bodyOf(network: QIDigitalNetworkSource, id: string): Body | unde
         notifiedBodyNumber:  typeof number === 'string' ? number : undefined,
         notifiedFor:         objectsOrTexts(get(body, 'notifiedFor')),
         signingKeys:         POIPublicKey.parseAll(get(body, 'signingKeys'), `signing keys of the conformity assessment body '${entityId(body)}'`),
+    };
+
+}
+
+/** An accreditation of a calibration laboratory (`Accreditation`), as the laboratory checks the documents it signs. */
+export interface Accreditation {
+    readonly accreditationBody:  string;
+    readonly number:             string;
+    readonly itemTypes:          readonly string[];
+    readonly validFrom:          number;
+    readonly validUntil:         number;
+}
+
+/** A calibration laboratory of a roaming network (`CalibrationLaboratory`), as a calibration certificate checks it. */
+export interface Laboratory {
+    readonly id:              string;
+    readonly signingKeys:     readonly POIPublicKey[];
+    readonly accreditations:  readonly Accreditation[];
+}
+
+/** Whether the accreditation covers the given type of item at the given time (`Accreditation.Covers`). */
+export const covers = (accreditation: Accreditation, itemType: string, at: number): boolean =>
+    accreditation.itemTypes.includes(itemType) && accreditation.validFrom <= at && at <= accreditation.validUntil;
+
+/**
+ * The first accreditation of the laboratory covering the given type of item at the given time, of the given number
+ * compared without case where one is given (`CalibrationLaboratory.TryGetAccreditation`).
+ */
+export const accreditationOf = (laboratory: Laboratory, itemType: string, at: number, code?: string): Accreditation | undefined =>
+    laboratory.accreditations.find(accreditation => covers(accreditation, itemType, at) &&
+                                                    (code === undefined || ignoringCase(accreditation.number) === ignoringCase(code)));
+
+/**
+ * The calibration laboratory with the given identification, if the roaming network or verified proof has it: of a proof,
+ * read as `CalibrationLaboratory.TryParse` reads it (`VerifiedQIDigitalBundle.TryGetLaboratory`), its error thrown.
+ */
+export function laboratoryOf(network: QIDigitalNetworkSource, id: string): Laboratory | undefined {
+
+    const laboratory = byId(network, 'calibrationLaboratories', id);
+
+    if (laboratory === undefined)
+        return undefined;
+
+    if (!(network instanceof RoamingNetwork)) {
+        const error = calibrationLaboratory(laboratory);
+        if (error !== undefined)
+            throw new POIError(`The calibration laboratory '${trimmed(asText(get(laboratory, '@id')))}' in the proof is invalid: ${error}`);
+    }
+
+    return {
+        id:              entityId(laboratory),
+        signingKeys:     POIPublicKey.parseAll(get(laboratory, 'signingKeys'), `signing keys of the calibration laboratory '${entityId(laboratory)}'`),
+        accreditations:  objectsOf(get(laboratory, 'accreditations')).map(accreditation => ({
+                             accreditationBody:  asText(get(accreditation, 'accreditationBody')),
+                             number:             asText(get(accreditation, 'number')),
+                             itemTypes:          objectsOrTexts(get(accreditation, 'itemTypes')),
+                             validFrom:          writtenTimestampOf(asText(get(accreditation, 'validFrom')))  ?? Number.NaN,
+                             validUntil:         writtenTimestampOf(asText(get(accreditation, 'validUntil'))) ?? Number.NaN,
+                         })),
     };
 
 }

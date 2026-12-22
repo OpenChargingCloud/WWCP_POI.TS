@@ -17,6 +17,7 @@
 
 import { ordinal }    from '../json/canonical.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
+import { ignoringCase } from './identifications.ts';
 import { isText, objectsOf, trimmed, versionTwice, MODEL_VERSIONS } from './versionTexts.ts';
 
 
@@ -50,7 +51,7 @@ const idAt = (json: JSONObject, property: string): string => {
 
 /** Identifications as their C# types compare them, case-insensitively, once trimmed. */
 const idKey = (id: string): string =>
-    trimmed(id).toUpperCase();
+    ignoringCase(trimmed(id));
 
 /** Whether the given property names a value, as `StrictJSON.Text` reads it: neither missing nor null. */
 const given = (json: JSONObject, property: string): boolean => {

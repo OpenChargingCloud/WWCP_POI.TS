@@ -16,7 +16,7 @@ import type { JSONObject } from '../src/json/value.ts';
 // considers equal, e.g. `DEGEFP1` for `DE*GEF*P1`, as WWCP_POI3 finds it (RoamingNetwork.InfrastructureChanges.cs,
 // `StoredId`): the entity, its parent and its operator, and who must sign the change. The words are those of WWCP_POI
 // 8b0580f for the same changes of the same version (`TryApplyPendingChangeSet`, `TryCheckCoSigning`), the after ETags
-// those of WWCP_POI c94c762 (`CreateChangeSet`).
+// those of WWCP_POI 9634070 (`TryApplyPendingChangeSet`).
 
 const AT      = '2026-11-05T10:00:00.000Z';
 const before  = RoamingNetwork.parse(rich());
@@ -82,45 +82,45 @@ describe('Infrastructure named in every spelling its identification type conside
         // Without the stars of the operator, in lower case where the type compares without case.
         for (const id of [ 'DE*GEF*P1', 'DEGEFP1', 'DEGEF*P1', 'degefP1' ])
             applied([ update('ChargingPool', id) ],
-                    [ 'd39b1c4836f02ba08448bf528ebbcb731b654f1540b82feb21ac7c382c47985e', 'af65aa2671632a57db291c6c6dd0e9dfba343d50cb2f77d14ac0b8dbdee0be7c' ]);
+                    [ '3229ea5579a6720e05c87a3302d6f05e6ec96632fa6251feadf721ef874a14e3', '34b9e53db37e00f8dc5f4cc40a4eb264f05e5951f5b23efdde51e86bad85462e' ]);
 
         // The stars of a suffix do not count.
         for (const id of [ 'DE*GEF*E1*1', 'DEGEFE11', 'DE*GEF*E11' ])
             applied([ update('EVSE', id) ],
-                    [ 'f65fe4f53ecce630f59fdf7782dd78530a81d786edd38df7e1f45d04c87ea781', '03f015633412c5ec64ee4c6d700a9294ddd418d0e212f230fe2234ca98b47396' ]);
+                    [ 'fb0afe29fafa545cc02fb9236e7c41a23539be06b3d8c8cc9611158516cf5200', 'ee480bafe1896e1985b129b80846213dbd62254d507a597274d349cbf9f6615c' ]);
 
         for (const id of [ 'DE*GEF*T_AC', 'DE*GEF*T_A*C', 'DEGEFT_AC' ])
             applied([ update('ChargingTariff', id) ],
-                    [ '17fb3c34bf862ef8c71bf6ee6bc98d50dcb2bf9e0b76b048655579d8623ef8e2', '238fcd0a52b81ac1dbc423dd74c1aad9e0e1819c307462c735b0b708a35107fb' ]);
+                    [ '49dad90646dd95a772b06c2cba90f3c0551816ac59f4f0b2de96a177964c5e4c', '5e73b16adda3c47fb3299c474a98008170fef52c7fd0f1f7dc97ad24c656de09' ]);
 
         applied([ { kind: 'Remove', entityType: 'ChargingTariffGroup', entityId: 'DEGEFTG_ALL' } ],
-                [ 'cb56439aad5175302c2d21a652b16143ea424965dcf3a4db42f5082733d26017', '34116d5e76a0f8aa0aeaf90ab57c52a105f19f55f06f0a764e56fc7c18fd2647' ]);
+                [ 'eb495e2c8470edc079eb403334b434c609a51031bff4153d50c6d579b41faa80', '50bde1e5b2446de6588e5d821bacfe8fb597572a0adbc66907f02997e0910064' ]);
 
         // Added by one change, changed by the next in another spelling.
         applied([ add('EVSEGroup', 'DE*GEF*EG9', group('DE*GEF*EG9')), { kind: 'UpdateProperty', entityType: 'EVSEGroup', entityId: 'DEGEFEG9', propertyName: 'name', newValue: name } ],
-                [ 'ec2df6ac66722989d5fe2efae1ad5a6fc71a2730166808c17d569dba6b34bcc5', 'f59e5a27167e07a46eaf4e75f6bfa54ba2a7b509eb50613e725b3811a91bd04d' ]);
+                [ 'ff38cae327e7f25639eba84d34a0d1ed5fe84b9824edd019723600e80482626c', 'ed0ac25edeb1d0077f5be95ebbd8161b0b5f9e409469cb70e104a61661f36339' ]);
 
     });
 
     it('below its parent, in every spelling of the parent', () => {
 
         applied([ update('ChargingStation', 'DE*GEF*S1', { parentEntityType: 'ChargingPool', parentEntityId: 'DEGEFP1' }) ],
-                [ 'a3e877c7883d143fed6ac8fa27eb2c86d1eb14d86015ddd3b5eda2f0430df6a2', '9994c6ef27ef830c633ca9d588bf9727f59e19b92faec2bc9d9c3c567dcb997f' ]);
+                [ 'd4631bf6b0c666b1200b4c87ce23e7351454b7817aebbae075d77877d5e96dd1', '5a2cb3f4d300743667bcc29e92f37a6371a19cec4a0771817faacb0f7d1ee77c' ]);
 
         for (const operator of [ 'DE*GEF', 'DEGEF', 'de*gef', ' DE*GEF' ])
             applied([ add('EVSEGroup', 'DE*GEF*EG9', group('DE*GEF*EG9'), 'ChargingStationOperator', operator) ],
-                    [ 'd814fb2aa0ef62ef592f7bfa914cd7f8eab1f2150e12ea2e86afe1395709fe6b', '99cec3e6ab4bff07da1749a89cf816c68795ca3a9cff18b8cc1c05b53873fc93' ]);
+                    [ 'c617d783f021e3be9afb00d706afed124684962b877b230ab1b1b3e55798a176', 'b189a4d57a604a1caa6eb1598aedad79efb2b4e4d2ea51dbf20075aeb34b60db' ]);
 
         for (const pool of [ 'DE*GEF*P1', 'DEGEFP1', 'de*gef*P1' ])
             applied([ add('ChargingStation', 'DE*GEF*S9', { '@id': 'DE*GEF*S9' }, 'ChargingPool', pool) ],
-                    [ 'c298768f748e2e0366448dac914e69645eb429c3915d926c7439705be41a2179', '9898b795092397b6e683641a86138c47ce383d9de37a612b99412ff8075dc175' ]);
+                    [ '7f23971c0babbd210d9a0bf1a136854d13fba8805780b70028801b408d2ac2ab', '922f902c5c4b022a1faae061942be64c7430754e726526f934b8c4b8702f6177' ]);
 
     });
 
     it('trimmed as read: its kind, entity type and identification, which its identification is of', () => {
 
         applied([ { kind: ' UpdateProperty', entityType: 'ChargingPool ', entityId: ' DE*GEF*P1', propertyName: 'name', newValue: name } ],
-                [ 'd39b1c4836f02ba08448bf528ebbcb731b654f1540b82feb21ac7c382c47985e', 'af65aa2671632a57db291c6c6dd0e9dfba343d50cb2f77d14ac0b8dbdee0be7c' ]);
+                [ '3229ea5579a6720e05c87a3302d6f05e6ec96632fa6251feadf721ef874a14e3', '34b9e53db37e00f8dc5f4cc40a4eb264f05e5951f5b23efdde51e86bad85462e' ]);
 
         // Identified by them untrimmed, the SHA-256 of its canonical JSON as given, it is identified otherwise.
         const json  = changeSetJSON([ update('ChargingPool', ' DE*GEF*P1') ]);

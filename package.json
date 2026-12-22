@@ -44,7 +44,7 @@
     ],
     "sideEffects": false,
     "engines": {
-        "node": ">=22.18"
+        "node": ">=24.11.0"
     },
     "publishConfig": {
         "access": "public"
@@ -62,7 +62,8 @@
         "test:node": "vitest run --config vitest.config.ts",
         "test:generated": "vitest run --config vitest.config.ts tests/generated.test.ts tests/longTermEvidence.test.ts",
         "example:long-term": "tsx examples/long-term-evidence.ts",
-        "audit:check": "node scripts/audit.mjs && npm run audit:boundary && node --test scripts/audit.test.mjs scripts/audit-package.test.mjs scripts/review.test.mjs",
+        "zones:write": "node scripts/time-zones.mjs --write",
+        "audit:check": "node scripts/time-zones.mjs && node scripts/audit.mjs && npm run audit:boundary && node --test scripts/audit.test.mjs scripts/audit-package.test.mjs scripts/review.test.mjs scripts/npm-audit.test.mjs",
         "audit:boundary": "node scripts/boundary.mjs",
         "audit:signature": "node scripts/audit-signature.mjs",
         "audit:package": "node scripts/audit-package.mjs",
@@ -83,10 +84,11 @@
         "prepublishOnly": "npm run verify"
     },
     "dependencies": {
-        "@noble/curves": "^2.5.0",
-        "@noble/hashes": "^2.4.0",
+        "@noble/curves": "^2.5.1",
+        "@noble/hashes": "^2.5.1",
         "@vanaheimr/cose": "^0.17.0",
-        "@vanaheimr/metrological-cbor": "^0.13.0"
+        "@vanaheimr/dcc": "^0.3.0",
+        "@vanaheimr/metrological-cbor": "^0.14.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
@@ -96,13 +98,14 @@
         "@vitest/browser-playwright": "^5.1.2",
         "@vitest/coverage-v8": "^5.1.2",
         "eslint": "^10.17.0",
-        "globals": "^17.15.0",
-        "playwright": "^1.66.0",
+        "globals": "^17.15.1",
+        "moment-timezone": "0.6.6",
+        "playwright": "^1.66.1",
         "tsup": "^9.0.0",
         "tsx": "^4.23.16",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.75.0",
-        "vite": "^8.4.2",
+        "typescript-eslint": "^8.77.0",
+        "vite": "^8.4.5",
         "vitest": "^5.1.2"
     },
     "overrides": {

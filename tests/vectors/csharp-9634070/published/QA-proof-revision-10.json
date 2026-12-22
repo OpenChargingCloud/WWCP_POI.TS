@@ -1,0 +1,33 @@
+{
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpointProof/v1",
+  "checkpointId": "765f598737b3d75bfaba124ba435828506c3762ffc851ef768b71a84452aa833",
+  "leaf": {
+    "commitId": "c0784b6d681e16c50647e650ffabb23a97ad0f29f5356bb2e09a586c7b34d354",
+    "eTags": [
+      [
+        "json",
+        "sha256",
+        "hex",
+        "a6e5fe59edd1776070e81c4430ad8ea4ccd396c78a7ccf55a9c987aeb8d39215"
+      ],
+      [
+        "cbor",
+        "sha256",
+        "hex",
+        "f9e478d9f35bda55c8ad596b9aca6a945caa940f83d523054cd4e258dd5e97f1"
+      ],
+      [
+        "effectiveTree",
+        "sha256",
+        "hex",
+        "b39b491f4c71118f89d4de61d40e178b1896c07b603dcf15e63a44edbb4a3a16"
+      ]
+    ],
+    "revision": 10
+  },
+  "@index": 0,
+  "@size": 2,
+  "@auditPath": [
+    "2921975a62a33175cdf3e335e187ab6e05ec6660a310212e8996c3c5e00e4072"
+  ]
+}

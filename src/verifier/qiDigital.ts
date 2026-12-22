@@ -22,6 +22,7 @@ import { POIError } from '../errors.ts';
 import { parseJSON } from '../json/parse.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import type { POIPublicKey } from '../keys.ts';
+import { ignoringCase } from '../network/identifications.ts';
 import { RoamingNetwork } from '../network/roamingNetwork.ts';
 import type { ChargingStationProof } from '../proofs/stationProof.ts';
 import { TrustAnchor } from '../proofs/trustAnchor.ts';
@@ -29,9 +30,10 @@ import { TrustContext } from '../proofs/trustContext.ts';
 import { DigitalCalibrationCertificate } from '../qidigital/calibrationCertificate.ts';
 import { approvesQualitySystem, DigitalCertificateOfConformity } from '../qidigital/certificateOfConformity.ts';
 import { DigitalDeclarationOfConformity } from '../qidigital/declarationOfConformity.ts';
+import { PTBCalibrationCertificate } from '../qidigital/ptbCalibrationCertificate.ts';
 import { idOf, sameId } from '../qidigital/json.ts';
 import {
-    bodyOf, chargingStationIdOf, effectiveChargingStationOf, effectiveEnergyMeterOf, entityId, manufacturerOf,
+    bodyOf, chargingStationIdOf, effectiveChargingStationOf, effectiveEnergyMeterOf, entityId, laboratoryOf, manufacturerOf,
     networkIdOf, sameChargingStation, type QIDigitalNetworkSource,
 } from '../qidigital/network.ts';
 import { QIDigitalItem } from '../qidigital/parts.ts';
@@ -42,7 +44,8 @@ import type { MeasurementKeySource } from './measurementKeys.ts';
 export type QIDigitalDocumentKind =
     | 'certificateOfConformity'
     | 'declarationOfConformity'
-    | 'calibrationCertificate';
+    | 'calibrationCertificate'
+    | 'ptbCalibrationCertificate';
 
 export type QIDigitalTrustSource =
     | 'roaming-network'
@@ -68,6 +71,8 @@ export interface VerifiedQIDigitalDocumentEntry {
     readonly algorithm:   string;
     readonly signedAt:    number;
     readonly validUntil?: number;
+    /** The signing keys of all its signatures, in their order: one, or two of an XML calibration certificate signed twice. */
+    readonly keyIds:      readonly string[];
 }
 
 export interface QIDigitalBundlePolicy {
@@ -79,6 +84,8 @@ export interface QIDigitalBundlePolicy {
     readonly requireCompleteDeclarationCertificates?: boolean;
     /** Default: true — every calibration certificate must pass all stated measurement conformity checks. */
     readonly requirePassingCalibration?:              boolean;
+    /** Default: true — the calibration laboratory of every calibration certificate names an accreditation for its item, valid when it was signed. */
+    readonly requireAccreditedCalibration?:           boolean;
     /** Default: true — every calibration certificate must not be due for recalibration at evaluation time. */
     readonly requireNotDueForRecalibration?:          boolean;
     /** Caller-authorized signing key compromises, never read from the documents themselves. */
@@ -87,6 +94,8 @@ export interface QIDigitalBundlePolicy {
 
 export interface VerifyQIDigitalBundleBaseRequest {
     readonly documents:                  readonly (JSONValue | string)[];
+    /** The XML calibration certificates of the PTB (concepts/QIDigital.md 3.4), each its text as it is given; checked after the JSON documents. */
+    readonly xmlDocuments?:              readonly string[];
     readonly at?:                        number | Date | string;
     readonly chargingStationOperatorId?: string;
     readonly chargingStationId?:         string;
@@ -118,6 +127,7 @@ export interface VerifiedQIDigitalBundle {
     readonly certificatesOfConformity: readonly DigitalCertificateOfConformity[];
     readonly declarationsOfConformity: readonly DigitalDeclarationOfConformity[];
     readonly calibrationCertificates:  readonly DigitalCalibrationCertificate[];
+    readonly ptbCalibrationCertificates: readonly PTBCalibrationCertificate[];
     readonly documents:                readonly VerifiedQIDigitalDocumentEntry[];
 }
 
@@ -137,10 +147,11 @@ function toJSONObject(input: JSONValue | string): JSONObject {
 /**
  * Extracts the sorted distinct `ConformityAssessmentBody` identifications referenced across the given QI-Digital JSON
  * documents, for requesting `?conformityAssessmentBodyIds=` on charging station proofs (SPECIFICATION.md 8.4 & 14.10).
+ * The calibration laboratories of calibration certificates are no bodies: `qiDigitalLaboratoryIds` gives them.
  */
 export function qiDigitalBodyIds(documents: readonly (JSONValue | string)[]): string[] {
 
-    const byLower = new Map<string, string>();
+    const byKey = new Map<string, string>();
 
     const add = (candidate: JSONValue | undefined): void => {
         if (typeof candidate !== 'string')
@@ -148,9 +159,9 @@ export function qiDigitalBodyIds(documents: readonly (JSONValue | string)[]): st
         const normalized = idOf(candidate);
         if (normalized === undefined)
             return;
-        const key = normalized.toLowerCase();
-        if (!byLower.has(key))
-            byLower.set(key, normalized);
+        const key = ignoringCase(normalized);
+        if (!byKey.has(key))
+            byKey.set(key, normalized);
     };
 
     for (const raw of documents) {
@@ -158,7 +169,6 @@ export function qiDigitalBodyIds(documents: readonly (JSONValue | string)[]): st
         const json = toJSONObject(raw);
 
         add(get(json, 'conformityAssessmentBodyId'));
-        add(get(json, 'calibrationLaboratoryId'));
 
         const notifiedBodies = get(json, 'notifiedBodies');
         if (isArray(notifiedBodies))
@@ -168,7 +178,37 @@ export function qiDigitalBodyIds(documents: readonly (JSONValue | string)[]): st
 
     }
 
-    return [ ...byLower.values() ].sort((left, right) => left < right ? -1 : left > right ? 1 : 0);
+    return [ ...byKey.values() ].sort((left, right) => left < right ? -1 : left > right ? 1 : 0);
+
+}
+
+
+/**
+ * Extracts the sorted distinct `CalibrationLaboratory` identifications the given calibration certificates name, the JSON
+ * documents by their `calibrationLaboratoryId`, the XML calibration certificates of the PTB that read by their
+ * laboratory, for requesting `?calibrationLaboratoryIds=` on charging station proofs (`RequiredCalibrationLaboratoryIds`).
+ */
+export function qiDigitalLaboratoryIds(documents: readonly (JSONValue | string)[], xmlDocuments: readonly string[] = []): string[] {
+
+    const ids = new Set<string>();
+
+    for (const raw of documents) {
+        const candidate = get(toJSONObject(raw), 'calibrationLaboratoryId');
+        const id        = typeof candidate === 'string' ? idOf(candidate) : undefined;
+        if (id !== undefined)
+            ids.add(id);
+    }
+
+    for (const xml of xmlDocuments) {
+        try {
+            ids.add(PTBCalibrationCertificate.parse(xml).calibrationLaboratoryId);
+        }
+        catch {
+            // An XML calibration certificate that does not read names no laboratory.
+        }
+    }
+
+    return [ ...ids ].sort((left, right) => left < right ? -1 : left > right ? 1 : 0);
 
 }
 
@@ -219,6 +259,10 @@ function findBodySigningKey(source: QIDigitalNetworkSource, bodyId: string, keyI
     return bodyOf(source, bodyId)?.signingKeys.find(key => key.id === keyId);
 }
 
+function findLaboratorySigningKey(source: QIDigitalNetworkSource, laboratoryId: string, keyId: string): POIPublicKey | undefined {
+    return laboratoryOf(source, laboratoryId)?.signingKeys.find(key => key.id === keyId);
+}
+
 function findManufacturerSigningKey(source: QIDigitalNetworkSource, isStation: boolean, manufacturerId: string, keyId: string): POIPublicKey | undefined {
     return manufacturerOf(source, isStation ? 'chargingStation' : 'energyMeter', manufacturerId)?.signingKeys.find(key => key.id === keyId);
 }
@@ -256,7 +300,7 @@ const objectsOf = (value: JSONValue | undefined): JSONObject[] =>
 
 function resolveTargetItem(source: QIDigitalNetworkSource,
                            request: VerifyQIDigitalBundleBaseRequest,
-                           calibrations: readonly DigitalCalibrationCertificate[]): QIDigitalItem | undefined {
+                           calibrations: readonly { readonly item: QIDigitalItem }[]): QIDigitalItem | undefined {
 
     const hasSelector = request.chargingStationId !== undefined ||
                         request.evseId            !== undefined ||
@@ -460,6 +504,7 @@ const documentNames: Record<QIDigitalDocumentKind, string> = {
     certificateOfConformity: 'certificate of conformity',
     declarationOfConformity: 'declaration of conformity',
     calibrationCertificate:  'calibration certificate',
+    ptbCalibrationCertificate: 'XML calibration certificate',
 };
 
 // All document types share the signature and local revocation checks.
@@ -467,7 +512,10 @@ const documentNames: Record<QIDigitalDocumentKind, string> = {
 function verifyDocument(parsed: ParsedQIDigitalDocument, source: QIDigitalNetworkSource, at: number,
                         policy?: QIDigitalBundlePolicy): VerifiedQIDigitalDocumentEntry {
     const { document, kind } = parsed;
-    document.verify(source, at);
+    if (parsed.kind === 'calibrationCertificate')
+        parsed.document.verify(source, at, policy?.requireAccreditedCalibration ?? true);
+    else
+        parsed.document.verify(source, at);
 
     const signature = document.signature;
     if (signature === undefined)
@@ -498,7 +546,7 @@ function verifyDocument(parsed: ParsedQIDigitalDocument, source: QIDigitalNetwor
                 throw new POIError(`The digital calibration certificate '${document.id}' is due for recalibration at ${toTimestamp(at)}!`, { code: 'CALIBRATION_EXPIRED' });
 
             issuerId = document.calibrationLaboratoryId;
-            const key = findBodySigningKey(source, issuerId, keyId);
+            const key = findLaboratorySigningKey(source, issuerId, keyId);
             validUntil = minTime(requireNotDueForRecalibration ? document.recalibrationDue : undefined, key?.notAfter);
             break;
         }
@@ -507,7 +555,61 @@ function verifyDocument(parsed: ParsedQIDigitalDocument, source: QIDigitalNetwor
     return {
         kind, id: document.id, digest: document.digest, issuerId, keyId, algorithm, signedAt,
         ...(validUntil !== undefined ? { validUntil } : {}),
+        keyIds: [ keyId ],
     };
+}
+
+// An XML calibration certificate of the PTB: verified with all its signatures, then the local revocations, its
+// conformities and its recalibration; valid until it is due and no key of it is any more.
+function verifyXMLDocument(ptb: PTBCalibrationCertificate, source: QIDigitalNetworkSource, at: number,
+                           policy?: QIDigitalBundlePolicy, trace?: VerificationTrace): VerifiedQIDigitalDocumentEntry {
+
+    const signingKeys = ptb.verify(source, at, policy?.requireAccreditedCalibration ?? true, trace);
+    const context = { inputDigest: ptb.digest, signedAt: ptb.signedAt, evaluatedAt: at };
+
+    for (const key of signingKeys)
+        traced(trace, 'qi.ptb.revocation', () => {
+            if (isKeyRevoked(policy?.revocations, key.id, ptb.issueDateEnd, at))
+                throw new POIError(`The signing key '${key.id}' of ${ptb.issuerText} has been revoked!`, { code: 'KEY_REVOKED' });
+        }, undefined, { ...context, keyId: key.id });
+
+    traced(trace, 'qi.ptb.conformity', () => {
+        const passes = ptb.passes;
+        if (!passes && (policy?.requirePassingCalibration ?? true))
+            throw new POIError(`The XML calibration certificate '${ptb.id}' does not pass all stated conformity checks!`, { code: 'CALIBRATION_FAILED' });
+        return passes;
+    }, passes => passes ? {} : { result: 'ignored', reasonCode: 'CALIBRATION_FAILED' }, context);
+
+    const requireNotDueForRecalibration = policy?.requireNotDueForRecalibration ?? true;
+    traced(trace, 'qi.ptb.recalibration', () => {
+        const due = ptb.isDueAt(at);
+        if (requireNotDueForRecalibration && due)
+            throw new POIError(`The XML calibration certificate '${ptb.id}' is due for recalibration at ${toTimestamp(at)}!`, { code: 'CALIBRATION_EXPIRED' });
+        return due;
+    }, due => due ? { result: 'ignored', reasonCode: 'CALIBRATION_EXPIRED' }
+                  : ptb.recalibrationDueAt === undefined ? { result: 'not-applicable' } : {}, context);
+
+    let validUntil = requireNotDueForRecalibration ? ptb.recalibrationDueAt : undefined;
+    for (const key of signingKeys)
+        validUntil = minTime(validUntil, key.notAfter);
+
+    const [ first ]  = signingKeys;
+    const [ signed ] = ptb.signatures;
+
+    return {
+        kind: 'ptbCalibrationCertificate', id: ptb.id, digest: ptb.digest, issuerId: ptb.calibrationLaboratoryId,
+        keyId: first?.id ?? '', algorithm: signed?.signatureMethod ?? '', signedAt: ptb.signedAt,
+        ...(validUntil !== undefined ? { validUntil } : {}),
+        keyIds: signingKeys.map(key => key.id),
+    };
+
+}
+
+/** A calibration certificate of either form, with the item it is for. */
+interface CalibratedItem {
+    readonly item:     QIDigitalItem;
+    readonly text:     string;
+    readonly healthy:  boolean;
 }
 
 function checkDeclarations(declarations: readonly DigitalDeclarationOfConformity[],
@@ -535,8 +637,8 @@ function checkDeclarations(declarations: readonly DigitalDeclarationOfConformity
 
 function assessConformity(certificates: readonly DigitalCertificateOfConformity[],
                           declarations: readonly DigitalDeclarationOfConformity[],
-                          calibrations: readonly DigitalCalibrationCertificate[],
-                          targetItem: QIDigitalItem | undefined, at: number,
+                          calibrations: readonly CalibratedItem[],
+                          targetItem: QIDigitalItem | undefined,
                           policy?: QIDigitalBundlePolicy): QIDigitalComplianceLevel {
     const hasModelDCoC         = certificates.some(cert => cert.model !== undefined);
     const hasStandaloneModel   = certificates.some(cert => cert.module === 'F' || cert.module === 'F1' || cert.module === 'G');
@@ -557,7 +659,7 @@ function assessConformity(certificates: readonly DigitalCertificateOfConformity[
         throw new POIError('Policy requires a digital calibration certificate!', { code: 'QI_DOCUMENT_MISSING' });
 
     const fullConformity  = hasDDoC && hasModelDCoC && (hasQualitySystemDCoC || hasStandaloneModel);
-    if (targetItem !== undefined && hasDCC && fullConformity && calibrations.every(cal => cal.passes && !cal.isDueAt(at)))
+    if (targetItem !== undefined && hasDCC && fullConformity && calibrations.every(calibrated => calibrated.healthy))
         return 'full-metrological-chain';
     if (hasDDoC && (hasModelDCoC || hasQualitySystemDCoC))
         return 'conformity-assessed';
@@ -566,13 +668,15 @@ function assessConformity(certificates: readonly DigitalCertificateOfConformity[
 
 function verifyBundle(request: VerifyQIDigitalBundleRequest, trace?: VerificationTrace): VerifiedQIDigitalBundle {
 
-    if (request.documents.length === 0)
+    const xmlDocuments = request.xmlDocuments ?? [];
+
+    if (request.documents.length === 0 && xmlDocuments.length === 0)
         throw new POIError('A QI-Digital bundle requires at least one document!', { code: 'QI_DOCUMENT_MISSING' });
 
     const policy = request.policy;
     for (const field of ['requireTypeExamination', 'requireQualitySystemApproval', 'requireDeclarationOfConformity',
         'requireCalibrationCertificate', 'requireCompleteDeclarationCertificates', 'requirePassingCalibration',
-        'requireNotDueForRecalibration'] as const) {
+        'requireNotDueForRecalibration', 'requireAccreditedCalibration'] as const) {
         if (policy?.[field] !== undefined && typeof policy[field] !== 'boolean')
             throw new POIError(`Invalid QI-Digital policy flag '${field}'`, { code: 'INVALID_POLICY' });
     }
@@ -589,12 +693,14 @@ function verifyBundle(request: VerifyQIDigitalBundleRequest, trace?: Verificatio
     const certificates: DigitalCertificateOfConformity[] = [];
     const declarations: DigitalDeclarationOfConformity[] = [];
     const calibrations: DigitalCalibrationCertificate[]  = [];
+    const ptbCalibrations: PTBCalibrationCertificate[]   = [];
+    const seenPTBIds    = new Set<string>();
     const entries:      VerifiedQIDigitalDocumentEntry[] = [];
 
     for (const raw of request.documents) {
         currentBudget()?.poll();
         const parsed = parseQIDigitalDocument(raw);
-        const uniqueKey = `${parsed.kind}:${parsed.document.id.toLowerCase()}`;
+        const uniqueKey = `${parsed.kind}:${ignoringCase(parsed.document.id)}`;
         if (seenIds.has(uniqueKey))
             throw new POIError(`Duplicate QI-Digital ${documentNames[parsed.kind]} '${parsed.document.id}' in bundle!`, { code: 'QI_DOCUMENT_INVALID' });
         seenIds.add(uniqueKey);
@@ -612,14 +718,45 @@ function verifyBundle(request: VerifyQIDigitalBundleRequest, trace?: Verificatio
         });
     }
 
+    // Then the XML calibration certificates of the PTB, in their order (concepts/QIDigital.md 3.4 and 5).
+    for (const xml of xmlDocuments) {
+        currentBudget()?.poll();
+        const ptb = traced(trace, 'qi.ptb.parse', () => {
+            const certificate = PTBCalibrationCertificate.parse(xml);
+            const uniqueKey = ignoringCase(certificate.id);
+            if (seenPTBIds.has(uniqueKey))
+                throw new POIError(`Duplicate QI-Digital XML calibration certificate '${certificate.id}' in bundle!`, { code: 'QI_DOCUMENT_INVALID' });
+            seenPTBIds.add(uniqueKey);
+            return certificate;
+        }, certificate => ({ inputDigest: certificate.digest, signedAt: certificate.signedAt }));
+
+        const entry = verifyXMLDocument(ptb, source, at, policy, trace);
+        validUntil = minTime(validUntil, entry.validUntil);
+        entries.push(entry);
+        ptbCalibrations.push(ptb);
+        trace?.record('qi.document', 'valid', {
+            inputDigest: entry.digest, keyId: entry.keyId, signedAt: entry.signedAt, evaluatedAt: at,
+        });
+    }
+
+    // Every calibration certificate of either form, with the item it is for.
+    const calibratedItems: CalibratedItem[] = [
+        ...calibrations.   map(cal => ({ item: cal.item, text: `The digital calibration certificate '${cal.id}'`, healthy: cal.passes && !cal.isDueAt(at) })),
+        ...ptbCalibrations.map(ptb => ({ item: ptb.item, text: `The XML calibration certificate '${ptb.id}'`,    healthy: ptb.passes && !ptb.isDueAt(at) })),
+    ];
+
     checkDeclarations(declarations, certificates, policy?.requireCompleteDeclarationCertificates ?? true);
-    const targetItem = resolveTargetItem(source, request, calibrations);
+    const targetItem = traced(trace, 'qi.target', () => {
+        const target = resolveTargetItem(source, request, calibratedItems);
+
+        if (target !== undefined)
+            for (const calibrated of calibratedItems)
+                if (!sameItemIdentity(calibrated.item, target))
+                    throw new POIError(`${calibrated.text} is for the ${calibrated.item.text}, not for the ${target.text}!`, { code: 'QI_TARGET_MISMATCH' });
+        return target;
+    }, target => target === undefined ? { result: 'not-applicable' } : { counted: calibratedItems.length });
 
     if (targetItem !== undefined) {
-
-        for (const cal of calibrations)
-            if (!sameItemIdentity(cal.item, targetItem))
-                throw new POIError(`The digital calibration certificate '${cal.id}' is for the ${cal.item.text}, not for the ${targetItem.text}!`, { code: 'QI_TARGET_MISMATCH' });
 
         for (const cert of certificates)
             cert.cover(targetItem);
@@ -629,7 +766,7 @@ function verifyBundle(request: VerifyQIDigitalBundleRequest, trace?: Verificatio
 
     }
 
-    const complianceLevel = assessConformity(certificates, declarations, calibrations, targetItem, at, policy);
+    const complianceLevel = assessConformity(certificates, declarations, calibratedItems, targetItem, policy);
 
     return {
         roamingNetworkId:         networkIdOf(source),
@@ -641,6 +778,7 @@ function verifyBundle(request: VerifyQIDigitalBundleRequest, trace?: Verificatio
         certificatesOfConformity: certificates,
         declarationsOfConformity: declarations,
         calibrationCertificates:  calibrations,
+        ptbCalibrationCertificates: ptbCalibrations,
         documents:                entries,
     };
 

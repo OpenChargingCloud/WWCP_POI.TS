@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { AT }                   from '../at.ts';
+import { knownTimeZone, offsetFor } from '../../src/network/timeZones.ts';
 import { readJSON, readText }   from './vectors.ts';
 
 import { check, VerificationBudget, VerificationTrace, fromBase64, hash, toHex, parseJSON, parseMeasurementPublicKey, ChargingStationProof, RoamingNetworkOperator, TrustContext, TrustAnchor, parseEvidence, parseTrustedWitnesses, verifyChargingStation, verifyEvidence, verifyPriceStatements, verifyVersion } from '../../src/index.ts';
@@ -10,6 +11,14 @@ import { check, VerificationBudget, VerificationTrace, fromBase64, hash, toHex, 
 
 
 describe('The library in Chromium', () => {
+
+    test('uses the pinned region names, aliases and DST transitions', () => {
+        expect(knownTimeZone('Asia/KOLKATA')).toBe(false);
+        expect(offsetFor('Asia/Calcutta')(Date.UTC(2026, 0))).toBe(330);
+        const berlin = offsetFor('Europe/Berlin');
+        const instant = Date.UTC(2026, 2, 29, 1);
+        expect([berlin(instant - 1), berlin(instant)]).toEqual([60, 120]);
+    });
 
     test('runs in a browser, where there is neither Buffer nor process', () => {
         expect('window' in globalThis).toBe(true);

@@ -1092,6 +1092,7 @@ interface Network {
     readonly parkingOperators:       readonly JSONObject[];
     readonly softwareManufacturers:  readonly JSONObject[];
     readonly bodies:                 readonly JSONObject[];
+    readonly laboratories:           readonly JSONObject[];
     readonly meterManufacturers:     readonly JSONObject[];
 }
 
@@ -1115,6 +1116,7 @@ function networkOf(content: JSONObject): Network {
         parkingOperators:       sortedAt(content, 'parkingOperators', freeId),
         softwareManufacturers:  sortedAt(content, 'transparencySoftwareManufacturers', freeId),
         bodies:                 sortedAt(content, 'conformityAssessmentBodies', freeId),
+        laboratories:           sortedAt(content, 'calibrationLaboratories', freeId),
         meterManufacturers:     sortedAt(content, 'energyMeterManufacturers', freeId),
     };
 }
@@ -1696,7 +1698,8 @@ function duplicateKeyAcrossParties(content: JSONObject, network: Network): strin
     for (const [ list, type, parser ] of [ [ network.operators, 'ChargingStationOperator', operatorId ], [ network.providers, 'EMobilityProvider', freeId ],
                                            [ network.gridOperators, 'GridOperator', operatorId ], [ network.parkingOperators, 'ParkingOperator', freeId ],
                                            [ network.manufacturers, 'ChargingStationManufacturer', freeId ], [ network.meterManufacturers, 'EnergyMeterManufacturer', freeId ],
-                                           [ network.softwareManufacturers, 'TransparencySoftwareManufacturer', freeId ], [ network.bodies, 'ConformityAssessmentBody', freeId ] ] as const)
+                                           [ network.softwareManufacturers, 'TransparencySoftwareManufacturer', freeId ], [ network.bodies, 'ConformityAssessmentBody', freeId ],
+                                           [ network.laboratories, 'CalibrationLaboratory', freeId ] ] as const)
         for (const party of list)
             parties.push([ `the ${type} '${type === 'EMobilityProvider' ? textOf(party, providerId) : textOf(party, parser)}'`, keysOf(party) ]);
 
@@ -1761,7 +1764,7 @@ function referenceError(content: JSONObject, of: 'version' | 'change set', befor
                       unknownMaintainer(network, named) ?? duplicate('energyMeter') ?? duplicate('parking') ?? unknownChargingStation(network, named) ??
                       unknownParkingSpace(network, named) ?? duplicate('foreignRelease') ?? duplicate('release') ??
                       duplicate('foreignCertificate') ?? duplicate('certificate') ?? duplicate('number') ??
-                      unknownCertificateReference(network, named) ?? duplicate('energyMeterGroup') ?? duplicate('providerGroup') ??
+                      duplicate('accreditation') ?? unknownCertificateReference(network, named) ?? duplicate('energyMeterGroup') ?? duplicate('providerGroup') ??
                       duplicate('tariffOffer') ?? newProviderOfferOverlap(network, before) ?? duplicate('energyMeterTemplate') ??
                       unknownMeterTemplateReference(network, named) ??
                       unknownMeterManufacturer(network, named);
@@ -1796,6 +1799,8 @@ function referenceError(content: JSONObject, of: 'version' | 'change set', befor
            ofParameter('TransparencySoftwareManufacturers',  duplicate('foreignRelease') ?? duplicate('release')) ??
            rootTwice(objectsAt(content, 'conformityAssessmentBodies'), freeId, 'conformity assessment body') ??
            ofParameter('ConformityAssessmentBodies',         duplicate('foreignCertificate') ?? duplicate('certificate') ?? duplicate('number')) ??
+           rootTwice(objectsAt(content, 'calibrationLaboratories'), freeId, 'calibration laboratory') ??
+           ofParameter('CalibrationLaboratories',            duplicate('accreditation')) ??
            ofParameter('TransparencySoftwareManufacturers',  unknownCertificateReference(network, named)) ??
            ofParameter('ChargingStationOperators',           duplicate('energyMeterGroup') ?? duplicate('energyMeterTemplate') ?? unknownMeterTemplateReference(network, named)) ??
            ofParameter('EnergyMeterManufacturers',           unknownMeterManufacturer(network, named) ?? contradictedMeterModel(network)) ??

@@ -1,0 +1,235 @@
+{
+  "@id": "1d02e0a859504950c8bd370b166d18b47e73f965c6006eded54f8c00d9c47fbd",
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/changeSet/v3",
+  "roamingNetworkId": "QA",
+  "createdAt": "2026-12-20T20:11:42.864Z",
+  "description": {
+    "en": "DE*GEF, GraphDefined Charging Solutions, and the manufacturers of its charging stations and energy meters"
+  },
+  "signatures": [
+    {
+      "algorithm": "ES512",
+      "keyId": "42e057551fb623f7469c657b4a29388af72810183f6e331102b40258d31a137d",
+      "value": "ALDl409mAYQ6n1BZmT5Ahp0EAJ9vLi8fFyMuHA2GSl85cGvmxKdAMH1+dogSyN6PF9LCqT/uGlZtxDkWPOL8BjCYAfMJpPudQfXu7kwDJMWczZtZ4Fw211bKs8R22ubxNxpZDF+Hn6GKfu1EbD5kMhw+hqcta0L1ECbyckZu+eQzN59M"
+    },
+    {
+      "algorithm": "Ed448",
+      "keyId": "a5de7e3a88a8bd662bfff89bb42648ef3cb1c2f8d2facfd16f77064f49c98514",
+      "value": "T4ATCSdu0mti1de8NjUMTe+03WHngNfp6n9JGsDN1+KpgMYhLcaHndNiqu731urKQJEqCZ/JyGeAdVKMHYGUy8XoVLBGdYoE+JSXUTW2TIpVumtGF9KEvVt96DsOBbsq6jsPjYJAwCwH+SOv8qGiDBkA"
+    },
+    {
+      "algorithm": "ES512",
+      "keyId": "3be692223f6133dd8da964bebe05df51b0106a5c996f61f35f1ce098d686f928",
+      "value": "AQ94LMPUcASUerrEQsFG/1vBlF202s748ii5A2Lh+/fu11BMtTbll9di8Bvkei22a+HnUGpWjac4rjMU+bWLbDpBAHAO8nAoT3aGIIBXj4jocE5qzQrbwIGz1bigyMPRIRV8ec88Ye+uZfI44ykN0dVvmsKZqga5qZn1FlRLV3A7vKBD"
+    },
+    {
+      "algorithm": "ES512",
+      "keyId": "edb7939f6f606a67bcee8a180f27fe41dfbe4be81320e1dac9d3f87dcc9f955c",
+      "value": "Aaj94rQKgDF1cyK4KPUm/jB9pSyDTWtry/Wg3nLQEkWVk2Ikr8SC8nnGAB1fDFdxHmVIsDnW9JYxAnkp1RSRvcyPAc4vLJF5vzWmh84Q9GaJjt6XbXKXVz50CicG7NVwaYgchwBxhvdrW1/RxeIsXuISWBj7WekUfgUVAQ8YrIVljXZJ"
+    },
+    {
+      "algorithm": "ES512",
+      "keyId": "7b128d809be8137f9bdb71f505830da276b79aa0b23dc038247ac74246e898d2",
+      "value": "ANqm8ofClQPOobbQCCZCiwj9HshBKRl5Cy4YYNly3Tx+TC23BdIqLT4EfrYa9d0SS3qNgc/Z8yOYrk8s2QzaTqo1AGIaRaJi3xIAhDVt6Jk8ehby/cYICF5ReUIJtxpWOPzMx7a6lvw05AOK/cf9AZBRrDzWbU8/YQvio4F+qBVQ1Hfu"
+    }
+  ],
+  "changes": [
+    {
+      "kind": "Add",
+      "entityType": "ChargingStationOperator",
+      "entityId": "DE*GEF",
+      "newValue": {
+        "@id": "DE*GEF",
+        "name": {
+          "en": "GraphDefined Charging Solutions"
+        },
+        "description": {
+          "en": "GraphDefined the first Charging Station Operator on the Open Charging Cloud"
+        },
+        "signingKeys": [
+          {
+            "@id": "0f0eb146ab64aa75ef7246c24309e59d64fd9236d1ba4c7d2d4066231b4309d0",
+            "key": "pAECIAEhWCC1S+f+39DygTk8HYldHazqjNTzIuNltPOaOCK1g2eRriJYIF4xcNfDN3r24b3gfFVvqe5q8YkcfE/PY/d1G2C1tYfm",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "party"
+            ]
+          },
+          {
+            "@id": "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11",
+            "key": "pAECIAEhWCAYLGsALkY8pBhDQPj5bIMGIIYhJQPMTRGVeYOeszHs1CJYIJFrcYuROwimgM+masIRsrvrcHa+VqpA5BeuebB60KRH",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "priceStatements",
+              "tariffs"
+            ]
+          },
+          {
+            "@id": "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d",
+            "key": "pAECIAEhWCAjUJJSTUJpF/SWIlfByScB3ROM+cgypVJM5D2sbXVydyJYIKBabh1hNM/94TceEilTJQcQSgmlvqRi6eovghxcBWDx",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "infrastructure"
+            ]
+          }
+        ],
+        "identityKeys": [
+          {
+            "@id": "42e057551fb623f7469c657b4a29388af72810183f6e331102b40258d31a137d",
+            "key": "pAECIAMhWEIAdL0NqY2lkawhmYKxJB13RD6L6oPLu7I+tKDmXdBrVP85nyZt+pmsz0YUzonBgF2c3UKNM03p5H0vaQ/rCh8AuGEiWEIBqW60PfUng6dtfgaxTgpwSGilBH7gbhrohrqsJ2OuoylPHgGMa2pmfj9ODTNMIi0WJ8EdaovkNVAK3zwcn09h9wM="
+          },
+          {
+            "@id": "a5de7e3a88a8bd662bfff89bb42648ef3cb1c2f8d2facfd16f77064f49c98514",
+            "key": "owEBIAchWDm3CxftHnJxy9csXUGTCI6vp28PloQ+ee2juLOI7MyRYcImeyNFGC5SLtJuTWJOdsqPykeilr+w54A="
+          }
+        ],
+        "created": "2026-12-20T20:11:42.549Z"
+      }
+    },
+    {
+      "kind": "Add",
+      "entityType": "ChargingStationManufacturer",
+      "entityId": "GraphDefined",
+      "newValue": {
+        "@id": "GraphDefined",
+        "name": {
+          "en": "GraphDefined Charging Stations"
+        },
+        "homepage": "https://stations.graphdefined.example",
+        "signingKeys": [
+          {
+            "@id": "6bd0ad94b30c1c186953638725f8706883000aa319935244e86f81e030e0019c",
+            "key": "pAECIAEhWCBvaKzR51wILpriSufF9TvgaUmo8s8ARZRr/zKIHdpZJCJYIGvgAHj8pYY14++HyXVvbZKbs2vXlMj8sX7MiBXcjh9b",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "models"
+            ]
+          },
+          {
+            "@id": "e7827d248652d8930a096a81f178a0b1e0c2255551999c97d1857e1703eb25b2",
+            "key": "pAECIAEhWCDuDe+9aGd7jb9Jk5p0uq8BrzBQk40xF09RAOvjripJVSJYINnO31Wv85vVCTcLpOPvHrmQph15bGHRYPfrrY2Wkls8",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "party"
+            ]
+          }
+        ],
+        "identityKeys": [
+          {
+            "@id": "3be692223f6133dd8da964bebe05df51b0106a5c996f61f35f1ce098d686f928",
+            "key": "pAECIAMhWEIBeZIjJo6H5+obqve4k7z7rjS67wVCV+tsTt5dZ1UwQPKxPckbirmWN73JVMPgc7lhPGUU/B3u5Q39cIN96ETy0V0iWEIBlQCqaFkTvdhsQ+/TM8ntLpGMUCv97I10DZdonSCPq9d1Hlvi4feaLCpZKQLAsovcoLKxt67JXCTIn/ZOOHH8vg8="
+          }
+        ],
+        "created": "2026-12-20T20:11:42.775Z"
+      }
+    },
+    {
+      "kind": "Add",
+      "entityType": "EnergyMeterManufacturer",
+      "entityId": "SAALE",
+      "newValue": {
+        "@id": "SAALE",
+        "name": {
+          "en": "Saale Metering"
+        },
+        "description": {
+          "en": "Calibrated AC energy meters"
+        },
+        "homepage": "https://saale-metering.example",
+        "signingKeys": [
+          {
+            "@id": "10d944115cd0284e176125c2c7f5beff4add2df54ed174867cb5146bcae75a2b",
+            "key": "pAECIAEhWCBZjjYCTel0/hLgGrETn2ACArUpPATXwf/FbNXE8F2FuiJYIBqsdDxwdzcojMlJydxhhAeCcYBOyIq8SajYnqSDRyFc",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "party"
+            ]
+          },
+          {
+            "@id": "5154efdc5c238b82a6a3823aad8860e1e1d63a44756c92a1a781576c9e3d1416",
+            "key": "pAECIAEhWCCNbIlgFz5Sj4LUeax7Rbp/5NxpDCsrC5GfAt0YecSwaCJYIBxZJUnHCOuZ6MZRhsYSlBvjAyKODZUPmWwRIJfLeBlN",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "models"
+            ]
+          }
+        ],
+        "identityKeys": [
+          {
+            "@id": "edb7939f6f606a67bcee8a180f27fe41dfbe4be81320e1dac9d3f87dcc9f955c",
+            "key": "pAECIAMhWEIAOFDa/LHEklimu4PePYR36hAVQjs2DYJ4ajPL9mLGIJL3krLtAbJ6Wr5d9oTM6597V6g9cOqKwwUUMXhbmX7PPm8iWEIAEWSgCzCpZPZZLi8ELPBiUTPYf22GXjyT9K/duWJDCWRs8o0zyFQX7mN1bdtOJq6mE0u5xaq8F0VYu7NsgPXOdfg="
+          }
+        ],
+        "created": "2026-12-20T20:11:42.816Z"
+      }
+    },
+    {
+      "kind": "Add",
+      "entityType": "EnergyMeterManufacturer",
+      "entityId": "KERNBERG",
+      "newValue": {
+        "@id": "KERNBERG",
+        "name": {
+          "en": "Kernberg DC Metering"
+        },
+        "description": {
+          "en": "Calibrated DC energy meters"
+        },
+        "homepage": "https://kernberg-metering.example",
+        "signingKeys": [
+          {
+            "@id": "b1a6d27f0e477d48b3532c4c6e1c04db7122e5be0fc353f4de4967a87d118d0a",
+            "key": "pAECIAEhWCBDHs1a7Y5rgOb8GxqLs27JbEUzdjWr4PKMUGsU1GGPQSJYIJINM+vr9s24u4jczWQlGuZNJUlVykAqmgpR5r3ZJIBa",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "party"
+            ]
+          },
+          {
+            "@id": "e1e292a667e3d521227a0505a72a470e9ba3d428dbae372b82ac606313d6b4e1",
+            "key": "pAECIAEhWCDjuujX9m3YKi3/k5WaQeid4dS3Rh6stody7Z1zHqFBDSJYID/nbSODsMLAIxfjD5mFc2jQx9BT8VyzLG4lKSO+JK9O",
+            "notAfter": "2027-12-20T20:11:42.424Z",
+            "usages": [
+              "models"
+            ]
+          }
+        ],
+        "identityKeys": [
+          {
+            "@id": "7b128d809be8137f9bdb71f505830da276b79aa0b23dc038247ac74246e898d2",
+            "key": "pAECIAMhWEIB5Bn4W0m/LjHkLHpXvBPXG93M2cEZIRyv8Y9KeGcLsmO2MklDqZAfCVDg7/ItvpTnJa+uRCHtwM8ywQtYJy+wvooiWEIBj1BmtXzJuWPqyZ1zLO2giuyOcfCbfochyRiGCaPXkbzRg3Z+7xb7+vQ+tX0enSiFF4JbPKy3wu2hHKkRTEMyRMY="
+          }
+        ],
+        "created": "2026-12-20T20:11:42.854Z"
+      }
+    }
+  ],
+  "beforeETags": [
+    [
+      "json",
+      "sha256",
+      "hex",
+      "34abad55ac74e5b0347eba2c50c17f355f814ceb4fb7b6f70c093dbfbd36f9e8"
+    ],
+    [
+      "cbor",
+      "sha256",
+      "hex",
+      "306db0e76d72858378c13e0afab5009ee7d54e36855866f8bf1e83dfd0f1e494"
+    ]
+  ],
+  "afterETags": [
+    [
+      "json",
+      "sha256",
+      "hex",
+      "5138dab58d12cd91231aa3a63117098db9b5b2d0225fe8c0df4b47dc5977476f"
+    ],
+    [
+      "cbor",
+      "sha256",
+      "hex",
+      "e6f26d21518a0abf75fa9a9ceed5bb38390cd1ac2e72b113737fe7ce923fce8d"
+    ]
+  ]
+}

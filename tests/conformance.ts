@@ -20,10 +20,10 @@ import { clone, isArray, isObject, type JSONObject, type JSONValue } from '../sr
 export const IMPLEMENTATION_NAME = 'wwcp-poi.ts';
 
 /** The capabilities this library provides ("requires" of vectors): it verifies, it does not sign. */
-const CAPABILITIES: ReadonlySet<string> = new Set([ 'evidenceChain', 'trustedArchive' ]);
+const CAPABILITIES: ReadonlySet<string> = new Set([ 'evidenceChain', 'trustedArchive', 'ptbCalibrationCertificate' ]);
 
 /** Every capability the vector format knows: a vector requiring another one is newer than these tests. */
-const KNOWN_CAPABILITIES: ReadonlySet<string> = new Set([ 'signing', 'evidenceChain', 'trustedArchive' ]);
+const KNOWN_CAPABILITIES: ReadonlySet<string> = new Set([ 'signing', 'evidenceChain', 'trustedArchive', 'ptbCalibrationCertificate' ]);
 
 const VECTORS = join(import.meta.dirname, 'vectors');
 
@@ -262,8 +262,11 @@ export function historyDocument(historyId: string, name: string | undefined): JS
 
 }
 
-/** A QI-Digital document: one of the run with a JSON patch applied, or JSON text where the text of a number matters. */
-export type QIDigitalDocumentRef = (DocumentRef & { readonly patch: readonly PatchOperation[] }) | { readonly text: string };
+/**
+ * A QI-Digital document: one of the run with a JSON patch applied, or JSON text where the text of a number matters; an XML
+ * calibration certificate of the PTB a file of the run or a text, taken as it is given.
+ */
+export type QIDigitalDocumentRef = (DocumentRef & { readonly patch: readonly PatchOperation[] }) | { readonly text: string } | { readonly file: string };
 
 /** A QI-Digital document and what its check takes besides it. */
 export interface QIDigitalCase {
@@ -286,7 +289,7 @@ export interface QIDigitalCase {
  */
 export interface QIDigitalVector extends Vector, QIDigitalCase {
     readonly basis:     string;
-    readonly kind:      'certificateOfConformity' | 'declarationOfConformity' | 'calibrationCertificate';
+    readonly kind:      'certificateOfConformity' | 'declarationOfConformity' | 'calibrationCertificate' | 'ptbCalibrationCertificate';
     readonly check:     'verify' | 'certificate' | 'cover';
     readonly expected:  'accepted' | 'refused';
     readonly control?:  QIDigitalCase;
@@ -302,6 +305,7 @@ export interface QIDigitalBundlePolicyCase {
     readonly requireCompleteDeclarationCertificates?:  boolean;
     readonly requirePassingCalibration?:               boolean;
     readonly requireNotDueForRecalibration?:           boolean;
+    readonly requireAccreditedCalibration?:            boolean;
     readonly revokedKeyIds?:                           readonly string[];
 }
 
@@ -313,10 +317,13 @@ export interface QIDigitalBundleResult {
     readonly validUntil?:      string;
     readonly documentIds:      readonly string[];
     readonly requiredBodyIds:  readonly string[];
+    readonly requiredLaboratoryIds?:  readonly string[];
 }
 
 export interface QIDigitalBundleCase {
     readonly documents:                   readonly QIDigitalDocumentRef[];
+    /** The XML calibration certificates of the PTB, each a file of the run or a text. */
+    readonly xmlDocuments?:               readonly QIDigitalDocumentRef[];
     readonly network?:                    DocumentRef & { readonly patch: readonly PatchOperation[] };
     readonly trustAnchor?:                string;
     readonly stationProof?:               string;
@@ -346,7 +353,11 @@ export const qiDigital = load('poi-qidigital.json') as {
 
 /** A QI-Digital document of a vector, read as POI reads JSON. */
 export const qiDigitalDocument = (ref: QIDigitalDocumentRef): JSONValue =>
-    'text' in ref ? parseJSON(ref.text) : patched(ref);
+    'text' in ref ? parseJSON(ref.text) : 'patch' in ref ? patched(ref) : runDocument(ref.file);
+
+/** The text of an XML calibration certificate of the PTB, as it is given: its digest is the one of its bytes. */
+export const qiDigitalText = (ref: QIDigitalDocumentRef): string =>
+    'text' in ref ? ref.text : runText(ref.file);
 
 
 /** The gross rates of the simple profile of a charging tariff, decimals as texts without trailing zeros, each where the tariff has it. */

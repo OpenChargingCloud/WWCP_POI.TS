@@ -1,0 +1,43 @@
+{
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatementProof/v1",
+  "checkpointId": "d2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758",
+  "priceStatement": {
+    "roamingNetworkId": "QA",
+    "entityType": "EVSE",
+    "entityId": "DE*GEF*E1*1",
+    "priceStatus": {
+      "prices": [
+        {
+          "chargingTariffId": "DE*GEF*T_DC",
+          "elements": [
+            {
+              "priceComponents": [
+                {
+                  "type": "ENERGY",
+                  "price": 0.59,
+                  "stepSize": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "validFrom": "2026-12-20T20:11:49.181Z",
+    "validUntil": "2026-12-20T21:11:49.181Z",
+    "sequence": 0,
+    "after": "dbb4c8f6039990dbe0bde059d263c40bb2c792f3341e0bb6dd14ee771f79ce57",
+    "role": "chargingStationOperator",
+    "signer": "DE*GEF",
+    "signedAt": "2026-12-20T20:11:49.181Z",
+    "algorithm": "ES256",
+    "keyId": "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11",
+    "value": "tgq4yhW5xNwT2hCHM33zFPtOcQ6tUs/WsQoLw7AYzwX3kcHR2W0hMB7aPR6aHrz4jqiLzwaQ4TFgE524aen5RQ=="
+  },
+  "@index": 0,
+  "@size": 3,
+  "@auditPath": [
+    "aae7d27cd099b425e6f7d2bdd8ccb2272ed965f4d5aba112cb2768790d5c23a4",
+    "c5b3ba498a076d296ad65772bfe0fb47200d3abc806229d601f5a61a358205fd"
+  ]
+}

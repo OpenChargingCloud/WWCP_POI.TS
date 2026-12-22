@@ -53,12 +53,13 @@ const NETWORK_ARRAYS: Readonly<Record<string, string>> = {
     EnergyMeterManufacturer:           'energyMeterManufacturers',
     TransparencySoftwareManufacturer:  'transparencySoftwareManufacturers',
     ConformityAssessmentBody:          'conformityAssessmentBodies',
+    CalibrationLaboratory:             'calibrationLaboratories',
 };
 
 /** The parties: the RNO adds and removes them, they own their other properties (4.1). */
 const PARTIES = new Set([ 'ChargingStationOperator', 'EMobilityProvider', 'GridOperator', 'ParkingOperator',
                           'ChargingStationManufacturer', 'EnergyMeterManufacturer', 'TransparencySoftwareManufacturer',
-                          'ConformityAssessmentBody' ]);
+                          'ConformityAssessmentBody', 'CalibrationLaboratory' ]);
 
 const REGISTRY_PROPERTIES      = [ 'name', 'description', 'dataSource', 'address', 'homepage', 'hotline', 'customData' ];
 const PARTY_PROPERTIES         = [ ...REGISTRY_PROPERTIES, 'signingKeys', 'identityKeys' ];
@@ -82,6 +83,7 @@ const PARTY_REGISTRIES: Readonly<Record<string, { readonly what: string, readonl
     TransparencySoftwareManufacturer:  { what: 'transparency software manufacturer',  article: 'a',  changeable: [ ...MANUFACTURER_PROPERTIES, 'craRole', 'vulnerabilityContact',
                                                                                                                    'vulnerabilityReporting', 'vulnerabilityDisclosurePolicy', 'securityAdvisories' ] },
     ConformityAssessmentBody:          { what: 'conformity assessment body',          article: 'a',  changeable: [ ...MANUFACTURER_PROPERTIES, 'notifiedBodyNumber', 'notifiedFor' ] },
+    CalibrationLaboratory:             { what: 'calibration laboratory',              article: 'a',  changeable: [ ...MANUFACTURER_PROPERTIES, 'accreditations' ] },
 };
 
 /** The embedded children a party is not added with, but adds on its own (`PartyChildren`). */
@@ -96,6 +98,7 @@ const PARTY_CHILDREN: Readonly<Record<string, readonly string[]>> = {
     EnergyMeterManufacturer:           [ 'energyMeterModels' ],
     TransparencySoftwareManufacturer:  [ 'transparencySoftware' ],
     ConformityAssessmentBody:          [ 'certificates' ],
+    CalibrationLaboratory:             [],
 };
 
 /**
@@ -345,7 +348,7 @@ function embeddedTypeOf(content: JSONObject, change: Change): EmbeddedType | und
 
 /** Identifications of parties and their releases and certificates are compared case-insensitively, as their C# types do. */
 const sameId = (left: string, right: string): boolean =>
-    left.toUpperCase() === right.toUpperCase();
+    ignoringCase(left) === ignoringCase(right);
 
 /** Charging tariffs, templates and groups: children of their charging station operator itself. */
 const OPERATOR_CHILD_ARRAYS: Readonly<Record<string, string>> = {
@@ -1608,7 +1611,7 @@ interface Earlier {
 }
 
 const partyKeyOf = (party: PartyRef): string =>
-    `${party.type}:${party.id.toUpperCase()}`;
+    `${party.type}:${ignoringCase(party.id)}`;
 
 /** The given party as the version names it: a change may name it in every spelling its identification considers equal (`PartyIdOf`). */
 const partyRefOf = (content: JSONObject, type: string, id: string): PartyRef =>
@@ -1799,6 +1802,11 @@ function ownerOf(content: JSONObject, change: Change, index: number, earlier: Ea
         if (change.entityType === 'ConformityAssessmentBody' && (entityPropertyName(change) === 'notifiedBodyNumber' || entityPropertyName(change) === 'notifiedFor'))
             return { kind: 'rno', keys: 'signing' };
 
+        // The accreditations of a calibration laboratory are the roaming network operator's, which checks them against the
+        // register of the accreditation body: no laboratory declares itself accredited.
+        if (change.entityType === 'CalibrationLaboratory' && entityPropertyName(change) === 'accreditations')
+            return { kind: 'rno', keys: 'signing' };
+
         // As its keys name it: a change may name it in every spelling its identification considers equal.
         const id = asText(partyNamed(content, change.entityType, change.entityId)?.['@id'] ?? change.entityId);
 
@@ -1853,7 +1861,7 @@ function ownerOf(content: JSONObject, change: Change, index: number, earlier: Ea
 
     if (energyMeterChild !== undefined) {
 
-        const key = `${change.entityType}:${change.entityId.toUpperCase()}`;
+        const key = `${change.entityType}:${ignoringCase(change.entityId)}`;
         let owner: { type: string, id: string } | undefined;
 
         if (change.kind === 'Add') {

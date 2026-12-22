@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseJSON }                       from '../src/json/parse.ts';
 import { canonicalJSON }                   from '../src/json/canonical.ts';
 import { Decimal }                         from '../src/json/decimal.ts';
-import { deterministicCbor }               from '../src/encoding/cbor.ts';
+import { cborToJson, decodeDeterministicCbor, deterministicCbor, encodeCbor } from '../src/encoding/cbor.ts';
 import { toHex, fromBase64, toBase64, fromBase45, toBase45 } from '../src/encoding/text.ts';
 
 
@@ -35,6 +35,20 @@ const vectors: Array<[ input: string, canonical: string, cbor?: string ]> = [
 
 
 describe('canonical JSON and deterministic CBOR of Styx', () => {
+
+    it('preserves a leading U+FEFF in CBOR text values and distinguishes map keys that differ by it', () => {
+        const bytes = Buffer.from('a261780164efbbbf7864efbbbf79', 'hex');
+        const value = cborToJson(decodeDeterministicCbor(bytes));
+        expect(value).toEqual({ x: 1, '\uFEFFx': '\uFEFFy' });
+        expect(toHex(deterministicCbor(value))).toBe(bytes.toString('hex'));
+    });
+
+    it('keeps decoded CBOR byte strings intact when a Node caller reuses the input buffer', () => {
+        const bytes = Buffer.from('43010203', 'hex');
+        const decoded = decodeDeterministicCbor(bytes);
+        bytes.fill(0);
+        expect(toHex(encodeCbor(decoded))).toBe('43010203');
+    });
 
     for (const [input, canonical, cbor] of vectors) {
 

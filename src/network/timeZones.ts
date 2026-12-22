@@ -16,68 +16,57 @@
  */
 
 
-// The time zone of a charging pool or a charging pool template, as POITimeZones of WWCP_POI3 takes it (SPECIFICATION.md
-// 9.4): a time zone of the IANA time zone database of one of its regions, as the database writes it, e.g. Europe/Berlin,
-// also an older name it keeps for one, e.g. Asia/Calcutta, which the time zone database of this platform knows. No Windows
-// name, none without a region (CET, UTC, Etc/GMT-1, US/Eastern), none in another case: a reader refuses them, as it refuses
-// a time zone its database does not know, in place of taking it as UTC - two readers would else find different offers
-// overlapping, or price one session differently.
+import { changes, tables, zones } from './timeZoneData.ts';
 
+// The full data includes 2100 through 2499. After that repeat the final Gregorian cycle
+// under the same rules. Earlier history is never extrapolated from current rules.
+const FUTURE = Date.UTC(2100, 0, 1);
+const CYCLE = Date.UTC(2500, 0, 1) - FUTURE;
+const decoded = new Map<number, readonly number[]>();
 
-/** A name of one of the regions of the IANA time zone database, of a place and maybe a part of the region. */
-const NAME_OF_A_REGION = /^(?:Africa|America|Antarctica|Arctic|Asia|Atlantic|Australia|Europe|Indian|Pacific)(?:\/[A-Za-z0-9_+-]+){1,2}$/u;
-
-/** Temporal, where this platform has it, e.g. Node 26; Node 22 and 24 have none. */
-const TEMPORAL = (globalThis as { Temporal?: { ZonedDateTime: new (epochNanoseconds: bigint, timeZone: string) => { readonly timeZoneId: string } } }).Temporal;
-
-/** How many names are remembered: a version names few time zones, each of many charging pools. */
-const REMEMBERED = 1 << 16;
-
-const KNOWN = new Map<string, boolean>();
-
-/**
- * Whether the given name is the name of a time zone as the time zone database of this platform writes it: one Intl knows,
- * whose offsets are those of local times here, in the case of the database, which Temporal tells, of an older name the
- * database keeps for one the name as it keeps it. Without Temporal, Intl tells the name of a time zone, of an older name
- * the one it links to (Asia/Kolkata to Asia/Calcutta): a name only in another case than the one Intl tells is refused
- * then (Europe/BERLIN), an older one taken in any case (Asia/KOLKATA).
- */
-function writtenAsKnown(name: string): boolean {
-
-    try {
-
-        const resolved = new Intl.DateTimeFormat('en-US', { timeZone: name }).resolvedOptions().timeZone;
-
-        return TEMPORAL === undefined
-                   ? resolved === name || resolved.toLowerCase() !== name.toLowerCase()
-                   : new TEMPORAL.ZonedDateTime(0n, name).timeZoneId === name;
-
-    }
-    catch {
-        return false;
-    }
-
+/** Exact IANA region spelling, including aliases, for this release of the database (9.4). */
+export function knownTimeZone(name: string): boolean {
+    return Object.hasOwn(zones, name);
 }
 
-/** Whether the given time zone is one a charging pool may have and this platform knows it (`POITimeZones.TryFind`). */
-export function knownTimeZone(name: string): boolean {
-
-    let known = KNOWN.get(name);
-
-    if (known === undefined) {
-        if (KNOWN.size >= REMEMBERED)
-            KNOWN.clear();
-        known = NAME_OF_A_REGION.test(name) && writtenAsKnown(name);
-        KNOWN.set(name, known);
+function table(index: number): readonly number[] {
+    const cached = decoded.get(index);
+    if (cached !== undefined) return cached;
+    const packed = tables[index];
+    if (packed?.[0] === undefined) throw new Error('Missing time zone data');
+    const result = [packed[0]];
+    let at = 0;
+    for (const id of packed.slice(1)) {
+        const change = changes[id];
+        if (change === undefined) throw new Error('Missing time zone transition');
+        at += change[0] * 1000;
+        result.push(at, change[1]);
     }
+    decoded.set(index, result);
+    return result;
+}
 
-    return known;
-
+/** Find the last transition at or before the instant. Preserve historical offsets to the second. */
+export function offsetFor(name: string): (ms: number) => number {
+    const indices = zones[name];
+    if (!knownTimeZone(name) || indices === undefined) throw new RangeError('Unknown time zone ' + name);
+    const history = table(indices[0]), future = table(indices[1]);
+    return ms => {
+        const data = ms < FUTURE ? history : future;
+        const instant = ms < FUTURE ? ms : FUTURE + (ms - FUTURE) % CYCLE;
+        let low = 0, high = (data.length - 1) / 2;
+        while (low < high) {
+            const mid = Math.floor((low + high) / 2);
+            if ((data[2 * mid + 1] as number) <= instant) low = mid + 1;
+            else high = mid;
+        }
+        return (data[2 * low] as number) / 60;
+    };
 }
 
 /**
  * The error of the given time zone of a charging pool or a charging pool template (`POITimeZones.Known`), if it is none it
- * may have or this platform does not know it.
+ * may have or the pinned database does not know it.
  */
 export const unknownTimeZone = (name: string, of: string): string | undefined =>
     knownTimeZone(name) ? undefined : `The time zone '${name}' of ${of} is no time zone of a region of the IANA time zone database this reader knows!`;

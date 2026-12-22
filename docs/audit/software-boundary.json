@@ -511,6 +511,7 @@
         "src/network/effective.ts",
         "src/network/evTaler.ts",
         "src/network/roamingNetwork.ts",
+        "src/network/timeZoneData.ts",
         "src/network/tree.ts",
         "src/proofs/attestation.ts",
         "src/proofs/keyStatement.ts",
@@ -527,6 +528,7 @@
         "src/qidigital/json.ts",
         "src/qidigital/network.ts",
         "src/qidigital/parts.ts",
+        "src/qidigital/ptbCalibrationCertificate.ts",
         "src/verificationBudget.ts",
         "src/verificationTrace.ts",
         "src/verifier/absenceProof.ts",
@@ -638,6 +640,7 @@
       "dependencies": [
         "src/json/canonical.ts",
         "src/json/value.ts",
+        "src/network/identifications.ts",
         "src/network/versionTexts.ts"
       ],
       "ambient": []
@@ -681,6 +684,7 @@
       "role": "verification",
       "dependencies": [
         "src/json/value.ts",
+        "src/network/ordinalCasing.ts",
         "src/network/versionTexts.ts"
       ],
       "ambient": []
@@ -701,8 +705,15 @@
       "dependencies": [
         "src/json/value.ts",
         "src/network/poiJSON.ts",
-        "src/network/poiValues.ts"
+        "src/network/poiValues.ts",
+        "src/network/timeZones.ts"
       ],
+      "ambient": []
+    },
+    {
+      "file": "src/network/ordinalCasing.ts",
+      "role": "verification",
+      "dependencies": [],
       "ambient": []
     },
     {
@@ -815,12 +826,18 @@
       "ambient": []
     },
     {
-      "file": "src/network/timeZones.ts",
+      "file": "src/network/timeZoneData.ts",
       "role": "verification",
       "dependencies": [],
-      "ambient": [
-        "globalThis.Temporal"
-      ]
+      "ambient": []
+    },
+    {
+      "file": "src/network/timeZones.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/network/timeZoneData.ts"
+      ],
+      "ambient": []
     },
     {
       "file": "src/network/tree.ts",
@@ -1078,6 +1095,7 @@
         "src/errors.ts",
         "src/json/decimal.ts",
         "src/json/value.ts",
+        "src/network/identifications.ts",
         "src/network/versionTexts.ts"
       ],
       "ambient": []
@@ -1086,10 +1104,14 @@
       "file": "src/qidigital/network.ts",
       "role": "verification",
       "dependencies": [
+        "src/errors.ts",
         "src/json/value.ts",
         "src/keys.ts",
         "src/network/identifications.ts",
+        "src/network/poiJSON.ts",
+        "src/network/reading.ts",
         "src/network/roamingNetwork.ts",
+        "src/network/versionTexts.ts",
         "src/qidigital/json.ts",
         "src/verifier/chargingStation.ts"
       ],
@@ -1105,6 +1127,27 @@
         "src/network/versionTexts.ts",
         "src/qidigital/json.ts",
         "src/qidigital/network.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "role": "verification",
+      "dependencies": [
+        "@vanaheimr/cose",
+        "@vanaheimr/dcc",
+        "src/common.ts",
+        "src/crypto/hash.ts",
+        "src/crypto/signature.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/value.ts",
+        "src/keys.ts",
+        "src/network/identifications.ts",
+        "src/qidigital/json.ts",
+        "src/qidigital/network.ts",
+        "src/qidigital/parts.ts",
+        "src/verificationTrace.ts"
       ],
       "ambient": []
     },
@@ -1469,6 +1512,7 @@
         "src/json/parse.ts",
         "src/json/value.ts",
         "src/keys.ts",
+        "src/network/identifications.ts",
         "src/network/roamingNetwork.ts",
         "src/proofs/stationProof.ts",
         "src/proofs/trustAnchor.ts",
@@ -1479,6 +1523,7 @@
         "src/qidigital/json.ts",
         "src/qidigital/network.ts",
         "src/qidigital/parts.ts",
+        "src/qidigital/ptbCalibrationCertificate.ts",
         "src/verificationBudget.ts",
         "src/verificationTrace.ts",
         "src/verifier/chargingStation.ts",

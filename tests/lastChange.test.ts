@@ -122,9 +122,9 @@ describe('The lastChange of what embeds a changed entity (4)', () => {
 
             });
 
-        // What embeds them: operators, pools, stations, manufacturers, conformity assessment bodies.
+        // What embeds them: operators, pools, stations, manufacturers, conformity assessment bodies, calibration laboratories.
         expect([ ...types ].sort()).toEqual([
-            'ChargingPool', 'ChargingStation', 'ChargingStationGroup', 'ChargingStationManufacturer', 'ChargingStationModel', 'ChargingStationOperator',
+            'CalibrationLaboratory', 'ChargingPool', 'ChargingStation', 'ChargingStationGroup', 'ChargingStationManufacturer', 'ChargingStationModel', 'ChargingStationOperator',
             'ChargingStationTemplate', 'ChargingTariff', 'ConformityAssessmentBody', 'ConformityCertificate', 'EVSE', 'EVSEGroup', 'EVSETemplate',
             'EnergyMeterManufacturer', 'EnergyMeterModel', 'EnergyMeterTemplate', 'RoamingNetwork', 'RoamingNetworkOperator', 'TransparencySoftware',
             'TransparencySoftwareManufacturer',

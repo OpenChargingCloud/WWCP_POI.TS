@@ -1,0 +1,171 @@
+{
+  "@context": "https://open.charging.cloud/contexts/wwcp/qiDigital/digitalCalibrationCertificate/v1",
+  "@id": "DCC-2026-0815",
+  "countryCode": "DE",
+  "calibrationLaboratoryId": "EM-LAB",
+  "calibrationLaboratoryCode": "D-K-12345-01-00",
+  "customer": "GraphDefined Charging Solutions",
+  "orderNumber": "PO-2026-0815",
+  "item": {
+    "type": "EnergyMeter",
+    "id": "DE*GEF*M2*1",
+    "manufacturerId": "SAALE",
+    "modelId": "SM-3",
+    "serialNumber": "ACM-2026-002-1",
+    "hardwareRevision": "1.4",
+    "firmwareVersion": "1.0.7"
+  },
+  "beginPerformanceDate": "2026-12-20T17:11:55.015Z",
+  "endPerformanceDate": "2026-12-20T19:11:55.015Z",
+  "performanceLocation": "Customer",
+  "respPersons": [
+    {
+      "name": "Dr. Erika Mustermann",
+      "role": "Head of laboratory",
+      "mainSigner": true
+    },
+    {
+      "name": "Max Mustermann",
+      "role": "Calibration engineer"
+    }
+  ],
+  "statements": [
+    {
+      "declaration": {
+        "en": "The meter conforms to its accuracy class B."
+      },
+      "refType": "basic_conformity",
+      "norm": "EN 50470-3:2022",
+      "conformity": "Pass"
+    }
+  ],
+  "measurementResults": [
+    {
+      "name": {
+        "en": "Measurement error of the active energy"
+      },
+      "usedMethods": [
+        {
+          "reference": "EN 50470-3:2022",
+          "title": {
+            "en": "Accuracy test of static meters"
+          }
+        }
+      ],
+      "influenceConditions": [
+        {
+          "refType": "basic_temperature",
+          "value": 23.1,
+          "unit": "\\degreecelsius",
+          "expandedUncertainty": 0.5,
+          "coverageFactor": 2
+        }
+      ],
+      "results": [
+        {
+          "name": {
+            "en": "Imin"
+          },
+          "refType": "basic_calibrationPoint",
+          "quantities": [
+            {
+              "refType": "basic_nominalValue",
+              "value": 0.25,
+              "unit": "\\ampere"
+            },
+            {
+              "refType": "basic_measurementError",
+              "value": 0.42,
+              "unit": "\\percent",
+              "expandedUncertainty": 0.08,
+              "coverageFactor": 2,
+              "coverageProbability": 0.95,
+              "toleranceLower": -1.5,
+              "toleranceUpper": 1.5,
+              "conformity": "Pass"
+            }
+          ]
+        },
+        {
+          "name": {
+            "en": "Itr"
+          },
+          "refType": "basic_calibrationPoint",
+          "quantities": [
+            {
+              "refType": "basic_nominalValue",
+              "value": 0.5,
+              "unit": "\\ampere"
+            },
+            {
+              "refType": "basic_measurementError",
+              "value": -0.18,
+              "unit": "\\percent",
+              "expandedUncertainty": 0.08,
+              "coverageFactor": 2,
+              "coverageProbability": 0.95,
+              "toleranceLower": -1,
+              "toleranceUpper": 1,
+              "conformity": "Pass"
+            }
+          ]
+        },
+        {
+          "name": {
+            "en": "Iref"
+          },
+          "refType": "basic_calibrationPoint",
+          "quantities": [
+            {
+              "refType": "basic_nominalValue",
+              "value": 5,
+              "unit": "\\ampere"
+            },
+            {
+              "refType": "basic_measurementError",
+              "value": 0.06,
+              "unit": "\\percent",
+              "expandedUncertainty": 0.08,
+              "coverageFactor": 2,
+              "coverageProbability": 0.95,
+              "toleranceLower": -1,
+              "toleranceUpper": 1,
+              "conformity": "Pass"
+            }
+          ]
+        },
+        {
+          "name": {
+            "en": "Imax"
+          },
+          "refType": "basic_calibrationPoint",
+          "quantities": [
+            {
+              "refType": "basic_nominalValue",
+              "value": 63,
+              "unit": "\\ampere"
+            },
+            {
+              "refType": "basic_measurementError",
+              "value": -0.21,
+              "unit": "\\percent",
+              "expandedUncertainty": 0.08,
+              "coverageFactor": 2,
+              "coverageProbability": 0.95,
+              "toleranceLower": -1,
+              "toleranceUpper": 1,
+              "conformity": "Pass"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "recalibrationDue": "2034-12-20T20:11:55.015Z",
+  "signature": {
+    "signedAt": "2026-12-20T20:11:55.245Z",
+    "algorithm": "ML-DSA-65",
+    "keyId": "10313a5c5c6daefbb6a994dfc9a70960ff2232dd67bfd134972e692ef8d28dca",
+    "value": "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"
+  }
+}

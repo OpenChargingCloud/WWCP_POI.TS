@@ -11,7 +11,7 @@ import type { JSONObject, JSONValue } from '../src/json/value.ts';
 
 // Element changes (SPECIFICATION.md section 4, elements.ts): AddElement, RemoveElement, ReplaceElement,
 // UpdateElementProperty and RemoveElementProperty address one element of a property of an entity by their element path,
-// and amount to the change of that property. The after ETags are those WWCP_POI3 at c94c762 calculated for the same changes
+// and amount to the change of that property. The after ETags are those WWCP_POI3 at 9634070 calculated for the same changes
 // of the same version (`CreateChangeSet`): a change set is taken only where this library ends in the very same content.
 
 const AT  = '2026-11-05T10:00:00.000Z';
@@ -85,39 +85,39 @@ describe('Element changes of an array of identified objects', () => {
 
         // The first element makes the array; another one goes where the ordinal order of the identifications puts it.
         applied([ evse('AddElement', [ seg('chargingConnectors', '1') ], { newValue: C1 }) ],
-                [ 'a21971dfe375aaf5c84025e504c6aa2bd74c41c0268efcaa49b002c99b9b9735', '764d7ca0fc3664b0acb7d84470aae8e677f87e0835f7a4c6295cb37964937cc8' ]);
+                [ 'b00a91c52dfb517d2345242da43903a0894145149b394a60ad731e9e719df648', 'd3ac46e5f3eaed98e6859ec55ccb2937705c3ca1f19e5bd7ad446b5d5dbe1048' ]);
 
         applied([ evse('AddElement', [ seg('chargingConnectors', '2') ], { newValue: C2 }) ],
-                [ 'c255b5c6370dbeec8f2b2ed0cd1f65f65737099a2b2ce69b82c31711ed0f4e78', 'c36d216ff8ffd56f238bb6456f69ac229581e0819e092df92faba992447a310f' ], withConnectors);
+                [ 'c24b4fc770989bc16fad92803d58b0b379902703f19675340301737cffca4812', '9599d49c3bd58a94ab9b28b28fb7dfc3ab3d524865fb6024db2a9ece9644bf61' ], withConnectors);
 
         // Removed, also by the old value it names.
         for (const oldValue of [ {}, { oldValue: C1 } ] as JSONObject[])
             applied([ evse('RemoveElement', [ seg('chargingConnectors', '1') ], oldValue) ],
-                    [ 'e20f4e79b9b5ff10d2a7afbd8b62f535f604ce7732014beafb3931752de95a6a', '617de8e4cc2724ffd4a4f1c02ca8e1fab5e668f82361d249042e4cb70efdb01a' ], withConnectors);
+                    [ 'e1d5b8e75d6a30a6d0f99b78a93c0c2634938b75f41a5a6eb08261a59f9e4201', '95aa6c5e18e213873b5dad7851c3b3c5e4c87d2e20c0dba15ed7ecc2e14ae118' ], withConnectors);
 
         applied([ evse('ReplaceElement', [ seg('chargingConnectors', '1') ], { newValue: { ...C1, format: 'SOCKET' } }) ],
-                [ '9a6b4e3169bba1063f3b47e493226e3e0c7a251feb0f9bd487cb82c7bcc844ed', 'b11d95e70fee85ca0d847aa2e3002110fa28c67e9afbad9f8707e9bc8b7a3aaf' ], withConnectors);
+                [ 'b2df6b7aefe95ee2a7e04bb9fe2a5460c068674ca3a7e696d713041ee3dabe97', '38408c18138adcabacc17f0d90f8859552722182820b93147b5ac6c69de84104' ], withConnectors);
 
         for (const oldValue of [ {}, { oldValue: 'CABLE' } ] as JSONObject[])
             applied([ evse('UpdateElementProperty', [ seg('chargingConnectors', '3') ], { propertyName: 'format', newValue: 'SOCKET', ...oldValue }) ],
-                    [ '6f62e332383c24615847a332ef97925d36e530a32549af44f01df378df5e0b42', '4ebbeebeac4dac07560172f685664ac8df8c77766578bc8b5933bbf6b34550b0' ], withConnectors);
+                    [ '7481f37a8c6d65a747803d7820a97e638196e0b45f89d56b4d08655cc10ec81f', '52640d9cc756fd4e646caa693db7e82d556bab35ac79c45e4ee3ac1e5336b4e9' ], withConnectors);
 
         // An old value of JSON null expects the property absent.
         applied([ evse('UpdateElementProperty', [ seg('chargingConnectors', '3') ], { propertyName: 'maxPower', oldValue: null, newValue: 22000 }) ],
-                [ '639a23c5e9c257d391f41ddeb8db48c52061e113f6dfb04ae4c204ef3ebd0924', '9861eebac6ebf1fa4f6527babfd9cab75ed7584b7e64d9bd369eab76a52f5414' ], withConnectors);
+                [ '155b2b0dc9bb1636ec9c07c751c3b49ad05ec7b01ee20472752a4522f2ca21b6', '1df811125951ddf1b76ee7272a63a68042c0b980a902492e2c35210aebb9c0d2' ], withConnectors);
 
         applied([ evse('RemoveElementProperty', [ seg('chargingConnectors', '3') ], { propertyName: 'format' }) ],
-                [ '7735db84043ab4efacb63d9808430d8b00f5073990af8415ec0e5e5932d2ee08', '6fbb0b89bebbef922a7b0a2dcda4011c30bb0320c970b0b531bf344e037067b6' ], withConnectors);
+                [ '20cf69d93232ad0cbc5e2263003373da8a95b8077c45d0f4a78c1fa9f317f918', '7bdaac1ad37a5d0b4b8ed15d4dfe8c242d2c948e3192e897034268e68b50db46' ], withConnectors);
 
         // Changes of one property one after the other, and of an entity an earlier change added.
         applied([ evse('AddElement', [ seg('chargingConnectors', '2') ], { newValue: C2 }), evse('UpdateElementProperty', [ seg('chargingConnectors', '1') ], { propertyName: 'format', newValue: 'SOCKET' }) ],
-                [ '665ba0bfbe1f8b9d15fd6b7542b2b37c4d8484b51205eb9542d4cf53f3cee9b9', 'dfb3c98095f9583e55d33215d1384703f88e4515dd4f92ae3faeeae0ad51bc7c' ],
+                [ '7ebfe20169e7f4e12635a3973a91d2846cacbb0eed79318aa89c3c46fd14c0e9', '34d47522ef7b60188674853839bda5f20ad3447d909b6eb2e2e7063aa144ced9' ],
                 RoamingNetwork.parse(rich(({ evse }) => { evse['chargingConnectors'] = [ { ...C1 } ]; })));
 
         applied([ { kind: 'Add', entityType: 'EVSE', entityId: 'DE*GEF*E1*3', newValue: { '@id': 'DE*GEF*E1*3', currentTypes: [ 'DC' ], templateIds: [ 'DE*GEF*ET_DC' ] },
                     parentEntityType: 'ChargingStation', parentEntityId: 'DE*GEF*S1' },
                   element('AddElement', 'EVSE', 'DE*GEF*E1*3', [ seg('chargingConnectors', '2') ], { newValue: C2 }) ],
-                [ '7cd62a002f1836fd4f8f1b3da4d9f5d5a5a4c60dcae9bb792d6d42227149ea4f', 'f8ffeb7e8a73f1940a7f91854df23f42acce15916d7a2852cd5252b4bb3f6daa' ]);
+                [ 'ed6d2f8bc04c0e78b6cc63f74408d9e32f6fbbfab8b0ef5470e98bb4cdae4727', 'eba3cb5ee208b1f46e7130e87c7d17412c39ac1fc1d421db1585ad1487b6589d' ]);
 
     });
 
@@ -168,43 +168,43 @@ describe('Element changes of one identified object, of values and of arrays of i
         // The energy meter of an EVSE: by its property, also naming its identification, and deeper.
         for (const path of [ [ seg('energyMeter') ], [ seg('energyMeter', 'DE*GEF*M1*1') ] ])
             applied([ evse('UpdateElementProperty', path, { propertyName: 'serialNumber', newValue: 'DCM-2026-001-9' }) ],
-                    [ '21f01d604a0362287056b92bd378d13c793f97a965eb84d48cacaa875ab52c51', 'a15c7734473cf863da78f2fa3f0956352cf12f72bd104081ffea66964d2026df' ]);
+                    [ '6061401f4b51d1cd57ed13887f3fec898f81845be26ef64151a63af55e675957', '89e5063189625f3218e83e9b41c84f3e501db3e0ec3940bc59bf3158e61c591c' ]);
 
         applied([ evse('RemoveElement', [ seg('energyMeter') ]) ],
-                [ 'fcdf7f4df66fa2a532826092fc17f5589e3068fd3a7c393339039b0cf5356391', 'ddc8c159fff747a7912b9c71db7d6420b06073500c863b946813201040720847' ]);
-        applied([ evse('RemoveElement', [ seg('energyMeter'), seg('publicKeys', 'facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8') ]) ],
-                [ '7ebe4afe1f6060b07f3b401fcf0fb2bc240a8f1ca4114a346a84e52725d1059b', '2346cbb571978a4f81854ccf87e7c9be112f84cdcff3c23d930829483c2302ce' ]);
+                [ '72bb1aa76d78b16fb90222b3a48fa2b734f362e433e662b13d42557cfc0d452d', 'feaade32c8b1eb9b79b07989fedb14a55d40ce537c4ea12673803bfb0b6f1572' ]);
+        applied([ evse('RemoveElement', [ seg('energyMeter'), seg('publicKeys', '06f65dbaca9719f66e703a95b092b1624e0f7025fcd7898de2f8f14ed92b775d') ]) ],
+                [ '5ccc0a50f2394d402ed97b911fc54050aec81a1603a3db0f796342189acad6b9', '06856133771e804d634fd5b533ce4bfae07c9a5e36004d0706619c10936621ff' ]);
         applied([ evse('AddElement', [ seg('energyMeter'), seg('templateIds', 'DE*GEF*EMT_AC') ], { newValue: 'DE*GEF*EMT_AC' }) ],
-                [ 'ccc07ee945f27b9c784496819bc569f8690e08de1850b61ca9b4d0447b2a2f2f', '3aa70baa7b53e86cddadc48108f527f6acdfd06a994b52eca9807ba445919069' ]);
+                [ '2b85f8903b772e10292d53f0de0fce47d96c10e4783319e7c1f1cb6b7f27d157', '8e262d7a5ba39dbd52b2a0db0e46de2e012395254fc4e24f1fd3e9ac7dbad77f' ]);
 
         // The value of a property, its JSON-LD context named or not.
         for (const path of [ [ seg('maxPower') ], [ { '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/elementPathSegment/v1', propertyName: 'maxPower' } ] ])
             applied([ evse('RemoveElement', path) ],
-                    [ '046bf1172b25b052df7ec8311be3fcfff7028ab846c27dd2a42e3c31dbe36e60', 'a8d37ae4aeb4b17eae6f2407daa790ba186b772ab3564b300dd3e10e0cc3f661' ]);
+                    [ '9236bdb1fdda59b563232a6a3feabe70a4c1f01fe989dba4e9865612acd08964', '315d4910622e96d08465a489fb9a7b31e7466058022075fa6ec071f8d73eb368' ]);
         applied([ evse('AddElement', [ seg('physicalReference') ], { newValue: 'Left' }) ],
-                [ 'd0cb82df75af0455657eb519d10f713d516bfddea9cb47916f292a3992649d4b', '20aaec310309d2386df5b69ab8b62ac1ad86baa0f2868be8c3d4463fe0f48051' ]);
+                [ '243d70e084469cce928a5d6831dbe417a118549f9f72ae2296b8af1017c1b592', 'fe77fcf366da115b819f99fbf1a0713b3ae8234ace3a6e1b51f11c58c9147c30' ]);
 
         // Members of a group, compared as their type compares them, in the ordinal order of the identifications.
         applied([ element('AddElement', 'EVSEGroup', 'DE*GEF*EG_AC', [ seg('EVSEIds', 'DE*GEF*E1*1') ], { newValue: 'DE*GEF*E1*1' }) ],
-                [ 'ef656fc00a6617510676b9a3e8ba7266474342f964e59c65b22266c4dfaa16e1', '9d1e9e15590de2697fdd0e18646062192c34de2a297d7180d9e0ebc285980f3e' ]);
+                [ 'bb9e7871bc71aa6bbae2a856e023a2cdc725091aac529ea9c1c2b8180d8271ed', '99d8f1c03896142ea631e80e7eee1b27ee3f0462e49de8f6b8462b765ce57ad9' ]);
         applied([ element('AddElement', 'EVSEGroup', 'DE*GEF*EG_AC', [ seg('EVSEIds', 'DE*GEF*E5*1') ], { newValue: 'DE*GEF*E5*1' }) ],
-                [ '8d7480272fabdbfc92adc5e54fea18db5fa35f898c9642b53e818ae1b668f9f3', '117a0fe09a6649a9768de408548c2457f37ce98ae97ec547de8e02aa88450237' ]);
+                [ '768d57ddd8ac4411feae522ab81263784f253141eaea76bfb64e7432d20ac81e', 'b13ec7ddeca66edffd327b98c7a154b7295a18452abd7bc703358f9b3734dea4' ]);
         for (const id of [ 'DE*GEF*E2*1', 'DEGEFE21' ])
             applied([ element('RemoveElement', 'EVSEGroup', 'DE*GEF*EG_AC', [ seg('EVSEIds', id) ]) ],
-                    [ '3057c443117ea4cee17e276674f76f7199a1aebffe2f4e2f60ec65b9238aa488', '485bf412d888d30715532bd77055d6a41763ec6257ecf3f5f174730955a3d195' ]);
+                    [ 'd9d7f0fb338c503fd3dc9f91a0fbdfe7365163f8a19bee05770883897ad24fbf', 'faddd90715fcf841b3a9611b759aa686cc31aa868b0eeafb613cb0dc7fa7376b' ]);
 
         // The last element removed, the array is.
         applied([ element('RemoveElement', 'ChargingPoolGroup', 'DE*GEF*PG_ALL', [ seg('chargingPoolIds', 'DE*GEF*P1') ]) ],
-                [ '1452111b868ef0236ad5f33aafd0432e719b5abf0eb75507bd166b90b77979f6', 'c0ecb19796deb6913072cd7b21dcbc72c68f802253246ff15dc8e2021002243e' ]);
+                [ 'dab5c2dfbe7cea8a34f4e89884051e1e6352c2e325556bdc68817f84982aefef', 'c1e906cb67b5353553bf2d9408c8b23bbfff4a1184e391a1e693bd4c6e25e392' ]);
 
         // Templates, whose order is content: at the end.
         applied([ element('AddElement', 'ChargingStation', 'DE*GEF*S1', [ seg('templateIds', 'DE*GEF*ST_AC') ], { newValue: 'DE*GEF*ST_AC' }) ],
-                [ '57c3cd298fb1ff056546dd5bda6cc33c3ae4bc69063eadea148a2ece400ead3d', '4020916b0368ea447dfb14a720f6778655182f2055769bb9e506ef0536f01739' ]);
+                [ '1048d886e540385464bfa2d1df0a723eaf482ef4258e05de2bb291923efbf50f', 'd6bcd6aa3c571f20e0b378fcf477bebb18838b7ecbdb2ac9ce339b7764abd081' ]);
 
         applied([ element('UpdateElementProperty', 'ChargingPool', 'DE*GEF*P1', [ seg('name') ], { propertyName: 'de', newValue: 'Jena Paradies' }) ],
-                [ '92dc17b70403517f617d6d811ec0c21fff7b1d04747a66592ebb7eb760c3793b', '7d6d05e2f838d29f0849ea6a909b421a427b53a67f8e8f9e5ac9c02ac369d6fa' ]);
+                [ '288c84cb64523ac7d1d0f20881a6bc17273d2add820401d78b877a81a84c0ef9', 'e8f4031bb0d1fb812465210e8e7c53131d9504bdb7ea4dddf8ed3ce49e94cc6a' ]);
         applied([ element('AddElement', 'ChargingPool', 'DE*GEF*P1', [ seg('brands', 'P-Brand') ], { newValue: { '@id': 'P-Brand', name: { en: 'P' } } }) ],
-                [ 'bd234ba7d1d15eb0a19258cb10611ad5417a5e04db96ec2250523e552761131f', '28dec2ea334aabbc39deb449f100a0d273c7538d2c4b5fbc0f286c4c9245892b' ]);
+                [ 'dc9f6bbedca76145cd5f80251ad6b4d8e1532a9522da61f75bf80d3ef8f99293', '8c9033ef370b37c4cdd44ebf1a41deaa8063c8ae59812d8eaa0d43ec4a2139f8' ]);
 
     });
 
@@ -249,32 +249,32 @@ describe('Element changes of parties, the roaming network and the entities parti
     it('as WWCP_POI3 applies them', () => {
 
         applied([ element('UpdateElementProperty', 'ChargingStationOperator', 'DE*GEF', [ seg('brands', 'gef-brand') ], { propertyName: 'name', newValue: { en: 'GEF!' } }) ],
-                [ '12acf1a78e2f6fc873314ee3452568ba6b6eb18f128b1b57ec19d24d9973f83d', '44aaec2b075e09f64695fc3b03f5fe9e2b1db1808f3f7f898ad2daa20016d888' ]);
+                [ '414e3b932278b28fc881bfedf0cd3abdd4b995cd3ac851da902ca356331e046e', '327f8abd6895002de56f020b79fa472255f1e0ba905e5c01d520c8ccf20f242e' ]);
         applied([ element('AddElement', 'ConformityAssessmentBody', 'PTB', [ seg('notifiedFor', 'CRA') ], { newValue: 'CRA' }) ],
-                [ 'd2119fac0e3c9b523345e32202a3128e41168ea25b663045f3e2fb41d92636a6', '6fdd6ec09f1b4f4e98fc19cd87c20aab21234e9072ebb32f2aeeabd713b33c0f' ]);
+                [ '5a93e5863db7bb9ce3dc5064408dd2063d3c7aef25b54564335fcd22401f1276', '3b2cc49bd81c989c5e5ab0b5942d0bf19c5b9a0fca4f493c9e2afcc6db363e14' ]);
         applied([ element('AddElement', 'ChargingStationModel', 'GD-DC300', [ seg('firmwareVersions', '2.6.0') ], { newValue: '2.6.0', parentEntityType: 'ChargingStationManufacturer', parentEntityId: 'GraphDefined' }) ],
-                [ '6914b878326ab84381e757abfcef030c96fbc8c1fc87781c7ac6679a80811ce7', 'fa48de1c978f5f18e46bbf40feb8890099b323014ae9d46ac297ddd842a6091d' ]);
+                [ '184625ee8b16ff1ae196c36cd7a706a6e3554273c94982ab7729964c90db7dc3', 'df677c7778bf905383eb84cdaae6c6b9d96dc9d1e6c69cd418717814f676e437' ]);
         applied([ element('UpdateElementProperty', 'RoamingNetwork', QA.id, [ seg('name') ], { propertyName: 'de', newValue: 'Qualitätssicherung' }) ],
-                [ '0896efafe92eb331085b3cfe0717cbebb01ca657fe9983f84bc39fb2a86ee55b', 'a0afb736cce020a5c398d184d9dfbd7fa30395de2cb6c2d4bdb5700a1c57d691' ]);
+                [ 'a9eb9240eb168578890b90d6576f64ecab1f63b2375ef4f1dc26803fa6b77e4c', '039148c35ec9ca034508eb6afab7380255d54bbba7d50cbe671750e159a7e309' ]);
         applied([ element('UpdateElementProperty', 'RoamingNetworkOperator', QA.operator?.id ?? '', [ seg('name') ], { propertyName: 'de', newValue: 'OCC' }) ],
-                [ 'f8542772f1a9bbd06489380c72e21b167c83f9021880b0e9fc53b199595351ba', '093e27357bb0169d0f096e99677ec95bc9fd232957b9f7f113eb7bf1bc5e791c' ]);
+                [ '5d345db410ba2df62b25acc304d49711d1d7476e56b3141d2439753c5ed9f8c9', '8b14046a80da02ebed052254d473e9e6130a9497e860be564f1060311b4ba4b8' ]);
 
         applied([ element('UpdateElementProperty', 'ChargingTariffOffer', 'offer-1', [ seg('discount') ], { propertyName: 'percent', newValue: 20 }) ],
-                [ '1a619df145195ec3a620c7ec7cea77e933a8c6909339d6b20a0178a07cdcf4df', '0187bb49cf1ea2d8a0a246e65b14bda2bce977bb824847c4d8ea731345b588d2' ]);
+                [ '5940a3529c57f6db5b7cb92528a544149bbb2324c482f5bce20b0d6f942ac184', 'd8a3ed3cc350de5b6f115d5995e4fa90e5507f2621ad830362e4d73138f0be63' ]);
         applied([ element('AddElement', 'EVSEGroup', 'DE*GDF*EG_FAV', [ seg('EVSEIds', 'DE*GEF*E2*1') ], { newValue: 'DE*GEF*E2*1' }) ],
-                [ 'ee406a5b91e880e9fcdb42b86b4cad938f517fe7c18b972d5c25f88dc5a1471a', '144dab679c91db20fb26468e7a8fe3203da050fed5d1c3ff5b0d60f63907816d' ]);
+                [ '482ec9b882650143323a3597f162bd9075dcd214fa5f3e42b46d506227f1a86f', '513188c6cb623a7a48abc19fa92e87950d3db61f077ae0c35bbb9ec703f8b85c' ]);
         applied([ element('UpdateElementProperty', 'GridConnectionPoint', 'gcp-1', [ seg('energyMeter') ], { propertyName: 'serialNumber', newValue: 'GCP-1' }) ],
-                [ 'c56f37783e19ec20d277766ff9da4a708e76e0ab106e7f6191c5e6a458571487', 'ed4e3ee68b0a1f61fe998de00916e25a21f6e5dfd29a7bc101436458758d25e0' ]);
+                [ '9d2e386f61e21ec3d4600ee14e3f68dcf63afc3ce612d0213ca8bd7d3b41505d', '1f89d1f414dc949f51adf5cb1b3f1bfa0dd9f4b33ba94e9e814f2f3a43b8de00' ]);
         applied([ element('RemoveElement', 'EnergyMeterGroup', 'net-meters', [ seg('energyMeterIds', 'GCP-METER-1') ]) ],
-                [ '5f5facc4039d19b0f9fed2fb79c15803c2ba3dd3a1eae7c51d8b968b668ca813', '6ba12df3411938c743eb774ad2b13e243abaf3193a785dbaef4eac9f98232f68' ]);
+                [ '8369867917b4930bc8895be65e70a1af2a47bd35498ac8598bf3ccbdbb3b2a33', 'a8ca8f729f5d25ca56a07734cafbe68e0165e88df3f01fd2e42617f8d0c1e47b' ]);
         applied([ element('RemoveElement', 'ParkingSpace', 'space-1', [ seg('parkingSensorIds', 'SENSOR-1') ]) ],
-                [ '371e17201b0e16dd9de86fb3bbab13a56c69c48ebabded4cca489e9e6ac61fd8', 'bcf94a2ad6ed30fdfb8bab3b5513d2e304ba41d80d4ddfd0abbadd07022a68db' ]);
+                [ 'a32a2ba0eb6d550dc4e35f5e19f00d94f067d95685f31f2fa5f36117b9192d1a', '63a209bd1fbab6a9a01f0efc8f995aaefec5b5b44eb95ade9ae5421d3d9b3705' ]);
 
     });
 
     it('keys and tree hash algorithms changed as a whole, refused in the words of WWCP_POI3', () => {
 
-        expect(refusal([ element('RemoveElement', 'ChargingStationOperator', 'DE*GEF', [ seg('signingKeys', '69dd44c86d96a3add6dd75721f46c3126053c3582f5bfbcc3ab47c179deec438') ]) ]))
+        expect(refusal([ element('RemoveElement', 'ChargingStationOperator', 'DE*GEF', [ seg('signingKeys', '9d16be4c2216be68999ac0224b121671bebf107063f880d9eac4a5e50904ce01') ]) ]))
             .toBe("Change 0: the signingKeys of the charging station operator 'DE*GEF' are changed as a whole, not element by element!");
         expect(refusal([ element('AddElement', 'RoamingNetwork', QA.id, [ seg('treeHashAlgorithms', 'SHA-512') ], { newValue: 'SHA-512' }) ]))
             .toBe(`Change 0: the treeHashAlgorithms of the roaming network '${QA.id}' are changed as a whole, not element by element!`);

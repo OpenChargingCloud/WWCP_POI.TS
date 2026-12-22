@@ -131,6 +131,7 @@ const ARRAY_ENTITY_TYPES: Readonly<Record<string, readonly string[]>> = {
     transparencySoftware:              [ 'TransparencySoftware' ],
     conformityAssessmentBodies:        [ 'ConformityAssessmentBody' ],
     certificates:                      [ 'ConformityCertificate', 'Certificate' ],
+    calibrationLaboratories:           [ 'CalibrationLaboratory' ],
 };
 
 function matchesTargetInArray(childArrayName: string, childId: string, targetKeys: ReadonlySet<string>): boolean {

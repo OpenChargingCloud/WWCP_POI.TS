@@ -15,13 +15,13 @@ import type { JSONObject, JSONValue } from '../src/json/value.ts';
 
 // The preconditions of change sets (SPECIFICATION.md section 4, preconditions.ts): the ETag an entity must still have in
 // the version a change set is applied to, over its representation as the roaming network embeds it. The ETags below are
-// those WWCP_POI3 at c94c762 took as the ETags of these entities of QA, the after ETags those WWCP_POI3 at c94c762
+// those WWCP_POI3 at 9634070 took as the ETags of these entities of QA, the after ETags those WWCP_POI3 at 9634070
 // calculated for the change (S5).
 
 const AT     = '2026-11-05T10:00:00.000Z';
 const QA     = RoamingNetwork.parse(rich());
-const AFTER  = [ '6471eef82997f388aa2b17bc788300b9e51c81951d93507bb1016ef0ee6448ca', '5c7449389e5d9a0ec1b7496e35187e3abf01dd9f548ddbcabe2b3b67ca16e46e' ] as const;
-const POOL   = '4525d94470dd619760cb4e20dc17e0544e8b95208f5be9d4042f9181abd0d3e6';
+const AFTER  = [ '66ee71f548b4fb97ecd2b7d8c47fe2ded64dd105bd72c7b1e7baa370027f2692', 'dadc966f4f646ab71aa86f176a13d672006ffaba8f169ef4f09c24b9f08db76d' ] as const;
+const POOL   = 'dbc50768dc80075afbb33f104c1b6dd733202e0276c3cf44fe003671ddd47cce';
 
 const change = { kind: 'UpdateProperty', entityType: 'ChargingStation', entityId: 'DE*GEF*S2', propertyName: 'description', newValue: { en: 'Two' } };
 
@@ -89,14 +89,14 @@ describe('Preconditions', () => {
     it('hold for an entity of every kind, as the roaming network embeds it, with everything it embeds', () => {
 
         for (const precondition of [
-            pre('RoamingNetwork',          'QA',                '7f3b6be49e3cc3ee63fd0b4522936d4e0fe05354c55fad59f6c5fa3f6dfd262e'),
-            pre('ChargingStationOperator', 'DE*GEF',            '8d2fb902ea3e24e67b2fe5ee5bb998f2b60ebffe0310d2c7a156014524ad0ad0'),
+            pre('RoamingNetwork',          'QA',                '25bb1347c0ca8171e261c82f1a4e9c8065636c03f4f190969fca7728a7476cd5'),
+            pre('ChargingStationOperator', 'DE*GEF',            '83d3f0e669ed17ba299dc4079cee064c99636642af696d4fd3260c2ae3d61df0'),
             pre('ChargingPool',            'DE*GEF*P1',         POOL),
-            pre('ChargingStation',         'DE*GEF*S1',         'd44edff00088b5d547d78947a1e3d11c61e6f07c502bb4410bac207614b200f4'),
-            pre('EVSE',                    'DE*GEF*E1*1',       'b6a33bbfc6477a33cf53e4af62496e45acfcfd8b13804d2e0222d500370e57ad'),
-            pre('ConformityCertificate',   'PTB:2026-0017',     'c5d39654f1eaf9c841ea9d933f49c67d63c3fc510e108faeda87fd8c848e819e'),
-            pre('EVSEGroup',               'DE*GDF*EG_FAV',     '39a91c97e7f6ba258aed1356aad6f848755b8aaae3f520325dd6f8de1d7e5ba5'),
-            pre('GridConnectionPoint',     'gcp-1',             '76f1a3d1eeb742e8fe68b941b0fd925cc99b9fc57d2aa24da9d292a47f704164'),
+            pre('ChargingStation',         'DE*GEF*S1',         'df40e58438f54603e9aa4f674e6313061d94cdfbcc233a4b50c45aaf2dde6665'),
+            pre('EVSE',                    'DE*GEF*E1*1',       '4c18f43f1c8568df60d5bd3495fdb86ed13f87fc93d717f234a0ce367d837d16'),
+            pre('ConformityCertificate',   'PTB:2026-0017',     'd82bba459c8f2f6042a9871d4f272647367eae5066f0f8771320ed959c6ba073'),
+            pre('EVSEGroup',               'DE*GDF*EG_FAV',     '8436ccee6217c9ec13380970ab69ef7fe8bbba3e4584ae52259b4fdcd71fff4f'),
+            pre('GridConnectionPoint',     'gcp-1',             '5207a8f57d31a28df599436e8840c68f90be7ef8813e2c7e62dee097fc339dd1'),
             pre('ParkingProduct',          'P1',                'e30df4421eacfaa06624ac1be72a71dd8117055c2be31f8b9580b853d17d730d'),
         ])
             expect(outcome([ precondition ])).toBe('taken');
@@ -105,8 +105,8 @@ describe('Preconditions', () => {
 
     it('of every format and hash algorithm, an entity named in any spelling its type considers equal', () => {
 
-        expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', '4c2b0277925d7141f504371baa14473d523b2fcfeab6f4178e8ec86c2b2c82da', 'cbor') ])).toBe('taken');
-        expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', '3d2c1cd6b73f214aa502be58cd15a3d9bb2c42c8b3bccbb1f1ad6b90f0d37a42dc55597f0ac19b5e1909ee0e974128ea0f82cca60bd2d2733f6175e4958c239b', 'cbor', 'sha512') ]))
+        expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', '025b700ddddcec5274ea58f73b0deef7a2dcb8b10c12620316cc7b62efa8570d', 'cbor') ])).toBe('taken');
+        expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', 'f790636a405a99de9428f4fbe335addfe80d188cb1e33e77ff5f45b5d1e88401dadee12dcd68b23d3cc5455d469f1d2f4635ad421286ebf60071ad5dd1c09d31', 'cbor', 'sha512') ]))
             .toBe('taken');
 
         // Section 8.3 is stricter than the legacy WWCP_POI3 reader, which used the JSON digest here.
@@ -121,15 +121,15 @@ describe('Preconditions', () => {
 
         // Checked against the version before the change set, also for the entity it changes.
         expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', POOL) ], [ { kind: 'UpdateProperty', entityType: 'ChargingPool', entityId: 'DE*GEF*P1', propertyName: 'description', newValue: { en: 'One' } } ],
-                       [ 'ac8c10d2b92429d526af9a1be36ce7a73bc7ef82e36727282e0120d5f3b74fe6', '74ea8f2090bba459940ee290553b56096da36c89b0eb3b6dbb6d3ca2d8746bd0' ]))
+                       [ 'a33d6d1306078a27c8e9ce214e5654e8b6c2a1e91f137027a88c97ac371a5cbf', 'a63874bc76653d82762dd36b7537f83a13e09d87a01b1043c0ad16ce57690f84' ]))
             .toBe('taken');
 
     });
 
     it('refused in the words of WWCP_POI3 where they do not hold', () => {
 
-        expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', 'd44edff00088b5d547d78947a1e3d11c61e6f07c502bb4410bac207614b200f4') ]))
-            .toBe(`${NOT_FIT}Precondition 0: the ChargingPool 'DE*GEF*P1' changed, it no longer has the ETag json:sha256:hex:d44edff00088b5d547d78947a1e3d11c61e6f07c502bb4410bac207614b200f4!`);
+        expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', 'df40e58438f54603e9aa4f674e6313061d94cdfbcc233a4b50c45aaf2dde6665') ]))
+            .toBe(`${NOT_FIT}Precondition 0: the ChargingPool 'DE*GEF*P1' changed, it no longer has the ETag json:sha256:hex:df40e58438f54603e9aa4f674e6313061d94cdfbcc233a4b50c45aaf2dde6665!`);
         expect(outcome([ pre('ChargingPool', 'DE*GEF*P1', POOL), pre('ChargingStation', 'DE*GEF*S1', POOL) ]))
             .toBe(`${NOT_FIT}Precondition 1: the ChargingStation 'DE*GEF*S1' changed, it no longer has the ETag json:sha256:hex:${POOL}!`);
         expect(outcome([ pre('ChargingPool', 'DE*GEF*P9', POOL) ]))
@@ -181,32 +181,32 @@ describe('Preconditions', () => {
 
         const good = pre('ChargingPool', 'DE*GEF*P1', POOL);
 
-        // The identifications of these change sets, of QA of the run of WWCP_POI c94c762: as WWCP_POI3 at 76d3653 gave them of
-        // the run of that time (ZProbePreconditions), the rule unchanged; at c94c762 it reads the change sets of these tests
+        // The identifications of these change sets, of QA of the run of WWCP_POI 9634070: as WWCP_POI3 at 76d3653 gave them of
+        // the run of that time (ZProbePreconditions), the rule unchanged; at 9634070 it reads the change sets of these tests
         // identified so.
-        expect(changeSetIdentification(plainJSON([ good ]))).toBe('7acfa6a694dddcf3835f82b3427610717c8a723e737b3d59a3abfd1241a82568');
+        expect(changeSetIdentification(plainJSON([ good ]))).toBe('da5f5c0a548fe605a8601d5acaa39fa2677f0c2c7569e937d2cb49c22abe3c87');
 
         for (const precondition of [ { ...good, entityId: ' DE*GEF*P1 ' }, { ...good, entityId: '\tDE*GEF*P1\n' }, { ...good, entityId: '\u00a0DE*GEF*P1\u2003' },
                                      { ...good, entityType: ' ChargingPool ' }, { '@context': PRECONDITION_CONTEXT, ...good },
                                      { '@context': PRECONDITION_CONTEXT, ...good, entityId: ' DE*GEF*P1' }, { ...good, colour: 'red' } ])
-            expect(changeSetIdentification(plainJSON([ precondition ]))).toBe('7acfa6a694dddcf3835f82b3427610717c8a723e737b3d59a3abfd1241a82568');
+            expect(changeSetIdentification(plainJSON([ precondition ]))).toBe('da5f5c0a548fe605a8601d5acaa39fa2677f0c2c7569e937d2cb49c22abe3c87');
 
         expect(changeSetIdentification(plainJSON([ good, { '@context': PRECONDITION_CONTEXT, ...good } ])))
-            .toBe('5bd0efb0ef5f79e35b03a22b441130ce76169fc07d6dd72a31d378daf6dae89b');
-        expect(changeSetIdentification(plainJSON([ { ...good, entityId: '' } ]))).toBe('d26198ab1ea8e3773db6a41520eeb9b1764c0288dd79485d8e4259c07f68c1a3');
-        expect(changeSetIdentification(plainJSON([ { ...good, entityId: '   ' } ]))).toBe('d26198ab1ea8e3773db6a41520eeb9b1764c0288dd79485d8e4259c07f68c1a3');
-        expect(changeSetIdentification(plainJSON([]))).toBe('4ae1eb0077b0d0dcc6b9cf62997bcd0ba2b7b43ab07b1fe7770e47e4ba702252');
-        expect(changeSetIdentification(plainJSON())).toBe('4ae1eb0077b0d0dcc6b9cf62997bcd0ba2b7b43ab07b1fe7770e47e4ba702252');
+            .toBe('634deae7f987358637d455252fa585440c1171d613435e7cdc635d5142797031');
+        expect(changeSetIdentification(plainJSON([ { ...good, entityId: '' } ]))).toBe('eaddd7f3aa6352cebe91e6540c48a6cc1fdbd51aea5d7c53e06b5b57e64a888e');
+        expect(changeSetIdentification(plainJSON([ { ...good, entityId: '   ' } ]))).toBe('eaddd7f3aa6352cebe91e6540c48a6cc1fdbd51aea5d7c53e06b5b57e64a888e');
+        expect(changeSetIdentification(plainJSON([]))).toBe('06c2666fb3fff0084cb080188b97da6b0fabe8bf88eb222e43f8e9e15b923623');
+        expect(changeSetIdentification(plainJSON())).toBe('06c2666fb3fff0084cb080188b97da6b0fabe8bf88eb222e43f8e9e15b923623');
 
         // Identified by them as given, refused in the words of WWCP_POI3.
         expect(readAsGiven([ { ...good, entityId: ' DE*GEF*P1 ' } ]))
-            .toBe("The change set 'b145ff9639c99b4d2ec0dd5292e4395c8614431a819bd40e69ff244b16697a4e' is not identified by its content, '7acfa6a694dddcf3835f82b3427610717c8a723e737b3d59a3abfd1241a82568'!");
+            .toBe("The change set 'ac77442293d10ed845418af5a0dd85de24aab7736a05aedd5d1603c4395c2ce8' is not identified by its content, 'da5f5c0a548fe605a8601d5acaa39fa2677f0c2c7569e937d2cb49c22abe3c87'!");
         expect(readAsGiven([ { '@context': PRECONDITION_CONTEXT, ...good } ]))
-            .toBe("The change set 'd135570e758b1c9df6c6e6a3acf5384680686babb432700c8c74fdca874dc397' is not identified by its content, '7acfa6a694dddcf3835f82b3427610717c8a723e737b3d59a3abfd1241a82568'!");
+            .toBe("The change set '1d880798139e78dd69466d608a03813e2e5d70eac761dda9159dceffdad8344b' is not identified by its content, 'da5f5c0a548fe605a8601d5acaa39fa2677f0c2c7569e937d2cb49c22abe3c87'!");
         // Another property refused before the identification, as WWCP_POI3 with the change proposed for it refuses it.
         expect(readAsGiven([ { ...good, colour: 'red' } ])).toBe('Invalid precondition 0!');
         expect(readAsGiven([]))
-            .toBe("The change set '7324ef5a1f26de3f2e84e32c65eec61bd97d83b19b2a829af9cccab6a5610ea9' is not identified by its content, '4ae1eb0077b0d0dcc6b9cf62997bcd0ba2b7b43ab07b1fe7770e47e4ba702252'!");
+            .toBe("The change set '9c149a919e92c475cb59161538d7c3d29e3c83490c08d45e70089f3a422f8cb3' is not identified by its content, '06c2666fb3fff0084cb080188b97da6b0fabe8bf88eb222e43f8e9e15b923623'!");
 
         // Signed as identified, as WWCP_POI3 writes it again (ToJSON(Embedded: true, IncludeSignatures: false)).
         const signature = { algorithm: 'Ed25519', keyId: 'DE*GEF', value: 'AAAA' };

@@ -38,7 +38,7 @@ const refusal = (json: JSONObject): string => {
     return 'taken';
 };
 
-const UNKNOWN = 'is unknown: it is one of certificates, chargeTransparencyRecords, infrastructure, models, party, payments, priceStatements, software, statusStatements, tariffs, witnessPublications!';
+const UNKNOWN = 'is unknown: it is one of calibrationCertificates, certificates, chargeTransparencyRecords, infrastructure, models, party, payments, priceStatements, software, statusStatements, tariffs, witnessPublications!';
 
 
 describe('The keys of the parties of a roaming network, read with it (D12)', () => {
@@ -48,12 +48,12 @@ describe('The keys of the parties of a roaming network, read with it (D12)', () 
         const network = qa(n => { key(gef(n), 'signingKeys')['usages'] = [ 'priceStatements', 'tariffs', 'zzz' ]; });
         const given   = JSON.stringify(key(gef(network), 'signingKeys'));
 
-        expect(refusal(network)).toBe(`Invalid signing key '${given}': The usage 'zzz' of the public key '050c714b3266e4547c4d68844b0e965ab43e0a2938e9d52a3fb732b0809c550d' ${UNKNOWN}`);
+        expect(refusal(network)).toBe(`Invalid signing key '${given}': The usage 'zzz' of the public key '0ecedc59252486187077fe21f6311869a656bbd34da25e2d831a51c35d6f73ff' ${UNKNOWN}`);
 
         expect(refusal(qa(n => { key(gef(n), 'identityKeys')['usages'] = [ 'zzz' ]; })))
-            .toMatch(/^Invalid identity key '\{"@id":"5e2058f3.*\}': The usage 'zzz' of the public key '5e2058f308d8baa01cd32ad4ec40889823c00cb05169ebc916594cff4f99a9fa' is unknown/u);
+            .toMatch(/^Invalid identity key '\{"@id":"c75da6d3.*\}': The usage 'zzz' of the public key 'c75da6d327388f00ba80329d315baa9ca426103ef4eb55855624bb46c49a10c8' is unknown/u);
         expect(refusal(qa(n => { key(gef(n), 'signingKeys')['usages'] = [ 'tariffs', 'priceStatements' ]; })))
-            .toMatch(/': The usages of the public key '050c714b3266e4547c4d68844b0e965ab43e0a2938e9d52a3fb732b0809c550d' are written in their ordinal order!$/u);
+            .toMatch(/': The usages of the public key '0ecedc59252486187077fe21f6311869a656bbd34da25e2d831a51c35d6f73ff' are written in their ordinal order!$/u);
         expect(refusal(qa(n => { gef(n)['signingKeys'] = {}; }))).toBe('The signing key must be a JSON array!');
         expect(refusal(qa(n => { gef(n)['identityKeys'] = 'x'; }))).toBe('The identity key must be a JSON array!');
         expect(refusal(qa(n => { gef(n)['signingKeys'] = [ 'x' ]; }))).toBe(`Invalid signing key '"x"'!`);
@@ -61,7 +61,7 @@ describe('The keys of the parties of a roaming network, read with it (D12)', () 
 
         // Every party, the keys of a manufacturer as well.
         expect(refusal(qa(n => { key(party(n, 'chargingStationManufacturers', 'GraphDefined'), 'signingKeys')['usages'] = [ 'zzz' ]; })))
-            .toMatch(/^Invalid signing key '\{"@id":"95893923.*\}': The usage 'zzz' of the public key '95893923e67951431e3710e31ca301aac0c0ce6f456d88dd3276816719e8f36a' is unknown/u);
+            .toMatch(/^Invalid signing key '\{"@id":"6bd0ad94.*\}': The usage 'zzz' of the public key '6bd0ad94b30c1c186953638725f8706883000aa319935244e86f81e030e0019c' is unknown/u);
 
     });
 
@@ -79,16 +79,18 @@ describe('The keys of the parties of a roaming network, read with it (D12)', () 
             .toBe(invalid('a charging station operator', "A signing key of the charging station operator 'DE*GEF' must not be given twice!"));
 
         expect(refusal(qa(n => { keys(gef(n), 'signingKeys').push(clone(key(gef(n), 'identityKeys'))); })))
-            .toBe(invalid('a charging station operator', "The key '5e2058f308d8baa01cd32ad4ec40889823c00cb05169ebc916594cff4f99a9fa' of the charging station operator 'DE*GEF' must not be both a signing and an identity key!"));
+            .toBe(invalid('a charging station operator', "The key 'c75da6d327388f00ba80329d315baa9ca426103ef4eb55855624bb46c49a10c8' of the charging station operator 'DE*GEF' must not be both a signing and an identity key!"));
         expect(refusal(qa(n => { key(gef(n), 'identityKeys')['usages'] = [ 'party' ]; })))
-            .toBe(invalid('a charging station operator', "The identity key '5e2058f308d8baa01cd32ad4ec40889823c00cb05169ebc916594cff4f99a9fa' of the charging station operator 'DE*GEF' names no usages: they are of signing keys!"));
+            .toBe(invalid('a charging station operator', "The identity key 'c75da6d327388f00ba80329d315baa9ca426103ef4eb55855624bb46c49a10c8' of the charging station operator 'DE*GEF' names no usages: they are of signing keys!"));
 
-        expect(refusal(qa(n => { const body = party(n, 'conformityAssessmentBodies', 'EM-LAB'); keys(body, 'signingKeys').push(clone(key(body, 'signingKeys'))); })))
-            .toBe(invalid('a conformity assessment body', "A signing key of the conformity assessment body 'EM-LAB' must not be given twice!"));
+        expect(refusal(qa(n => { const body = party(n, 'conformityAssessmentBodies', 'PTB'); keys(body, 'signingKeys').push(clone(key(body, 'signingKeys'))); })))
+            .toBe(invalid('a conformity assessment body', "A signing key of the conformity assessment body 'PTB' must not be given twice!"));
+        expect(refusal(qa(n => { const lab = party(n, 'calibrationLaboratories', 'EM-LAB'); keys(lab, 'signingKeys').push(clone(key(lab, 'signingKeys'))); })))
+            .toBe(invalid('a calibration laboratory', "A signing key of the calibration laboratory 'EM-LAB' must not be given twice!"));
         expect(refusal(qa(n => { const meters = party(n, 'energyMeterManufacturers', 'KERNBERG'); keys(meters, 'identityKeys').push(clone(key(meters, 'identityKeys'))); })))
             .toBe(invalid('an energy meter manufacturer', "An identity key of the energy meter manufacturer 'KERNBERG' must not be given twice!"));
         expect(refusal(qa(n => { key(party(n, 'transparencySoftwareManufacturers', 'GraphDefined'), 'identityKeys')['usages'] = [ 'software' ]; })))
-            .toBe(invalid('a transparency software manufacturer', "The identity key '7dc4d3a722f88e25fc98b968b9b75099ea66288f50c409792df1d7e3d44811f9' of the transparency software manufacturer 'GraphDefined' names no usages: they are of signing keys!"));
+            .toBe(invalid('a transparency software manufacturer', "The identity key '0c4da7228f8b26d2762e8ae06fdd0fa9ef0061b4d64cade49f03cc2334bcbf38' of the transparency software manufacturer 'GraphDefined' names no usages: they are of signing keys!"));
 
     });
 
@@ -96,9 +98,9 @@ describe('The keys of the parties of a roaming network, read with it (D12)', () 
 
         // The conformity assessment body first, though the charging station operator comes first in the content.
         expect(refusal(qa(n => {
-            key(party(n, 'conformityAssessmentBodies', 'EM-LAB'), 'signingKeys')['usages'] = [ 'zzz' ];
+            key(party(n, 'conformityAssessmentBodies', 'PTB'), 'signingKeys')['usages'] = [ 'zzz' ];
             key(gef(n), 'signingKeys')['usages'] = [ 'yyy' ];
-        }))).toMatch(/^Invalid signing key '\{"@id":"053734e6/u);
+        }))).toMatch(/^Invalid signing key '\{"@id":"2e16c6dc/u);
 
         // WWCP_POI3 takes them and writes them in the order of their identifications; refused as the content holds them so.
         expect(refusal(qa(n => { keys(gef(n), 'signingKeys').reverse(); (gef(n)['identityKeys'] as JSONArray).reverse(); })))
@@ -108,7 +110,7 @@ describe('The keys of the parties of a roaming network, read with it (D12)', () 
 
         // Also a property of a key WWCP_POI3 does not read, which it leaves out.
         expect(refusal(qa(n => { key(gef(n), 'signingKeys')['x'] = 1; })))
-            .toMatch(/^Invalid signing key '\{"@id":"050c714b.*\}': The public key '050c714b3266e4547c4d68844b0e965ab43e0a2938e9d52a3fb732b0809c550d' must not name the property 'x'!$/u);
+            .toMatch(/^Invalid signing key '\{"@id":"0ecedc59.*\}': The public key '0ecedc59252486187077fe21f6311869a656bbd34da25e2d831a51c35d6f73ff' must not name the property 'x'!$/u);
         expect(refusal(qa(n => { key(gef(n), 'signingKeys')['usages'] = [ 'payments', 'priceStatements', 'tariffs' ]; }))).toBe('taken');
 
     });
@@ -120,14 +122,14 @@ describe('The keys of the parties of a roaming network, read with it (D12)', () 
         expect(refusal(qa(n => { keys(operator(n), 'identityKeys').push(clone(key(operator(n), 'identityKeys'))); })))
             .toBe("The given JSON representation of a roaming network operator is invalid: An identity key of the roaming network operator 'OCC' must not be given twice!");
         expect(refusal(qa(n => { key(operator(n), 'identityKeys')['usages'] = [ 'party' ]; })))
-            .toBe("The given JSON representation of a roaming network operator is invalid: The identity key '3cc2e3e53b28d0c038d4c990377b697101b4c7494db9622a828f1905b53ebe31' of the roaming network operator 'OCC' names no usages: they are of signing keys!");
+            .toBe("The given JSON representation of a roaming network operator is invalid: The identity key '12ad6b9e90589f7a581863cd4e67a1cca9280cfd9c597fc054deba4bd85cf731' of the roaming network operator 'OCC' names no usages: they are of signing keys!");
         // What the roaming network refuses of its operator as it is made of it, as an argument of its constructor.
         expect(refusal(qa(n => { (operator(n)['keyStatement'] as JSONObject)['roamingNetworkId'] = 'QB'; })))
             .toBe("The given JSON representation of a roaming network is invalid: The key statement of the roaming network operator 'OCC' is one of the roaming network 'QB', not of 'QA'! (Parameter 'Operator')");
         expect(refusal(qa(n => { (operator(n)['keyStatement'] as JSONObject)['roamingNetworkOperatorId'] = 'OCD'; })))
             .toBe("The given JSON representation of a roaming network is invalid: The key statement of the roaming network operator 'OCC' is one of 'OCD'! (Parameter 'Operator')");
         expect(refusal(qa(n => { key(operator(n), 'identityKeys')['usages'] = [ 'zzz' ]; })))
-            .toMatch(/^Invalid identity key '\{"@id":"3cc2e3e5.*\}': The usage 'zzz' of the public key '3cc2e3e53b28d0c038d4c990377b697101b4c7494db9622a828f1905b53ebe31' is unknown/u);
+            .toMatch(/^Invalid identity key '\{"@id":"12ad6b9e.*\}': The usage 'zzz' of the public key '12ad6b9e90589f7a581863cd4e67a1cca9280cfd9c597fc054deba4bd85cf731' is unknown/u);
 
     });
 
@@ -136,7 +138,7 @@ describe('The keys of the parties of a roaming network, read with it (D12)', () 
 
 describe('A key, in the words and order of POIPublicKey.TryParse of WWCP_POI3', () => {
 
-    const GEF_KEY  = '050c714b3266e4547c4d68844b0e965ab43e0a2938e9d52a3fb732b0809c550d';
+    const GEF_KEY  = '0ecedc59252486187077fe21f6311869a656bbd34da25e2d831a51c35d6f73ff';
 
     /** The first signing key of DE*GEF (ML-DSA), or of the manufacturer GraphDefined (EC2), changed by `change`. */
     const keyOf = (change: (key: JSONObject) => void, manufacturer = false): JSONObject => {
@@ -197,7 +199,7 @@ describe('A key, in the words and order of POIPublicKey.TryParse of WWCP_POI3', 
 
         // Another CBOR of the same key, its label 1 in two bytes: written again, another text than the one hashed.
         expect(refused(keyOf(json => { json['key'] = base64([ 0xA4, 0x18, 0x01, ...bytesOf(json['key'] as string).slice(2) ]); }, true)))
-            .toBe("Invalid COSE key: Invalid deterministic CBOR: the key of the public key '95893923e67951431e3710e31ca301aac0c0ce6f456d88dd3276816719e8f36a' is not written as the deterministic CBOR of its COSE key!");
+            .toBe("Invalid COSE key: Invalid deterministic CBOR: the key of the public key '6bd0ad94b30c1c186953638725f8706883000aa319935244e86f81e030e0019c' is not written as the deterministic CBOR of its COSE key!");
 
         // EC2 with d: a private key, whatever its identification.
         const withPrivatePart = (json: JSONObject): void => {

@@ -89,7 +89,7 @@ describe('Payment options, an open set of names (WWCP_POI ec3dace)', () => {
     it('unites those of a charging pool and its templates without case, its own first, in the order of their texts', () => {
 
         // As WWCP_POI3 calculates the effective tree of it: EVTaler of the pool and evtaler of its template are one; the pool
-        // with its secure dynamic QR code, the ETags those WWCP_POI3 at c94c762 calculates.
+        // with its secure dynamic QR code, the ETags those WWCP_POI3 at 9634070 calculates.
         const network = RoamingNetwork.parse(qa((gef, pool) => {
             gef['chargingPoolTemplates'] = [ templateNaming([ 'Cash', 'evtaler' ]) ];
             pool['templateIds']          = [ TEMPLATE_ID ];
@@ -102,9 +102,9 @@ describe('Payment options, an open set of names (WWCP_POI ec3dace)', () => {
 
         expect(pool['paymentOptions']).toEqual([ 'Cash', 'EVTaler' ]);
         expect(network.eTags().map(etagToText)).toEqual([
-            'json:sha256:hex:840e4ba92c71bca905cf0fdcdd2214703b91e8cba7c914fb4682e5cac899e9c3',
-            'cbor:sha256:hex:166346a7206bae564e03c65bf41dc5a419741d687c3010a9ef2b891bc712c03f',
-            'effectiveTree:sha256:hex:062646ec5325fc96bdf65ca6da20cb7c05e696acd74943ef0c41adc8276ce9d7',
+            'json:sha256:hex:aa2fcfc5c50a5589cc27649fca604f0ce36903d9d52d1c420a15ff5929decf2a',
+            'cbor:sha256:hex:4b08a2dc88c5a09535840624f55f6c8351766e8f59d2ce21ac09281b0f5f6b5c',
+            'effectiveTree:sha256:hex:7b9971cef5b7410c15f867d318108dafdc335ca31d9689362aa1db78ac999d80',
         ]);
 
     });
@@ -120,9 +120,9 @@ describe('The EV Taler merchant of a charging station operator (WWCP_POI ec3dace
 
         // The ETags WWCP_POI3 calculates of the same content: its canonical JSON, its CBOR, its effective tree.
         expect(network.eTags().map(etagToText)).toEqual([
-            'json:sha256:hex:5f9c86f3d03f8f7f3e61a8b1d6a0a61651f4d7685e3317522959b6619dc4e70b',
-            'cbor:sha256:hex:2c194cc0252fb0ce0fe732128c4a8c307df4708dd5d2737b249ed50153dbabfa',
-            'effectiveTree:sha256:hex:b08529aab7eb23ea960aa2ee7ffb305a3cc3e3d0a6df44efd44e9481096390c4',
+            'json:sha256:hex:99f9b4af7823fd387b326e606f881d3b1366224c19a12c832acaf95fdd74cc53',
+            'cbor:sha256:hex:88df927af1a09734be398ad40adcda8afd52f598bd8c3b184a6fc15dc2395e21',
+            'effectiveTree:sha256:hex:073c780eded4f374c858a935a8622fb2a0287f85cdce3363da6c0e5a8f732978',
         ]);
 
         const read = evTalerMerchantOf(merchant()) as EVTalerMerchant;
@@ -135,18 +135,18 @@ describe('The EV Taler merchant of a charging station operator (WWCP_POI ec3dace
         expect((evTalerMerchantOf(unordered) as EVTalerMerchant).exchanges.map(exchange => exchange.currency)).toEqual([ 'EUR', 'CHF' ]);
 
         // Where drivers ask for offers, if given (WWCP_POI 62390ca): written after the exchanges and only when given, so that
-        // a merchant without it is written as before, byte for byte; the ETags WWCP_POI3 at c94c762 calculates of it.
+        // a merchant without it is written as before, byte for byte; the ETags WWCP_POI3 at 9634070 calculates of it.
         expect(read.offersURL).toBeUndefined();
         expect((evTalerMerchantOf({ ...merchant(), offersURL: OFFERS_URL }) as EVTalerMerchant).offersURL).toBe(OFFERS_URL);
         expect(RoamingNetwork.parse(qa(gef => { (gef['evTaler'] as JSONObject)['offersURL'] = OFFERS_URL; })).eTags().map(etagToText)).toEqual([
-            'json:sha256:hex:f7754313604a22bc910c3620e86b63f95a25deb23310c5a060aac3aa8a9899a2',
-            'cbor:sha256:hex:a8f71d030f32f42eb1659d1ada8297562aac427fa656bea7f0d5c4165b577a28',
-            'effectiveTree:sha256:hex:729724a2ebd43d67655e10cfa895dda70920e72b2db05cdcd845a18ea73c8651',
+            'json:sha256:hex:4e97b3515da9e875edaa30b5b9c427bbdec666f0c4082cdcad8b0069b0bf9933',
+            'cbor:sha256:hex:ed4d9f36780f3e157857efbd6809af0628b9853bb707faf351e95258423b6d22',
+            'effectiveTree:sha256:hex:8b29d62f386554a813b81f7d6b8e07c20bf4666ae1653f14f79732de146e2ae5',
         ]);
 
         // Its scheme in another case is a URL Hermod writes as given, so it is held so.
         expect(RoamingNetwork.parse(qa(gef => { (gef['evTaler'] as JSONObject)['offersURL'] = 'HTTPS://poi.gef.example/RNs/QA/'; })).eTags().map(etagToText)[0])
-            .toBe('json:sha256:hex:8543f67522f8db62deb12b859987d2d0bf8fc54a162172bda26f41cb43f4baeb');
+            .toBe('json:sha256:hex:de27eae8428d8124052c5f8352e488c71843a31c40ab3b68970e82ddea5da3da');
 
         expect(isTalerPublicKey(EUR_EXCHANGE)).toBe(true);
         expect(isTalerPublicKey(EUR_EXCHANGE.toLowerCase())).toBe(false);

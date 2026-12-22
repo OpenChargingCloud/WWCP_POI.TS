@@ -374,7 +374,7 @@ export function dataLicenses(json: JSONObject): Checked {
             if (id === undefined)
                 return `Invalid data license identification '${interpolated(item)}'!`;
 
-            if (!KNOWN_DATA_LICENSES.includes(id.toUpperCase()))
+            if (!KNOWN_DATA_LICENSES.includes(ignoringCase(id)))
                 return `The data license '${id}' is not well-known, so it must be given completely!`;
 
             if (given.has(ignoringCase(id)))

@@ -1,0 +1,49 @@
+{
+  "@id": "DE*GEF",
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/chargingStationOperator/v1",
+  "name": {
+    "en": "GraphDefined Charging Solutions"
+  },
+  "description": {
+    "en": "GraphDefined the first Charging Station Operator on the Open Charging Cloud"
+  },
+  "signingKeys": [
+    {
+      "@id": "0f0eb146ab64aa75ef7246c24309e59d64fd9236d1ba4c7d2d4066231b4309d0",
+      "key": "pAECIAEhWCC1S+f+39DygTk8HYldHazqjNTzIuNltPOaOCK1g2eRriJYIF4xcNfDN3r24b3gfFVvqe5q8YkcfE/PY/d1G2C1tYfm",
+      "notAfter": "2027-12-20T20:11:42.424Z",
+      "usages": [
+        "party"
+      ]
+    },
+    {
+      "@id": "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11",
+      "key": "pAECIAEhWCAYLGsALkY8pBhDQPj5bIMGIIYhJQPMTRGVeYOeszHs1CJYIJFrcYuROwimgM+masIRsrvrcHa+VqpA5BeuebB60KRH",
+      "notAfter": "2027-12-20T20:11:42.424Z",
+      "usages": [
+        "priceStatements",
+        "tariffs"
+      ]
+    },
+    {
+      "@id": "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d",
+      "key": "pAECIAEhWCAjUJJSTUJpF/SWIlfByScB3ROM+cgypVJM5D2sbXVydyJYIKBabh1hNM/94TceEilTJQcQSgmlvqRi6eovghxcBWDx",
+      "notAfter": "2027-12-20T20:11:42.424Z",
+      "usages": [
+        "infrastructure"
+      ]
+    }
+  ],
+  "identityKeys": [
+    {
+      "@id": "42e057551fb623f7469c657b4a29388af72810183f6e331102b40258d31a137d",
+      "key": "pAECIAMhWEIAdL0NqY2lkawhmYKxJB13RD6L6oPLu7I+tKDmXdBrVP85nyZt+pmsz0YUzonBgF2c3UKNM03p5H0vaQ/rCh8AuGEiWEIBqW60PfUng6dtfgaxTgpwSGilBH7gbhrohrqsJ2OuoylPHgGMa2pmfj9ODTNMIi0WJ8EdaovkNVAK3zwcn09h9wM="
+    },
+    {
+      "@id": "a5de7e3a88a8bd662bfff89bb42648ef3cb1c2f8d2facfd16f77064f49c98514",
+      "key": "owEBIAchWDm3CxftHnJxy9csXUGTCI6vp28PloQ+ee2juLOI7MyRYcImeyNFGC5SLtJuTWJOdsqPykeilr+w54A="
+    }
+  ],
+  "created": "2026-12-20T20:11:42.549Z",
+  "lastChange": "2026-12-20T20:11:42.549Z"
+}

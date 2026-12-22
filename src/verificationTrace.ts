@@ -32,7 +32,9 @@ const requirements = {
     'price.agreement': '14.4', 'price.applicability': '14.4', 'price.publication': '14.4',
     'price.before-start': '14.6', 'price.consent': '14.9',
     'archive.integrity': '10.6', 'archive.verify': '10.6', 'archive.batch': '10.6',
-    'archive.commits': '10.6', 'qi.bundle': '14.10', 'qi.document': '14.10',
+    'archive.commits': '10.6', 'qi.bundle': '14.10', 'qi.document': '14.10', 'qi.target': '14.10',
+    'qi.ptb.parse': 'A17', 'qi.ptb.laboratory': 'A17', 'qi.ptb.signature': 'A17', 'qi.ptb.accreditation': 'A17',
+    'qi.ptb.item': 'A17', 'qi.ptb.revocation': 'A17', 'qi.ptb.conformity': 'A17', 'qi.ptb.recalibration': 'A17',
 } as const;
 
 export type VerificationStepId = keyof typeof requirements;

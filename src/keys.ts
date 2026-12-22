@@ -35,6 +35,7 @@ export const KeyUsages = {
     Models:           'models',
     Software:         'software',
     Certificates:     'certificates',
+    CalibrationCertificates: 'calibrationCertificates',
     Payments:         'payments',
     Party:            'party',
 } as const;

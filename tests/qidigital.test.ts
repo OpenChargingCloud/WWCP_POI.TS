@@ -15,7 +15,7 @@ import { DigitalCertificateOfConformity, approvesQualitySystem } from '../src/qi
 import { DigitalDeclarationOfConformity } from '../src/qidigital/declarationOfConformity.ts';
 import { QIDigitalItem, QIDigitalManufacturer, QIDigitalModel, QIDigitalQuantity } from '../src/qidigital/parts.ts';
 import type { Checked, VerifiedQIDigitalBundle } from '../src/index.ts';
-import { check, VerificationTrace, POIClient, parseQIDigitalDocument, qiDigitalBodyIds, verifyQIDigitalBundle } from '../src/index.ts';
+import { check, VerificationTrace, POIClient, parseQIDigitalDocument, qiDigitalBodyIds, qiDigitalLaboratoryIds, verifyQIDigitalBundle } from '../src/index.ts';
 import { etagToJSON } from '../src/etags.ts';
 import { auditPath, leafHash } from '../src/merkle.ts';
 import { skeleton, type TreeNodeKind } from '../src/network/tree.ts';
@@ -59,7 +59,7 @@ const byId = (left: JSONObject, right: JSONObject): number =>
 
 /**
  * QA of the run: the PTB with a key for certificates and one for itself, SAALE with one for its models, EM-LAB with one
- * for its certificates; the charging station DE*GEF*S2 with the given serial number, which QA does not give it, or none.
+ * for its calibration certificates and accredited for charging stations and energy meters; the charging station DE*GEF*S2 with the given serial number, which QA does not give it, or none.
  */
 function network(ptbCertificatesNotAfter?: string, s2SerialNumber: string | null = 'GD-AC44-0002'): RoamingNetwork {
 
@@ -76,8 +76,11 @@ function network(ptbCertificatesNotAfter?: string, s2SerialNumber: string | null
     const ptb    = defined(bodies.find(body => body['@id'] === 'PTB'));
     ptb['signingKeys'] = [ signingKey(PTB_CERTIFICATES, 'certificates', ptbCertificatesNotAfter), signingKey(PTB_PARTY, 'party') ].sort(byId);
 
-    const lab    = defined(bodies.find(body => body['@id'] === 'EM-LAB'));
-    lab['signingKeys'] = [ signingKey(LAB_CERTIFICATES, 'certificates') ];
+    const lab    = defined((json['calibrationLaboratories'] as JSONObject[]).find(laboratory => laboratory['@id'] === 'EM-LAB'));
+    lab['signingKeys'] = [ signingKey(LAB_CERTIFICATES, 'calibrationCertificates') ];
+    // Accredited for charging stations too, so that it may calibrate them here.
+    for (const accreditation of lab['accreditations'] as JSONObject[])
+        accreditation['itemTypes'] = [ 'ChargingStation', 'EnergyMeter' ];
 
     const saale = defined((json['energyMeterManufacturers'] as JSONObject[]).find(manufacturer => manufacturer['@id'] === 'SAALE'));
     saale['signingKeys'] = [ signingKey(SAALE_MODELS, 'models') ];
@@ -279,8 +282,8 @@ describe('QI-Digital: the papers of a meter, as WWCP_POI signed them (example A1
         expect(() => { qualitySystem().cover(dcMeter); }).toThrow("The energy meter 'DE*GEF*M1*1' is none of 'SAALE'!");
 
         // The signing keys of EM-LAB are valid for a year from example A14.
-        const lab = defined((published.content['conformityAssessmentBodies'] as JSONObject[]).find(body => body['@id'] === 'EM-LAB'));
-        const key = defined((lab['signingKeys'] as JSONObject[]).find(signing => (signing['usages'] as string[]).includes('certificates')));
+        const lab = defined((published.content['calibrationLaboratories'] as JSONObject[]).find(laboratory => laboratory['@id'] === 'EM-LAB'));
+        const key = defined((lab['signingKeys'] as JSONObject[]).find(signing => (signing['usages'] as string[]).includes('calibrationCertificates')));
         const end = Date.parse(asText(key['notAfter'])) + 1;
 
         expect(() => { calibration().verify(published, end); })
@@ -438,11 +441,11 @@ describe('QI-Digital: refused documents', () => {
         expect(() => { typeExamination().verify(expired); })
             .toThrow(`The signing key '${PTB_CERTIFICATES.id}' of the conformity assessment body 'PTB' is not valid at ${T0}, when the digital certificate of conformity 'DE-26-M-PTB-0108' was signed!`);
 
-        const later = network('2026-11-28T00:00:00.000Z');
+        const later = network('2026-12-21T00:00:00.000Z');
         typeExamination().verify(later, T0);
 
-        expect(() => { typeExamination().verify(later, '2026-11-29T00:00:00.000Z'); })
-            .toThrow(`The signing key '${PTB_CERTIFICATES.id}' of the conformity assessment body 'PTB' is not valid at 2026-11-29T00:00:00.000Z!`);
+        expect(() => { typeExamination().verify(later, '2026-12-22T00:00:00.000Z'); })
+            .toThrow(`The signing key '${PTB_CERTIFICATES.id}' of the conformity assessment body 'PTB' is not valid at 2026-12-22T00:00:00.000Z!`);
 
     });
 
@@ -538,7 +541,7 @@ describe('QI-Digital: refused documents', () => {
             .toThrow("The energy meter 'meter-9' is none of the roaming network 'QA'!");
 
         expect(() => { calibration({ calibrationLaboratoryId: 'NOBODY' }).verify(qa, T0); })
-            .toThrow("The calibration laboratory 'NOBODY' of the digital calibration certificate 'DCC-2026-0815' is no conformity assessment body of the roaming network 'QA'!");
+            .toThrow("The calibration laboratory 'NOBODY' of the digital calibration certificate 'DCC-2026-0815' is not one of the roaming network 'QA'!");
 
         // A charging station as it is at runtime, with what its template gives it; its identification as WWCP_POI writes it.
         const station = calibration({ item: { type: 'ChargingStation', id: 'DEGEFS2', manufacturerId: 'GraphDefined', modelId: 'GD-AC44', serialNumber: 'GD-AC44-0002',
@@ -719,7 +722,7 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
         };
     };
 
-    const makeS2StationProof = (includeBodyIds: readonly string[]): { anchor: TrustAnchor, proof: JSONObject } => {
+    const makeS2StationProof = (includeBodyIds: readonly string[], includeLaboratoryIds: readonly string[] = []): { anchor: TrustAnchor, proof: JSONObject } => {
         const netJSON   = clone(readJSON('published/QA.json') as JSONObject);
         delete netJSON['eTags'];
 
@@ -735,7 +738,7 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
             identityKeys: idKeys,
             minConsensus: 2,
             signedAt: '2026-10-20T00:00:00.000Z',
-            validUntil: '2026-12-20T00:00:00.000Z',
+            validUntil: '2027-01-20T00:00:00.000Z',
         };
         const signObj = (signer: Key, ctx: string, fields: JSONObject): JSONObject => ({
             algorithm: 'Ed25519',
@@ -853,6 +856,11 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
         if (bodyIndices.length > 0)
             rootSkel['conformityAssessmentBodies'] = partial(bodies, 'conformityAssessmentBody', bodyIndices);
 
+        const laboratories      = eff['calibrationLaboratories'] as JSONObject[];
+        const laboratoryIndices = includeLaboratoryIds.map(id => laboratories.findIndex(l => l['@id'] === id)).filter(i => i >= 0);
+        if (laboratoryIndices.length > 0)
+            rootSkel['calibrationLaboratories'] = partial(laboratories, 'leaf', laboratoryIndices);
+
         const eTag     = net.effectiveTreeETag('sha256');
         const commitId = createHash('sha256').update('s2-proof-commit').digest('hex');
         const attestOf = (sk: Key): JSONObject => {
@@ -862,8 +870,8 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
                 revision: 12,
                 eTag: etagToJSON(eTag),
                 role: 'roamingNetworkOperator',
-                signedAt: '2026-11-27T01:20:00.000Z',
-                validUntil: '2026-11-27T01:35:00.000Z',
+                signedAt: '2026-12-20T20:03:45.000Z',
+                validUntil: '2026-12-20T20:18:45.000Z',
             };
             return { ...fields, ...signObj(sk, 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/attestation/v1', fields) };
         };
@@ -906,7 +914,7 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
 
     it('rejects malformed calibration policies and non-finite times instead of weakening bundle checks', () => {
         const base = { network: published, at: AT, documents: docs() };
-        for (const field of ['requirePassingCalibration', 'requireNotDueForRecalibration',
+        for (const field of ['requirePassingCalibration', 'requireNotDueForRecalibration', 'requireAccreditedCalibration',
             'requireCompleteDeclarationCertificates', 'requireTypeExamination', 'requireCalibrationCertificate',
             'requireQualitySystemApproval', 'requireDeclarationOfConformity'])
             expect(check(() => verifyQIDigitalBundle({ ...base, policy: { [field]: 'false' } })))
@@ -977,7 +985,9 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
     it('extracts body IDs, parses polymorphically, and verifies full bundles against QA and station proofs', async () => {
 
         const allDocs = docs();
-        expect(qiDigitalBodyIds(allDocs)).toEqual([ 'EM-LAB', 'PTB' ]);
+        expect(qiDigitalBodyIds(allDocs)).toEqual([ 'PTB' ]);
+        expect(qiDigitalLaboratoryIds(allDocs)).toEqual([ 'EM-LAB' ]);
+        expect(qiDigitalLaboratoryIds(allDocs, [ readText('published/EM-LAB-DCC-2026-0815.xml'), '<no XML' ])).toEqual([ 'EM-LAB' ]);
         expect(allDocs.map(d => parseQIDigitalDocument(d).kind)).toEqual([
             'certificateOfConformity',
             'certificateOfConformity',
@@ -1011,7 +1021,17 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
             evseId: 'DE*GEF*E2*1',
         })).toThrow("The conformity assessment body 'PTB'");
 
-        const withBodies  = makeS2StationProof([ 'EM-LAB', 'PTB' ]);
+        // The calibration laboratory of the calibration certificate is none of the bodies: it is asked for on its own.
+        const withoutLaboratories = makeS2StationProof([ 'PTB' ]);
+        expect(() => verifyQIDigitalBundle({
+            trust: withoutLaboratories.anchor,
+            stationProof: withoutLaboratories.proof,
+            documents: allDocs,
+            at: AT,
+            evseId: 'DE*GEF*E2*1',
+        })).toThrow("The calibration laboratory 'EM-LAB' of the digital calibration certificate 'DCC-2026-0815' is not one of the roaming network 'QA'!");
+
+        const withBodies  = makeS2StationProof([ 'PTB' ], [ 'EM-LAB' ]);
         const trace = new VerificationTrace();
         const proofBundle = verifyQIDigitalBundle({
             trust: withBodies.anchor,
@@ -1025,9 +1045,9 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
             .toEqual(proofBundle.documents.map(doc => doc.digest));
         expect(proofBundle.trustSource).toBe('station-proof');
         expect(proofBundle.complianceLevel).toBe('full-metrological-chain');
-        expect(proofBundle.validUntil).toBe(Date.parse('2026-11-27T01:35:00.000Z'));
+        expect(proofBundle.validUntil).toBe(Date.parse('2026-12-20T20:18:45.000Z'));
 
-        // POIClient.qiDigital requests ?conformityAssessmentBodyIds=EM-LAB%2CPTB automatically
+        // POIClient.qiDigital requests ?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB automatically
         const requestedUrls: string[] = [];
         const client = new POIClient(withBodies.anchor, {
             fetch: async (url: string): Promise<{ ok: boolean, status: number, text(): Promise<string> }> => {
@@ -1045,7 +1065,7 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
         });
         const liveChecked = await client.qiDigital({ evseId: 'DE*GEF*E2*1' }, allDocs, { at: AT });
         expect(requestedUrls).toEqual([
-            'https://hub.example/poi/RNs/QA/EVSEs/DE*GEF*E2*1/proof?conformityAssessmentBodyIds=EM-LAB%2CPTB',
+            'https://hub.example/poi/RNs/QA/EVSEs/DE*GEF*E2*1/proof?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB',
         ]);
         expect(liveChecked.bundle.complianceLevel).toBe('full-metrological-chain');
 

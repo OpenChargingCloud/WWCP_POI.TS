@@ -16,6 +16,7 @@
  */
 
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
+import { ordinalUpper }                                             from './ordinalCasing.ts';
 import { trimmed }                                                  from './versionTexts.ts';
 
 
@@ -48,12 +49,13 @@ function isASCII(text: string): boolean {
     return true;
 }
 
-/** A text as `StringComparison.OrdinalIgnoreCase` compares it: every character by its simple upper case. */
+/**
+ * A text as `StringComparison.OrdinalIgnoreCase` compares it: every character, a whole code point, by its simple upper
+ * case, and none beyond ASCII as one of ASCII - Ä as ä and ᾼ as ᾳ, but ı not as I and ſ not as S (D40).
+ */
 export const ignoringCase = (text: string): string =>
-    isASCII(text) ? text.toUpperCase() : Array.from(text, character => {
-        const upper = character.toUpperCase();
-        return upper.length === character.length ? upper : character;
-    }).join('');
+    isASCII(text) ? text.toUpperCase() : Array.from(text, character =>
+        character.charCodeAt(0) < 0x80 ? character.toUpperCase() : ordinalUpper(character)).join('');
 
 /** A text as `StringComparison.Ordinal` compares it. */
 const withCase = (text: string): string =>
@@ -240,6 +242,37 @@ function duplicateNotifiedBodyNumber(bodies: readonly JSONObject[]): string | un
 }
 
 /**
+ * The error, when two calibration laboratories name one accreditation, by its accreditation body and its number, both compared
+ * without case (4.1, `DuplicateAccreditation`): an accreditation is one of one laboratory.
+ */
+function duplicateAccreditation(laboratories: readonly JSONObject[]): string | undefined {
+
+    const seen = new Map<string, string>();
+
+    for (const laboratory of laboratories)
+        for (const accreditation of objectsOf(get(laboratory, 'accreditations'))) {
+
+            const body   = get(accreditation, 'accreditationBody');
+            const number = get(accreditation, 'number');
+
+            if (typeof body !== 'string' || typeof number !== 'string')
+                continue;
+
+            const pair  = `${ignoringCase(body)}\u0000${ignoringCase(number)}`;
+            const other = seen.get(pair);
+
+            if (other !== undefined)
+                return `The accreditation '${number}' of '${body}' of the calibration laboratory '${idOf(laboratory)}' is one of the calibration laboratory '${other}' already!`;
+
+            seen.set(pair, idOf(laboratory));
+
+        }
+
+    return undefined;
+
+}
+
+/**
  * The error, when the given content names an identification twice that WWCP_POI keeps unique within the roaming network,
  * as WWCP_POI says it of a version, or after the last change of a change set; undefined for none. Of a version, it refuses
  * them as the constructor of the roaming network does, in its order, each as an argument of its parameter, which its
@@ -254,6 +287,7 @@ export function duplicateIdentification(content: JSONObject, of: 'version' | 'ch
     const parkingOperators       = objectsOf(get(content, 'parkingOperators'));
     const softwareManufacturers  = objectsOf(get(content, 'transparencySoftwareManufacturers'));
     const bodies                 = objectsOf(get(content, 'conformityAssessmentBodies'));
+    const laboratories           = objectsOf(get(content, 'calibrationLaboratories'));
 
     const meterOwners            = [ ...operators, ...gridOperators ];
     const groupOwners            = [ ...operators, ...providers ];
@@ -271,6 +305,7 @@ export function duplicateIdentification(content: JSONObject, of: 'version' | 'ch
     const certificate          = (): string | undefined => ofAnother(bodies, 'certificates', (id, body, other) =>
                                       `The certificate '${id}' of the conformity assessment body '${body}' is one of the conformity assessment body '${other}' already!`);
     const number               = (): string | undefined => duplicateNotifiedBodyNumber(bodies);
+    const accreditation        = (): string | undefined => duplicateAccreditation(laboratories);
     const energyMeterGroup     = (): string | undefined => givenTwice('energy meter group',      childrenOf(meterOwners, 'energyMeterGroups'),      ignoringCase);
     const providerGroup        = (): string | undefined => givenTwice('EVSE group',              childrenOf(groupOwners, 'EVSEGroups'),             groupId('EG')) ??
                                                            givenTwice('charging station group',  childrenOf(groupOwners, 'chargingStationGroups'),  groupId('SG')) ??
@@ -280,8 +315,8 @@ export function duplicateIdentification(content: JSONObject, of: 'version' | 'ch
 
     // One kind of them, bare: of a grid connection point, an energy meter, … (`references.ts` orders them).
     const kinds: Readonly<Record<string, () => string | undefined>> = {
-        gridConnectionPoint, energyMeter, parking, foreignRelease, release, foreignCertificate, certificate, number, energyMeterGroup,
-        providerGroup, tariffOffer, energyMeterTemplate,
+        gridConnectionPoint, energyMeter, parking, foreignRelease, release, foreignCertificate, certificate, number, accreditation,
+        energyMeterGroup, providerGroup, tariffOffer, energyMeterTemplate,
     };
 
     if (kind !== undefined)
@@ -289,7 +324,7 @@ export function duplicateIdentification(content: JSONObject, of: 'version' | 'ch
 
     if (of === 'change set')
         return gridConnectionPoint() ?? energyMeter() ?? parking() ?? foreignRelease() ?? release() ?? foreignCertificate() ??
-               certificate() ?? number() ?? energyMeterGroup() ?? providerGroup() ?? tariffOffer() ?? energyMeterTemplate();
+               certificate() ?? number() ?? accreditation() ?? energyMeterGroup() ?? providerGroup() ?? tariffOffer() ?? energyMeterTemplate();
 
     const ofParameter = (parameter: string, error: string | undefined): string | undefined =>
         error === undefined ? undefined : inRoamingNetwork(error, parameter);
@@ -300,6 +335,7 @@ export function duplicateIdentification(content: JSONObject, of: 'version' | 'ch
            ofParameter('EMobilityProviders',                 providerGroup() ?? tariffOffer()) ??
            ofParameter('TransparencySoftwareManufacturers',  foreignRelease() ?? release()) ??
            ofParameter('ConformityAssessmentBodies',         foreignCertificate() ?? certificate() ?? number()) ??
+           ofParameter('CalibrationLaboratories',            accreditation()) ??
            ofParameter('ChargingStationOperators',           energyMeterGroup() ?? energyMeterTemplate());
 
 }

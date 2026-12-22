@@ -1,0 +1,36 @@
+{
+  "@id": "1e10845f234607068d9683af96dd1e9589c08241333ed3fcd0c32254352ba63f",
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3",
+  "roamingNetworkId": "QA",
+  "revision": 0,
+  "eTags": [
+    [
+      "json",
+      "sha256",
+      "hex",
+      "5cd9d60a6d0f605f784b6600818a09040ff7fc958d9a5eb87b35b0e4e9ca32e5"
+    ],
+    [
+      "cbor",
+      "sha256",
+      "hex",
+      "e95916c25818602e890f104bfed162406671e37ae90a9ddbd0f3df98c85b9f7a"
+    ],
+    [
+      "effectiveTree",
+      "sha256",
+      "hex",
+      "a8e096c981816520697713b275cbf8139e2d74e8167fa2af05bfd10de3511d53"
+    ]
+  ],
+  "signatures": [
+    {
+      "role": "roamingNetworkOperator",
+      "signer": "OCC",
+      "signedAt": "2026-12-20T20:11:41.660Z",
+      "algorithm": "ES256",
+      "keyId": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+      "value": "kpwt284muzqdQ6Ndg6TTim2Ot4nooUqCqTZn0ZVlwkR4G0sWkXjzDwueFpV7uU3yXTmojJTIPAXjylEyWB7Ltw=="
+    }
+  ]
+}

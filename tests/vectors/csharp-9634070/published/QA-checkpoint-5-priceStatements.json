@@ -1,0 +1,37 @@
+[
+  {
+    "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/priceStatement/v1",
+    "roamingNetworkId": "QA",
+    "entityType": "EVSE",
+    "entityId": "DE*GEF*E1*1",
+    "priceStatus": {
+      "prices": [
+        {
+          "chargingTariffId": "DE*GEF*T_DC",
+          "elements": [
+            {
+              "priceComponents": [
+                {
+                  "type": "ENERGY",
+                  "price": 0.65,
+                  "stepSize": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "validFrom": "2026-12-20T20:11:50.489Z",
+    "validUntil": "2026-12-20T21:11:50.489Z",
+    "sequence": 2,
+    "previous": "35a12e3e5f65f1789179f0472ff0350c3b75a5ff9164efcc820c3fb32dfd8a99",
+    "after": "d2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758",
+    "role": "chargingStationOperator",
+    "signer": "DE*GEF",
+    "signedAt": "2026-12-20T20:11:50.489Z",
+    "algorithm": "ES256",
+    "keyId": "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11",
+    "value": "BAz0maW+H/AQ23f2NhbICLoPHoVqyp/KJnsqKC2p7Z9nWn3oZ0swK2FxbFXOXkUUQ7BiAgCyYycf2w3PXXrjng=="
+  }
+]

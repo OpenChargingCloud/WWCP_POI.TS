@@ -45,6 +45,27 @@ The following paths illustrate how to distinguish a parser decision from an auth
 | Authority, sections 13.1 to 13.4 | [Known and unknown signers](traceability.md#req-trust-010), [historical intervals](traceability.md#req-meter-011), [holder groups](traceability.md#req-trust-017) | Check the actual holder count. Repeat at a shared interval endpoint, in a gap and in an overlap. Persist the last accepted discovery state in the consuming application and reconstruct authorization from current decisions. |
 | Absence, archives and recovery, sections 14.12 to 14.14 | [Absence roots](traceability.md#req-absence-003), [archive binding](traceability.md#req-record-018), [operator identity](traceability.md#req-recovery-023), [recovery proposal](traceability.md#req-recovery-025) | Authenticate the expected ETag externally. Rebuilding an archive tree cannot replace a checkpoint. Verify that only authorized credentials and change times differ after recovery. Keep the old anchor until the caller explicitly approves the proposal. |
 
+## Review a PTB XML calibration certificate
+
+[REQ-PTB-001 through REQ-PTB-014](traceability.md#req-ptb-001) describe the implementation profile
+of example A17 from WWCP_POI 9634070. The pinned specification predates this fixture.
+Run `npx vitest run tests/ptbCalibrationCertificate.test.ts` with the locked dependencies.
+Keep the [original XML](../../tests/vectors/csharp-9634070/published/EM-LAB-DCC-2026-0815.xml)
+and [network](../../tests/vectors/csharp-9634070/published/QA.json) together.
+
+1. Check SHA-256 of the UTF-8 XML bytes against
+   `ccb36b787e6825a6902e18e5fcdc71281ea73c7ee0f1eb0cbbb6cae7457a2ef8`.
+   XML signature verification separately checks the transformed document and canonical SignedInfo.
+2. Follow the [signer and accreditation checks](traceability.md#req-ptb-004). A date-only issue
+   time covers the whole UTC day. Each key must also be valid at evaluation. Repeat with the second
+   signer's revocation exactly at the later of day end and evaluation, then one millisecond later.
+3. Compare [equipment binding](traceability.md#req-ptb-009) with the selected EVSE. A signed
+   serial mismatch and a certificate for another EVSE fail at different stages.
+4. Review the [combined result](traceability.md#req-ptb-014). Allowing failed or overdue
+   calibration preserves the finding in the trace and precludes a full metrological chain.
+   The tests re-sign changes to exercise decisions beyond signature verification. Generated test keys
+   and signatures vary between runs. The frozen A17 digest remains fixed.
+
 ## Review templates, offers and signed statements
 
 1. Reverse the [tariff template order](traceability.md#req-template-002). Compare the stored IDs,
@@ -90,7 +111,7 @@ The signed lifecycle vectors separately exercise operator and witness verificati
 
 Use the repository root and a clean working copy. Record the operating system, CPU architecture,
 tool versions, source identity and lockfile. Prefer Node 26 for the independent OpenSSL check.
-CI also runs the main suite on Node 22.18 and 24. Inspect the commit signature against an
+CI also runs the main suite on Node 24.11.0 (the minimum) and the latest Node 24 release. Inspect the commit signature against an
 independently obtained release key when establishing provenance.
 
 ```sh

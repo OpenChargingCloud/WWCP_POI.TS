@@ -7,7 +7,7 @@ import { inventory, sha256 } from './verify-audit.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const baseline = join(root, 'docs/audit/software-boundary.json');
-const external = ['@noble/curves', '@noble/hashes', '@vanaheimr/cose', '@vanaheimr/metrological-cbor'];
+const external = ['@noble/curves', '@noble/hashes', '@vanaheimr/cose', '@vanaheimr/dcc', '@vanaheimr/metrological-cbor'];
 const entry = 'src/index.ts';
 const client = 'src/client.ts';
 const forbidden = new Set(['fetch', 'WebSocket', 'XMLHttpRequest', 'EventSource', 'sendBeacon', 'localStorage',
@@ -52,7 +52,6 @@ export function inspectModule(file, source) {
             while (ts.isAsExpression(parent) || ts.isParenthesizedExpression(parent)) parent = parent.parent;
             const property = ts.isPropertyAccessExpression(parent) ? parent.name.text : undefined;
             if (!(file === 'src/crypto/rsa.ts' && property === 'crypto') &&
-                !(file === 'src/network/timeZones.ts' && property === 'Temporal') &&
                 !(file === client && property === 'fetch')) reject('globalThis access');
             ambient.add('globalThis.' + property);
         }

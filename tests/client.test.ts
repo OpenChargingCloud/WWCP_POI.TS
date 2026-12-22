@@ -5,6 +5,7 @@ import { anchorPQ } from './qa.ts';
 
 import { POIClient, type Fetch } from '../src/client.ts';
 import { TrustAnchor }           from '../src/proofs/trustAnchor.ts';
+import { parseJSONBytes }        from '../src/json/parse.ts';
 
 
 // An app selects the EVSE DE*GEF*E1*1 and downloads its station proof and price statements from the servers the trust
@@ -43,11 +44,47 @@ describe('POIClient', () => {
         const checked = await client.chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT });
 
         expect(checked.source).toBe('https://open.charging.cloud/RNs/QA');
+        expect(checked.originalBytes).toBeUndefined();
         expect(checked.station.chargingStation['@id']).toBe('DE*GEF*S1');
         expect(defined(checked.prices.get('EVSE:DE*GEF*E1*1')).statement.sequence).toBe(3);
         expect(requested).toContain('https://open.charging.cloud/RNs/QA/EVSEs/DE*GEF*E1*1/proof');
         expect(requested).toContain('https://open.charging.cloud/RNs/QA/EVSEs/DE*GEF*E1*1/priceStatements');
 
+    });
+
+    it('preserves the successful response bytes for replay, including whitespace, with both binary adapters', async () => {
+        const proof = new TextEncoder().encode(' \n' + readText('proofs/QA-proof-station-DE_GEF_S1.json') + '\n');
+        const prices = new TextEncoder().encode(readText('published/QA-epoch-2-checkpoint-0-priceStatements.json') + '  ');
+        const binary: Fetch = async url => Promise.resolve(url.endsWith('/proof')
+            ? new Response(proof)
+            : { ok: true, status: 200, text: async () => Promise.reject(new Error('Unexpected text fallback')),
+                arrayBuffer: async () => Promise.resolve(prices.buffer) });
+        const client = new POIClient(anchor, { fetch: binary, retainOriginalBytes: true });
+        const result = await client.chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT });
+        const bytes = defined(result.originalBytes);
+        expect(bytes.chargingStationProof).toEqual(proof);
+        expect(bytes.priceStatements).toEqual(prices);
+        prices.fill(0);
+        expect(parseJSONBytes(bytes.chargingStationProof)).toEqual(result.documents.chargingStationProof);
+        expect(parseJSONBytes(bytes.priceStatements)).toEqual(result.documents.priceStatements);
+        await expect(new POIClient(anchor, { fetch, retainOriginalBytes: true }).offers('DE*GEF*E1*1', { at: AT }))
+            .rejects.toThrow('Original bytes unavailable');
+    });
+
+    it('refuses malformed UTF-8 and BOMs identically on HTTP streams, array buffers and offline replay', async () => {
+        const only = TrustAnchor.create('QA', [ 'https://down.example/RNs/QA' ], scanned.keys, scanned.minConsensus);
+        for (const bytes of [Uint8Array.of(34, 128, 34), Uint8Array.of(239, 187, 191, 123, 125)]) {
+            let reason = '';
+            try { parseJSONBytes(bytes); }
+            catch (error) { if (error instanceof Error) reason = error.message; }
+            expect(reason.length).toBeGreaterThan(0);
+            for (const stream of [true, false]) {
+                const binary: Fetch = async () => Promise.resolve(stream ? new Response(bytes) : {
+                    ok: true, status: 200, text: async () => Promise.resolve('{}'), arrayBuffer: async () => Promise.resolve(bytes.buffer),
+                });
+                await expect(new POIClient(only, { fetch: binary }).offers('DE*GEF*E1*1', { at: AT })).rejects.toThrow(reason);
+            }
+        }
     });
 
     it('refuses when no server gives what verifies', async () => {
@@ -105,7 +142,10 @@ describe('POIClient', () => {
         }));
         const byText: Fetch = answering(async () => Promise.resolve({ ok: true, status: 200, text: async () => Promise.resolve(large) }));
 
-        for (const given of [ byHeader, byBody, byText ]) {
+        const byBuffer = answering(async () => Promise.resolve({
+            ok: true, status: 200, text: async () => Promise.resolve('{}'), arrayBuffer: async () => Promise.resolve(new ArrayBuffer(limit + 1)),
+        }));
+        for (const given of [ byHeader, byBody, byText, byBuffer ]) {
             const only = TrustAnchor.create('QA', [ 'https://down.example/RNs/QA' ], scanned.keys, scanned.minConsensus);
             await expect(new POIClient(only, { fetch: given, maxResponseSize: limit }).chargingStation({ evseId: 'DE*GEF*E1*1' }, { at: AT }))
                 .rejects.toThrow(`https://down.example/RNs/QA: The answer is larger than ${String(limit)} bytes!`);

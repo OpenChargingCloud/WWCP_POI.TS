@@ -17,6 +17,7 @@
 
 import { get, isArray, isObject, type JSONObject } from '../json/value.ts';
 import { freeId, idOf, idsOf, providerId, ticksOf, timestampOf } from './poiJSON.ts';
+import { offsetFor }              from './timeZones.ts';
 import { hourMin }                from './poiValues.ts';
 
 
@@ -52,45 +53,14 @@ export const UTC: TimeZone = { name: 'UTC', offsetAt: () => 0 };
 
 const ZONES = new Map<string, TimeZone>();
 
-/** The milliseconds since 1970 of a date and a time of day, also of a year before 100, which `Date.UTC` takes as 19xx. */
-function utcOf(year: number, month: number, day: number, hour: number, minute: number, second: number): number {
-    const date = new Date(0);
-    date.setUTCFullYear(year, month - 1, day);
-    date.setUTCHours(hour, minute, second, 0);
-    return date.getTime();
-}
-
-/**
- * The time zone of the given name as `POITimeZones.TryFind` finds it: one of a charging pool or a charging pool template,
- * which reading it found this platform to know (`knownTimeZone`); UTC for none.
- */
+/** Local times follow the pinned IANA database. A missing zone means UTC. */
 export function timeZoneNamed(name: string | undefined): TimeZone {
-
-    if (name === undefined)
-        return UTC;
-
+    if (name === undefined) return UTC;
     const known = ZONES.get(name);
-
-    if (known !== undefined)
-        return known;
-
-    const format = new Intl.DateTimeFormat('en-US', { timeZone: name, hourCycle: 'h23', era: 'short', year: 'numeric', month: 'numeric',
-                                                      day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
-
-    const zone: TimeZone = {
-        name,
-        offsetAt: (ms: number): number => {
-            const parts = Object.fromEntries(format.formatToParts(new Date(Math.floor(ms / 1000) * 1000)).map(part => [ part.type, part.value ]));
-            const year  = parts['era'] === 'BC' ? 1 - Number(parts['year']) : Number(parts['year']);
-            const local = utcOf(year, Number(parts['month']), Number(parts['day']), Number(parts['hour']), Number(parts['minute']), Number(parts['second']));
-            return (local - Math.floor(ms / 1000) * 1000) / MINUTE;
-        },
-    };
-
+    if (known !== undefined) return known;
+    const zone: TimeZone = { name, offsetAt: offsetFor(name) };
     ZONES.set(name, zone);
-
     return zone;
-
 }
 
 /** The local midnight of the day of the given point in time in the given time zone, as local milliseconds since 1970. */

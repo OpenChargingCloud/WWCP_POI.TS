@@ -551,7 +551,7 @@ function digitsAt(text: string, start: number, length: number): number {
  * A point in time written as WWCP_POI writes it, `yyyy-MM-ddTHH:mm:ss.fffZ`, as `timestampOf` reads it, without its
  * regular expressions; undefined for every other text, also one of a year before 100, which `Date.UTC` takes as of 1900.
  */
-function writtenTimestampOf(given: string): number | undefined {
+export function writtenTimestampOf(given: string): number | undefined {
 
     if (given.length !== 24 || given[4] !== '-' || given[7] !== '-' || given[10] !== 'T' || given[13] !== ':' || given[16] !== ':' || given[19] !== '.' || given[23] !== 'Z')
         return undefined;

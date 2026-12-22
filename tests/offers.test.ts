@@ -13,7 +13,7 @@ import { RoamingNetwork } from '../src/network/roamingNetwork.ts';
 // e-mobility provider a change set makes overlap, the change set (RoamingNetwork.Offers.cs). The outcomes of the operator's
 // cases are those of WWCP_POI3 at 89d2e02 for the same versions.
 
-const T    = '2026-11-27T01:28:10.011Z';
+const T    = '2026-12-20T20:11:54.569Z';
 const meta = { created: T, lastChange: T };
 
 /** Where an offer applies, the AC EVSEs of DE*GEF unless told otherwise. */
@@ -167,7 +167,7 @@ describe('Charging tariff offers', () => {
             `The given JSON representation of a ${of} is invalid: The time zone '${timeZone}' of the ${of} '${id}' is no time zone of a region of the IANA time zone database this reader knows! (Parameter 'TimeZone')`;
 
         for (const timeZone of [ 'CET', 'UTC', 'Etc/UTC', 'Etc/GMT-1', 'US/Eastern', 'W. Europe Standard Time', 'Tokyo Standard Time',
-                                 'europe/berlin', 'Europe/BERLIN', 'Europe/Atlantis', 'Mars/Olympus', 'Nowhere/Land', 'Europe/Berlin/Mitte/Wedding' ])
+                                 'Asia/KOLKATA', 'Asia/CALCUTTA', 'europe/berlin', 'Europe/BERLIN', 'Europe/Atlantis', 'Mars/Olympus', 'Nowhere/Land', 'Europe/Berlin/Mitte/Wedding' ])
             expect(refusal(offering(at('07:30', '09:00'), timeZone))).toBe(unknown(timeZone));
 
         // Trimmed, as it is read; also of a charging pool template.

@@ -68,7 +68,7 @@ describe('Example A12: the traffic report and the atlas', () => {
         // And taken by a history of epoch 2 at revision 2, its change set applied: the version the mirror serves.
         const history = History.fromSnapshot(readJSON('published/QA-epoch-2-checkpoint-0-snapshot.json'), UNCHECKED);
         const version = history.append(commit);
-        expect(version.network.eTags()).toEqual(RoamingNetwork.parse((snapshot['roamingNetwork'] as JSONObject)).eTags());
+        expect(version.network.eTags()).toEqual(RoamingNetwork.parse(snapshot['roamingNetwork']).eTags());
 
     });
 
@@ -78,7 +78,7 @@ describe('Example A12: the traffic report and the atlas', () => {
         const status = RuntimeStatus.fromSnapshot(snapshot);
         const now    = defined(status.get('EVSE', 'DE*GEF*E1*1', 'status'));
 
-        expect(`${asText(now.value)} since ${toTimestamp(now.timestamp)}`).toBe('charging since 2026-11-27T01:28:09.325Z');
+        expect(`${asText(now.value)} since ${toTimestamp(now.timestamp)}`).toBe('charging since 2026-12-20T20:11:53.811Z');
 
         const withoutStatus = clone(snapshot);
         delete withoutStatus['runtimeStatus'];

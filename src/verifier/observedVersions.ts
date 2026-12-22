@@ -119,8 +119,21 @@ export function compareObservedVersions(before:ObservedVersions,candidates:reado
     // Rollbacks/gaps may be authenticated observations, but never replace accepted current heads.
     if(points.size>4096||conflicts.length>128)throw new POIError('Observed history capacity reached; reset requires an explicit local decision');
     const state:ObservedVersions={...before,version:1,points:[...points.values()],heads,conflicts};
-    const advanced=candidates.some(point=>before.points.some(old=>key(old)===key(point)&&old.epoch===point.epoch&&old.position<point.position));
-    return {accepted,status:!accepted?'rejected':mode==='historical'?'historical':!before.points.some(old=>candidates.some(point=>key(point)===key(old)&&point.epoch===old.epoch))?'first-seen':advanced?'advanced':'matches',issues,state};
+    // Historical points and rejected tips are evidence, but only an accepted head measures progress.
+    let status: VersionComparison['status'] = 'matches';
+    if (!accepted) status = 'rejected';
+    else if (mode === 'historical') status = 'historical';
+    else {
+        for (const [name, point] of selected) {
+            const head = before.heads[name];
+            if (head === undefined) status = 'first-seen';
+            else if (point.position > head.position) {
+                status = 'advanced';
+                break;
+            }
+        }
+    }
+    return { accepted, status, issues, state };
 }
 
 /** Metadata projection only: callers must authenticate each original with the normal role/quorum verifiers first. */

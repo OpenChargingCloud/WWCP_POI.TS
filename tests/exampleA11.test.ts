@@ -47,7 +47,7 @@ describe('Example A11: a verifier trusting only the old locks', () => {
         const final = epoch1.takeCheckpoint(checkpoint(6));
 
         expect(epoch1.head.commit.revision).toBe(18);
-        expect(final.id).toBe('bf444783a13a23db99f5f4f4954c3849140c60b4b158b169d0489eb936969a4a');
+        expect(final.id).toBe('265feedef969364e85cf896e5b6d11a2ca3cc05a90b839ba65c1c84d1b9c7f6e');
         expect(final.isFinal).toBe(true);
         expect(defined(final.next).number).toBe(2);
         expect(defined(final.next).profiles.toString()).toBe('sha512, ML-DSA-65, ML-DSA-87');
@@ -57,13 +57,13 @@ describe('Example A11: a verifier trusting only the old locks', () => {
         // Epoch 1 takes no commit after it.
         const firstOfEpoch2 = defined(commits('published/QA-epoch-2-commits-since-genesis.json')[0]);
         expect(() => epoch1.append(firstOfEpoch2))
-            .toThrow("The epoch 1 of the roaming network 'QA' is closed by its final checkpoint 'bf444783a13a23db99f5f4f4954c3849140c60b4b158b169d0489eb936969a4a': what follows belongs to the epoch 2!");
+            .toThrow("The epoch 1 of the roaming network 'QA' is closed by its final checkpoint '265feedef969364e85cf896e5b6d11a2ca3cc05a90b839ba65c1c84d1b9c7f6e': what follows belongs to the epoch 2!");
 
         // c) It starts epoch 2 itself: the genesis the server published, 128 hexadecimal digits.
         const epoch2     = epoch1.startNextEpoch();
         const published  = readJSON('published/QA-epoch-2-genesis.json') as JSONObject;
 
-        expect(epoch2.root.commit.id).toBe('1ea21c17175231025d5c72e912c4d3916f8d47d9033797b0bbcdc0077fb91c3be715cc115fa172095fe76bf40f74d3dd8bda7cc33ba319c4216a436e12242af8');
+        expect(epoch2.root.commit.id).toBe('577f6e8b524cc30df829eac6533946005a1e237edaf680c546cd6995b3f9c4fa1542fc6b352c31ce26508dcb06f998c1489a5f5bec835f4bb4bd82c4153cb2c4');
         expect(epoch2.root.commit.id).toBe((published['commit'] as JSONObject)['@id']);
         expect(epoch2.root.commit.revision).toBe(0);
         expect(epoch2.epoch.number).toBe(2);
@@ -160,7 +160,7 @@ describe('Example A11: a verifier trusting only the new locks', () => {
 
         // c) A commit of epoch 1, the last one, given as one of epoch 2.
         const ofEpoch1 = defined(commits('published/QA-commits-since-checkpoint-5.json').at(-1));
-        expect(() => joined.append(ofEpoch1)).toThrow("The commit '14f90de639be74d33caf33a5fa68b1a6785c7058203673373c5dbfa94e7d9991' is one of the epoch 1, but this history is of the epoch 2!");
+        expect(() => joined.append(ofEpoch1)).toThrow("The commit 'c92a0a7232f63e349dd52e51d666d27de904d4ec52e5f4798f32e68a962f77d0' is one of the epoch 1, but this history is of the epoch 2!");
 
         // d) A genesis of epoch 2 of another version, of another name: its ETags are not those of its content.
         const other = parseJSON(readText('published/QA-epoch-2-genesis.json').replace('"en": "Quality Assurance"', '"en": "Quality Assurance, otherwise"'));

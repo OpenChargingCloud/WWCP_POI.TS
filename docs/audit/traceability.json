@@ -1519,7 +1519,7 @@
         "group": "vectors",
         "id": "checkpoint-price-statements-other-price"
       },
-      "test": "checkpoint-price-statements-other-price (checkpointPriceStatements): Checkpoint 4 naming, besides the first statement of DE*GEF*E1*1, another one of the same sequence at 0.49 €/kWh: two statements of one sequence.",
+      "test": "checkpoint-price-statements-other-price (checkpointPriceStatements): Checkpoint 4 naming, besides the first statement of DE*GEF*E1*1, another one of the same sequence at 0.29 €/kWh: two statements of one sequence.",
       "expected": "Refuse the input as specified by checkpoint-price-statements-other-price."
     }
   },
@@ -9373,7 +9373,7 @@
         "group": "vectors",
         "id": "qid-calibration-station"
       },
-      "test": "qid-calibration-station (accepted): A calibration certificate of the charging station DE*GEF*S2, signed by a key of EM-LAB for certificates, against QA with that key and the station with the serial number GD-AC44-2026-0002: its item the station as QA names it at runtime, with its serial number.",
+      "test": "qid-calibration-station (accepted): A calibration certificate of the charging station DE*GEF*S2, signed by a key of EM-LAB for calibration certificates, against QA with that key, EM-LAB accredited for charging stations as well, and the station with the serial number GD-AC44-2026-0002: its item the station as QA names it at runtime, with its serial number.",
       "expected": "Accept and match the reference result for qid-calibration-station."
     },
     "negative": {
@@ -9520,7 +9520,7 @@
         "group": "bundles",
         "id": "qid-bundle-proof-full-chain"
       },
-      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=EM-LAB,PTB) and TrustAnchor.",
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
       "expected": "Accept and match the reference result for qid-bundle-proof-full-chain."
     },
     "negative": {
@@ -9551,7 +9551,7 @@
         "group": "bundles",
         "id": "qid-bundle-proof-full-chain"
       },
-      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=EM-LAB,PTB) and TrustAnchor.",
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
       "expected": "Accept and match the reference result for qid-bundle-proof-full-chain."
     },
     "negative": {
@@ -9582,7 +9582,7 @@
         "group": "bundles",
         "id": "qid-bundle-proof-full-chain"
       },
-      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=EM-LAB,PTB) and TrustAnchor.",
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
       "expected": "Accept and match the reference result for qid-bundle-proof-full-chain."
     },
     "negative": {
@@ -9613,7 +9613,7 @@
         "group": "bundles",
         "id": "qid-bundle-proof-full-chain"
       },
-      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=EM-LAB,PTB) and TrustAnchor.",
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
       "expected": "Accept and match the reference result for qid-bundle-proof-full-chain."
     },
     "negative": {
@@ -9644,7 +9644,7 @@
         "group": "bundles",
         "id": "qid-bundle-proof-full-chain"
       },
-      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=EM-LAB,PTB) and TrustAnchor.",
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
       "expected": "Accept and match the reference result for qid-bundle-proof-full-chain."
     },
     "negative": {
@@ -9675,7 +9675,7 @@
         "group": "bundles",
         "id": "qid-bundle-proof-full-chain"
       },
-      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=EM-LAB,PTB) and TrustAnchor.",
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
       "expected": "Accept and match the reference result for qid-bundle-proof-full-chain."
     },
     "negative": {
@@ -9706,7 +9706,7 @@
         "group": "bundles",
         "id": "qid-bundle-proof-full-chain"
       },
-      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=EM-LAB,PTB) and TrustAnchor.",
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
       "expected": "Accept and match the reference result for qid-bundle-proof-full-chain."
     },
     "negative": {
@@ -9737,7 +9737,7 @@
         "group": "bundles",
         "id": "qid-bundle-proof-full-chain"
       },
-      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=EM-LAB,PTB) and TrustAnchor.",
+      "test": "qid-bundle-proof-full-chain (accepted): Full metrological chain verified offline against an RNO-quorum-attested ChargingStationProof (?conformityAssessmentBodyIds=PTB&calibrationLaboratoryIds=EM-LAB) and TrustAnchor.",
       "expected": "Accept and match the reference result for qid-bundle-proof-full-chain."
     },
     "negative": {
@@ -9883,6 +9883,339 @@
       },
       "test": "qid-calibration-key-ended (refused): After the key EM-LAB signed with ended (notAfter, a year): the key is valid when it signed and when the certificate is checked.",
       "expected": "Refuse the input as specified by qid-calibration-key-ended."
+    }
+  },
+  {
+    "id": "REQ-PTB-001",
+    "implementation": {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "symbol": "PTBCalibrationCertificate.parse"
+    },
+    "steps": [
+      "qi.ptb.parse"
+    ],
+    "codes": [
+      "QI_DOCUMENT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "binds the frozen A17 digest to the signer, equipment and policy decisions without retaining XML",
+      "expected": "The raw A17 bytes yield the frozen digest on every PTB step."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "refuses what it cannot read, in the words of WWCP_POI3",
+      "expected": "A BOM, foreign encoding, processing instruction, wrong root or schema violation is refused."
+    }
+  },
+  {
+    "id": "REQ-PTB-002",
+    "implementation": {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "symbol": "PTBCalibrationCertificate.parse"
+    },
+    "steps": [
+      "qi.ptb.parse"
+    ],
+    "codes": [
+      "QI_DOCUMENT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "reads it as EM-LAB signed it, and checks it against QA",
+      "expected": "The laboratory, meter, serial, issue day and due instant match the fixture."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "requires unambiguous laboratory and item references and consistent performance dates",
+      "expected": "Missing or ambiguous references, duplicate due statements and invalid chronology are refused."
+    }
+  },
+  {
+    "id": "REQ-PTB-003",
+    "implementation": {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "symbol": "PTBCalibrationCertificate.parse"
+    },
+    "steps": [
+      "qi.ptb.parse"
+    ],
+    "codes": [
+      "QI_DOCUMENT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "takes one or two signatures of its laboratory, each by a key of its own, of the usage, valid on the issue day and now",
+      "expected": "The single and co-signed documents verify using their respective transforms."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "rejects partial references, unsupported transforms, ambiguous keys and mismatched digest methods",
+      "expected": "Partial references, unsupported methods and ambiguous key information are rejected before trust evaluation."
+    }
+  },
+  {
+    "id": "REQ-PTB-004",
+    "implementation": {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "symbol": "PTBCalibrationCertificate.verify"
+    },
+    "steps": [
+      "qi.ptb.laboratory",
+      "qi.ptb.signature"
+    ],
+    "codes": [
+      "QI_DOCUMENT_INVALID",
+      "SIGNATURE_KEY_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "binds the frozen A17 digest to the signer, equipment and policy decisions without retaining XML",
+      "expected": "The EM-LAB key is resolved and counted for the signed certificate."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "distinguishes an unknown laboratory, unauthorized signer and invalid signed content",
+      "expected": "An unknown laboratory, foreign key or key with the wrong usage fails at the corresponding stage."
+    }
+  },
+  {
+    "id": "REQ-PTB-005",
+    "implementation": {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "symbol": "PTBCalibrationCertificate.verify"
+    },
+    "steps": [
+      "qi.ptb.signature"
+    ],
+    "codes": [
+      "SIGNATURE_INVALID"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "reads it as EM-LAB signed it, and checks it against QA",
+      "expected": "The published signature verifies against QA."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "distinguishes an unknown laboratory, unauthorized signer and invalid signed content",
+      "expected": "Changing a measurement or the signature value fails signature verification."
+    }
+  },
+  {
+    "id": "REQ-PTB-006",
+    "implementation": {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "symbol": "PTBCalibrationCertificate.verify"
+    },
+    "steps": [
+      "qi.ptb.signature"
+    ],
+    "codes": [
+      "SIGNATURE_KEY_MISMATCH",
+      "SIGNATURE_INVALID"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "checks both signers at the later of issue day end and evaluation time",
+      "expected": "Both keys are reported in signing order."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "takes one or two signatures of its laboratory, each by a key of its own, of the usage, valid on the issue day and now",
+      "expected": "A repeated key, partial issue-day validity and expiry before evaluation each fail."
+    }
+  },
+  {
+    "id": "REQ-PTB-007",
+    "implementation": {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "symbol": "PTBCalibrationCertificate.verify"
+    },
+    "steps": [
+      "qi.ptb.parse",
+      "qi.ptb.signature"
+    ],
+    "codes": [
+      "QI_DOCUMENT_INVALID",
+      "SIGNATURE_KEY_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "matches RSAKeyValue and DER to the same authorized laboratory key",
+      "expected": "Both encodings match the authorized RSA signer."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "matches RSAKeyValue and DER to the same authorized laboratory key",
+      "expected": "A zero modulus or incompatible signature method is refused."
+    }
+  },
+  {
+    "id": "REQ-PTB-008",
+    "implementation": {
+      "file": "src/qidigital/ptbCalibrationCertificate.ts",
+      "symbol": "PTBCalibrationCertificate.verify"
+    },
+    "steps": [
+      "qi.ptb.accreditation"
+    ],
+    "codes": [
+      "QI_DOCUMENT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "checks the accreditation of its laboratory on the day of issue, unless not asked to",
+      "expected": "An unnamed code allows a matching scope or an explicit waiver."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "requires accreditation through the last millisecond of the issue day when a code is named despite optional accreditation",
+      "expected": "Starting one millisecond late or ending one millisecond early fails even under optional accreditation."
+    }
+  },
+  {
+    "id": "REQ-PTB-009",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [
+      "qi.ptb.item",
+      "qi.target"
+    ],
+    "codes": [
+      "INVALID_DATA",
+      "QI_TARGET_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "binds the frozen A17 digest to the signer, equipment and policy decisions without retaining XML",
+      "expected": "The selected EVSE matches the calibrated unit."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "separates a signed serial mismatch from a different selected EVSE",
+      "expected": "A signed serial mismatch fails the item check. A different EVSE fails target selection."
+    }
+  },
+  {
+    "id": "REQ-PTB-010",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [
+      "qi.ptb.revocation"
+    ],
+    "codes": [
+      "KEY_REVOKED"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "checks both signers at the later of issue day end and evaluation time",
+      "expected": "A revocation one millisecond later permits both signers."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "checks both signers at the later of issue day end and evaluation time",
+      "expected": "Revocation of the second signer at either cutoff refuses the entire bundle."
+    }
+  },
+  {
+    "id": "REQ-PTB-011",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [
+      "qi.ptb.conformity"
+    ],
+    "codes": [
+      "CALIBRATION_FAILED"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "binds the frozen A17 digest to the signer, equipment and policy decisions without retaining XML",
+      "expected": "All stated conformities pass."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "retains failed and overdue findings under waivers without granting a full chain",
+      "expected": "Failure is refused by default and recorded as ignored under waiver."
+    }
+  },
+  {
+    "id": "REQ-PTB-012",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [
+      "qi.ptb.recalibration"
+    ],
+    "codes": [
+      "CALIBRATION_EXPIRED"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "applies the exact recalibration boundary and records absence of a due date",
+      "expected": "The last millisecond before the deadline passes. Without a deadline the key limits validity."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "applies the exact recalibration boundary and records absence of a due date",
+      "expected": "Evaluation exactly at the deadline fails."
+    }
+  },
+  {
+    "id": "REQ-PTB-013",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [
+      "qi.ptb.parse"
+    ],
+    "codes": [
+      "QI_DOCUMENT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "counts as a calibration certificate of its item, after the JSON documents",
+      "expected": "Distinct XML and JSON documents are processed in order."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "rejects invalid XML, schema drift and duplicate document IDs before accepting a bundle",
+      "expected": "A case variant of the same XML ID fails before acceptance of a second document."
+    }
+  },
+  {
+    "id": "REQ-PTB-014",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [
+      "qi.ptb.conformity",
+      "qi.ptb.recalibration",
+      "qi.target",
+      "qi.bundle"
+    ],
+    "codes": [
+      "CALIBRATION_FAILED",
+      "CALIBRATION_EXPIRED"
+    ],
+    "positive": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "binds the frozen A17 digest to the signer, equipment and policy decisions without retaining XML",
+      "expected": "The XML calibration with the two certificates and declaration completes the chain."
+    },
+    "negative": {
+      "file": "tests/ptbCalibrationCertificate.test.ts",
+      "test": "retains failed and overdue findings under waivers without granting a full chain",
+      "expected": "A waived failing and overdue XML calibration still limits the mixed bundle to conformity-assessed."
     }
   },
   {
@@ -12371,7 +12704,7 @@
         "group": "vectors",
         "id": "version-held-created-offset"
       },
-      "test": "version-held-created-offset (version): DE*GEF*P2 was created at 2026-11-27T01:27:58.397Z, given as the same instant with the offset +02:00; the version keeps its eTags.",
+      "test": "version-held-created-offset (version): DE*GEF*P2 was created at 2026-12-20T20:11:43.698Z, given as the same instant with the offset +02:00; the version keeps its eTags.",
       "expected": "Refuse the input as specified by version-held-created-offset."
     }
   },
@@ -12419,7 +12752,7 @@
         "group": "vectors",
         "id": "version-held-bodies-out-of-order"
       },
-      "test": "version-held-bodies-out-of-order (version): The conformity assessment bodies in reverse order, PTB, EM-LAB, BSI: not in the ordinal order of their identifications; the version keeps its eTags.",
+      "test": "version-held-bodies-out-of-order (version): The conformity assessment bodies in reverse order, PTB, BSI: not in the ordinal order of their identifications; the version keeps its eTags.",
       "expected": "Refuse the input as specified by version-held-bodies-out-of-order."
     }
   },

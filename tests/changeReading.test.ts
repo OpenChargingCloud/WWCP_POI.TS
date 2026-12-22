@@ -171,8 +171,8 @@ describe('A change set identified by its changes as WWCP_POI3 writes them again'
 
 describe('A change set read and identified as WWCP_POI3 writes it again: its roaming network, description and metadata', () => {
 
-    // The identifications of a change set of this change, so changed, of QA of the run of WWCP_POI c94c762: as WWCP_POI3 at
-    // 76d3653 gave them of the run of that time (ZProbePreconditions), the rule unchanged; at c94c762 it reads the change
+    // The identifications of a change set of this change, so changed, of QA of the run of WWCP_POI 9634070: as WWCP_POI3 at
+    // 76d3653 gave them of the run of that time (ZProbePreconditions), the rule unchanged; at 9634070 it reads the change
     // sets of these tests identified so.
     const two: JSONObject = { kind: 'UpdateProperty', entityType: 'ChargingStation', entityId: 'DE*GEF*S2', propertyName: 'description', newValue: { en: 'Two' } };
 
@@ -184,19 +184,19 @@ describe('A change set read and identified as WWCP_POI3 writes it again: its roa
 
     it('its roaming network trimmed, without a description or metadata with nothing in them, a description as Styx reads a text in languages', () => {
 
-        expect(identification(() => undefined)).toBe('4ae1eb0077b0d0dcc6b9cf62997bcd0ba2b7b43ab07b1fe7770e47e4ba702252');
+        expect(identification(() => undefined)).toBe('06c2666fb3fff0084cb080188b97da6b0fabe8bf88eb222e43f8e9e15b923623');
 
         for (const change of [ (json: JSONObject): void => { json['roamingNetworkId'] = ' QA '; },
                                (json: JSONObject): void => { json['description'] = {}; },
                                (json: JSONObject): void => { json['description'] = null; },
                                (json: JSONObject): void => { json['description'] = { en: 5, '': 'x', de: null, fr: { a: 1 } }; },
                                (json: JSONObject): void => { json['metadata'] = {}; } ])
-            expect(identification(change)).toBe('4ae1eb0077b0d0dcc6b9cf62997bcd0ba2b7b43ab07b1fe7770e47e4ba702252');
+            expect(identification(change)).toBe('06c2666fb3fff0084cb080188b97da6b0fabe8bf88eb222e43f8e9e15b923623');
 
-        expect(identification(json => { json['description'] = { en: 'x' }; })).toBe('485c1df9a67beafa10819e44558694cc835a37e8067b9b5d9229836b8e7fba37');
-        expect(identification(json => { json['description'] = { EN: 'x' }; })).toBe('485c1df9a67beafa10819e44558694cc835a37e8067b9b5d9229836b8e7fba37');
-        expect(identification(json => { json['description'] = { en: '' }; })).toBe('daf3646a6bc6aa598fd5f0b8590ddd3709984be367d3d3b9706fcb728a4473e9');
-        expect(identification(json => { json['metadata'] = { a: 1 }; })).toBe('79ec03610c2d0bbba1b190ec7e8957ad20c993cef3e5233c6f826d7096d30e75');
+        expect(identification(json => { json['description'] = { en: 'x' }; })).toBe('c6b2debd5da5e77971d17fc38f40ca3fc3b86436ce21425c2aaf2ebdabf682d2');
+        expect(identification(json => { json['description'] = { EN: 'x' }; })).toBe('c6b2debd5da5e77971d17fc38f40ca3fc3b86436ce21425c2aaf2ebdabf682d2');
+        expect(identification(json => { json['description'] = { en: '' }; })).toBe('35c13a935f62cbe817bc34565ee1d39c6e3aa4255a7deb188bd88b8d48b27b81');
+        expect(identification(json => { json['metadata'] = { a: 1 }; })).toBe('6eda1ee863b444f525573eeb65b918188e3232664b419a5bf69d3f00232c75e7');
 
         // Identified by them as given, refused in the words of WWCP_POI3.
         const asGiven = (change: (json: JSONObject) => void): string => {
@@ -207,11 +207,11 @@ describe('A change set read and identified as WWCP_POI3 writes it again: its roa
         };
 
         expect(asGiven(json => { json['roamingNetworkId'] = ' QA '; }))
-            .toBe("The change set '9ec22e2a06337164b08f7fd97a80488c9edde3795ca605eea54301c48653a03d' is not identified by its content, '4ae1eb0077b0d0dcc6b9cf62997bcd0ba2b7b43ab07b1fe7770e47e4ba702252'!");
+            .toBe("The change set 'c37382924c90b66056a8a10c757ead3eddbc14864fdf16499518d9d27cd6a31a' is not identified by its content, '06c2666fb3fff0084cb080188b97da6b0fabe8bf88eb222e43f8e9e15b923623'!");
         expect(asGiven(json => { json['description'] = {}; }))
-            .toBe("The change set '17f6be0d79b58adeadff7a76b96840a4a48b85ab7905643880dc1693617bdf29' is not identified by its content, '4ae1eb0077b0d0dcc6b9cf62997bcd0ba2b7b43ab07b1fe7770e47e4ba702252'!");
+            .toBe("The change set 'b98aee7f52a6e3e53648bcff0e28bed9d72c63e4e475617efb047f476015ed3b' is not identified by its content, '06c2666fb3fff0084cb080188b97da6b0fabe8bf88eb222e43f8e9e15b923623'!");
         expect(asGiven(json => { json['metadata'] = {}; }))
-            .toBe("The change set 'c24c481e9564ed40a187b8ab16022d62b9f5009013a7c26e9dc80b66ac65f83f' is not identified by its content, '4ae1eb0077b0d0dcc6b9cf62997bcd0ba2b7b43ab07b1fe7770e47e4ba702252'!");
+            .toBe("The change set 'ac6480a7d41af6025293248d9e9aa3aa917d186e15e6b6c925451d9b578c69f3' is not identified by its content, '06c2666fb3fff0084cb080188b97da6b0fabe8bf88eb222e43f8e9e15b923623'!");
 
     });
 

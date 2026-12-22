@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- Added 14 PTB XML calibration criteria to the audit catalogue. The optional verification trace now
+  distinguishes parsing, laboratory lookup, each signature, accreditation, equipment identity,
+  revocation, conformity, recalibration and bundle target selection. Waived failures remain visible.
+- Extended per-module branch coverage checks to PTB XML, observed versions, price publication,
+  history replay and application, network reading and references. Added snapshot and DCC regressions.
+
+- Updated the direct `@vanaheimr/metrological-cbor` dependency to 0.14.0. Decoding preserves leading
+  U+FEFF in CBOR text and keeps byte strings independent of reused Node buffers. COSE 0.17.0 and
+  DCC 0.3.0 still require the 0.13.x series.
+
+- Binary HTTP responses follow the same strict UTF-8 and BOM rules as offline JSON. Set
+  `retainOriginalBytes` to preserve the successful response bodies. This requires a binary transport.
+- Current version comparisons report `matches` on repeated heads, including after an advance.
+- Region names, aliases and UTC offsets for tariff calculations use the bundled IANA database 2026f.
+  Record `TIME_ZONE_DATABASE_VERSION` alongside the evidence. Mis-cased aliases are now rejected on Node 24 too.
+- Nightly distinguishes a clean npm audit, findings and an incomplete audit for each dependency scope.
+
+- The minimum Node.js version is now 24.11.0, the first Node 24 release supported by tsup 9.
+  CI and nightly test that exact release on Ubuntu, the latest 24.x on Windows and Node 26 on Ubuntu.
+- Updated `@noble/curves` and `@noble/hashes` to 2.5.1, `@vanaheimr/dcc` to 0.3.0, globals to 17.15.1,
+  Playwright to 1.66.1, typescript-eslint to 8.77.0 and Vite to 8.4.5.
+
 - `History.takeCheckpoint` takes the status statements a checkpoint names as well, `{ statusStatements }`, as
   `GET ~/history/checkpoints/{checkpointId}/statusStatements` gives them, and checks them where the checkpoint names any,
   after the price statements, as `CheckCheckpointStatusStatements` of WWCP_POI3 checks them, in its order and words
@@ -55,8 +77,42 @@
   Two bodies LAB-Ä and LAB-ä are one, and so are LAB-𐐀 and LAB-𐐨, compared character by character, not by UTF-16
   code unit; LAB-ᾳ and LAB-ᾼ, a certificate VDı:… under the VDI and ſGS:… under the SGS are marked as
   deviation D40 of WWCP_POI.TS, which compares them otherwise than `OrdinalIgnoreCase` of .NET.
+- Identifications compared without case are compared as `StringComparison.OrdinalIgnoreCase` of .NET compares them
+  (D40, Achim's decision): every character, a whole code point, by its simple upper case, and none beyond ASCII as one
+  of ASCII. Two bodies LAB-ᾳ and LAB-ᾼ are one, a certificate VDı:… is not under the VDI nor ſGS:… under the SGS,
+  where 0.8.0 took ı as I and ſ as S and kept ᾳ apart from ᾼ. The upper cases come from the tables of .NET 11
+  (`src/network/ordinalCasing.ts`, written by `dotnet run scripts/ordinal-casing.cs`), not from the Unicode version of
+  the JavaScript engine. This holds for the parties, releases and certificates of change sets, the duplicate checks of
+  a version, the well-known data licenses and the QI-Digital documents of a bundle and the bodies they name as well,
+  which compared by `toUpperCase` or `toLowerCase` before.
 - The vectors of WWCPPOIConformanceTests `ab6dab5`, what a status statement and its reservation are (12.6): 3 taken,
   16 refused, each in the same words by both implementations.
+- Calibration laboratories are a party of their own, as WWCP_POI 9634070 makes them (SPECIFICATION.md 4.1, Achim's
+  decision): the ninth child list `calibrationLaboratories` of a roaming network (`calibrationLaboratoryIds` in its
+  effective tree), signing keys of the usage `calibrationCertificates`, and accreditations the roaming network operator
+  states, each number once in the network. **Breaking:** a laboratory is no conformity assessment body any more; EM-LAB
+  of QA moved from `conformityAssessmentBodies` to `calibrationLaboratories`. A digital calibration certificate is
+  signed by a key of its laboratory for `calibrationCertificates`, and its `calibrationLaboratoryCode` must be the
+  number of an accreditation of its laboratory for the type of its item, valid when it was signed ("The calibration
+  laboratory code '…' of the digital calibration certificate '…' is no accreditation of the calibration laboratory '…'
+  for an energy meter valid at …!").
+- `PTBCalibrationCertificate`: the digital calibration certificate of the PTB in its XML (concepts/QIDigital.md 3.4,
+  example A17), as `PTBCalibrationCertificate` of WWCP_POI3 reads and checks it, in its order and words: UTF-8 without
+  a byte order mark, no DOCTYPE and no processing instruction, the schemas of DCC 3.4.0-rc.4 (`@vanaheimr/dcc`, a new
+  dependency), its laboratory, its item and its dates named by reference types of `wwcp`, one or two enveloped XML
+  signatures of the whole document in exclusive canonicalization, each by a signing key of its laboratory for
+  `calibrationCertificates` whose public key it gives (`dsig11:DEREncodedKeyValue` or `ds:RSAKeyValue`), valid on
+  the whole issue date and now; the accreditation of its laboratory on that day. `verifyQIDigitalBundle` takes them as
+  `xmlDocuments`, after the JSON documents, as `ptbCalibrationCertificate` entries (with `keyIds` of all their
+  signatures; every entry has `keyIds` now); its policy has `requireAccreditedCalibration`, true unless set false.
+- **Breaking:** `qiDigitalBodyIds` names the conformity assessment bodies alone; `qiDigitalLaboratoryIds(documents,
+  xmlDocuments)` names the calibration laboratories, which a station proof gives by `?calibrationLaboratoryIds=`
+  (8.4). `POIClient.chargingStation` takes `calibrationLaboratoryIds`, `POIClient.qiDigital` takes `xmlDocuments`
+  and asks for both lists.
+- The vectors of WWCPPOIConformanceTests `f541f54` are mirrored: the accreditations of calibration certificates and
+  bundles under `requireAccreditedCalibration` (`poi-qidigital.json`), the XML calibration certificate of the PTB
+  (`ptbCalibrationCertificate`), D40 no deviation any more; the frozen run `csharp-9634070` (examples A1 to A17, the
+  AT 2026-12-20T20:12:45.000Z) replaces `csharp-c94c762`, and `examples/validate-examples.ts` checks example A17.
 
 ## 0.8.0 (2026-12-14)
 

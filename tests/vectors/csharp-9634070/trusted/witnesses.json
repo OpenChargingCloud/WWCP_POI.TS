@@ -1,0 +1,18 @@
+[
+  {
+    "witness": "calibration.example",
+    "key": {
+      "@id": "a5988245954e72f8d0aef437edce5b80fb412ac727fb0a1f4ae4b463eb225f27",
+      "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/publicKey/v1",
+      "key": "owEBIAYhWCD/hbbU2851RspYYaA4xA+N8iXTA3akwGEf0gy0zByMiQ=="
+    }
+  },
+  {
+    "witness": "association.example",
+    "key": {
+      "@id": "4e868ebc1d648b34a711724de2393d028ad4fb86bc9353070aa6db1dc245ec86",
+      "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/publicKey/v1",
+      "key": "pAECIAIhWDDwXa4Cpm389e6fjuZLtr6mBKLoT4i2Jj7P7nGqZt0ZFNXhHVMtx7xJWFsSB92YUC0iWDDKggyJQvhoinzS3DXHmwqlRcraZ1TIWQwVkniaiwAXc28PrIE51zh+rpM9mj2pr2U="
+    }
+  }
+]

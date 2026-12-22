@@ -32,9 +32,9 @@ describe('Example A1: checking QA from its trust anchor', () => {
         expect(anchor.id).toBe('QA');
         expect(anchor.minConsensus).toBe(2);
         expect(anchor.keys).toEqual([
-            '77d575fd06802c9ad99675298937ab82134e0ae414b412e538f548cafee4918b',
-            '9515fe259d12cb55846c8e6ff1f01a826dfbe7f780838dc6e9d9839b223a06de',
-            'b3aa34da7c8e19898d65048eca430cb26af47a25dcd5fbc96f5fa02d8723b03e',
+            '03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797',
+            '329654d0872668360dbcbb718ffcb0b8378255b9020cda69bb0e5971da6be269',
+            'b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59',
         ]);
         // The URLs of its copies, as the roaming network names them itself: one of each holder of OCC.
         expect(anchor.urls).toEqual([ 'https://alpha.example/RNs/QA', 'https://beta.example/RNs/QA', 'https://gamma.example/RNs/QA' ]);
@@ -44,8 +44,8 @@ describe('Example A1: checking QA from its trust anchor', () => {
         expect(anchor.toQRCode()).toHaveLength(591);
 
         // The URL form names the same keys and quorum, as C# printed it.
-        expect(anchor.toURL()).toBe('https://alpha.example/RNs/QA?keys=77d575fd06802c9ad99675298937ab82134e0ae414b412e538f548cafee4918b,' +
-                                    '9515fe259d12cb55846c8e6ff1f01a826dfbe7f780838dc6e9d9839b223a06de,b3aa34da7c8e19898d65048eca430cb26af47a25dcd5fbc96f5fa02d8723b03e&minConsensus=2' +
+        expect(anchor.toURL()).toBe('https://alpha.example/RNs/QA?keys=03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797,' +
+                                    '329654d0872668360dbcbb718ffcb0b8378255b9020cda69bb0e5971da6be269,b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59&minConsensus=2' +
                                     '&alsoAt=https%3A%2F%2Fbeta.example%2FRNs%2FQA&alsoAt=https%3A%2F%2Fgamma.example%2FRNs%2FQA');
         const fromURL = TrustAnchor.parse(anchor.toURL());
         expect(fromURL.keys).toEqual(anchor.keys);
@@ -70,13 +70,13 @@ describe('Example A1: checking QA from its trust anchor', () => {
         expect(version.signedBy).toEqual([ 'AlphaOrg', 'BetaOrg', 'GammaOrg' ]);
         expect(version.warnings).toEqual([]);
         expect(version.commit.revision).toBe(2);
-        expect(version.commit.id).toBe('8b3cabad2d06aaf89d4c6b53ce04f1a3d37db0f6111728b38a0c4be377f03991');
+        expect(version.commit.id).toBe('eb621e0f9a3545031a1577791b8952ff0e4c4b54ed50fce71067fceb271f1308');
 
         // The ETags as C# printed them for this version.
         expect(version.network.eTags().map(etagToText)).toEqual([
-            'json:sha256:hex:8830c8f80d393d0b66862a4851b967357e6aed2924d07fe474d7735e21a4c570',
-            'cbor:sha256:hex:53c39c9817bab810f65b666f596f3a3368f61a8e2577e4e2aa5aeead15c0acaa',
-            'effectiveTree:sha256:hex:9c0c0ebc6ff549c6bd698302f82e6704ff4383b3e3bcdc0b39e94be3a0802953',
+            'json:sha256:hex:34abad55ac74e5b0347eba2c50c17f355f814ceb4fb7b6f70c093dbfbd36f9e8',
+            'cbor:sha256:hex:306db0e76d72858378c13e0afab5009ee7d54e36855866f8bf1e83dfd0f1e494',
+            'effectiveTree:sha256:hex:e5e4a2eb90b25a4ef57dbd1ac2f67af090899672e7773c371780ae93c4770eb0',
         ]);
 
         expect(RoamingNetwork.parse(network).matchesCommitETags(Commit.parse(commit).eTags)).toBe(true);
@@ -141,13 +141,13 @@ describe('Example A1: checking QA from its trust anchor', () => {
         // Revision 0: AlphaOrg alone.
         const first = verifyVersion(anchor0, defined(genesis['roamingNetwork']), defined(genesis['commit']), AT);
         expect(first.commit.revision).toBe(0);
-        expect(first.commit.id).toBe('72bc5352d5ca91c893b549ffa72e802a0a667a9cbfb9604fb022e513f059386a');
+        expect(first.commit.id).toBe('1e10845f234607068d9683af96dd1e9589c08241333ed3fcd0c32254352ba63f');
         expect(first.signedBy).toEqual([ 'AlphaOrg' ]);
         expect(first.network.urls).toEqual([ 'https://alpha.example/RNs/QA' ]);
         expect(first.network.eTags().map(etagToText)).toEqual([
-            'json:sha256:hex:4fb78b6663beab8a9c2328a36a1ca40e9b7b222b9947141ca6c9c4ca09836184',
-            'cbor:sha256:hex:76da28acdf719a79f0c65903b9b4f39b02fe729acc86aca071d75603633eed67',
-            'effectiveTree:sha256:hex:b85aeadccfb9180516ad2a738c238c26ba0f7044f0aa93c08983b1fa6b0736af',
+            'json:sha256:hex:5cd9d60a6d0f605f784b6600818a09040ff7fc958d9a5eb87b35b0e4e9ca32e5',
+            'cbor:sha256:hex:e95916c25818602e890f104bfed162406671e37ae90a9ddbd0f3df98c85b9f7a',
+            'effectiveTree:sha256:hex:a8e096c981816520697713b275cbf8139e2d74e8167fa2af05bfd10de3511d53',
         ]);
         expect(sameJSON(genesis['roamingNetwork'], readJSON('published/QA-revision0.json'))).toBe(true);
         expect((readJSON('published/QA-revision0-commit.json') as JSONObject)['@id']).toBe(first.commit.id);
@@ -155,7 +155,7 @@ describe('Example A1: checking QA from its trust anchor', () => {
         // Revision 1: BetaOrg joined, both decide.
         const second = verifyVersion(anchor1, readJSON('published/QA-revision1.json'), readJSON('published/QA-revision1-commit.json'), AT);
         expect(second.commit.revision).toBe(1);
-        expect(second.commit.id).toBe('1f6e76d8210d5f0c001f42675732fa719dd2491ceebf12a6e2fe579f07c39019');
+        expect(second.commit.id).toBe('8a0cdd3efa841ee326c57c3d9f80c95258fcf9e077a030a8eac88de592f8d9d4');
         expect(second.signedBy).toEqual([ 'AlphaOrg', 'BetaOrg' ]);
 
         // The trust anchor of today knows two holders more than the genesis names, and asks for two of them.
@@ -222,7 +222,7 @@ describe('Example A1: checking QA from its trust anchor', () => {
 
         // Out of order: a statement but the last is valid when the one after it was signed.
         expect(() => chain([ first, third, second ]))
-            .toThrow('The key statement 2 of 3 does not follow the one before: The key statement is not valid at 2026-11-27T01:27:56.131Z: it was signed at 2026-11-27T01:27:56.425Z and is valid until 2027-11-27T01:27:55.401Z!');
+            .toThrow('The key statement 2 of 3 does not follow the one before: The key statement is not valid at 2026-12-20T20:11:41.817Z: it was signed at 2026-12-20T20:11:42.079Z and is valid until 2027-12-20T20:11:41.198Z!');
 
         // None of them signed by what is trusted.
         expect(() => KeyStatement.verifyChain(statements, [ [ 'a'.repeat(64) ] ], { at }))

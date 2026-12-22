@@ -26,7 +26,7 @@ import {
 } from './json.ts';
 import { QIDigitalItem, QIDigitalPerson, QIDigitalQuantity, QIDigitalStandard, QI_DIGITAL_CONFORMITIES, type QIDigitalConformity } from './parts.ts';
 import { QIDigitalDocument, signatureOf, type QIDigitalSignature } from './document.ts';
-import { bodyOf, networkIdOf, type QIDigitalNetworkSource } from './network.ts';
+import { accreditationOf, laboratoryOf, networkIdOf, type Laboratory, type QIDigitalNetworkSource } from './network.ts';
 
 
 /** Where a calibration was performed (dcc:performanceLocation). */
@@ -200,7 +200,7 @@ export class DigitalCalibrationCertificate extends QIDigitalDocument {
     }
 
     public get usage(): KeyUsage {
-        return KeyUsages.Certificates;
+        return KeyUsages.CalibrationCertificates;
     }
 
     public get issuerText(): string {
@@ -291,19 +291,35 @@ export class DigitalCalibrationCertificate extends QIDigitalDocument {
     }
 
     /**
-     * Verifies it against the given roaming network: signed by a signing key of its calibration laboratory, a conformity
-     * assessment body of the network, that may sign certificates; and its item a charging station or an energy meter of
-     * the network as it calibrated it (`TryVerify`).
+     * Verifies it against the given roaming network: signed by a signing key of its calibration laboratory, a laboratory
+     * of the network, that may sign calibration certificates; accredited, when it was signed, for its item under the code
+     * it names, and at all unless `requireAccreditation` is false; and its item a charging station or an energy meter of
+     * the network as it calibrated it (`TryVerify`, concepts/QIDigital.md 3.3).
      */
-    public verify(network: QIDigitalNetworkSource, at?: number | Date | string): void {
+    public verify(network: QIDigitalNetworkSource, at?: number | Date | string, requireAccreditation = true): void {
 
-        const laboratory = bodyOf(network, this.calibrationLaboratoryId);
+        const laboratory = laboratoryOf(network, this.calibrationLaboratoryId);
 
         if (laboratory === undefined)
-            throw new POIError(`The calibration laboratory '${this.calibrationLaboratoryId}' of ${this.documentText} is no conformity assessment body of the roaming network '${networkIdOf(network)}'!`);
+            throw new POIError(`The calibration laboratory '${this.calibrationLaboratoryId}' of ${this.documentText} is not one of the roaming network '${networkIdOf(network)}'!`);
 
         this.verifyWith(laboratory.signingKeys, at);
+        this.verifyAccreditation(laboratory, requireAccreditation);
         this.item.verify(network);
+
+    }
+
+    /** Its laboratory accredited for its item when it was signed: under the code it names, and at all where required. */
+    private verifyAccreditation(laboratory: Laboratory, requireAccreditation: boolean): void {
+
+        const signedAt  = this.signature?.signedAt ?? Number.NaN;
+        const forItem   = this.item.type === 'ChargingStation' ? 'a charging station' : 'an energy meter';
+
+        if (this.calibrationLaboratoryCode !== undefined && accreditationOf(laboratory, this.item.type, signedAt, this.calibrationLaboratoryCode) === undefined)
+            throw new POIError(`The calibration laboratory code '${this.calibrationLaboratoryCode}' of ${this.documentText} is no accreditation of the calibration laboratory '${this.calibrationLaboratoryId}' for ${forItem} valid at ${toTimestamp(signedAt)}!`);
+
+        if (requireAccreditation && accreditationOf(laboratory, this.item.type, signedAt) === undefined)
+            throw new POIError(`The calibration laboratory '${this.calibrationLaboratoryId}' names no accreditation for ${forItem} valid at ${toTimestamp(signedAt)}!`);
 
     }
 

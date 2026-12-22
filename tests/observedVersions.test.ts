@@ -14,6 +14,24 @@ describe('Local authenticated version comparisons (no authorization granted)',()
         const fork=compareObservedVersions(a.state,[point(0,'b')],'current',2);expect(fork.accepted).toBe(false);expect(fork.state.points[0]?.digest).toBe('a'.repeat(64));
         expect(fork.state.conflicts).toHaveLength(1);expect(compareObservedVersions(fork.state,[point(0,'a')],'current',3).issues.some(issue=>issue.code==='known-fork')).toBe(true);
     });
+    test('compares the selected tip with the accepted head even after a gap or a historical inspection', () => {
+        const zero = point(0, 'a'), one = point(1, 'b', 'a'), two = point(2, 'c', 'b');
+        const past = compareObservedVersions(emptyObservedVersions(), [zero], 'historical', 1);
+        const start = compareObservedVersions(past.state, [zero], 'current', 2);
+        expect(start.status).toBe('first-seen');
+        const next = compareObservedVersions(start.state, [one], 'current', 3);
+        expect(next.status).toBe('advanced');
+        for (const batch of [[one], [zero, one], [one, zero, one]]) {
+            const replay = compareObservedVersions(next.state, batch, 'current', 4);
+            expect(replay.status).toBe('matches');
+            expect(replay.state).toEqual(next.state);
+        }
+        const gap = compareObservedVersions(start.state, [two], 'current', 5);
+        expect(gap.status).toBe('rejected');
+        const filled = compareObservedVersions(gap.state, [one, two], 'current', 6);
+        expect(filled.status).toBe('advanced');
+        expect(compareObservedVersions(filled.state, [two], 'current', 7).status).toBe('matches');
+    });
     test('missing links do not advance an accepted head and may subsequently be supplied',()=>{
         const a=compareObservedVersions(emptyObservedVersions(),[point(0,'a')],'current',1);
         const gap=compareObservedVersions(a.state,[point(2,'c','b')],'current',2);expect(gap.issues.some(issue=>issue.code==='continuity-missing')).toBe(true);

@@ -62,7 +62,7 @@ const ORDERED_TEXTS = new Set([
  * the elements of a price, the exchanges of an EV Taler merchant and the identity keys of a key statement.
  */
 const LEFT_OUT_WHEN_EMPTY = new Set([
-    'acceptedEMobilityProviderIds', 'authenticationModes', 'brands', 'cardTypes', 'certificateIds', 'certificates', 'channels',
+    'accreditations', 'acceptedEMobilityProviderIds', 'authenticationModes', 'brands', 'calibrationLaboratories', 'cardTypes', 'certificateIds', 'certificates', 'channels',
     'chargingConnectors', 'chargingPoolGroupIds', 'chargingPoolGroups', 'chargingPoolIds', 'chargingPoolTemplates',
     'chargingPools', 'chargingStationGroupIds', 'chargingStationGroups', 'chargingStationIds', 'chargingStationManufacturers',
     'chargingStationModels', 'chargingStationOperatorIds', 'chargingStationOperators', 'chargingStationTemplates',
@@ -107,7 +107,7 @@ const LEFT_OUT_WHEN_EMPTY_TEXT: Readonly<Record<string, readonly string[]>> = {
  * written in any case, also by its number, the rest left out without a word; and as it writes them, each language by its
  * name in lower case, and none at all without a language.
  */
-const TEXTS_IN_LANGUAGES = new Set([ 'name', 'description', 'comment', 'assistanceServiceDetails', 'arrivalInstructions', 'additionalInformation' ]);
+const TEXTS_IN_LANGUAGES = new Set([ 'name', 'description', 'comment', 'assistanceServiceDetails', 'arrivalInstructions', 'additionalInformation', 'scope' ]);
 
 /**
  * The lists WWCP_POI writes also empty, of an object in the list holding it: given without them, it writes them empty. The
@@ -129,6 +129,7 @@ const PARTY_NAMES: Readonly<Record<string, string>> = {
     energyMeterManufacturers:           'Energy Meter Manufacturer',
     transparencySoftwareManufacturers:  'Transparency Software Manufacturer',
     conformityAssessmentBodies:         'Conformity Assessment Body',
+    calibrationLaboratories:            'Calibration Laboratory',
 };
 
 /**
@@ -144,7 +145,7 @@ const KEY_PROPERTIES = [ '@id', '@context', 'key', 'notBefore', 'notAfter', 'hol
  * version it wrote. A property besides it leaves out as it writes the entity again.
  */
 const ENTITY_PROPERTIES: Readonly<Record<string, readonly string[]>> = {
-    '':                                 [ '@context', '@id', 'chargingStationManufacturerIds',
+    '':                                 [ '@context', '@id', 'calibrationLaboratories', 'calibrationLaboratoryIds', 'chargingStationManufacturerIds',
                                           'chargingStationManufacturers', 'chargingStationOperatorIds',
                                           'chargingStationOperators', 'conformityAssessmentBodies',
                                           'conformityAssessmentBodyIds', 'created', 'customData', 'dataLicenseIds',
@@ -211,6 +212,12 @@ const ENTITY_PROPERTIES: Readonly<Record<string, readonly string[]>> = {
                                           'geoLocation', 'homepage', 'hotline', 'identityKeys', 'lastChange', 'logos',
                                           'name', 'notifiedBodyNumber', 'notifiedFor', 'signingKeys', 'telephone',
                                           'termsAndConditions', 'uri' ],
+    'calibrationLaboratories':          [ '@context', '@id', 'accreditations', 'address', 'created', 'customData',
+                                          'dataLicenses', 'dataSource', 'description', 'eMailAddress', 'geoLocation',
+                                          'homepage', 'hotline', 'identityKeys', 'lastChange', 'logos', 'name',
+                                          'signingKeys', 'telephone', 'termsAndConditions', 'uri' ],
+    'accreditations':                   [ 'accreditationBody', 'itemTypes', 'number', 'scope', 'scopeURL', 'standard',
+                                          'validFrom', 'validUntil' ],
     'chargingTariffs':                  [ '@context', '@id', 'created', 'currency', 'customData', 'dataSource',
                                           'description', 'elements', 'energyMix', 'lastChange', 'maxPrice', 'minPrice',
                                           'name', 'paymentBrands', 'paymentMeans', 'tariffType', 'tariffURL',

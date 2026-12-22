@@ -59,9 +59,9 @@ describe('Example A2: the charging station operator DE*GEF and the manufacturers
         expect(keyIds(gef['signingKeys'])).toEqual(keyIds(sent['signingKeys']));
         expect(keyIds(gef['identityKeys'])).toEqual(keyIds(sent['identityKeys']));
         expect(POIPublicKey.parseAll(gef['signingKeys'], 'keys').map(key => `${key.id} for ${key.usages.join(', ')}`)).toEqual([
-            '04c133f07f28bbae4d6e151a1bc35e95d0c919de2f22888a3ea44f4bdfea7795 for party',
-            '690bdd270b354baf5d069312a2a301913e9dd74d5521b9dfecf91694824c4ae9 for infrastructure',
-            '8f852d4b3d6604a06ad8a0e5238558f8be60bb39af716c1223ecee2e2a91f64f for priceStatements, tariffs',
+            '0f0eb146ab64aa75ef7246c24309e59d64fd9236d1ba4c7d2d4066231b4309d0 for party',
+            '8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11 for priceStatements, tariffs',
+            'b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d for infrastructure',
         ]);
 
         // The manufacturers with the models they stated, as C# printed them.
@@ -93,7 +93,7 @@ describe('Example A2: the charging station operator DE*GEF and the manufacturers
         const committed = Commit.parse((commits('published/QA-commits-since-genesis.json'))[2]);
         const after     = applyChangeSet(before, ChangeSet.parse(committed.changeSet));
         expect(after.matchesCommitETags(committed.eTags)).toBe(true);
-        expect(committed.id).toBe('fb7ff7f4d7b0990ca21522c0ccdc3e41a61dfa412b83226f6c5d077fa529e371');
+        expect(committed.id).toBe('212a8516a1df0a67b9dfa0fee2e810d1256dd2ad0a516d2b861b5b49b8ba5594');
 
         // Without the signatures of the identity keys of DE*GEF, there is no proof of possession.
         const withoutProof = clone(defined(committed.changeSet));
@@ -113,7 +113,7 @@ describe('Example A2: the charging station operator DE*GEF and the manufacturers
         const before   = history.head.network;
         const models   = Commit.parse(all[3]);
         expect(models.revision).toBe(4);
-        expect(models.id).toBe('58c414054ab793a08a27cee57d9095c6cef6780bc105ede8c4f951ba402c49bd');
+        expect(models.id).toBe('d6b1fe808cc0e864e1bb89a440db8ee3cd50692fc62f298a333708ee694a2421');
         expect(ChangeSet.parse(models.changeSet).changes.map(change => `${change.kind} ${change.entityType} ${change.entityId} of ${change.parentEntityId ?? ''}`)).toEqual([
             'Add ChargingStationModel GD-DC300 of GraphDefined', 'Add ChargingStationModel GD-AC44 of GraphDefined', 'Add EnergyMeterModel KDM-500 of KERNBERG', 'Add EnergyMeterModel SM-3 of SAALE',
         ]);
@@ -186,10 +186,10 @@ describe('Example A3: two pools, their templates, their energy meters and their 
                     }
 
         expect(meters).toEqual([
-            'DE*GEF*M1*1 KERNBERG KDM-500, serial DCM-2026-001-1, OCMF, key facb8d6f',
-            'DE*GEF*M1*2 KERNBERG KDM-500, serial DCM-2026-001-2, OCMF, key 922cb7da',
-            'DE*GEF*M2*1 SAALE SM-3, serial ACM-2026-002-1, OCMF, key 66840bb2',
-            'DE*GEF*M2*2 SAALE SM-3, serial ACM-2026-002-2, OCMF, key 388a49ac',
+            'DE*GEF*M1*1 KERNBERG KDM-500, serial DCM-2026-001-1, OCMF, key 06f65dba',
+            'DE*GEF*M1*2 KERNBERG KDM-500, serial DCM-2026-001-2, OCMF, key 806d76a5',
+            'DE*GEF*M2*1 SAALE SM-3, serial ACM-2026-002-1, OCMF, key 16bae1c5',
+            'DE*GEF*M2*2 SAALE SM-3, serial ACM-2026-002-2, OCMF, key 51787079',
         ]);
 
     });
@@ -204,7 +204,7 @@ describe('Example A3: two pools, their templates, their energy meters and their 
         // The commit of revision 6 with the signature of its change set claimed by the key of DE*GEF for its tariffs.
         const pool       = clone(defined(Commit.parse(all[5]).changeSet));
         const signature  = defined((pool['signatures'] as JSONObject[])[0]);
-        signature['keyId'] = '8f852d4b3d6604a06ad8a0e5238558f8be60bb39af716c1223ecee2e2a91f64f';
+        signature['keyId'] = '8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11';
         expect(() => applyChangeSet(history.head.network, ChangeSet.parse(pool))).toThrow(/is invalid/);
 
         // Unsigned, it needs a signature of DE*GEF.
@@ -222,7 +222,7 @@ describe('Example A4: the first checkpoint, and joining from it', () => {
 
         const checkpoint0 = checkpoint(0);
         expect(verifyCheckpointSignatures(checkpoint0, trust).signedBy).toEqual([ 'AlphaOrg', 'BetaOrg', 'GammaOrg' ]);
-        expect(checkpoint0.id).toBe('17d302acaf3d47a159c7474fc8b44ae014c3abaa351909d8a303bbb609f4f514');
+        expect(checkpoint0.id).toBe('cc1f06de30b6ced781a376c658287b275b4a17a0ffd59a1c795bd09c996b2a36');
         expect(checkpoint0.revision).toBe(9);
         expect(checkpoint0.commits.size).toBe(10);
 
@@ -234,7 +234,7 @@ describe('Example A4: the first checkpoint, and joining from it', () => {
             joined.append(commit);
 
         expect(joined.head.commit.revision).toBe(11);
-        expect(joined.head.commit.id).toBe('468a5283885151ebe9dea32254667a7d7d7debd9fcf20705f4b55a14509f967f');
+        expect(joined.head.commit.id).toBe('03c98f97c7100b5869e05157f63f345e72a2e8bb31cb7cb08b26f8536c52ab45');
 
         expect(pools(joined.head.network, 3, 4)).toEqual([
             'DE*GEF*S5 300 kW: DE*GEF*E5*1 DC 150 kW, DE*GEF*E5*2 DC 150 kW',
@@ -256,7 +256,7 @@ describe('Example A4: the first checkpoint, and joining from it', () => {
         // A checkpoint of another revision: its @id is no longer the digest of its content.
         const changedCheckpoint = clone(readJSON('published/QA-checkpoint-0.json') as JSONObject);
         changedCheckpoint['revision'] = 5;
-        expect(() => Checkpoint.parse(changedCheckpoint)).toThrow("The checkpoint identification '17d302acaf3d47a159c7474fc8b44ae014c3abaa351909d8a303bbb609f4f514' is not the one of its content, '6ed6907de748e4d762137e6538d096ace1d81f663b9ad0c95ac7f12f2fa22416'!");
+        expect(() => Checkpoint.parse(changedCheckpoint)).toThrow("The checkpoint identification 'cc1f06de30b6ced781a376c658287b275b4a17a0ffd59a1c795bd09c996b2a36' is not the one of its content, '589157ec4d100058c3b9b619b237a2559eac131daecd799fecdb7537e088a2d2'!");
 
         // A version of the checkpoint changed: it does not lead to the ETags of the checkpoint.
         const changedSnapshot = parseJSON(readText('published/QA-checkpoint-0-snapshot.json').replace('"en": "Jena Paradies"', '"en": "Jena Paradies, moved"'));
@@ -334,14 +334,14 @@ describe('Example A5: a correction between two checkpoints', () => {
         CheckpointProof.parse(readJSON('published/QA-proof-revision-12.json')).verify(checkpoint(2));
 
         expect(() => { CheckpointProof.parse(readJSON('published/QA-proof-revision-12.json')).verify(checkpoint(1)); })
-            .toThrow("The proof is for the checkpoint '80ac68cb73be3bc3fd51bf7ba316adf090e2814b580f15ac061cd474a7762955', not for '2154d516e996de7322180f1c7542bf3e5ff5b4642ac0f0c0abe2d49411bcdec6'!");
+            .toThrow("The proof is for the checkpoint '990565225016afc84501d1b523b95698e66b6366a0d04743b7153a48839c77c7', not for '765f598737b3d75bfaba124ba435828506c3762ffc851ef768b71a84452aa833'!");
 
         // Checkpoint 2 without checkpoint 1: it does not follow the latest one taken.
         const history = History.fromSnapshot(readJSON('published/QA-checkpoint-0-snapshot.json'), anchoredIn(anchor, byOperator));
         for (const commit of [ ...commits('published/QA-commits-since-checkpoint-0.json'), ...commits('published/QA-commits-since-checkpoint-1.json') ])
             history.append(commit);
         expect(() => history.takeCheckpoint(checkpoint(2)))
-            .toThrow("The checkpoint does not follow the latest checkpoint '17d302acaf3d47a159c7474fc8b44ae014c3abaa351909d8a303bbb609f4f514' of the sequence 0 here!");
+            .toThrow("The checkpoint does not follow the latest checkpoint 'cc1f06de30b6ced781a376c658287b275b4a17a0ffd59a1c795bd09c996b2a36' of the sequence 0 here!");
 
     });
 
@@ -429,7 +429,7 @@ describe('Example A7: compaction with an archive, after the checkpoints', () => 
 
         const changedCommit = clone(readJSON('published/QA-archive-2.json') as JSONObject);
         defined((changedCommit['commits'] as JSONObject[])[0])['revision'] = 17;
-        expect(() => ArchiveSegment.parse(changedCommit).replay(byOperator)).toThrow("The commit identification '0c8003fe4935fad1ece4ff6af35717cff6b7b21b3a986bb4fab993d6194b4995' is not the one of its content, '08bd1d45c3b0fa75cd574a367f1918bea214d6e85ef87bcd36cb7efc014d5a95'!");
+        expect(() => ArchiveSegment.parse(changedCommit).replay(byOperator)).toThrow("The commit identification 'c0784b6d681e16c50647e650ffabb23a97ad0f29f5356bb2e09a586c7b34d354' is not the one of its content, '68f52f7db849bec52147902cedba58e3284c68a88325464fb766a88e0ebd95f6'!");
 
         const otherBase = parseJSON(readText('published/QA-archive-2.json').replace('"en": "Jena Nord"', '"en": "Jena Nord, moved"'));
         expect(() => ArchiveSegment.parse(otherBase).replay(byOperator)).toThrow(/ETag/);
@@ -445,7 +445,7 @@ describe('Example A8: price statements, named by checkpoints', () => {
 
         const line = [ checkpoint(2), checkpoint(3), checkpoint(4) ];
         verifyCheckpointLine(line);
-        expect(defined(line[2]).id).toBe('957b3091b5a1ae37befaaf6f180889979fa885bce953fbfd2a0df05c2a8816d8');
+        expect(defined(line[2]).id).toBe('d2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758');
 
         const statements = parsePriceStatements(readJSON('published/QA-checkpoint-4-priceStatements.json'));
         expect(statements).toHaveLength(3);
@@ -472,7 +472,7 @@ describe('Example A8: price statements, named by checkpoints', () => {
         proof.priceStatement.verify('QA', 'DE*GEF', signingKeys);
 
         // Joined with a statement less, or with a statement of another price.
-        expect(() => { verifyCheckpointPriceStatements(defined(line[2]), statements.slice(1)); }).toThrow("The price statements are not those the checkpoint '957b3091b5a1ae37befaaf6f180889979fa885bce953fbfd2a0df05c2a8816d8' names!");
+        expect(() => { verifyCheckpointPriceStatements(defined(line[2]), statements.slice(1)); }).toThrow("The price statements are not those the checkpoint 'd2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758' names!");
 
         const changed = readText('published/QA-checkpoint-4-priceStatements.json').replace('"price": 0.59', '"price": 0.49');
         const other   = parsePriceStatements(parseJSON(changed));
@@ -480,7 +480,7 @@ describe('Example A8: price statements, named by checkpoints', () => {
 
         // A statement signed by the infrastructure key would be refused: that key may not sign price statements.
         const infrastructureKey = defined(signingKeys.find(key => key.usages.includes('infrastructure')));
-        expect(infrastructureKey.id).toBe('690bdd270b354baf5d069312a2a301913e9dd74d5521b9dfecf91694824c4ae9');
+        expect(infrastructureKey.id).toBe('b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d');
         expect(infrastructureKey.maySign('priceStatements')).toBe(false);
 
     });
@@ -517,7 +517,7 @@ describe('Example A8: price statements, named by checkpoints', () => {
 
         const joined = History.fromSnapshot(readJSON('published/QA-checkpoint-4-snapshot.json'), anchoredIn(anchor, byOperator));
         expect(joined.head.commit.revision).toBe(15);
-        expect(joined.head.commit.id).toBe('41e55591b2f0c1ea01c7192be2d588effe3986cd90b2c86ee14a4c26cf6d433a');
+        expect(joined.head.commit.id).toBe('23d367ac94b47ec0d24366e0b96d76ee6816bc4ff8bd6fb5fd20722d4bf66f6e');
         verifyCheckpointPriceStatements(defined(joined.checkpoints[0]), parsePriceStatements(readJSON('published/QA-checkpoint-4-priceStatements.json')));
 
     });

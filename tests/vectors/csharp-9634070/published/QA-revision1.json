@@ -1,0 +1,122 @@
+{
+  "@id": "QA",
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1",
+  "name": {
+    "en": "Quality Assurance"
+  },
+  "description": {
+    "en": "The roaming network of the examples"
+  },
+  "operator": {
+    "@id": "OCC",
+    "name": {
+      "en": "Open Charging Cloud"
+    },
+    "minConsensus": 2,
+    "keyStatement": {
+      "roamingNetworkId": "QA",
+      "roamingNetworkOperatorId": "OCC",
+      "identityKeys": [
+        {
+          "@id": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+          "key": "owEBIAchWDlFTsucZ0qh9c/0bE7FSRAs703YZQK/ACLInbA9lH7KphUuT0/b1n4lv1GV+O+9xsU+a1CZXffNQgA=",
+          "holder": "BetaOrg"
+        },
+        {
+          "@id": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+          "key": "pAECIAMhWEIAogNayvpvAYp5i8Y/Y5DZ+B77bN+HWHYHBO/pXhWIwdZMxowohIdbsL/NssEIuyEOzAV7iEYFE3ctfaiiYKTfzgkiWEIAVjvETL/hB5br0ulXZDEqZF1nenPqgXmnPo7sKg8xgPyfWn8Ds941XkTW1bs6b/kPgLDZ6zpgfQYS6gd7qG/IBBY=",
+          "holder": "AlphaOrg"
+        }
+      ],
+      "minConsensus": 2,
+      "signedAt": "2026-12-20T20:11:41.817Z",
+      "validUntil": "2027-12-20T20:11:41.198Z",
+      "signatures": [
+        {
+          "algorithm": "ES512",
+          "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+          "value": "AbK9GBtymQRv/8t37/P93wBfg6E93jBntkvHGkW4+H0zsXOAtiaxihFvxLEeq7kKwtFB1w0Jf7J6GuuUmuRjLfEAAeybqJJ9ojqUTsuK5RuBapfDOh06kANpWt3OKB3ff2weKPWgxxGu3wHBwbWyKE/1mWdE8a0624CHJcvQkl3icZGC"
+        },
+        {
+          "algorithm": "Ed448",
+          "keyId": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+          "value": "ARfWQy8vWTD6fD8VU9AbDp5c2OGaYdTzcAnanelhde2Tu24qmmZVmMAxu++DGXGthAShTSDmn8EACVI7JpG0SQpG5p/0lsJ2io5SHyEhViV4PyQ+8maG8kFfsGIY8uZyS1Ep65H6ZRLH0dKKnvkWZQIA"
+        }
+      ]
+    },
+    "signingKeyCertificates": [
+      {
+        "roamingNetworkOperatorId": "OCC",
+        "signingKey": {
+          "@id": "bfc59544780c82e7729b5f50124a5f6e2902d2ae07613cc5292d77df260a4463",
+          "key": "pAECIAEhWCAHYLjucWgS9wl+z0g06CS2QM0+0MpIqwLLNKaJpQwRryJYIGDZkHcb0XAR4KmuljMD+RGsyZO3oXL1DwVxRuOWWY1y",
+          "notAfter": "2027-12-20T20:11:41.198Z",
+          "holder": "BetaOrg",
+          "usages": [
+            "party"
+          ]
+        },
+        "signedAt": "2026-12-20T20:11:41.848Z",
+        "algorithm": "Ed448",
+        "keyId": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+        "value": "KUn/NRHvmzf4+/h+GSb8dIES08JdxX1GrKSVgQLKwAuSQT/c3eBbCkCKd9FAXTuPQTRWQ7kzILwA9mULD1Rh2at00bdf6sp8LGOItIfiin8bznVb+EbG9ENSUzUz1SFgHWGutBz3q/LWZKtpSybaszcA"
+      },
+      {
+        "roamingNetworkOperatorId": "OCC",
+        "signingKey": {
+          "@id": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+          "key": "pAECIAEhWCDQZiKC/ZtvVHVyfP+wTzJuwobw+Jz85t/ICKdrqTfkcSJYIEvogckkRKv6m60XhDjdxDNDlSaprzU1YInMZ8P58AIR",
+          "notAfter": "2027-12-20T20:11:41.198Z",
+          "holder": "AlphaOrg",
+          "usages": [
+            "party"
+          ]
+        },
+        "signedAt": "2026-12-20T20:11:41.198Z",
+        "algorithm": "ES512",
+        "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+        "value": "AZ3eQQsvUSDTA+hWhaY27WJ4Azyuq1iYlsyKxeCy+ryTSAMQMQG7696H/cC7hB9qp6kxaHlhP0Mb22u5wBwTjcWwAH9IqbKTtVUuZ+tXucBgSvwlZVsEvOSQRgr8Dp1lSB2rbcw35sQaT0qfbj/bH3q/9Y70KcMxVmFwK6xbxP7Y10u0"
+      }
+    ],
+    "identityKeys": [
+      {
+        "@id": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+        "key": "owEBIAchWDlFTsucZ0qh9c/0bE7FSRAs703YZQK/ACLInbA9lH7KphUuT0/b1n4lv1GV+O+9xsU+a1CZXffNQgA=",
+        "holder": "BetaOrg"
+      },
+      {
+        "@id": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+        "key": "pAECIAMhWEIAogNayvpvAYp5i8Y/Y5DZ+B77bN+HWHYHBO/pXhWIwdZMxowohIdbsL/NssEIuyEOzAV7iEYFE3ctfaiiYKTfzgkiWEIAVjvETL/hB5br0ulXZDEqZF1nenPqgXmnPo7sKg8xgPyfWn8Ds941XkTW1bs6b/kPgLDZ6zpgfQYS6gd7qG/IBBY=",
+        "holder": "AlphaOrg"
+      }
+    ],
+    "created": "2026-12-20T20:11:41.494Z",
+    "lastChange": "2026-12-20T20:11:41.863Z"
+  },
+  "urls": [
+    "https://alpha.example/RNs/QA",
+    "https://beta.example/RNs/QA"
+  ],
+  "created": "2026-12-20T20:11:41.520Z",
+  "lastChange": "2026-12-20T20:11:41.863Z",
+  "eTags": [
+    [
+      "json",
+      "sha256",
+      "base64",
+      "a5oYgE8mhzgpiUjRRzU787uPzt7hpp483dFn6UdjQMY="
+    ],
+    [
+      "cbor",
+      "sha256",
+      "base64",
+      "RH59cXYuV0NhvbOn/hKhhMaccm4+/gH9R1snEFLE62I="
+    ],
+    [
+      "effectiveTree",
+      "sha256",
+      "base64",
+      "jL8ghDyxpQO30VQ11kEgseWjJOBxyNd8lKJfdcsFVIQ="
+    ]
+  ]
+}

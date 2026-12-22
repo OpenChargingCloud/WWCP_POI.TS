@@ -15,14 +15,14 @@ import { clone, isArray, isObject, type JSONObject, type JSONValue } from '../sr
 // certificate the @id of the body issuing it alike; the prefix compared without case, both trimmed as read. A version or
 // change set holding one identified otherwise is refused in the words of WWCP_POI3 (ForeignTransparencySoftware,
 // ForeignConformityCertificate), before releases or certificates given twice; the change sets taken lead to the versions
-// WWCP_POI3 at c94c762 calculated for the same changes of the same version (CreateChangeSet).
+// WWCP_POI3 at 9634070 calculated for the same changes of the same version (TryApplyPendingChangeSet).
 
 const AT       = '2026-11-05T21:00:00.000Z';
 const RELEASE  = 'GraphDefined:chargy-1.5.0';
 
-// The versions WWCP_POI3 at c94c762 calculated for these change sets of QA: their json and cbor ETags.
-const ADD_RELEASE      = [ '168224607effc2a157d61f5c31d0ef1178b1b61a93b5b245a960ff0d535a8ccc', 'a1510de5f41ad8b8c5f5e6a296fca6bbff64e4fe149798995d09470fec1944a8' ] as const;
-const ADD_CERTIFICATE  = [ 'ae72ba9dbe01fd233561ae1d7c5dc7bad3474a856b46f1c0b8031bbd0663accb', '8d95f0fefe46b57a8f77b6494c38ebc26e20e4e5fca9b827929e86d5d700eb10' ] as const;
+// The versions WWCP_POI3 at 9634070 calculated for these change sets of QA: their json and cbor ETags.
+const ADD_RELEASE      = [ '56123e2f41f22d9fa668f44df8152d731605af5ce58e5a6f7376b21c105ec5d2', 'cf47697cb56011aaa5a517166097ece285231ec0a8dc7e4d0cab112f5daf7c4e' ] as const;
+const ADD_CERTIFICATE  = [ 'c11e82d46135fca24bd0466e0181271489e50489009048712ba3604887ff0e59', '752e2d8669df3132b610a7ba4d07a32be5c8ba49a5351656ca029e9ee26cc902' ] as const;
 
 /** The given JSON with every text the given identification is replaced by the other one: the entity and what names it. */
 function renamed(json: JSONValue, from: string, to: string): JSONValue {
@@ -75,7 +75,7 @@ describe('Releases and certificates identified under their owners (S36)', () => 
 
         expect(refusal(qaWith([ 'PTB:2026-0042', 'ptb:2026-0042' ]))).toBe('taken');
 
-        for (const id of [ 'PTB-2026-0042', 'EM-LAB:2026-0042', 'PTB:2026:0042' ])
+        for (const id of [ 'PTB-2026-0042', 'BSI:2026-0042', 'PTB:2026:0042' ])
             expect(refusal(qaWith([ 'PTB:2026-0042', id ]))).toBe(inNetwork(foreignCertificate(id), 'ConformityAssessmentBodies'));
 
         // The release before the certificates, the first certificate first.
@@ -87,11 +87,11 @@ describe('Releases and certificates identified under their owners (S36)', () => 
         // Two bodies numbering alike, each under its own identification; another one's certificate is none of its own.
         const twoBodies = qa();
         const copy      = clone(defined((bodyOf(twoBodies, 'PTB')['certificates'] as JSONObject[])[0]));
-        bodyOf(twoBodies, 'EM-LAB')['certificates'] = [ { ...copy, '@id': 'EM-LAB:2026-0017' } ];
+        bodyOf(twoBodies, 'BSI')['certificates'] = [ { ...copy, '@id': 'BSI:2026-0017' } ];
         expect(refusal(twoBodies)).toBe('taken');
 
-        bodyOf(twoBodies, 'EM-LAB')['certificates'] = [ copy ];
-        expect(refusal(twoBodies)).toBe(inNetwork(foreignCertificate('PTB:2026-0017', 'EM-LAB'), 'ConformityAssessmentBodies'));
+        bodyOf(twoBodies, 'BSI')['certificates'] = [ copy ];
+        expect(refusal(twoBodies)).toBe(inNetwork(foreignCertificate('PTB:2026-0017', 'BSI'), 'ConformityAssessmentBodies'));
 
     });
 
@@ -108,7 +108,8 @@ describe('Releases and certificates identified under their owners (S36)', () => 
             ({ kind: 'Add', entityType: 'TransparencySoftware', entityId: id, newValue: release(id),
                parentEntityType: 'TransparencySoftwareManufacturer', parentEntityId: 'GraphDefined' });
         const addCertificate = (id: string, body: string): JSONObject =>
-            ({ kind: 'Add', entityType: 'ConformityCertificate', entityId: id, newValue: certificate(id), parentEntityType: 'ConformityAssessmentBody', parentEntityId: body });
+            ({ kind: 'Add', entityType: 'ConformityCertificate', entityId: id, newValue: { ...certificate(id), ...(body === 'BSI' ? { statedBy: 'roamingNetworkOperator' } : {}) },
+               parentEntityType: 'ConformityAssessmentBody', parentEntityId: body });
 
         /** A change set of the given changes at AT, unsigned, leading to the version of the given ETags, else to the one before. */
         function changeSetOf(changes: JSONObject[], after?: readonly [ string, string ]): ChangeSet {
@@ -135,7 +136,7 @@ describe('Releases and certificates identified under their owners (S36)', () => 
         it('takes a release and a certificate identified under their owners', () => {
 
             expect(outcome([ addRelease('GraphDefined:chargy-2.0') ], ADD_RELEASE)).toBe('taken');
-            expect(outcome([ addCertificate('EM-LAB:2026-0017', 'EM-LAB') ], ADD_CERTIFICATE)).toBe('taken');
+            expect(outcome([ addCertificate('BSI:2026-0017', 'BSI') ], ADD_CERTIFICATE)).toBe('taken');
 
         });
 
@@ -144,7 +145,7 @@ describe('Releases and certificates identified under their owners (S36)', () => 
             expect(outcome([ addRelease('chargy-2.0') ])).toBe(foreignRelease('chargy-2.0'));
             expect(outcome([ addRelease('Other:chargy-2.0') ])).toBe(foreignRelease('Other:chargy-2.0'));
             expect(outcome([ addCertificate('PTB-2026-0099', 'PTB') ])).toBe(foreignCertificate('PTB-2026-0099'));
-            expect(outcome([ addCertificate('EM-LAB:2026-0099', 'PTB') ])).toBe(foreignCertificate('EM-LAB:2026-0099'));
+            expect(outcome([ addCertificate('BSI:2026-0099', 'PTB') ])).toBe(foreignCertificate('BSI:2026-0099'));
 
             // Its releases stay those of the manufacturer it was: renamed, it has none of its own.
             const manufacturer = defined((before.content['transparencySoftwareManufacturers'] as JSONObject[])[0]);

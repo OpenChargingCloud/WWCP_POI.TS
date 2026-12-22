@@ -15,13 +15,13 @@
  * limitations under the License.
  */
 
-import { parseJSON }                      from './json/parse.ts';
+import { decodeJSONBytes, parseJSON }     from './json/parse.ts';
 import type { JSONValue }                 from './json/value.ts';
 import { TrustAnchor }                    from './proofs/trustAnchor.ts';
 import { verifyChargingStation, verifyPriceStatements, verifyStatusStatements, type VerifiedChargingStation, type VerifiedPrice, type VerifiedStatus } from './verifier/chargingStation.ts';
 import type { MeasurementKeySource }      from './verifier/measurementKeys.ts';
 import { verifyChargingTariffOffers, type VerifiedChargingTariffOffers } from './verifier/offers.ts';
-import { qiDigitalBodyIds, verifyQIDigitalBundle, type QIDigitalBundlePolicy, type VerifiedQIDigitalBundle } from './verifier/qiDigital.ts';
+import { qiDigitalBodyIds, qiDigitalLaboratoryIds, verifyQIDigitalBundle, type QIDigitalBundlePolicy, type VerifiedQIDigitalBundle } from './verifier/qiDigital.ts';
 import { MAX_TRUST_LIST_SIZE, TrustListCuratorAnchor, verifyTrustList, type TrustListChainState, type VerifiedTrustList } from './verifier/trustList.ts';
 import { verifyAbsenceProof, type AbsenceProofQuery, type VerifiedAbsenceProof } from './verifier/absenceProof.ts';
 import type { HashAlgorithm }             from './crypto/hash.ts';
@@ -36,6 +36,7 @@ export type Fetch = (url: string, init?: { headers?: Record<string, string>, sig
     ok:       boolean;
     status:   number;
     text():   Promise<string>;
+    arrayBuffer?(): Promise<ArrayBuffer>;
     headers?: { get(name: string): string | null };
     body?:    ReadableStream<Uint8Array> | null;
 }>;
@@ -54,12 +55,15 @@ export interface POIClientOptions {
     readonly timeout?:         number;
     /** How large a document to read, in bytes, `DEFAULT_MAX_RESPONSE_SIZE` by default. */
     readonly maxResponseSize?: number;
+    /** Return the exact downloaded JSON bodies. A text-only fetch cannot provide this evidence. */
+    readonly retainOriginalBytes?: boolean;
 }
 
 
 interface Limits {
     readonly timeout:         number;
     readonly maxResponseSize: number;
+    readonly retainOriginalBytes: boolean;
 }
 
 function limitsOf(options: POIClientOptions): Limits {
@@ -73,7 +77,7 @@ function limitsOf(options: POIClientOptions): Limits {
     if (!Number.isSafeInteger(maxResponseSize) || maxResponseSize <= 0)
         throw new POIError('The maximum response size must be a positive number of bytes!');
 
-    return { timeout, maxResponseSize };
+    return { timeout, maxResponseSize, retainOriginalBytes: options.retainOriginalBytes ?? false };
 
 }
 
@@ -88,13 +92,18 @@ function fetchOf(options: POIClientOptions): Fetch {
 
 }
 
+interface Download {
+    readonly text: string;
+    readonly bytes?: Uint8Array;
+}
+
 const JSON_CONTENT_TYPE = /^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/i;
 
 /**
  * Downloads the text of a JSON document: within the timeout, and only up to the size limit, before anything parses it.
  * The caller's `signal` aborts it as well.
  */
-async function download(fetch: Fetch, url: string, limits: Limits, signal?: AbortSignal): Promise<string> {
+async function download(fetch: Fetch, url: string, limits: Limits, signal?: AbortSignal): Promise<Download> {
 
     const controller = new AbortController();
     const onAbort    = (): void => { controller.abort(signal?.reason); };
@@ -117,7 +126,15 @@ async function download(fetch: Fetch, url: string, limits: Limits, signal?: Abor
     });
 
     try {
-        return await Promise.race([ aborted, read(fetch, url, limits.maxResponseSize, controller.signal) ]);
+        const body = await Promise.race([ aborted, read(fetch, url, limits.maxResponseSize, controller.signal) ]);
+        if (typeof body === 'string') {
+            if (limits.retainOriginalBytes)
+                throw new POIError('Original bytes unavailable from a text-only response!');
+            return { text: body };
+        }
+
+        const text = decodeJSONBytes(body);
+        return limits.retainOriginalBytes ? { text, bytes: body } : { text };
     }
     finally {
         clearTimeout(timer);
@@ -126,7 +143,7 @@ async function download(fetch: Fetch, url: string, limits: Limits, signal?: Abor
 
 }
 
-async function read(fetch: Fetch, url: string, maxResponseSize: number, signal: AbortSignal): Promise<string> {
+async function read(fetch: Fetch, url: string, maxResponseSize: number, signal: AbortSignal): Promise<Uint8Array | string> {
 
     const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
 
@@ -145,6 +162,14 @@ async function read(fetch: Fetch, url: string, maxResponseSize: number, signal: 
     const body = response.body ?? null;
 
     if (body === null) {
+        if (response.arrayBuffer !== undefined) {
+            const buffer = await response.arrayBuffer();
+            if (buffer.byteLength > maxResponseSize)
+                throw tooLarge();
+            return new Uint8Array(buffer.slice(0));
+        }
+
+        // Compatibility with adapters that only expose already decoded text.
         const text = await response.text();
         if (new TextEncoder().encode(text).length > maxResponseSize)
             throw tooLarge();
@@ -164,7 +189,7 @@ async function read(fetch: Fetch, url: string, maxResponseSize: number, signal: 
             await reader.cancel().catch(() => undefined);
             throw tooLarge();
         }
-        chunks.push(value);
+        chunks.push(new Uint8Array(value));
     }
 
     const bytes = new Uint8Array(size);
@@ -174,7 +199,7 @@ async function read(fetch: Fetch, url: string, maxResponseSize: number, signal: 
         at += chunk.length;
     }
 
-    return new TextDecoder().decode(bytes);
+    return bytes;
 
 }
 
@@ -187,6 +212,7 @@ function rethrowIfAborted(signal: AbortSignal | undefined): void {
 
 /** What an app gets for a charging station it selected: checked, and kept as it came, as evidence. */
 export interface CheckedChargingStation {
+    readonly originalBytes?: { readonly chargingStationProof: Uint8Array, readonly priceStatements: Uint8Array };
     readonly station:     VerifiedChargingStation;
     /** The current price statements of the pool, the station and its EVSEs, by `EntityType:EntityId`. */
     readonly prices:      ReadonlyMap<string, VerifiedPrice>;
@@ -194,12 +220,13 @@ export interface CheckedChargingStation {
     readonly checkedAt:   string;
     /** The server it came from. */
     readonly source:      string;
-    /** The documents as they came, to keep as evidence of the session (see `verifyEvidence`). */
+    /** Parsed JSON documents for replay with verifyEvidence. */
     readonly documents:   { readonly chargingStationProof: JSONValue, readonly priceStatements: JSONValue };
 }
 
 /** What an app gets for the charging tariff offers at an EVSE: checked, and kept as it came, as evidence. */
 export interface CheckedChargingTariffOffers {
+    readonly originalBytes?: { readonly offerProof: Uint8Array };
     readonly offers:      VerifiedChargingTariffOffers;
     readonly checkedAt:   string;
     readonly source:      string;
@@ -208,15 +235,17 @@ export interface CheckedChargingTariffOffers {
 
 /** What an app (`ChargyWebApp`) gets when verifying QI-Digital metrological documents against a live station proof. */
 export interface CheckedQIDigitalBundle {
+    readonly originalBytes?: { readonly chargingStationProof: Uint8Array };
     readonly bundle:      VerifiedQIDigitalBundle;
     readonly station:     VerifiedChargingStation;
     readonly checkedAt:   string;
     readonly source:      string;
-    readonly documents:   { readonly chargingStationProof: JSONValue, readonly qiDigitalDocuments: readonly (JSONValue | string)[] };
+    readonly documents:   { readonly chargingStationProof: JSONValue, readonly qiDigitalDocuments: readonly (JSONValue | string)[], readonly qiDigitalXMLDocuments: readonly string[] };
 }
 
 /** What an app gets when fetching and verifying CPO-signed operational status statements for a station or EVSE (12.6, 14.11). */
 export interface CheckedStatusStatements {
+    readonly originalBytes?: { readonly chargingStationProof: Uint8Array, readonly statusStatements: Uint8Array };
     readonly station:     VerifiedChargingStation;
     /** Active verified status statement of each entity at `checkedAt`, by `EntityType:EntityId`. */
     readonly statuses:    ReadonlyMap<string, VerifiedStatus>;
@@ -227,6 +256,7 @@ export interface CheckedStatusStatements {
 
 /** What an app (`ChargyWebApp`) gets when fetching and verifying a curator-signed trust and witness discovery list (13.4). */
 export interface CheckedTrustList {
+    readonly originalBytes?: { readonly trustList: Uint8Array };
     readonly verified:    VerifiedTrustList;
     readonly checkedAt:   string;
     readonly source:      string;
@@ -235,6 +265,7 @@ export interface CheckedTrustList {
 
 /** What an app gets when fetching and verifying a general proof of absence (8.4, 8.8 p. 5, 14.12). */
 export interface CheckedAbsenceProof {
+    readonly originalBytes?: { readonly absenceProof: Uint8Array };
     readonly absence:     VerifiedAbsenceProof;
     readonly checkedAt:   string;
     readonly source:      string;
@@ -267,10 +298,27 @@ export class POIClient {
     }
 
 
-    /** Gets a JSON document below the given URL of the roaming network. */
-    private async get(url: string, path: string, signal?: AbortSignal): Promise<JSONValue> {
+    /**
+     * The path of the proof of a charging station, asking for the conformity assessment bodies and the calibration
+     * laboratories named, each list trimmed and without empty identifications (SPECIFICATION.md 8.4).
+     */
+    private static proofPath(base: string, conformityAssessmentBodyIds: readonly string[], calibrationLaboratoryIds: readonly string[]): string {
 
-        return parseJSON(await download(this.fetch, url.replace(/\/+$/, '') + path, this.limits, signal));
+        const query = [ [ 'conformityAssessmentBodyIds', conformityAssessmentBodyIds ], [ 'calibrationLaboratoryIds', calibrationLaboratoryIds ] ] as const;
+        const parts = query.map(([ name, ids ]) => [ name, ids.map(item => item.trim()).filter(item => item.length > 0) ] as const).
+                            filter(([ , ids ]) => ids.length > 0).
+                            map(([ name, ids ]) => `${name}=${encodeURIComponent(ids.join(','))}`);
+
+        return parts.length > 0 ? `${base}/proof?${parts.join('&')}` : `${base}/proof`;
+
+    }
+
+
+    /** Gets a JSON document below the given URL of the roaming network. */
+    private async get(url: string, path: string, signal?: AbortSignal): Promise<{ value: JSONValue, bytes?: Uint8Array }> {
+
+        const { text, bytes } = await download(this.fetch, url.replace(/\/+$/, '') + path, this.limits, signal);
+        return { value: parseJSON(text), bytes };
 
     }
 
@@ -280,14 +328,11 @@ export class POIClient {
      * default: `GET ~/RNs/{RN_Id}/EVSEs/{EVSE_Id}/proof` and `…/priceStatements`, or `~/RNs/{RN_Id}/CSs/{CS_Id}/…`.
      */
     public async chargingStation(id: { evseId: string } | { chargingStationId: string },
-                                 options: { at?: number | Date | string, conformityAssessmentBodyIds?: readonly string[], signal?: AbortSignal } = {}): Promise<CheckedChargingStation> {
+                                 options: { at?: number | Date | string, conformityAssessmentBodyIds?: readonly string[], calibrationLaboratoryIds?: readonly string[], signal?: AbortSignal } = {}): Promise<CheckedChargingStation> {
 
         const at        = options.at ?? Date.now();
         const base      = 'evseId' in id ? `/EVSEs/${encodeURIComponent(id.evseId)}` : `/CSs/${encodeURIComponent(id.chargingStationId)}`;
-        const bodyIds   = (options.conformityAssessmentBodyIds ?? []).map(item => item.trim()).filter(item => item.length > 0);
-        const proofPath = bodyIds.length > 0
-                              ? `${base}/proof?conformityAssessmentBodyIds=${encodeURIComponent(bodyIds.join(','))}`
-                              : `${base}/proof`;
+        const proofPath = POIClient.proofPath(base, options.conformityAssessmentBodyIds ?? [], options.calibrationLaboratoryIds ?? []);
         const errors:   string[] = [];
 
         // The servers in their order, the preferred one first: one answering with something that does not verify is just
@@ -297,15 +342,16 @@ export class POIClient {
             try {
 
                 const proof       = await this.get(source, proofPath, options.signal);
-                const station     = verifyChargingStation(this.anchor, proof, { at, ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }) });
+                const station     = verifyChargingStation(this.anchor, proof.value, { at, ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }) });
                 const statements  = await this.get(source, `${base}/priceStatements`, options.signal);
 
                 return {
                     station,
-                    prices:     verifyPriceStatements(station, statements, { at }),
+                    prices:     verifyPriceStatements(station, statements.value, { at }),
                     checkedAt:  new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
                     source,
-                    documents:  { chargingStationProof: proof, priceStatements: statements },
+                    documents:  { chargingStationProof: proof.value, priceStatements: statements.value },
+                    ...(proof.bytes === undefined || statements.bytes === undefined ? {} : { originalBytes: { chargingStationProof: proof.bytes, priceStatements: statements.bytes } }),
                 };
 
             }
@@ -338,7 +384,7 @@ export class POIClient {
             try {
 
                 const proof  = await this.get(source, path, options.signal);
-                const offers = verifyChargingTariffOffers(this.anchor, proof, {
+                const offers = verifyChargingTariffOffers(this.anchor, proof.value, {
                     evseId,
                     at,
                     ...(options.eMobilityProviderId !== undefined ? { eMobilityProviderId: options.eMobilityProviderId } : {}),
@@ -348,7 +394,8 @@ export class POIClient {
                     offers,
                     checkedAt:  new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
                     source,
-                    documents:  { offerProof: proof },
+                    documents:  { offerProof: proof.value },
+                    ...(proof.bytes === undefined ? {} : { originalBytes: { offerProof: proof.bytes } }),
                 };
 
             }
@@ -366,7 +413,8 @@ export class POIClient {
 
     /**
      * Fetches the charging station proof including all conformity assessment bodies referenced by `qiDigitalDocuments`
-     * (`?conformityAssessmentBodyIds=`) and verifies the complete QI-Digital bundle against the trust anchor
+     * (`?conformityAssessmentBodyIds=`) and all calibration laboratories of its calibration certificates and of the XML
+     * calibration certificates of the PTB in `options.xmlDocuments` (`?calibrationLaboratoryIds=`), and verifies the complete QI-Digital bundle against the trust anchor
      * (SPECIFICATION.md sections 8.4 and 14.10; concepts/QIDigital.md).
      */
     public async qiDigital(id: { evseId: string } | { chargingStationId: string },
@@ -376,15 +424,15 @@ export class POIClient {
                                meterSource?: MeasurementKeySource;
                                meterId?:     string;
                                policy?:      QIDigitalBundlePolicy;
+                               /** The XML calibration certificates of the PTB, each its text as it is given. */
+                               xmlDocuments?: readonly string[];
                                signal?:      AbortSignal;
                            } = {}): Promise<CheckedQIDigitalBundle> {
 
         const at        = options.at ?? Date.now();
         const base      = 'evseId' in id ? `/EVSEs/${encodeURIComponent(id.evseId)}` : `/CSs/${encodeURIComponent(id.chargingStationId)}`;
-        const bodyIds   = qiDigitalBodyIds(qiDigitalDocuments);
-        const proofPath = bodyIds.length > 0
-                              ? `${base}/proof?conformityAssessmentBodyIds=${encodeURIComponent(bodyIds.join(','))}`
-                              : `${base}/proof`;
+        const xmlDocuments = options.xmlDocuments ?? [];
+        const proofPath = POIClient.proofPath(base, qiDigitalBodyIds(qiDigitalDocuments), qiDigitalLaboratoryIds(qiDigitalDocuments, xmlDocuments));
         const errors:   string[] = [];
 
         for (const source of this.anchor.urls) {
@@ -392,13 +440,14 @@ export class POIClient {
             try {
 
                 const proof   = await this.get(source, proofPath, options.signal);
-                const station = verifyChargingStation(this.anchor, proof, {
+                const station = verifyChargingStation(this.anchor, proof.value, {
                     at,
                     ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }),
                 });
                 const bundle  = verifyQIDigitalBundle({
                     station,
                     documents: qiDigitalDocuments,
+                    ...(xmlDocuments.length > 0 ? { xmlDocuments } : {}),
                     at,
                     ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }),
                     ...(options.meterSource !== undefined ? { meterSource: options.meterSource } : {}),
@@ -411,7 +460,8 @@ export class POIClient {
                     station,
                     checkedAt: new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
                     source,
-                    documents: { chargingStationProof: proof, qiDigitalDocuments },
+                    documents: { chargingStationProof: proof.value, qiDigitalDocuments, qiDigitalXMLDocuments: xmlDocuments },
+                    ...(proof.bytes === undefined ? {} : { originalBytes: { chargingStationProof: proof.bytes } }),
                 };
 
             }
@@ -443,7 +493,7 @@ export class POIClient {
             try {
 
                 const proof      = await this.get(source, `${base}/proof`, options.signal);
-                const station    = verifyChargingStation(this.anchor, proof, {
+                const station    = verifyChargingStation(this.anchor, proof.value, {
                     at,
                     ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }),
                 });
@@ -451,10 +501,11 @@ export class POIClient {
 
                 return {
                     station,
-                    statuses:   verifyStatusStatements(station, statements, { at }),
+                    statuses:   verifyStatusStatements(station, statements.value, { at }),
                     checkedAt:  new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
                     source,
-                    documents:  { chargingStationProof: proof, statusStatements: statements },
+                    documents:  { chargingStationProof: proof.value, statusStatements: statements.value },
+                    ...(proof.bytes === undefined || statements.bytes === undefined ? {} : { originalBytes: { chargingStationProof: proof.bytes, statusStatements: statements.bytes } }),
                 };
 
             }
@@ -500,13 +551,14 @@ export class POIClient {
             try {
 
                 const proof   = await this.get(source, reqPath, options.signal);
-                const absence = verifyAbsenceProof(this.anchor, proof, query, { at });
+                const absence = verifyAbsenceProof(this.anchor, proof.value, query, { at });
 
                 return {
                     absence,
                     checkedAt: new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
                     source,
-                    documents: { absenceProof: proof },
+                    documents: { absenceProof: proof.value },
+                    ...(proof.bytes === undefined ? {} : { originalBytes: { absenceProof: proof.bytes } }),
                 };
 
             }
@@ -539,7 +591,7 @@ export class POIClient {
         const given   = limitsOf(options);
 
         // A trust list is read no further than it may be large (13.4).
-        const limits  = { timeout: given.timeout, maxResponseSize: Math.min(given.maxResponseSize, MAX_TRUST_LIST_SIZE) };
+        const limits  = { ...given, maxResponseSize: Math.min(given.maxResponseSize, MAX_TRUST_LIST_SIZE) };
 
         const urls = options.urls ?? curator.urls;
         if (urls.length === 0)
@@ -553,7 +605,7 @@ export class POIClient {
             try {
 
                 // The text as it came, so that its size is that of what the curator signed, not of a reserialization.
-                const text     = await download(fetchFn, source, limits, options.signal);
+                const { text, bytes } = await download(fetchFn, source, limits, options.signal);
                 const verified = verifyTrustList(text, curator, {
                     at,
                     ...(options.previous !== undefined ? { previous: options.previous } : {}),
@@ -564,6 +616,7 @@ export class POIClient {
                     checkedAt: new Date(typeof at === 'string' ? Date.parse(at) : at).toISOString(),
                     source,
                     documents: { trustList: parseJSON(text) },
+                    ...(bytes === undefined ? {} : { originalBytes: { trustList: bytes } }),
                 };
 
             }

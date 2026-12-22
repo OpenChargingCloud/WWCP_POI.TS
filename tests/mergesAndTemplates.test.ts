@@ -65,7 +65,7 @@ import { without }                        from '../src/json/value.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const published = (name: string): JSONObject =>
-    parseJSON(readFileSync(resolve(here, 'vectors/csharp-c94c762/published', name), 'utf8')) as JSONObject;
+    parseJSON(readFileSync(resolve(here, 'vectors/csharp-9634070/published', name), 'utf8')) as JSONObject;
 
 
 function makeEd25519(id: string, holder?: string, usages?: readonly string[]): {

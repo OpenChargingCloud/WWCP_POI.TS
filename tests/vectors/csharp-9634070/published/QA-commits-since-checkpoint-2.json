@@ -1,0 +1,421 @@
+[
+  {
+    "@id": "3fb0996f889467bf5fcaf067443a907a4afa1f6aefdeba872bfa8856ac646f68",
+    "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3",
+    "roamingNetworkId": "QA",
+    "revision": 13,
+    "eTags": [
+      [
+        "json",
+        "sha256",
+        "hex",
+        "6f2319cfee7d5ff90ca867fd09d4d84f47cfd4c7f13304a59ce74ae157c5adcd"
+      ],
+      [
+        "cbor",
+        "sha256",
+        "hex",
+        "880bdc15f173c95cc82774d054bb3ed0895a0e3e475f5eaa748ed1f329f92a17"
+      ],
+      [
+        "effectiveTree",
+        "sha256",
+        "hex",
+        "5d89015cd8602cef162d9c747082ce88ea061a82abef0109acd93006acfbd3f2"
+      ]
+    ],
+    "parentIds": [
+      "03cca1e4876bbea9fc832fa0a6a183974778540ee3da47f2d2a5f1acfbccbb3b"
+    ],
+    "changeSet": {
+      "@id": "4a868de292dc2f651f36d1e5ab2eab8f85981ed0091eab0e532a3a9e0e69b5cb",
+      "roamingNetworkId": "QA",
+      "createdAt": "2026-12-20T20:11:49.034Z",
+      "description": {
+        "en": "The AC and the DC charging tariffs"
+      },
+      "signatures": [
+        {
+          "algorithm": "ES256",
+          "keyId": "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11",
+          "value": "6YTyZjikhoitwRBekXFoZp9zeSmF/onGLmhddIYBwNXeP+qQj/5YNNRcF6gMSeo4AFpoglBWUO0AjuUfhprokA=="
+        }
+      ],
+      "changes": [
+        {
+          "kind": "Add",
+          "entityType": "ChargingTariff",
+          "entityId": "DE*GEF*T_AC",
+          "newValue": {
+            "@id": "DE*GEF*T_AC",
+            "name": {
+              "en": "AC charging"
+            },
+            "currency": "EUR",
+            "elements": [
+              {
+                "priceComponents": [
+                  {
+                    "type": "ENERGY",
+                    "price": 0.49,
+                    "stepSize": 1
+                  }
+                ]
+              }
+            ],
+            "created": "2026-12-20T20:11:49.021Z"
+          }
+        },
+        {
+          "kind": "Add",
+          "entityType": "ChargingTariff",
+          "entityId": "DE*GEF*T_DC",
+          "newValue": {
+            "@id": "DE*GEF*T_DC",
+            "name": {
+              "en": "DC charging"
+            },
+            "currency": "EUR",
+            "elements": [
+              {
+                "priceComponents": [
+                  {
+                    "type": "ENERGY",
+                    "price": 0.69,
+                    "stepSize": 1
+                  }
+                ]
+              }
+            ],
+            "created": "2026-12-20T20:11:49.034Z"
+          }
+        }
+      ],
+      "beforeETags": [
+        [
+          "json",
+          "sha256",
+          "hex",
+          "8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f"
+        ],
+        [
+          "cbor",
+          "sha256",
+          "hex",
+          "98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42"
+        ]
+      ],
+      "afterETags": [
+        [
+          "json",
+          "sha256",
+          "hex",
+          "6f2319cfee7d5ff90ca867fd09d4d84f47cfd4c7f13304a59ce74ae157c5adcd"
+        ],
+        [
+          "cbor",
+          "sha256",
+          "hex",
+          "880bdc15f173c95cc82774d054bb3ed0895a0e3e475f5eaa748ed1f329f92a17"
+        ]
+      ]
+    },
+    "signatures": [
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.079Z",
+        "changeSetSignatures": [
+          "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11"
+        ],
+        "algorithm": "ES256",
+        "keyId": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+        "value": "OCwYXGV+15OFtiH0YLNCpakweevyB2SS+rlVvMESiqm8R7ytvkE3zkLSWqp45rwyDKxHggARjcRK48zdnKUuYw=="
+      },
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.083Z",
+        "changeSetSignatures": [
+          "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11"
+        ],
+        "algorithm": "ES256",
+        "keyId": "bfc59544780c82e7729b5f50124a5f6e2902d2ae07613cc5292d77df260a4463",
+        "value": "gjPQwHzyxU/8l2L1JHvxj51f8mwnphWjeotCmrf/NFD5xVAqSzgbuoGPbfGDK/vVvf6cuTuvR0bcDkxpQCXC9Q=="
+      },
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.087Z",
+        "changeSetSignatures": [
+          "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11"
+        ],
+        "algorithm": "ES256",
+        "keyId": "428cc72c8e07bf3e9ceb6dc49ec0e2730c8e993c2458506e8553bf7d039ce2c1",
+        "value": "YHwkACiseXi+ZqpWivsUVaPUpVw+vyBXAiQ9Wel+9VQQZQT91QIblywXgDr9d4QF+GNRJzMGhdtRziAiYeu40Q=="
+      }
+    ]
+  },
+  {
+    "@id": "b59e62b12971cab18e583f21283ffbb50128d102670eb34f51b272aa225d1666",
+    "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3",
+    "roamingNetworkId": "QA",
+    "revision": 14,
+    "eTags": [
+      [
+        "json",
+        "sha256",
+        "hex",
+        "c9e3ee92aa85cc0bffdd16e542f6b01c3fa9b6cbbe21ec1ecb7d7aafe5257eac"
+      ],
+      [
+        "cbor",
+        "sha256",
+        "hex",
+        "5243e3ae894e391916342a203e04da9f40995953646b837e17e242c93d1c5daa"
+      ],
+      [
+        "effectiveTree",
+        "sha256",
+        "hex",
+        "2488102e5ddcb160cc27d3c5df402ebb6b6ef4280af9949aecd53186fda1e939"
+      ]
+    ],
+    "parentIds": [
+      "3fb0996f889467bf5fcaf067443a907a4afa1f6aefdeba872bfa8856ac646f68"
+    ],
+    "changeSet": {
+      "@id": "567934949f6aa463c9ba90bef0f3b9bc941da3072a25880d6da575f418aff931",
+      "roamingNetworkId": "QA",
+      "createdAt": "2026-12-20T20:11:49.098Z",
+      "description": {
+        "en": "The EVSE templates name the tariffs"
+      },
+      "signatures": [
+        {
+          "algorithm": "ES256",
+          "keyId": "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d",
+          "value": "kBM5iH5aC0C4ZIUULFs446KxIznjdhc/4LJQxhU26oJ1ahzOlf4Cij4r8efPFvi9dDCBLXle/1lBi2S6gb5jiA=="
+        }
+      ],
+      "changes": [
+        {
+          "kind": "UpdateProperty",
+          "entityType": "EVSETemplate",
+          "entityId": "DE*GEF*ET_AC",
+          "propertyName": "chargingTariffId",
+          "oldValue": null,
+          "newValue": "DE*GEF*T_AC"
+        },
+        {
+          "kind": "UpdateProperty",
+          "entityType": "EVSETemplate",
+          "entityId": "DE*GEF*ET_DC",
+          "propertyName": "chargingTariffId",
+          "oldValue": null,
+          "newValue": "DE*GEF*T_DC"
+        }
+      ],
+      "beforeETags": [
+        [
+          "json",
+          "sha256",
+          "hex",
+          "6f2319cfee7d5ff90ca867fd09d4d84f47cfd4c7f13304a59ce74ae157c5adcd"
+        ],
+        [
+          "cbor",
+          "sha256",
+          "hex",
+          "880bdc15f173c95cc82774d054bb3ed0895a0e3e475f5eaa748ed1f329f92a17"
+        ]
+      ],
+      "afterETags": [
+        [
+          "json",
+          "sha256",
+          "hex",
+          "c9e3ee92aa85cc0bffdd16e542f6b01c3fa9b6cbbe21ec1ecb7d7aafe5257eac"
+        ],
+        [
+          "cbor",
+          "sha256",
+          "hex",
+          "5243e3ae894e391916342a203e04da9f40995953646b837e17e242c93d1c5daa"
+        ]
+      ]
+    },
+    "signatures": [
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.143Z",
+        "changeSetSignatures": [
+          "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d"
+        ],
+        "algorithm": "ES256",
+        "keyId": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+        "value": "qOEeSk6gR2i5T3IKXV60dviOEN6szYo+qfE90mVUagCDbbZVheQJCeLZYdmkS9pi/Xdg6QNVbDbNGyrN6y/kyQ=="
+      },
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.147Z",
+        "changeSetSignatures": [
+          "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d"
+        ],
+        "algorithm": "ES256",
+        "keyId": "bfc59544780c82e7729b5f50124a5f6e2902d2ae07613cc5292d77df260a4463",
+        "value": "i5+EtjhcicX4xTIn2JK8B89oyTgNzYPbWH5KgDL42oEcWWNg6PVnKhbpJu/a03+lXQoeVsrT8ff17sTW2rEoRw=="
+      },
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.151Z",
+        "changeSetSignatures": [
+          "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d"
+        ],
+        "algorithm": "ES256",
+        "keyId": "428cc72c8e07bf3e9ceb6dc49ec0e2730c8e993c2458506e8553bf7d039ce2c1",
+        "value": "bGQm9O4z48JYViYVQVizJkgVTeZrcyMGBcwJL5swZw3E77VgqNoPe6D3ywcpjnqemq1Fo/qPFyhRggqyXizS4w=="
+      }
+    ]
+  },
+  {
+    "@id": "23d367ac94b47ec0d24366e0b96d76ee6816bc4ff8bd6fb5fd20722d4bf66f6e",
+    "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3",
+    "roamingNetworkId": "QA",
+    "revision": 15,
+    "eTags": [
+      [
+        "json",
+        "sha256",
+        "hex",
+        "eeeb5d893c7900a78bdf88ea0ef30ec9874f5f9ff8ef0879470758e8b410f520"
+      ],
+      [
+        "cbor",
+        "sha256",
+        "hex",
+        "201e283345d07a9c94c244c2bc28297c190c193dc534c711c133e532ac0aa920"
+      ],
+      [
+        "effectiveTree",
+        "sha256",
+        "hex",
+        "76806dfc33fdaf521366ebe10c570ac0e9243d0d03734fcd1f40aca6dc3f44f7"
+      ]
+    ],
+    "parentIds": [
+      "b59e62b12971cab18e583f21283ffbb50128d102670eb34f51b272aa225d1666"
+    ],
+    "changeSet": {
+      "@id": "96537dc0f2e4bcb1074b96b242cde4ea6d532062bc5d74ef9847f018ce2da08e",
+      "roamingNetworkId": "QA",
+      "createdAt": "2026-12-20T20:11:49.294Z",
+      "description": {
+        "en": "The AC charging tariff: 0.52 €/kWh"
+      },
+      "signatures": [
+        {
+          "algorithm": "ES256",
+          "keyId": "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11",
+          "value": "ExqulvGG6OcX2l4bvoWzrMfBMGxwdzOkc9jwEBrodNMRIGN/VEoDYwi75cX4hlPekkvCBPDy7GCoQTW1DoXUkw=="
+        }
+      ],
+      "changes": [
+        {
+          "kind": "UpdateProperty",
+          "entityType": "ChargingTariff",
+          "entityId": "DE*GEF*T_AC",
+          "propertyName": "elements",
+          "oldValue": [
+            {
+              "priceComponents": [
+                {
+                  "type": "ENERGY",
+                  "price": 0.49,
+                  "stepSize": 1
+                }
+              ]
+            }
+          ],
+          "newValue": [
+            {
+              "priceComponents": [
+                {
+                  "type": "ENERGY",
+                  "price": 0.52,
+                  "stepSize": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "beforeETags": [
+        [
+          "json",
+          "sha256",
+          "hex",
+          "c9e3ee92aa85cc0bffdd16e542f6b01c3fa9b6cbbe21ec1ecb7d7aafe5257eac"
+        ],
+        [
+          "cbor",
+          "sha256",
+          "hex",
+          "5243e3ae894e391916342a203e04da9f40995953646b837e17e242c93d1c5daa"
+        ]
+      ],
+      "afterETags": [
+        [
+          "json",
+          "sha256",
+          "hex",
+          "eeeb5d893c7900a78bdf88ea0ef30ec9874f5f9ff8ef0879470758e8b410f520"
+        ],
+        [
+          "cbor",
+          "sha256",
+          "hex",
+          "201e283345d07a9c94c244c2bc28297c190c193dc534c711c133e532ac0aa920"
+        ]
+      ]
+    },
+    "signatures": [
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.326Z",
+        "changeSetSignatures": [
+          "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11"
+        ],
+        "algorithm": "ES256",
+        "keyId": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+        "value": "SJ8IL0FoLzqcp5R2BOrMa9yKvfwr6+Thb2EHEsqNLT4jIewlh3T8Zc/GE/wISjpVp2cID+mzMtMvdLxPPcvK0A=="
+      },
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.330Z",
+        "changeSetSignatures": [
+          "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11"
+        ],
+        "algorithm": "ES256",
+        "keyId": "bfc59544780c82e7729b5f50124a5f6e2902d2ae07613cc5292d77df260a4463",
+        "value": "6qTXvP5aJ8wNxUIBwCmc0FM2Mrz/c1lRUZlhADz/smp5PkttMY0IWycDsgM9VHQPXEONNKQ9StU4fghgRcdcYQ=="
+      },
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:49.334Z",
+        "changeSetSignatures": [
+          "8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11"
+        ],
+        "algorithm": "ES256",
+        "keyId": "428cc72c8e07bf3e9ceb6dc49ec0e2730c8e993c2458506e8553bf7d039ce2c1",
+        "value": "lqsdS2+LV8VigGo52Hij3tA4+KQ0PZun1yTdzLWP7eJZkWpzUviAjOEF+WnZwJi+98iepMTbULljHgoGsVZMiw=="
+      }
+    ]
+  }
+]

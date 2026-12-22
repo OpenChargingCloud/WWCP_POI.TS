@@ -1,0 +1,159 @@
+[
+  {
+    "@id": "03cca1e4876bbea9fc832fa0a6a183974778540ee3da47f2d2a5f1acfbccbb3b",
+    "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3",
+    "roamingNetworkId": "QA",
+    "revision": 12,
+    "eTags": [
+      [
+        "json",
+        "sha256",
+        "hex",
+        "8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f"
+      ],
+      [
+        "cbor",
+        "sha256",
+        "hex",
+        "98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42"
+      ],
+      [
+        "effectiveTree",
+        "sha256",
+        "hex",
+        "633aebc6f8958dfa8c8d80094ef5bf06ad31f84464746639defefaff2523b393"
+      ]
+    ],
+    "parentIds": [
+      "03c98f97c7100b5869e05157f63f345e72a2e8bb31cb7cb08b26f8536c52ab45"
+    ],
+    "changeSet": {
+      "@id": "8d177217da969deceec92d45b5cd82aa5f8d662066d62544a6068352717d29bc",
+      "roamingNetworkId": "QA",
+      "createdAt": "2026-12-20T20:11:44.318Z",
+      "description": {
+        "en": "The AC stations of Jena Lobeda and Jena Winzerla: 22 kW, two EVSEs of 11 kW"
+      },
+      "signatures": [
+        {
+          "algorithm": "ES256",
+          "keyId": "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d",
+          "value": "a34xgtSgY3eY4164gqfY6JOYqqSBJXcNbx9yt673OmB20zo/DX4QxXYzvE4XHiWtzgWpOWaB71rSGeuXO26mrA=="
+        }
+      ],
+      "changes": [
+        {
+          "kind": "UpdateProperty",
+          "entityType": "ChargingStation",
+          "entityId": "DE*GEF*S6",
+          "propertyName": "maxPower",
+          "oldValue": null,
+          "newValue": 22000
+        },
+        {
+          "kind": "UpdateProperty",
+          "entityType": "ChargingStation",
+          "entityId": "DE*GEF*S8",
+          "propertyName": "maxPower",
+          "oldValue": null,
+          "newValue": 22000
+        },
+        {
+          "kind": "UpdateProperty",
+          "entityType": "EVSE",
+          "entityId": "DE*GEF*E6*1",
+          "propertyName": "maxPower",
+          "oldValue": 22000,
+          "newValue": 11000
+        },
+        {
+          "kind": "UpdateProperty",
+          "entityType": "EVSE",
+          "entityId": "DE*GEF*E6*2",
+          "propertyName": "maxPower",
+          "oldValue": 22000,
+          "newValue": 11000
+        },
+        {
+          "kind": "UpdateProperty",
+          "entityType": "EVSE",
+          "entityId": "DE*GEF*E8*1",
+          "propertyName": "maxPower",
+          "oldValue": 22000,
+          "newValue": 11000
+        },
+        {
+          "kind": "UpdateProperty",
+          "entityType": "EVSE",
+          "entityId": "DE*GEF*E8*2",
+          "propertyName": "maxPower",
+          "oldValue": 22000,
+          "newValue": 11000
+        }
+      ],
+      "beforeETags": [
+        [
+          "json",
+          "sha256",
+          "hex",
+          "f65f12635f93650c6d9e3cc0088c834ec19ee8032d23779fde4f2d009847e2cc"
+        ],
+        [
+          "cbor",
+          "sha256",
+          "hex",
+          "7ef2824230c73f430fb6e7e60e665f5a7583d9d2a361b7c56cd69342a7f474fa"
+        ]
+      ],
+      "afterETags": [
+        [
+          "json",
+          "sha256",
+          "hex",
+          "8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f"
+        ],
+        [
+          "cbor",
+          "sha256",
+          "hex",
+          "98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42"
+        ]
+      ]
+    },
+    "signatures": [
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:44.355Z",
+        "changeSetSignatures": [
+          "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d"
+        ],
+        "algorithm": "ES256",
+        "keyId": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+        "value": "kiMBJ274yzolpiOv514C/aI+qLG5VyeHUTy/alKh6g+y7YhwbgL0rM1O6JCtwfSUj6hfltcOuu+Gc94sBMX9yQ=="
+      },
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:44.357Z",
+        "changeSetSignatures": [
+          "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d"
+        ],
+        "algorithm": "ES256",
+        "keyId": "bfc59544780c82e7729b5f50124a5f6e2902d2ae07613cc5292d77df260a4463",
+        "value": "1nVSjMJorW5vnZ7nbZLI1y9MdqqgtDpz3K4i/AlnzkwhERR0oOmGRCv7N/UBi+wTbo1T1NrDwkFKsFJBDzZ8Fg=="
+      },
+      {
+        "role": "roamingNetworkOperator",
+        "signer": "OCC",
+        "signedAt": "2026-12-20T20:11:44.360Z",
+        "changeSetSignatures": [
+          "b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d"
+        ],
+        "algorithm": "ES256",
+        "keyId": "428cc72c8e07bf3e9ceb6dc49ec0e2730c8e993c2458506e8553bf7d039ce2c1",
+        "value": "AAwof1Im3HeTJyHavnuvLQ9oltnr0mS7YIonNXTNAB7yZ5fOgHWmLWnoDtWYI/NubmdYyLB8gGZBM6axz3mrCA=="
+      }
+    ]
+  }
+]

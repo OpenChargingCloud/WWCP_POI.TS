@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?><dcc:digitalCalibrationCertificate xmlns:dcc="https://ptb.de/dcc" xmlns:si="https://ptb.de/si" schemaVersion="3.4.0-rc.4">
+    <dcc:administrativeData>
+        <dcc:dccSoftware>
+            <dcc:software>
+                <dcc:name><dcc:content>EM-LAB laboratory software, DCC.NET</dcc:content></dcc:name>
+                <dcc:release>2026.12</dcc:release>
+            </dcc:software>
+        </dcc:dccSoftware>
+        <dcc:refTypeDefinitions>
+            <dcc:refTypeDefinition>
+                <dcc:name><dcc:content lang="en">WWCP reference types</dcc:content></dcc:name>
+                <dcc:namespace>wwcp</dcc:namespace>
+                <dcc:link>https://open.charging.cloud/dcc/refTypes/wwcp</dcc:link>
+                <dcc:release>1.0.0</dcc:release>
+            </dcc:refTypeDefinition>
+        </dcc:refTypeDefinitions>
+        <dcc:coreData>
+            <dcc:countryCodeISO3166_1>DE</dcc:countryCodeISO3166_1>
+            <dcc:usedLangCodeISO639_1>en</dcc:usedLangCodeISO639_1>
+            <dcc:mandatoryLangCodeISO639_1>en</dcc:mandatoryLangCodeISO639_1>
+            <dcc:uniqueIdentifier>DCC-2026-0815</dcc:uniqueIdentifier>
+            <dcc:identifications>
+                <dcc:identification refType="wwcp_calibrationLaboratoryId">
+                    <dcc:issuer>calibrationLaboratory</dcc:issuer>
+                    <dcc:value>EM-LAB</dcc:value>
+                </dcc:identification>
+            </dcc:identifications>
+            <dcc:beginPerformanceDate>2026-12-20</dcc:beginPerformanceDate>
+            <dcc:endPerformanceDate>2026-12-20</dcc:endPerformanceDate>
+            <dcc:performanceLocation>customer</dcc:performanceLocation>
+            <dcc:issueDate>2026-12-20</dcc:issueDate>
+        </dcc:coreData>
+        <dcc:items>
+            <dcc:item>
+                <dcc:name><dcc:content lang="en">Energy meter DE*GEF*M2*1</dcc:content></dcc:name>
+                <dcc:manufacturer><dcc:name><dcc:content>SAALE</dcc:content></dcc:name></dcc:manufacturer>
+                <dcc:model>SM-3</dcc:model>
+                <dcc:identifications>
+                    <dcc:identification refType="wwcp_energyMeterId"><dcc:issuer>owner</dcc:issuer><dcc:value>DE*GEF*M2*1</dcc:value></dcc:identification>
+                    <dcc:identification refType="wwcp_manufacturerId"><dcc:issuer>manufacturer</dcc:issuer><dcc:value>SAALE</dcc:value></dcc:identification>
+                    <dcc:identification refType="wwcp_modelId"><dcc:issuer>manufacturer</dcc:issuer><dcc:value>SM-3</dcc:value></dcc:identification>
+                    <dcc:identification refType="wwcp_serialNumber"><dcc:issuer>manufacturer</dcc:issuer><dcc:value>ACM-2026-002-1</dcc:value></dcc:identification>
+                    <dcc:identification refType="wwcp_hardwareRevision"><dcc:issuer>manufacturer</dcc:issuer><dcc:value>1.4</dcc:value></dcc:identification>
+                    <dcc:identification refType="wwcp_firmwareVersion"><dcc:issuer>manufacturer</dcc:issuer><dcc:value>1.0.7</dcc:value></dcc:identification>
+                </dcc:identifications>
+            </dcc:item>
+        </dcc:items>
+        <dcc:calibrationLaboratory>
+            <dcc:calibrationLaboratoryCode>D-K-12345-01-00</dcc:calibrationLaboratoryCode>
+            <dcc:contact>
+                <dcc:name><dcc:content>Jena Energy Meter Calibration Laboratory</dcc:content></dcc:name>
+                <dcc:location><dcc:city>Jena</dcc:city><dcc:countryCode>DE</dcc:countryCode></dcc:location>
+            </dcc:contact>
+        </dcc:calibrationLaboratory>
+        <dcc:respPersons>
+            <dcc:respPerson>
+                <dcc:person><dcc:name><dcc:content>Dr. Erika Mustermann</dcc:content></dcc:name></dcc:person>
+                <dcc:role>Head of laboratory</dcc:role>
+                <dcc:mainSigner>true</dcc:mainSigner>
+            </dcc:respPerson>
+            <dcc:respPerson>
+                <dcc:person><dcc:name><dcc:content>Max Mustermann</dcc:content></dcc:name></dcc:person>
+                <dcc:role>Calibration engineer</dcc:role>
+            </dcc:respPerson>
+        </dcc:respPersons>
+        <dcc:customer>
+            <dcc:name><dcc:content>GraphDefined Charging Solutions</dcc:content></dcc:name>
+            <dcc:location><dcc:city>Jena</dcc:city><dcc:countryCode>DE</dcc:countryCode></dcc:location>
+        </dcc:customer>
+        <dcc:statements>
+            <dcc:statement refType="basic_conformity">
+                <dcc:norm>EN 50470-3:2022</dcc:norm>
+                <dcc:declaration><dcc:content lang="en">The meter conforms to its accuracy class B.</dcc:content></dcc:declaration>
+                <dcc:conformity>pass</dcc:conformity>
+            </dcc:statement>
+            <dcc:statement refType="wwcp_recalibrationDue">
+                <dcc:declaration><dcc:content lang="en">The meter is to be calibrated again by this date.</dcc:content></dcc:declaration>
+                <dcc:date>2034-12-20</dcc:date>
+            </dcc:statement>
+        </dcc:statements>
+    </dcc:administrativeData>
+    <dcc:measurementResults>
+        <dcc:measurementResult>
+            <dcc:name><dcc:content lang="en">Measurement error of the active energy</dcc:content></dcc:name>
+            <dcc:usedMethods>
+                <dcc:usedMethod>
+                    <dcc:name><dcc:content lang="en">Accuracy test of static meters</dcc:content></dcc:name>
+                    <dcc:norm>EN 50470-3:2022</dcc:norm>
+                </dcc:usedMethod>
+            </dcc:usedMethods>
+            <dcc:results>
+                <dcc:result refType="basic_calibrationPoint">
+                    <dcc:name><dcc:content lang="en">Imin</dcc:content></dcc:name>
+                    <dcc:data>
+                        <dcc:quantity refType="basic_nominalValue">
+                            <si:real><si:value>0.25</si:value><si:unit>\ampere</si:unit></si:real>
+                        </dcc:quantity>
+                        <dcc:quantity refType="basic_measurementError">
+                            <si:real>
+                                <si:value>0.42</si:value>
+                                <si:unit>\percent</si:unit>
+                                <si:measurementUncertaintyUnivariate>
+                                    <si:expandedMU>
+                                        <si:valueExpandedMU>0.08</si:valueExpandedMU>
+                                        <si:coverageFactor>2</si:coverageFactor>
+                                        <si:coverageProbability>0.95</si:coverageProbability>
+                                    </si:expandedMU>
+                                </si:measurementUncertaintyUnivariate>
+                            </si:real>
+                            <dcc:measurementMetaData>
+                                <dcc:metaData refType="basic_conformity">
+                                    <dcc:declaration><dcc:content lang="en">Within the maximum permissible error of ± 1.5 %</dcc:content></dcc:declaration>
+                                    <dcc:conformity>pass</dcc:conformity>
+                                </dcc:metaData>
+                            </dcc:measurementMetaData>
+                        </dcc:quantity>
+                    </dcc:data>
+                </dcc:result>
+                <dcc:result refType="basic_calibrationPoint">
+                    <dcc:name><dcc:content lang="en">Itr</dcc:content></dcc:name>
+                    <dcc:data>
+                        <dcc:quantity refType="basic_nominalValue">
+                            <si:real><si:value>0.5</si:value><si:unit>\ampere</si:unit></si:real>
+                        </dcc:quantity>
+                        <dcc:quantity refType="basic_measurementError">
+                            <si:real>
+                                <si:value>-0.18</si:value>
+                                <si:unit>\percent</si:unit>
+                                <si:measurementUncertaintyUnivariate>
+                                    <si:expandedMU>
+                                        <si:valueExpandedMU>0.08</si:valueExpandedMU>
+                                        <si:coverageFactor>2</si:coverageFactor>
+                                        <si:coverageProbability>0.95</si:coverageProbability>
+                                    </si:expandedMU>
+                                </si:measurementUncertaintyUnivariate>
+                            </si:real>
+                            <dcc:measurementMetaData>
+                                <dcc:metaData refType="basic_conformity">
+                                    <dcc:declaration><dcc:content lang="en">Within the maximum permissible error of ± 1 %</dcc:content></dcc:declaration>
+                                    <dcc:conformity>pass</dcc:conformity>
+                                </dcc:metaData>
+                            </dcc:measurementMetaData>
+                        </dcc:quantity>
+                    </dcc:data>
+                </dcc:result>
+                <dcc:result refType="basic_calibrationPoint">
+                    <dcc:name><dcc:content lang="en">Iref</dcc:content></dcc:name>
+                    <dcc:data>
+                        <dcc:quantity refType="basic_nominalValue">
+                            <si:real><si:value>5</si:value><si:unit>\ampere</si:unit></si:real>
+                        </dcc:quantity>
+                        <dcc:quantity refType="basic_measurementError">
+                            <si:real>
+                                <si:value>0.06</si:value>
+                                <si:unit>\percent</si:unit>
+                                <si:measurementUncertaintyUnivariate>
+                                    <si:expandedMU>
+                                        <si:valueExpandedMU>0.08</si:valueExpandedMU>
+                                        <si:coverageFactor>2</si:coverageFactor>
+                                        <si:coverageProbability>0.95</si:coverageProbability>
+                                    </si:expandedMU>
+                                </si:measurementUncertaintyUnivariate>
+                            </si:real>
+                            <dcc:measurementMetaData>
+                                <dcc:metaData refType="basic_conformity">
+                                    <dcc:declaration><dcc:content lang="en">Within the maximum permissible error of ± 1 %</dcc:content></dcc:declaration>
+                                    <dcc:conformity>pass</dcc:conformity>
+                                </dcc:metaData>
+                            </dcc:measurementMetaData>
+                        </dcc:quantity>
+                    </dcc:data>
+                </dcc:result>
+                <dcc:result refType="basic_calibrationPoint">
+                    <dcc:name><dcc:content lang="en">Imax</dcc:content></dcc:name>
+                    <dcc:data>
+                        <dcc:quantity refType="basic_nominalValue">
+                            <si:real><si:value>63</si:value><si:unit>\ampere</si:unit></si:real>
+                        </dcc:quantity>
+                        <dcc:quantity refType="basic_measurementError">
+                            <si:real>
+                                <si:value>-0.21</si:value>
+                                <si:unit>\percent</si:unit>
+                                <si:measurementUncertaintyUnivariate>
+                                    <si:expandedMU>
+                                        <si:valueExpandedMU>0.08</si:valueExpandedMU>
+                                        <si:coverageFactor>2</si:coverageFactor>
+                                        <si:coverageProbability>0.95</si:coverageProbability>
+                                    </si:expandedMU>
+                                </si:measurementUncertaintyUnivariate>
+                            </si:real>
+                            <dcc:measurementMetaData>
+                                <dcc:metaData refType="basic_conformity">
+                                    <dcc:declaration><dcc:content lang="en">Within the maximum permissible error of ± 1 %</dcc:content></dcc:declaration>
+                                    <dcc:conformity>pass</dcc:conformity>
+                                </dcc:metaData>
+                            </dcc:measurementMetaData>
+                        </dcc:quantity>
+                    </dcc:data>
+                </dcc:result>
+            </dcc:results>
+        </dcc:measurementResult>
+    </dcc:measurementResults>
+<Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" /><SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256" /><Reference URI=""><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" /><Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" /></Transforms><DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256" /><DigestValue>JR8GGnshBr7ocXzM50ZRdlqIebxr/iXqBxqmVXvSwgY=</DigestValue></Reference></SignedInfo><SignatureValue>hpgb1f8pb5sF+0N1QQ+Dm8puZ9lg27rO2q191BNPBgmitBJeJ2Le8W5UJ7Zr6xe7L0G+0fxMMA8TRITyEshLFg==</SignatureValue><KeyInfo><dsig11:DEREncodedKeyValue xmlns:dsig11="http://www.w3.org/2009/xmldsig11#">MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdM+XlJaZios6NIpWGQ/7vEQNmMLWHW87oe1mi89sVVFesOHkoP7yo+WtyUK0mcqBSTYqAD1wsJA7ZMVJIPUBQw==</dsig11:DEREncodedKeyValue></KeyInfo></Signature></dcc:digitalCalibrationCertificate>

@@ -13,7 +13,8 @@ import { clone, get, without, type JSONObject, type JSONValue } from '../src/jso
 // fits its keys in every version, not between the changes of one change set (4.1, "Holders joining and leaving"): as
 // WWCP_POI3 at c94c762 reads and changes them, in its words. Every verdict below is the one WWCP_POI3 gave for the same
 // version (`RoamingNetwork.TryParse`) or the same change set (`TryApplyPendingChangeSet`) of the revisions 0 to 2 of QA,
-// the after ETags those it calculated (`CreateChangeSet`).
+// the after ETags those WWCP_POI3 at 9634070 calculated for the same change sets of the run of that time
+// (`TryApplyPendingChangeSet`).
 
 const AT        = '2026-11-16T20:40:00.000Z';
 const REVISION  = [ 0, 1, 2 ].map(revision => RoamingNetwork.parse(readJSON(`published/QA-revision${revision}.json`)));
@@ -78,7 +79,7 @@ const element   = (kind: string, elementId: string, more: JSONObject = {}): JSON
 /** The keys of the operator of the given revision, given to another one: its identity keys, the certificates of its signing keys, its key statement. */
 const keysOf = (revision: number): JSONObject[] => {
     const from = get((REVISION[revision] as RoamingNetwork).content, 'operator') as JSONObject;
-    return [ 'identityKeys', 'signingKeyCertificates', 'keyStatement' ].map(name => operator(name, from[name] as JSONValue));
+    return [ 'identityKeys', 'signingKeyCertificates', 'keyStatement' ].map(name => operator(name, from[name]));
 };
 
 const NOT_A_NETWORK = 'is not the one of a roaming network, ~/RNs/{RN_Id}, without a query, a fragment or a trailing slash!';
@@ -158,13 +159,13 @@ describe('The URLs of the copies of a roaming network (2)', () => {
     it('are changed as a whole, by the roaming network operator, as WWCP_POI3 applies it', () => {
 
         expect(outcome([ network('urls', [ ALPHA ]) ],
-                       [ '8b22e756133e9c08f8dd12f86cd42328b824d07c3920f0a2967fb1e9cb263f36', '2e93ebea4c3dc7cc8f6ff21301c36b5a9baef217a639d4d2305dfd9ee9830308' ])).toBe('taken');
+                       [ 'c66d9f97b85d5680fed140f8c2a0ac767f65c4eb1f2bb4fa25b148dfab86a798', '390bb9dc30db8b0a1bc5cec8cf2523877962312c3c9ce3729e6b340b90e60614' ])).toBe('taken');
         expect(outcome([ { ...network('urls', [ ALPHA ]), oldValue: [ ...QA.urls ] } ],
-                       [ '8b22e756133e9c08f8dd12f86cd42328b824d07c3920f0a2967fb1e9cb263f36', '2e93ebea4c3dc7cc8f6ff21301c36b5a9baef217a639d4d2305dfd9ee9830308' ])).toBe('taken');
+                       [ 'c66d9f97b85d5680fed140f8c2a0ac767f65c4eb1f2bb4fa25b148dfab86a798', '390bb9dc30db8b0a1bc5cec8cf2523877962312c3c9ce3729e6b340b90e60614' ])).toBe('taken');
         expect(outcome([ network('urls', [ 'https://gamma.example/RNs/QA', ALPHA ]) ],
-                       [ '46c63ddf746b1de8ba50f20cbd2427d0f90334b8437bf13f7eab3a2e59a6bf63', '10812258f1793999b7f760124e95397226efb1d124dd80a1ce5ab0eb40d69292' ])).toBe('taken');
+                       [ '8cfab3df6c8bd4b01ba395ef3e28f84631b5d98ed39e16f71ff9dc74762d8e4e', '9b22a4d0f0473fa3deeba9063b186d5d7c471f4096a26f5d04952b004a382ea4' ])).toBe('taken');
         expect(outcome([ network('urls') ],
-                       [ '601b0a310b83ed7ebcfc2728aec2fbc28e893fa0f8a6371c1c82b8f19fd4a0a0', '34dd1e41c558a72f5f64b3fdfe5cf01c4541d5e1fc3c23339da75da3dfeaf0f1' ])).toBe('taken');
+                       [ '02e8e3fa61fe09c69cfe5ec1c557738243aeace6ec0a25246cf9eab88e11aefb', '10e8f172358d3f1acd849fe56ad867338c593e0291a0579da409a5257c6c5d5b' ])).toBe('taken');
 
         // Owned by the roaming network operator: its signing keys, two of its three holders.
         expect(() => applyChangeSet(QA, changeSetOf(QA, [ network('urls', [ ALPHA ]) ])))
@@ -214,18 +215,18 @@ describe('The quorum of a roaming network operator, of every version (4.1, Holde
     it('fits its keys after the last change of a change set, not in between: a holder joins, and leaves', () => {
 
         // BetaOrg joins AlphaOrg, as example A1 did it: the keys and the quorum in either order.
-        const joined = [ '71e70fd1065bdb59136038d744a2b0d2c92090fa2cbc76967d1267e1b1f1f4d9', 'cfe79ff450b384ff017c0247a47ebd6c5469cb2393e20d554be2e0f32677f7e4' ] as const;
+        const joined = [ '78ec2b6e773f9c24ec1ae586e7a07f78b66feb8608e3efc7d0fe3bb9220f680c', '77bae89f5183cc6e0a6d05c68d09a63fe2c7ed2b0bddec469e9ca6b9f677b40c' ] as const;
 
         expect(outcome([ operator('minConsensus', 2), ...keysOf(1) ], joined, REVISION[0])).toBe('taken');
         expect(outcome([ ...keysOf(1), operator('minConsensus', 2) ], joined, REVISION[0])).toBe('taken');
 
         // GammaOrg joins the two: two of three decide, as before.
-        expect(outcome(keysOf(2), [ 'dfa382cb0547010d5f815fdae6a7d7bb319e88d0a568ac4a49a1ad26d86ab22c', '1202c39b5dd82a651d8bab9fa611f772a9d9e351ea7f73ffee3caa49c0445437' ], REVISION[1])).toBe('taken');
+        expect(outcome(keysOf(2), [ '0cc8ef3a3069195678edb384b44d5edd33b2c590cb2d7bdc6260f2ae024b33c4', '4fd809c577033d129aa3db42d07860900db1aebf7d18adabdc275837697b4c4f' ], REVISION[1])).toBe('taken');
 
         // GammaOrg leaves again, then BetaOrg: the quorum of one is removed, not given as 1.
-        expect(outcome(keysOf(1), [ '4c807b07b5d04d1c12f679722f88ed265d74d4b7fc77e6a47e10f1ec3c14f91a', 'cb94f2abec0bba46248a00daf5b6b708bb1fd0deea93b31c4db662a5bd04dbcf' ])).toBe('taken');
+        expect(outcome(keysOf(1), [ '76cbf6db0d712dce281f98f5df86a2381389c9208e80e989b1d75614b3c49409', '3bb94d2832cd8c556230cf4a868ab9ade8ba6082e79053a8385151dd2fd0564d' ])).toBe('taken');
         expect(outcome([ ...keysOf(0), operator('minConsensus') ],
-                       [ '579525240c17c367508a16af5f1bc3d7f0cbba70a969ee0d467145da9c28453d', '449a67aab7f72ca9e9c28b7e5103259a9c580b2d9e39b30b20066fdca91dbdc4' ])).toBe('taken');
+                       [ '27109ba11a1ec0f0855d4b033e936e8ea3ca5eab1a78d7c1f9d09916ef037a5f', '5c6d8ed3707bdff0a4d9245ce299646f0694f5e5230e6672f50a9fa1438a8750' ])).toBe('taken');
 
     });
 
@@ -235,7 +236,7 @@ describe('The quorum of a roaming network operator, of every version (4.1, Holde
 
         // The keys without the quorum, the quorum without the keys.
         expect(outcome(keysOf(1), undefined, REVISION[0])).toBe(`The minConsensus 1 of ${occ} must be more than half of the 2 holders of its signing keys!`);
-        expect(outcome([ operator('identityKeys', (get((REVISION[1] as RoamingNetwork).content, 'operator') as JSONObject)['identityKeys'] as JSONValue) ], undefined, REVISION[0]))
+        expect(outcome([ operator('identityKeys', (get((REVISION[1] as RoamingNetwork).content, 'operator') as JSONObject)['identityKeys']) ], undefined, REVISION[0]))
             .toBe(`The minConsensus 1 of ${occ} must be more than half of the 2 holders of its identity keys!`);
         expect(outcome([ operator('minConsensus', 2) ], undefined, REVISION[0])).toBe(`The minConsensus 2 of ${occ} needs signing keys of as many holders, not of 1!`);
         expect(outcome(keysOf(0))).toBe(`The minConsensus 2 of ${occ} needs signing keys of as many holders, not of 1!`);

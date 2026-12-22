@@ -93,7 +93,8 @@ export const MERGE_CHILDREN: Readonly<Record<string, readonly (readonly [ string
                                          [ 'gridOperators', 'GridOperator' ], [ 'parkingOperators', 'ParkingOperator' ],
                                          [ 'energyMeterManufacturers', 'EnergyMeterManufacturer' ],
                                          [ 'transparencySoftwareManufacturers', 'TransparencySoftwareManufacturer' ],
-                                         [ 'conformityAssessmentBodies', 'ConformityAssessmentBody' ] ],
+                                         [ 'conformityAssessmentBodies', 'ConformityAssessmentBody' ],
+                                         [ 'calibrationLaboratories', 'CalibrationLaboratory' ] ],
     ChargingStationOperator:           [ [ 'chargingTariffTemplates', 'ChargingTariffTemplate' ], [ 'chargingTariffs', 'ChargingTariff' ],
                                          [ 'EVSETemplates', 'EVSETemplate' ], [ 'chargingStationTemplates', 'ChargingStationTemplate' ],
                                          [ 'chargingPoolTemplates', 'ChargingPoolTemplate' ], [ 'energyMeterTemplates', 'EnergyMeterTemplate' ],
@@ -136,7 +137,7 @@ const ID_TYPES: Readonly<Record<string, (given: string) => Id | undefined>> = {
     ParkingProduct:           caseId,
     ...Object.fromEntries([ 'RoamingNetwork', 'RoamingNetworkOperator', 'ChargingStationManufacturer', 'ChargingStationModel', 'ParkingOperator',
                             'EnergyMeterManufacturer', 'EnergyMeterModel', 'TransparencySoftwareManufacturer', 'TransparencySoftware',
-                            'ConformityAssessmentBody', 'ConformityCertificate', 'EnergyMeterTemplate', 'GridConnectionPoint', 'EnergyMeterGroup',
+                            'ConformityAssessmentBody', 'ConformityCertificate', 'CalibrationLaboratory', 'EnergyMeterTemplate', 'GridConnectionPoint', 'EnergyMeterGroup',
                             'ChargingTariffOffer', 'ParkingGarage', 'ParkingSpace', 'ParkingSensor', 'ParkingSpaceTemplate', 'ParkingSpaceGroup' ].
                           map(type => [ type, freeId ])),
 };

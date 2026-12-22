@@ -1,0 +1,274 @@
+{
+  "@id": "8a0cdd3efa841ee326c57c3d9f80c95258fcf9e077a030a8eac88de592f8d9d4",
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3",
+  "roamingNetworkId": "QA",
+  "revision": 1,
+  "eTags": [
+    [
+      "json",
+      "sha256",
+      "hex",
+      "6b9a18804f268738298948d147353bf3bb8fcedee1a69e3cddd167e9476340c6"
+    ],
+    [
+      "cbor",
+      "sha256",
+      "hex",
+      "447e7d71762e574361bdb3a7fe12a184c69c726e3efe01fd475b271052c4eb62"
+    ],
+    [
+      "effectiveTree",
+      "sha256",
+      "hex",
+      "8cbf20843cb1a503b7d15435d64120b1e5a324e071c8d77c94a25f75cb055484"
+    ]
+  ],
+  "parentIds": [
+    "1e10845f234607068d9683af96dd1e9589c08241333ed3fcd0c32254352ba63f"
+  ],
+  "changeSet": {
+    "@id": "fb787ce9a1677837ea55b0c73342f652058375b3bb40ab4bb569c11f9e8e7fd8",
+    "roamingNetworkId": "QA",
+    "createdAt": "2026-12-20T20:11:41.863Z",
+    "description": {
+      "en": "BetaOrg joins AlphaOrg: two of two"
+    },
+    "signatures": [
+      {
+        "algorithm": "ES512",
+        "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+        "value": "ACLHBa38eVaEK4lZ4gvQQtoe7FgZ9nO5exywIX8zNxBuGMt7z/uKPo0DH2RszA4cRXr19jCadsR+qkAHxuN+xHZoAfCfXUDiyxa4mPiO1no2I/2JnaxAE36W1hanzOfom8PHx2aS9qaejO484W/reW8apmCD13ZUZuTYYHt5JN66so2q"
+      },
+      {
+        "algorithm": "ES256",
+        "keyId": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+        "value": "Y05v62TBmH//eCtV0TlTDqtURnQEXxwX4QmVOz1zqX6JNkwDF6SNiUL0eR4CH5rzvNxipYBl6ITFJnavLQYIog=="
+      },
+      {
+        "algorithm": "Ed448",
+        "keyId": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+        "value": "edZs6Wrxt9yFTTytQvUMoMLG4KrCQ3dCr7pY1wNkuVLYk+zrDwhk5FmcLE4T+OTR9xtFYtvzLcoAhkJklL0BwRIEX2YNb8VEgFfkKj7e0HcdeSvbdEOcPgMj1Tk0rgz2TiL2IlUUZQI7cmgy3FhDUBEA"
+      }
+    ],
+    "changes": [
+      {
+        "kind": "UpdateProperty",
+        "entityType": "RoamingNetworkOperator",
+        "entityId": "OCC",
+        "propertyName": "identityKeys",
+        "oldValue": [
+          {
+            "@id": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+            "key": "pAECIAMhWEIAogNayvpvAYp5i8Y/Y5DZ+B77bN+HWHYHBO/pXhWIwdZMxowohIdbsL/NssEIuyEOzAV7iEYFE3ctfaiiYKTfzgkiWEIAVjvETL/hB5br0ulXZDEqZF1nenPqgXmnPo7sKg8xgPyfWn8Ds941XkTW1bs6b/kPgLDZ6zpgfQYS6gd7qG/IBBY=",
+            "holder": "AlphaOrg"
+          }
+        ],
+        "newValue": [
+          {
+            "@id": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+            "key": "owEBIAchWDlFTsucZ0qh9c/0bE7FSRAs703YZQK/ACLInbA9lH7KphUuT0/b1n4lv1GV+O+9xsU+a1CZXffNQgA=",
+            "holder": "BetaOrg"
+          },
+          {
+            "@id": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+            "key": "pAECIAMhWEIAogNayvpvAYp5i8Y/Y5DZ+B77bN+HWHYHBO/pXhWIwdZMxowohIdbsL/NssEIuyEOzAV7iEYFE3ctfaiiYKTfzgkiWEIAVjvETL/hB5br0ulXZDEqZF1nenPqgXmnPo7sKg8xgPyfWn8Ds941XkTW1bs6b/kPgLDZ6zpgfQYS6gd7qG/IBBY=",
+            "holder": "AlphaOrg"
+          }
+        ]
+      },
+      {
+        "kind": "UpdateProperty",
+        "entityType": "RoamingNetworkOperator",
+        "entityId": "OCC",
+        "propertyName": "keyStatement",
+        "oldValue": {
+          "roamingNetworkId": "QA",
+          "roamingNetworkOperatorId": "OCC",
+          "identityKeys": [
+            {
+              "@id": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+              "key": "pAECIAMhWEIAogNayvpvAYp5i8Y/Y5DZ+B77bN+HWHYHBO/pXhWIwdZMxowohIdbsL/NssEIuyEOzAV7iEYFE3ctfaiiYKTfzgkiWEIAVjvETL/hB5br0ulXZDEqZF1nenPqgXmnPo7sKg8xgPyfWn8Ds941XkTW1bs6b/kPgLDZ6zpgfQYS6gd7qG/IBBY=",
+              "holder": "AlphaOrg"
+            }
+          ],
+          "minConsensus": 1,
+          "signedAt": "2026-12-20T20:11:41.198Z",
+          "validUntil": "2027-12-20T20:11:41.198Z",
+          "signatures": [
+            {
+              "algorithm": "ES512",
+              "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+              "value": "AFqdy2Qy+NaTwLy9hMRaupDDAIXx9Js/WnHw9MHNHhr9nwFDEGlRgPQ3NSxxaVvQkzPZbWP0FzbSwb/DHVynB0R4AYc2OGhpquqon9+V7yh3Cq2/IP47q8tGxTX/vFOIc2vDl+WxWuAqVOPgcz6+tUnt1Ievet6B7OvtGo9Lmtz/8lcf"
+            }
+          ]
+        },
+        "newValue": {
+          "roamingNetworkId": "QA",
+          "roamingNetworkOperatorId": "OCC",
+          "identityKeys": [
+            {
+              "@id": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+              "key": "owEBIAchWDlFTsucZ0qh9c/0bE7FSRAs703YZQK/ACLInbA9lH7KphUuT0/b1n4lv1GV+O+9xsU+a1CZXffNQgA=",
+              "holder": "BetaOrg"
+            },
+            {
+              "@id": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+              "key": "pAECIAMhWEIAogNayvpvAYp5i8Y/Y5DZ+B77bN+HWHYHBO/pXhWIwdZMxowohIdbsL/NssEIuyEOzAV7iEYFE3ctfaiiYKTfzgkiWEIAVjvETL/hB5br0ulXZDEqZF1nenPqgXmnPo7sKg8xgPyfWn8Ds941XkTW1bs6b/kPgLDZ6zpgfQYS6gd7qG/IBBY=",
+              "holder": "AlphaOrg"
+            }
+          ],
+          "minConsensus": 2,
+          "signedAt": "2026-12-20T20:11:41.817Z",
+          "validUntil": "2027-12-20T20:11:41.198Z",
+          "signatures": [
+            {
+              "algorithm": "ES512",
+              "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+              "value": "AbK9GBtymQRv/8t37/P93wBfg6E93jBntkvHGkW4+H0zsXOAtiaxihFvxLEeq7kKwtFB1w0Jf7J6GuuUmuRjLfEAAeybqJJ9ojqUTsuK5RuBapfDOh06kANpWt3OKB3ff2weKPWgxxGu3wHBwbWyKE/1mWdE8a0624CHJcvQkl3icZGC"
+            },
+            {
+              "algorithm": "Ed448",
+              "keyId": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+              "value": "ARfWQy8vWTD6fD8VU9AbDp5c2OGaYdTzcAnanelhde2Tu24qmmZVmMAxu++DGXGthAShTSDmn8EACVI7JpG0SQpG5p/0lsJ2io5SHyEhViV4PyQ+8maG8kFfsGIY8uZyS1Ep65H6ZRLH0dKKnvkWZQIA"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "UpdateProperty",
+        "entityType": "RoamingNetworkOperator",
+        "entityId": "OCC",
+        "propertyName": "signingKeyCertificates",
+        "oldValue": [
+          {
+            "roamingNetworkOperatorId": "OCC",
+            "signingKey": {
+              "@id": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+              "key": "pAECIAEhWCDQZiKC/ZtvVHVyfP+wTzJuwobw+Jz85t/ICKdrqTfkcSJYIEvogckkRKv6m60XhDjdxDNDlSaprzU1YInMZ8P58AIR",
+              "notAfter": "2027-12-20T20:11:41.198Z",
+              "holder": "AlphaOrg",
+              "usages": [
+                "party"
+              ]
+            },
+            "signedAt": "2026-12-20T20:11:41.198Z",
+            "algorithm": "ES512",
+            "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+            "value": "AZ3eQQsvUSDTA+hWhaY27WJ4Azyuq1iYlsyKxeCy+ryTSAMQMQG7696H/cC7hB9qp6kxaHlhP0Mb22u5wBwTjcWwAH9IqbKTtVUuZ+tXucBgSvwlZVsEvOSQRgr8Dp1lSB2rbcw35sQaT0qfbj/bH3q/9Y70KcMxVmFwK6xbxP7Y10u0"
+          }
+        ],
+        "newValue": [
+          {
+            "roamingNetworkOperatorId": "OCC",
+            "signingKey": {
+              "@id": "bfc59544780c82e7729b5f50124a5f6e2902d2ae07613cc5292d77df260a4463",
+              "key": "pAECIAEhWCAHYLjucWgS9wl+z0g06CS2QM0+0MpIqwLLNKaJpQwRryJYIGDZkHcb0XAR4KmuljMD+RGsyZO3oXL1DwVxRuOWWY1y",
+              "notAfter": "2027-12-20T20:11:41.198Z",
+              "holder": "BetaOrg",
+              "usages": [
+                "party"
+              ]
+            },
+            "signedAt": "2026-12-20T20:11:41.848Z",
+            "algorithm": "Ed448",
+            "keyId": "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+            "value": "KUn/NRHvmzf4+/h+GSb8dIES08JdxX1GrKSVgQLKwAuSQT/c3eBbCkCKd9FAXTuPQTRWQ7kzILwA9mULD1Rh2at00bdf6sp8LGOItIfiin8bznVb+EbG9ENSUzUz1SFgHWGutBz3q/LWZKtpSybaszcA"
+          },
+          {
+            "roamingNetworkOperatorId": "OCC",
+            "signingKey": {
+              "@id": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+              "key": "pAECIAEhWCDQZiKC/ZtvVHVyfP+wTzJuwobw+Jz85t/ICKdrqTfkcSJYIEvogckkRKv6m60XhDjdxDNDlSaprzU1YInMZ8P58AIR",
+              "notAfter": "2027-12-20T20:11:41.198Z",
+              "holder": "AlphaOrg",
+              "usages": [
+                "party"
+              ]
+            },
+            "signedAt": "2026-12-20T20:11:41.198Z",
+            "algorithm": "ES512",
+            "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+            "value": "AZ3eQQsvUSDTA+hWhaY27WJ4Azyuq1iYlsyKxeCy+ryTSAMQMQG7696H/cC7hB9qp6kxaHlhP0Mb22u5wBwTjcWwAH9IqbKTtVUuZ+tXucBgSvwlZVsEvOSQRgr8Dp1lSB2rbcw35sQaT0qfbj/bH3q/9Y70KcMxVmFwK6xbxP7Y10u0"
+          }
+        ]
+      },
+      {
+        "kind": "UpdateProperty",
+        "entityType": "RoamingNetworkOperator",
+        "entityId": "OCC",
+        "propertyName": "minConsensus",
+        "oldValue": null,
+        "newValue": 2
+      },
+      {
+        "kind": "UpdateProperty",
+        "entityType": "RoamingNetwork",
+        "entityId": "QA",
+        "propertyName": "urls",
+        "oldValue": [
+          "https://alpha.example/RNs/QA"
+        ],
+        "newValue": [
+          "https://alpha.example/RNs/QA",
+          "https://beta.example/RNs/QA"
+        ]
+      }
+    ],
+    "beforeETags": [
+      [
+        "json",
+        "sha256",
+        "hex",
+        "5cd9d60a6d0f605f784b6600818a09040ff7fc958d9a5eb87b35b0e4e9ca32e5"
+      ],
+      [
+        "cbor",
+        "sha256",
+        "hex",
+        "e95916c25818602e890f104bfed162406671e37ae90a9ddbd0f3df98c85b9f7a"
+      ]
+    ],
+    "afterETags": [
+      [
+        "json",
+        "sha256",
+        "hex",
+        "6b9a18804f268738298948d147353bf3bb8fcedee1a69e3cddd167e9476340c6"
+      ],
+      [
+        "cbor",
+        "sha256",
+        "hex",
+        "447e7d71762e574361bdb3a7fe12a184c69c726e3efe01fd475b271052c4eb62"
+      ]
+    ]
+  },
+  "signatures": [
+    {
+      "role": "roamingNetworkOperator",
+      "signer": "OCC",
+      "signedAt": "2026-12-20T20:11:42.037Z",
+      "changeSetSignatures": [
+        "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+        "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+        "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797"
+      ],
+      "algorithm": "ES256",
+      "keyId": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+      "value": "ZcyjcfR6nq9NIBjahkss5pwfMIciHZYdayGNj7K4uwQmeC66yhnGoXmC1qb5vTif0biuXwsUJe3F5KBdwG0Mwg=="
+    },
+    {
+      "role": "roamingNetworkOperator",
+      "signer": "OCC",
+      "signedAt": "2026-12-20T20:11:42.040Z",
+      "changeSetSignatures": [
+        "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+        "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+        "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797"
+      ],
+      "algorithm": "ES256",
+      "keyId": "bfc59544780c82e7729b5f50124a5f6e2902d2ae07613cc5292d77df260a4463",
+      "value": "qOj0l/svn7oonymDJee/3KuOVwORuiUDD3wyGA9ZKDG/T0+x7y1NvVx4Brt113r7dWfkGbaDnAfwwGZLVQ6E7g=="
+    }
+  ]
+}

@@ -13,7 +13,7 @@ import type { JSONObject } from '../src/json/value.ts';
 // Changes of the entities a party embeds (SPECIFICATION.md section 4, apply.ts): the charging tariff offers of charging
 // station operators and e-mobility providers, the groups of e-mobility providers, the grid connection points of grid
 // operators, the parking data of parking operators and the parking spaces of charging station operators. The after ETags
-// are those WWCP_POI3 at c94c762 calculated for the same changes of the same version (`CreateChangeSet`): a change set is
+// are those WWCP_POI3 at 9634070 calculated for the same changes of the same version (`CreateChangeSet`): a change set is
 // taken only where this library ends in the very same content.
 
 const AT     = '2026-11-05T10:00:00.000Z';
@@ -85,23 +85,23 @@ describe('Changes of charging tariff offers', () => {
     it('of an operator: added, changed and removed as WWCP_POI3 applies them', () => {
 
         expect(applied([ add('ChargingTariffOffer', 'offer-2', offer('offer-2'), 'ChargingStationOperator', 'DE*GEF') ],
-                       [ 'c682de48103cd55701ddc3f27a5e2b93d4732a463f671e656b95b6241989cdaa', '1982b22316bf551f7b16e36ebb8b2a53691ab9f41e92b656935aa6a6829dea76' ]).id).toBe(before.id);
+                       [ '72aabe935cad7b5a3cc048cae26b3ca4d165e6c6092dacde4104a8eecb285086', '7bead4f4debab4f789425c1a2ca756042ee95895edf561894489a321ce3e5569' ]).id).toBe(before.id);
 
         applied([ update('ChargingTariffOffer', 'offer-1', 'discount', { percent: 20 }) ],
-                [ 'a498b98cac46c71d0741b224d87b3bbdf3a053bb3dd33e83815e25f14383aeea', '68462842e80fa00649a1c1c64f078d8dfcac000f065f6e77741f6bfb712ca06e' ]);
+                [ 'e0a58d0c6fde5d5611d48e6ae5deef30a39f9f614607db3edcdb943161a26bbe', '9cb268316e128aeba8d9e44b45399bfa7c16fb42e0ce6735a9a245565bc4c4c0' ]);
 
         applied([ remove('ChargingTariffOffer', 'offer-1') ],
-                [ '0eabbdac716ec54ac733a3eda75e76d42654093b5e1a843f361442bb81c37fee', '0a337956b7d311572b07d5eee2662b312d947a1fb707ea1ca78660ecfd0c583b' ]);
+                [ '0d0fa0b319bbaea0a6d8058dc3c8c09a81a8e6de19e3befc154ba572d8ca02e1', '82ddad5d15b5aeb1725aa96d310f952fd30188f6b1a19e908b8017d27181cbe4' ]);
 
         // Added and changed by one change set: changed as added by the earlier change.
         applied([ add('ChargingTariffOffer', 'offer-2', offer('offer-2'), 'ChargingStationOperator', 'DE*GEF'), update('ChargingTariffOffer', 'offer-2', 'name', { en: 'Two' }) ],
-                [ 'e8ee42790712027c440df7728bf03bfdf090c37249b7f023a3b7764b11aeb181', 'ee685c6c246ea2961a25219bff35e6b8edab1d6a0c04946ca4b5e3b46e98091f' ]);
+                [ 'f3fa7848460008e6f244101f3ee03612d171b668c2fde1f87db012a99044e68f', '8d998338328db7f99b84ea3d4468e668e2bbd7bdf7784a3530caeec01795bd40' ]);
 
     });
 
     it('of a provider', () => {
         applied([ update('ChargingTariffOffer', 'gdf-offer', 'name', { en: 'Six off' }) ],
-                [ '195f862d5008da38838d1984ff2283f3e1a035a385b70105b6c048336fcb2b52', 'fb180da6da7bdd5c5af7662e1d5efe54f104cc9ea95a55a2d404a40f97ef780c' ]);
+                [ '66f389b6e45dbcb26cdf1ed70148b83af68f3a1c509fc067e6a830351323b2d9', '98a11eb69cb1e2df6f27a6aaa6b3d9347cba6890ebb8205584341306ebf036eb' ]);
     });
 
     it('refused in the words of WWCP_POI3', () => {
@@ -137,10 +137,10 @@ describe('Changes of the groups of e-mobility providers', () => {
     it('added and removed as WWCP_POI3 applies them; a group of an operator otherwise', () => {
 
         applied([ add('EVSEGroup', 'DE*GDF*EG_NEW', { '@id': 'DE*GDF*EG_NEW', name: { en: 'New' }, EVSEIds: [ 'DE*GEF*E2*1' ] }, 'EMobilityProvider', 'DE-GDF') ],
-                [ '06dec8ad39070d27f72080f01c508e7533ef9b4b8a57e5c80e385735eda4e942', '9e8f416eb1800e4dabf8c2bd9d1d4bc14bf387261a0463d2035776256619337b' ]);
+                [ '03761d4727fa11c1b7325c4bba4b60eec73a221ee2ba23d607e9f7da3ced9e23', '1a48b8bbc3a21d6045472b547e193193b952fb8485670fabf7deaa0b5e0c78e6' ]);
 
         applied([ remove('ChargingTariffOffer', 'gdf-offer'), remove('EVSEGroup', 'DE*GDF*EG_FAV') ],
-                [ '702f2efc1d25821ef528fa69609a91ff1d8578b54f2d8df4c450277e933c8f82', '8b433080c22cad00380974d9160b320dead1cf674a6a7d7bb2f413ec7c4dddd5' ]);
+                [ 'a22be812be021962761de33cbcd59949834e5073305adac5dc1b433100c54e3a', 'abea2e90e7cd5a0570e51f49a8cc3e5f686a57df663007a25ae32c5f080bade8' ]);
 
         expect(refusal([ update('EVSEGroup', 'DE*GDF*EG_FAV', 'chargingStationIds', [ 'DE*GEF*S1' ]) ]))
             .toBe("Change 0: the property 'chargingStationIds' of an EVSE group can not be changed!");
@@ -194,13 +194,13 @@ describe('Changes of grid connection points', () => {
     it('changed and added as WWCP_POI3 applies them, without timestamps, named by their identifications as read', () => {
 
         applied([ update('GridConnectionPoint', 'gcp-1', 'name', { en: 'Point one' }) ],
-                [ '9a59157b71fc82bbbdce3fd6465ca244480850297bb483a981a9996a196ef697', '17458892a37344166df9d16c3d1317a4b666bc343434fe57c5de64e0a717551e' ]);
+                [ 'dcb96eb8e4cc78f5b0d78980074b74ec79326e680a3455eb15b7461ae081a079', '88a2424dc97037425866a66d6574cf7758f52caeff51d0daa3d6884f7d657dee' ]);
 
         applied([ removeProperty('GridConnectionPoint', 'gcp-1', 'maintainedBy') ],
-                [ 'd0c9fc9dbef8480ab777ffdb907b3618f5c5688cc7be58a0633b99b7503278ff', 'a0e73b1f4a5a6e58b9ac469c54953b0945d9f7f60b6cea933443ec204ba6ccdd' ]);
+                [ '2c2250d90134b63c8984577665bd399aa4422004756486b7d124f0e322ca17b9', '1c62de38c698cf66a0b2a3155d4347a3ccee9abc9933b47d0865196e3e519bae' ]);
 
         applied([ add('GridConnectionPoint', ' gcp-2 ', { '@id': 'gcp-2', name: { en: 'Two' } }, 'GridOperator', 'DE*NET') ],
-                [ '2e37857a179a661b7326bf7d6dc08defae468417aa16ca4cbb4787eed1f5d5cb', 'c8ec186466905892812772c21ca4a4aa81c294bb563b0b082b0aa420e4fcbcd2' ]);
+                [ '34655d066b6c8e5ba522888dc5f92105d239949acad31e0b8b8ef7219e992ada', '97ab4288ccf86c74ba508b746d8f1ed1835453b3d2f526163f7f3682ecbee899' ]);
 
         expect(refusal([ add('GridConnectionPoint', 'GCP-1', { '@id': 'GCP-1' }, 'GridOperator', 'DE*NET') ]))
             .toBe("Change 0: the grid connection point 'GCP-1' already exists, at the grid operator 'DE*NET'!");
@@ -219,20 +219,20 @@ describe('Changes of parking data', () => {
     it('of parking operators and the parking spaces of charging station operators, as WWCP_POI3 applies them', () => {
 
         applied([ add('ParkingGarage', 'garage-2', { '@id': 'garage-2', name: { en: 'Two' } }, 'ParkingOperator', 'DE*PRK') ],
-                [ 'd4fb23fc30d5c4f1c9e54a2358a51ef2b76c403ad8aa88685e77edc4ea21fc54', '9ce0db85f3920493fc94691ee1564ade568d9c9b33073e8a6feb2d4ed073a7b8' ]);
+                [ '2f97585f86529a1c24f67315664b455019406ad6ba590226f15674e17ba2ac96', 'f72f2c20efa11092314f097501ce2f7341460c6188d158b91c027ab65b0820a4' ]);
 
         applied([ update('ParkingSensor', 'sensor-1', 'geoLocation', { lat: Decimal.parse('50.9'), lng: Decimal.parse('11.6') }) ],
-                [ '3c4e0f4815064769a767baf3f6f436c248d5c302f08372b929a370ca503a39ff', '1ba2ed5a0ffec45da265b0394ac347ee39a4f1d2fe56dec214e51ed7b4a2d26c' ]);
+                [ 'f5a1d179e987be9ae43f27b4563fb8d9ec012c4aa813008dd08f7faaba97866b', 'd9cb93b1eeffc13189d91ad2462c0a625d4553f7f1c8f10d042f7904aa7a16ff' ]);
 
         applied([ remove('ParkingSpaceGroup', 'space-group-1') ],
-                [ 'fe29fb9999f38c5b82aefcec3221fc357ced08599db8d57f6237e6e723724dae', '6270526ff5ca37b307504476e41ffa613c6b29ec37c6ff24a0fb86e899f562a7' ]);
+                [ '2e911a6f24679f0d57a1b025b466a0f103b471ffd0ba7ff785b935a6b1a77cd2', '11e839f46b0eeac83f539f288b68f6a2c86b3a203f1ad16107d089f8f6a7a183' ]);
 
         applied([ add('ParkingSpace', 'gef-space-2', { '@id': 'gef-space-2' }, 'ChargingStationOperator', 'DE*GEF') ],
-                [ 'd58a6b114e963ab2de0a12141db65c5c43582db52618b7b1a63bdb427f0223c2', 'd1f8f4045d1c5f5bbb743f1c47078d58eb0dec265f935ec9e76c0e81fc3d11ba' ]);
+                [ '9174b7119e90472f796045dd48630f663380839c502d0f60a1eab7fb786e2e38', '1832446f7098647dd677fb55f02f170788fd9927b9dda1ecdd233dbc6c2a7de3' ]);
 
         // A parking product has no timestamps; its identification is compared with case.
         applied([ add('ParkingProduct', 'P2', { '@id': 'P2', minDuration: 0 }, 'ParkingOperator', 'DE*PRK') ],
-                [ '96ed60124fa3f6ba3912acaee861ec60431811e7e34d49f7b1ee8a64faea69a0', 'b6416ca4b298aecd2f3bde46bb6ab70088bb57d00beecd21dba90c9b2404490f' ]);
+                [ '5455113f90442d1b674019f6003b287380ca5144765e34926a786552ca262705', '9d9e6b522842034b8c7f9de120cc8611c5508bd21b2bf0594f035219be83e4e2' ]);
 
         expect(refusal([ update('ParkingProduct', 'p1', 'minDuration', 60) ])).toBe("Change 0: the parking product 'p1' does not exist!");
         expect(refusal([ add('ParkingGarage', 'garage-2', { '@id': 'garage-2' }, 'ChargingStationOperator', 'DE*GEF') ]))

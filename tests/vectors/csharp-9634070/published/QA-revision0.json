@@ -1,0 +1,89 @@
+{
+  "@id": "QA",
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/v1",
+  "name": {
+    "en": "Quality Assurance"
+  },
+  "description": {
+    "en": "The roaming network of the examples"
+  },
+  "operator": {
+    "@id": "OCC",
+    "name": {
+      "en": "Open Charging Cloud"
+    },
+    "keyStatement": {
+      "roamingNetworkId": "QA",
+      "roamingNetworkOperatorId": "OCC",
+      "identityKeys": [
+        {
+          "@id": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+          "key": "pAECIAMhWEIAogNayvpvAYp5i8Y/Y5DZ+B77bN+HWHYHBO/pXhWIwdZMxowohIdbsL/NssEIuyEOzAV7iEYFE3ctfaiiYKTfzgkiWEIAVjvETL/hB5br0ulXZDEqZF1nenPqgXmnPo7sKg8xgPyfWn8Ds941XkTW1bs6b/kPgLDZ6zpgfQYS6gd7qG/IBBY=",
+          "holder": "AlphaOrg"
+        }
+      ],
+      "minConsensus": 1,
+      "signedAt": "2026-12-20T20:11:41.198Z",
+      "validUntil": "2027-12-20T20:11:41.198Z",
+      "signatures": [
+        {
+          "algorithm": "ES512",
+          "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+          "value": "AFqdy2Qy+NaTwLy9hMRaupDDAIXx9Js/WnHw9MHNHhr9nwFDEGlRgPQ3NSxxaVvQkzPZbWP0FzbSwb/DHVynB0R4AYc2OGhpquqon9+V7yh3Cq2/IP47q8tGxTX/vFOIc2vDl+WxWuAqVOPgcz6+tUnt1Ievet6B7OvtGo9Lmtz/8lcf"
+        }
+      ]
+    },
+    "signingKeyCertificates": [
+      {
+        "roamingNetworkOperatorId": "OCC",
+        "signingKey": {
+          "@id": "ea440cefa80e5024eb6fcf5d4b602b148b3268cc0712273b23d4b4a265369338",
+          "key": "pAECIAEhWCDQZiKC/ZtvVHVyfP+wTzJuwobw+Jz85t/ICKdrqTfkcSJYIEvogckkRKv6m60XhDjdxDNDlSaprzU1YInMZ8P58AIR",
+          "notAfter": "2027-12-20T20:11:41.198Z",
+          "holder": "AlphaOrg",
+          "usages": [
+            "party"
+          ]
+        },
+        "signedAt": "2026-12-20T20:11:41.198Z",
+        "algorithm": "ES512",
+        "keyId": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+        "value": "AZ3eQQsvUSDTA+hWhaY27WJ4Azyuq1iYlsyKxeCy+ryTSAMQMQG7696H/cC7hB9qp6kxaHlhP0Mb22u5wBwTjcWwAH9IqbKTtVUuZ+tXucBgSvwlZVsEvOSQRgr8Dp1lSB2rbcw35sQaT0qfbj/bH3q/9Y70KcMxVmFwK6xbxP7Y10u0"
+      }
+    ],
+    "identityKeys": [
+      {
+        "@id": "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59",
+        "key": "pAECIAMhWEIAogNayvpvAYp5i8Y/Y5DZ+B77bN+HWHYHBO/pXhWIwdZMxowohIdbsL/NssEIuyEOzAV7iEYFE3ctfaiiYKTfzgkiWEIAVjvETL/hB5br0ulXZDEqZF1nenPqgXmnPo7sKg8xgPyfWn8Ds941XkTW1bs6b/kPgLDZ6zpgfQYS6gd7qG/IBBY=",
+        "holder": "AlphaOrg"
+      }
+    ],
+    "created": "2026-12-20T20:11:41.494Z",
+    "lastChange": "2026-12-20T20:11:41.494Z"
+  },
+  "urls": [
+    "https://alpha.example/RNs/QA"
+  ],
+  "created": "2026-12-20T20:11:41.520Z",
+  "lastChange": "2026-12-20T20:11:41.520Z",
+  "eTags": [
+    [
+      "json",
+      "sha256",
+      "base64",
+      "XNnWCm0PYF94S2YAgYoJBA/3/JWNml64ezWw5OnKMuU="
+    ],
+    [
+      "cbor",
+      "sha256",
+      "base64",
+      "6VkWwlgYYC6JDxBL/tFiQGZx43rpCp3b0PPfmMhbn3o="
+    ],
+    [
+      "effectiveTree",
+      "sha256",
+      "base64",
+      "qOCWyYGBZSBpdxOydcv4E54tdOgWf6KvBb/RDeNRHVM="
+    ]
+  ]
+}

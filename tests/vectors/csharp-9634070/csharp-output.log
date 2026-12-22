@@ -1,0 +1,637 @@
+Revision 0: AlphaOrg alone
+  holders AlphaOrg; minConsensus 1; commit 1e10845f…, signed by 1 signing key(s)
+  urls https://alpha.example/RNs/QA
+  trust anchor: QR code of 379 characters, 246 bytes of CBOR
+
+BetaOrg joins, signed by AlphaOrg only: Change 0: UpdateProperty of the RoamingNetworkOperator 'OCC' ('identityKeys') needs a signature by the new identity key '03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797' of the roaming network operator 'OCC', as the proof that it holds it!
+
+Revision 1: BetaOrg joined, two of two decide
+  holders AlphaOrg, BetaOrg; minConsensus 2; commit 8a0cdd3e…, signed by 2 signing key(s)
+  urls https://alpha.example/RNs/QA, https://beta.example/RNs/QA
+  trust anchor: QR code of 495 characters, 323 bytes of CBOR
+
+GammaOrg joins, signed by GammaOrg and AlphaOrg only: Change 0: UpdateProperty of the RoamingNetworkOperator 'OCC' ('identityKeys') needs signatures by identity keys of 2 holders of the roaming network operator 'OCC'!
+
+Revision 2: GammaOrg joined, two of three decide
+  holders AlphaOrg, BetaOrg, GammaOrg; minConsensus 2; commit eb621e0f…, signed by 3 signing key(s)
+  urls https://alpha.example/RNs/QA, https://beta.example/RNs/QA, https://gamma.example/RNs/QA
+  trust anchor: QR code of 591 characters, 387 bytes of CBOR
+
+{
+  "@id": "QA",
+  "@context": "https://open.charging.cloud/contexts/wwcp/roamingNetwork/trustAnchor/v2",
+  "urls": [
+    "https://alpha.example/RNs/QA",
+    "https://beta.example/RNs/QA",
+    "https://gamma.example/RNs/QA"
+  ],
+  "keys": [
+    "03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797",
+    "329654d0872668360dbcbb718ffcb0b8378255b9020cda69bb0e5971da6be269",
+    "b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59"
+  ],
+  "name": {
+    "en": "Quality Assurance"
+  },
+  "description": {
+    "en": "The roaming network of the examples"
+  },
+  "minConsensus": 2
+}
+QR code: 591 characters, 387 bytes of CBOR
+WWCP/TA-2:B7LJ683VCBCACVCC$C6REF6BWM0RAGJGH:CJHGI2XL.9A%A1T2EKM43T58/U27IYDFR8CJ9NF6BZH6MWA%3H%7D6X1FVN59IFFMZ07U$ATB0NRR6TN$DBPRR1SSF6BP0N+8FU-6H4RG3D7RAH*RKZRVKD2XR%4MN0QV60QPE-/J7RRFVCBEC7%CYJCD/DIDAAEC-ED3EFFC8$QEVKE:.D  C6%E/VD-RGRQ3MWEW9E0G7O:5+VD 8D.%5$9FQ$DTVD9:5D-98:5KC8-K3MWEW9E0G7P:57$C%CCB$CBECP9ESZCAIACPEBCAD8FA9DIWENPEJ/553DN$D%CCB$CBECP9ESZCAIACPEBCA38DUPCG/DB$CQWEA19MWEW9E0G7%:5I9E -DNPCGECD3D3/D+%5*VD$$EQ:5-3E7WEBAFCPES4FVPC-:5S3EJ$D3/D:+9PWE04EYODKWE7%EGVE:.D59DQJEI.E.PD6$CXPC$EDBWE-3E4IK1$CK8F8UADZC0LEBECZEDU1D1/DPWE04EJODX3ES44+8DD44$9FQ$DTVDSQEJ$DC.D-3ELQEF/D7%E20
+https://alpha.example/RNs/QA?keys=03fe806d895c98939143abec50d909d16f3523962ca9f4e58f9f7912606fb797,329654d0872668360dbcbb718ffcb0b8378255b9020cda69bb0e5971da6be269,b608783736c9d658676c53e0dc7fdbce6a78db62aee0cdc1012d733d9e03da59&minConsensus=2&alsoAt=https%3A%2F%2Fbeta.example%2FRNs%2FQA&alsoAt=https%3A%2F%2Fgamma.example%2FRNs%2FQA
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:34abad55ac74e5b0347eba2c50c17f355f814ceb4fb7b6f70c093dbfbd36f9e8
+cbor          cbor:sha256:hex:306db0e76d72858378c13e0afab5009ee7d54e36855866f8bf1e83dfd0f1e494
+effectiveTree effectiveTree:sha256:hex:e5e4a2eb90b25a4ef57dbd1ac2f67af090899672e7773c371780ae93c4770eb0
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 2, commit eb621e0f9a3545031a1577791b8952ff0e4c4b54ed50fce71067fceb271f1308, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:34abad55ac74e5b0347eba2c50c17f355f814ceb4fb7b6f70c093dbfbd36f9e8, cbor:sha256:hex:306db0e76d72858378c13e0afab5009ee7d54e36855866f8bf1e83dfd0f1e494
+
+Pinned at revision 0: 1 holder, minConsensus 1; today: 3 holders, minConsensus 2; 3 key statements
+The key statement of today alone: The key statement is signed by trusted identity keys of 1 holder, not of 2!
+One after the other: the keys of AlphaOrg, BetaOrg, GammaOrg, minConsensus 2
+They are the keys and the quorum of the trust anchor of today.
+
+GammaOrg leaves, signed by AlphaOrg only: Change 0: UpdateProperty of the RoamingNetworkOperator 'OCC' ('identityKeys') needs signatures by identity keys of 2 holders of the roaming network operator 'OCC'!
+GammaOrg leaves, signed by AlphaOrg and BetaOrg: applies, 4 changes
+  holders AlphaOrg, BetaOrg; minConsensus 2; 2 certificates
+  urls https://alpha.example/RNs/QA, https://beta.example/RNs/QA
+  trust anchor: QR code of 495 characters
+From the trust anchor of today: the keys of AlphaOrg, BetaOrg, minConsensus 2
+QA stays at revision 2: AlphaOrg, BetaOrg, GammaOrg
+
+
+Sent by DE*GEF, signed by its 2 identity keys and the ones of its manufacturers; missing: Change 0: Add of the ChargingStationOperator 'DE*GEF' needs signatures by signing keys of 2 holders of the roaming network operator 'OCC'! Change 1: Add of the ChargingStationManufacturer 'GraphDefined' needs signatures by signing keys of 2 holders of the roaming network operator 'OCC'! Change 2: Add of the EnergyMeterManufacturer 'SAALE' needs signatures by signing keys of 2 holders of the roaming network operator 'OCC'! Change 3: Add of the EnergyMeterManufacturer 'KERNBERG' needs signatures by signing keys of 2 holders of the roaming network operator 'OCC'!
+Signed by AlphaOrg alone: Refused, Change 0: Add of the ChargingStationOperator 'DE*GEF' needs signatures by signing keys of 2 holders of the roaming network operator 'OCC'!
+Signed by AlphaOrg and BetaOrg: Committed, revision 3, commit 212a8516a1df0a67b9dfa0fee2e810d1256dd2ad0a516d2b861b5b49b8ba5594
+
+The models signed by the roaming network operator: Refused, Change 0: Add of the ChargingStationModel 'GD-DC300' needs a signature by a signing key of the ChargingStationManufacturer 'GraphDefined'!
+Signed by the three manufacturers: Committed, revision 4
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:8fac4a769a8dc78f48f64c4c4df832730ba8cc02b4fe4a1c3e7878830a9cfff1
+cbor          cbor:sha256:hex:bbdf02cfdf6d9bfeb49a2f3cdf327423d0db1a642e3787483ddbecc562e8b030
+effectiveTree effectiveTree:sha256:hex:e1b4594c1bee3d5ccc9909643f6507a648b2d86e8984f39cd4c8edf0595e6f4d
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 4, commit d6b1fe808cc0e864e1bb89a440db8ee3cd50692fc62f298a333708ee694a2421, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:8fac4a769a8dc78f48f64c4c4df832730ba8cc02b4fe4a1c3e7878830a9cfff1, cbor:sha256:hex:bbdf02cfdf6d9bfeb49a2f3cdf327423d0db1a642e3787483ddbecc562e8b030
+
+DE*GEF is a member of QA with its keys:
+  signing key  0f0eb146ab64aa75ef7246c24309e59d64fd9236d1ba4c7d2d4066231b4309d0 for party
+  signing key  8e930bd43328afcd58632038bfa8e09efef9da99dc6cd32d0117450cfcc5ad11 for priceStatements, tariffs
+  signing key  b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d for infrastructure
+  identity key 42e057551fb623f7469c657b4a29388af72810183f6e331102b40258d31a137d
+  identity key a5de7e3a88a8bd662bfff89bb42648ef3cb1c2f8d2facfd16f77064f49c98514
+
+Charging station manufacturer GraphDefined: GraphDefined Charging Stations, models GD-AC44 (44 kW, hardware 1.0, firmware 1.8.2), GD-DC300 (300 kW, hardware 1.0/1.1, firmware 2.4.0/2.5.0)
+Energy meter manufacturer     KERNBERG: Kernberg DC Metering, models KDM-500 (class B, OCMF)
+Energy meter manufacturer     SAALE: Saale Metering, models SM-3 (class B, OCMF)
+
+
+Committed, revision 5: The templates of the DC and the AC stations, EVSEs and energy meters
+Signed by its tariffs key: Refused, Change 0: Add of the ChargingPool 'DE*GEF*P1' needs a signature by a signing key of the ChargingStationOperator 'DE*GEF' that may sign 'infrastructure'!
+Signed by AlphaOrg of OCC: Refused, Change 0: Add of the ChargingPool 'DE*GEF*P1' needs a signature by a signing key of the ChargingStationOperator 'DE*GEF'!
+Committed, revision 6: Jena Paradies, a DC and an AC station
+Committed, revision 7: Jena Nord, a DC and an AC station
+Committed, revision 8: The DC and the AC charging stations
+Committed, revision 9: The DC and the AC EVSEs
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:ed6196dbc5513e7d178fc85f327db642906e532cdae8be0ae70e4351014141f2
+cbor          cbor:sha256:hex:430e9512dae9be3e8cd5ad50c87248e0da0f451cd72d6fbe3ff9252091c00c6c
+effectiveTree effectiveTree:sha256:hex:73a864250623d27741d48d6096ebd9faf4268dba06b2cb6dcec2bcccb31bd5db
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 9, commit baf7c6f7aff9ea59a372a47380a22f582c7036200966ac9e1758670c5cdecac0, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:ed6196dbc5513e7d178fc85f327db642906e532cdae8be0ae70e4351014141f2, cbor:sha256:hex:430e9512dae9be3e8cd5ad50c87248e0da0f451cd72d6fbe3ff9252091c00c6c
+
+DE*GEF*P1  Jena Paradies
+  DE*GEF*S1  300 kW  GraphDefined GD-DC300  (templates DE*GEF*ST_DC)
+    DE*GEF*E1*1  DC 150 kW  IEC_62196_T2_COMBO CABLE  (templates DE*GEF*ET_DC)
+      DE*GEF*M1*1  KERNBERG KDM-500, serial DCM-2026-001-1, OCMF, ECDSA-secp256r1 key 06f65dba…  (templates DE*GEF*EMT_DC)
+    DE*GEF*E1*2  DC 150 kW  IEC_62196_T2_COMBO CABLE  (templates DE*GEF*ET_DC)
+      DE*GEF*M1*2  KERNBERG KDM-500, serial DCM-2026-001-2, OCMF, ECDSA-secp256r1 key 806d76a5…  (templates DE*GEF*EMT_DC)
+  DE*GEF*S2  44 kW  GraphDefined GD-AC44  (templates DE*GEF*ST_AC)
+    DE*GEF*E2*1  AC_ThreePhases 22 kW  IEC_62196_T2 SOCKET  (templates DE*GEF*ET_AC)
+      DE*GEF*M2*1  SAALE SM-3, serial ACM-2026-002-1, OCMF, ECDSA-secp256r1 key 16bae1c5…  (templates DE*GEF*EMT_AC)
+    DE*GEF*E2*2  AC_ThreePhases 22 kW  IEC_62196_T2 SOCKET  (templates DE*GEF*ET_AC)
+      DE*GEF*M2*2  SAALE SM-3, serial ACM-2026-002-2, OCMF, ECDSA-secp256r1 key 51787079…  (templates DE*GEF*EMT_AC)
+DE*GEF*P2  Jena Nord
+  DE*GEF*S3  300 kW  GraphDefined GD-DC300  (templates DE*GEF*ST_DC)
+    DE*GEF*E3*1  DC 150 kW  IEC_62196_T2_COMBO CABLE  (templates DE*GEF*ET_DC)
+      DE*GEF*M3*1  KERNBERG KDM-500, serial DCM-2026-003-1, OCMF, ECDSA-secp256r1 key f1bc625a…  (templates DE*GEF*EMT_DC)
+    DE*GEF*E3*2  DC 150 kW  IEC_62196_T2_COMBO CABLE  (templates DE*GEF*ET_DC)
+      DE*GEF*M3*2  KERNBERG KDM-500, serial DCM-2026-003-2, OCMF, ECDSA-secp256r1 key 369591e2…  (templates DE*GEF*EMT_DC)
+  DE*GEF*S4  44 kW  GraphDefined GD-AC44  (templates DE*GEF*ST_AC)
+    DE*GEF*E4*1  AC_ThreePhases 22 kW  IEC_62196_T2 SOCKET  (templates DE*GEF*ET_AC)
+      DE*GEF*M4*1  SAALE SM-3, serial ACM-2026-004-1, OCMF, ECDSA-secp256r1 key 9e38d5fa…  (templates DE*GEF*EMT_AC)
+    DE*GEF*E4*2  AC_ThreePhases 22 kW  IEC_62196_T2 SOCKET  (templates DE*GEF*ET_AC)
+      DE*GEF*M4*2  SAALE SM-3, serial ACM-2026-004-2, OCMF, ECDSA-secp256r1 key 665a25de…  (templates DE*GEF*EMT_AC)
+
+DE*GEF*SG_AC  DE*GEF*S2, DE*GEF*S4
+DE*GEF*SG_DC  DE*GEF*S1, DE*GEF*S3
+DE*GEF*EG_AC  DE*GEF*E2*1, DE*GEF*E2*2, DE*GEF*E4*1, DE*GEF*E4*2
+DE*GEF*EG_DC  DE*GEF*E1*1, DE*GEF*E1*2, DE*GEF*E3*1, DE*GEF*E3*2
+
+
+Checkpoint 0 of revision 9: 10 commit(s), 3 signatures, cc1f06de30b6ced781a376c658287b275b4a17a0ffd59a1c795bd09c996b2a36
+The commit of revision 6 is the commit 6 of the 10 of checkpoint 0
+
+Committed, revision 10: Jena Lobeda, a DC and an AC station
+Committed, revision 11: Jena Winzerla, a DC and an AC station
+The proof of revision 11: No checkpoint here includes the commit '03c98f97c7100b5869e05157f63f345e72a2e8bb31cb7cb08b26f8536c52ab45' yet!
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:f65f12635f93650c6d9e3cc0088c834ec19ee8032d23779fde4f2d009847e2cc
+cbor          cbor:sha256:hex:7ef2824230c73f430fb6e7e60e665f5a7583d9d2a361b7c56cd69342a7f474fa
+effectiveTree effectiveTree:sha256:hex:05897addc7b41129a1a448fb86c2085a2b675d074592b9226ca46d32ca37ccd5
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 11, commit 03c98f97c7100b5869e05157f63f345e72a2e8bb31cb7cb08b26f8536c52ab45, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:f65f12635f93650c6d9e3cc0088c834ec19ee8032d23779fde4f2d009847e2cc, cbor:sha256:hex:7ef2824230c73f430fb6e7e60e665f5a7583d9d2a361b7c56cd69342a7f474fa
+Checkpoint 0 of epoch 1: revision 9, 10 commit(s) since the genesis, signed by AlphaOrg, BetaOrg, GammaOrg
+Joined at revision 9, the checkpoint's: the same; checkpoints: 1
+Appended revision 10: Jena Lobeda, a DC and an AC station
+Appended revision 11: Jena Winzerla, a DC and an AC station
+The head of the joined history and the published commit: the same
+
+The proof of the commit of revision 6 in checkpoint 0: valid
+A checkpoint of another revision: The checkpoint identification 'cc1f06de30b6ced781a376c658287b275b4a17a0ffd59a1c795bd09c996b2a36' is not the one of its content, '589157ec4d100058c3b9b619b237a2559eac131daecd799fecdb7537e088a2d2'!
+A version of the checkpoint changed: Invalid snapshot of the checkpoint: Invalid roaming network of the snapshot: The ETags of the roaming network 'QA' do not match its content: The JSON ETag (SHA256) differs!
+A proof of another position: The proof does not lead to the commits of the checkpoint!
+
+DE*GEF*P3  Jena Lobeda
+  DE*GEF*S5  300 kW: DE*GEF*E5*1 DC 150 kW, DE*GEF*E5*2 DC 150 kW
+  DE*GEF*S6  44 kW: DE*GEF*E6*1 AC_ThreePhases 22 kW, DE*GEF*E6*2 AC_ThreePhases 22 kW
+DE*GEF*P4  Jena Winzerla
+  DE*GEF*S7  300 kW: DE*GEF*E7*1 DC 150 kW, DE*GEF*E7*2 DC 150 kW
+  DE*GEF*S8  44 kW: DE*GEF*E8*1 AC_ThreePhases 22 kW, DE*GEF*E8*2 AC_ThreePhases 22 kW
+
+
+Checkpoint 1 of revision 11: 2 commit(s), 3 signatures, 765f598737b3d75bfaba124ba435828506c3762ffc851ef768b71a84452aa833
+Committed, revision 12: The AC stations of Jena Lobeda and Jena Winzerla: 22 kW, two EVSEs of 11 kW
+Checkpoint 2 of revision 12: 1 commit(s), 3 signatures, 990565225016afc84501d1b523b95698e66b6366a0d04743b7153a48839c77c7
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f
+cbor          cbor:sha256:hex:98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42
+effectiveTree effectiveTree:sha256:hex:633aebc6f8958dfa8c8d80094ef5bf06ad31f84464746639defefaff2523b393
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 12, commit 03cca1e4876bbea9fc832fa0a6a183974778540ee3da47f2d2a5f1acfbccbb3b, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f, cbor:sha256:hex:98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42
+Checkpoint 0 of epoch 1: revision 9, 10 commit(s) since the genesis, signed by AlphaOrg, BetaOrg, GammaOrg
+Checkpoint 1 of epoch 1: revision 11, 2 commit(s) since checkpoint cc1f06de…, signed by AlphaOrg, BetaOrg, GammaOrg
+Checkpoint 2 of epoch 1: revision 12, 1 commit(s) since checkpoint 765f5987…, signed by AlphaOrg, BetaOrg, GammaOrg
+One line: 0 (revision 9) <- 1 (revision 11) <- 2 (revision 12)
+
+Revision 9, checkpoint 0:
+no pool 3 or 4 yet
+Appended revision 10: Jena Lobeda, a DC and an AC station
+DE*GEF*P3  Jena Lobeda
+  DE*GEF*S5  300 kW: DE*GEF*E5*1 DC 150 kW, DE*GEF*E5*2 DC 150 kW
+  DE*GEF*S6  44 kW: DE*GEF*E6*1 AC_ThreePhases 22 kW, DE*GEF*E6*2 AC_ThreePhases 22 kW
+Appended revision 11: Jena Winzerla, a DC and an AC station
+Revision 11, checkpoint 1, its ETags and those of the version reached: the same
+DE*GEF*P3  Jena Lobeda
+  DE*GEF*S5  300 kW: DE*GEF*E5*1 DC 150 kW, DE*GEF*E5*2 DC 150 kW
+  DE*GEF*S6  44 kW: DE*GEF*E6*1 AC_ThreePhases 22 kW, DE*GEF*E6*2 AC_ThreePhases 22 kW
+DE*GEF*P4  Jena Winzerla
+  DE*GEF*S7  300 kW: DE*GEF*E7*1 DC 150 kW, DE*GEF*E7*2 DC 150 kW
+  DE*GEF*S8  44 kW: DE*GEF*E8*1 AC_ThreePhases 22 kW, DE*GEF*E8*2 AC_ThreePhases 22 kW
+Appended revision 12: The AC stations of Jena Lobeda and Jena Winzerla: 22 kW, two EVSEs of 11 kW
+Revision 12, checkpoint 2, its ETags and those of the version reached: the same
+DE*GEF*P3  Jena Lobeda
+  DE*GEF*S5  300 kW: DE*GEF*E5*1 DC 150 kW, DE*GEF*E5*2 DC 150 kW
+  DE*GEF*S6  22 kW: DE*GEF*E6*1 AC_ThreePhases 11 kW, DE*GEF*E6*2 AC_ThreePhases 11 kW
+DE*GEF*P4  Jena Winzerla
+  DE*GEF*S7  300 kW: DE*GEF*E7*1 DC 150 kW, DE*GEF*E7*2 DC 150 kW
+  DE*GEF*S8  22 kW: DE*GEF*E8*1 AC_ThreePhases 11 kW, DE*GEF*E8*2 AC_ThreePhases 11 kW
+Checkpoints taken: 3
+
+Joined from checkpoint 1, revision 11, and the version reached commit by commit: the same
+DE*GEF*P3  Jena Lobeda
+  DE*GEF*S5  300 kW: DE*GEF*E5*1 DC 150 kW, DE*GEF*E5*2 DC 150 kW
+  DE*GEF*S6  44 kW: DE*GEF*E6*1 AC_ThreePhases 22 kW, DE*GEF*E6*2 AC_ThreePhases 22 kW
+DE*GEF*P4  Jena Winzerla
+  DE*GEF*S7  300 kW: DE*GEF*E7*1 DC 150 kW, DE*GEF*E7*2 DC 150 kW
+  DE*GEF*S8  44 kW: DE*GEF*E8*1 AC_ThreePhases 22 kW, DE*GEF*E8*2 AC_ThreePhases 22 kW
+Joined from checkpoint 2, revision 12, and the version reached commit by commit: the same
+DE*GEF*P3  Jena Lobeda
+  DE*GEF*S5  300 kW: DE*GEF*E5*1 DC 150 kW, DE*GEF*E5*2 DC 150 kW
+  DE*GEF*S6  22 kW: DE*GEF*E6*1 AC_ThreePhases 11 kW, DE*GEF*E6*2 AC_ThreePhases 11 kW
+DE*GEF*P4  Jena Winzerla
+  DE*GEF*S7  300 kW: DE*GEF*E7*1 DC 150 kW, DE*GEF*E7*2 DC 150 kW
+  DE*GEF*S8  22 kW: DE*GEF*E8*1 AC_ThreePhases 11 kW, DE*GEF*E8*2 AC_ThreePhases 11 kW
+
+The proof of revision 6 in checkpoint 0: valid
+The proof of revision 10 in checkpoint 1: valid
+The proof of revision 12 in checkpoint 2: valid
+The proof of revision 12 in checkpoint 1: The proof is for the checkpoint '990565225016afc84501d1b523b95698e66b6366a0d04743b7153a48839c77c7', not for '765f598737b3d75bfaba124ba435828506c3762ffc851ef768b71a84452aa833'!
+Checkpoint 2 without checkpoint 1: The checkpoint does not follow the latest checkpoint 'cc1f06de30b6ced781a376c658287b275b4a17a0ffd59a1c795bd09c996b2a36' of the sequence 0 here!
+
+
+calibration.example: the genesis and 12 commits checked, 3 checkpoints taken
+calibration.example signs checkpoint 0
+calibration.example signs checkpoint 1
+calibration.example signs checkpoint 2
+association.example: the genesis and 12 commits checked, 3 checkpoints taken
+association.example signs checkpoint 0
+association.example signs checkpoint 1
+association.example signs checkpoint 2
+
+Checkpoint 0, cc1f06de…: 2 signatures more, 5 in all
+Checkpoint 1, 765f5987…: 2 signatures more, 5 in all
+Checkpoint 2, 99056522…: 2 signatures more, 5 in all
+calibration.example: the genesis and 12 commits checked, 3 checkpoints taken
+Another checkpoint 2, 0a97e14f…, at calibration.example: This history has another checkpoint of the sequence 2: two checkpoints of one sequence are a split view!
+calibration.example: the genesis and 12 commits checked, 2 checkpoints taken
+Started anew, the other checkpoint 2: taken, signed by calibration.example: This witness signed the checkpoint '990565225016afc84501d1b523b95698e66b6366a0d04743b7153a48839c77c7' of the sequence 2 of the epoch 1 already: two checkpoints of one sequence are a split view!
+Joined from the snapshot of checkpoint 2, signed by calibration.example: The commits of the checkpoint '990565225016afc84501d1b523b95698e66b6366a0d04743b7153a48839c77c7' are not checked here, as this history started from a snapshot; a witness signs only checkpoints whose commits it took one by one!
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f
+cbor          cbor:sha256:hex:98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42
+effectiveTree effectiveTree:sha256:hex:633aebc6f8958dfa8c8d80094ef5bf06ad31f84464746639defefaff2523b393
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 12, commit 03cca1e4876bbea9fc832fa0a6a183974778540ee3da47f2d2a5f1acfbccbb3b, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f, cbor:sha256:hex:98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42
+Checkpoint 0 of epoch 1: revision 9, 10 commit(s) since the genesis, signed by AlphaOrg, BetaOrg, GammaOrg
+  witnessed by calibration.example, association.example
+Checkpoint 1 of epoch 1: revision 11, 2 commit(s) since checkpoint cc1f06de…, signed by AlphaOrg, BetaOrg, GammaOrg
+  witnessed by calibration.example, association.example
+Checkpoint 2 of epoch 1: revision 12, 1 commit(s) since checkpoint 765f5987…, signed by AlphaOrg, BetaOrg, GammaOrg
+  witnessed by calibration.example, association.example
+
+Joined from checkpoint 2, signed by the roaming network operator and its witnesses: revision 12
+The proof of revision 10 in checkpoint 1, witnessed by calibration.example, association.example: valid
+
+Checkpoint 2 without its witnesses: The checkpoint of the snapshot can not be taken: The checkpoint '990565225016afc84501d1b523b95698e66b6366a0d04743b7153a48839c77c7' is not signed in the role 'witness' by a signature that verifies here!
+A signature of calibration.example by another key: refused, not the key trusted for it
+
+
+Before: root revision 0, head revision 12, 3 checkpoints
+Compacted, keeping 3 revision(s) behind the head: root revision 9; segment 1 archives the revisions 0 to 9, 9 commit(s) after its root
+Compacted, keeping 1 revision(s) behind the head: root revision 11; segment 2 archives the revisions 9 to 11, 2 commit(s) after its root
+After: root revision 11, head revision 12, 3 checkpoints
+Commits since the genesis: The commit '1e10845f234607068d9683af96dd1e9589c08241333ed3fcd0c32254352ba63f' is unknown here; start from a new snapshot!
+The commit of revision 6 from the archive: Jena Paradies, a DC and an AC station; its proof, as before the compaction: the same
+Restarted: root revision 11, head revision 12, 3 checkpoints, the proof of revision 6 the same
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f
+cbor          cbor:sha256:hex:98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42
+effectiveTree effectiveTree:sha256:hex:633aebc6f8958dfa8c8d80094ef5bf06ad31f84464746639defefaff2523b393
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 12, commit 03cca1e4876bbea9fc832fa0a6a183974778540ee3da47f2d2a5f1acfbccbb3b, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:8c6a780e5e8f274ad469cb27f5de885e022cb70529cbac2b7212d01ac28b0e8f, cbor:sha256:hex:98983c24fffee1ecfa12858a6f8f33b74efbafae77c4e44f6d0c90b8b3a1ec42
+Checkpoint 0 of epoch 1: revision 9, 10 commit(s) since the genesis, signed by AlphaOrg, BetaOrg, GammaOrg
+Checkpoint 1 of epoch 1: revision 11, 2 commit(s) since checkpoint cc1f06de…, signed by AlphaOrg, BetaOrg, GammaOrg
+Checkpoint 2 of epoch 1: revision 12, 1 commit(s) since checkpoint 765f5987…, signed by AlphaOrg, BetaOrg, GammaOrg
+
+Segments: 1: revisions 0 to 9, 2: revisions 9 to 11, one after the other
+
+Segment 1, from revision 0:
+Appended revision 1: BetaOrg joins AlphaOrg: two of two
+Appended revision 2: GammaOrg joins AlphaOrg and BetaOrg: two of three
+Appended revision 3: DE*GEF, GraphDefined Charging Solutions, and the manufacturers of its charging stations and energy meters
+Appended revision 4: The models of GraphDefined, KERNBERG and SAALE
+Appended revision 5: The templates of the DC and the AC stations, EVSEs and energy meters
+Appended revision 6: Jena Paradies, a DC and an AC station
+Appended revision 7: Jena Nord, a DC and an AC station
+Appended revision 8: The DC and the AC charging stations
+Appended revision 9: The DC and the AC EVSEs
+  its end and checkpoint 0: ETags the same, the root of its 10 commits the same
+Segment 2, from revision 9:
+Appended revision 10: Jena Lobeda, a DC and an AC station
+Appended revision 11: Jena Winzerla, a DC and an AC station
+  its end and checkpoint 1: ETags the same, the root of its 2 commits the same
+DE*GEF*P3  Jena Lobeda
+  DE*GEF*S5  300 kW: DE*GEF*E5*1 DC 150 kW, DE*GEF*E5*2 DC 150 kW
+  DE*GEF*S6  44 kW: DE*GEF*E6*1 AC_ThreePhases 22 kW, DE*GEF*E6*2 AC_ThreePhases 22 kW
+DE*GEF*P4  Jena Winzerla
+  DE*GEF*S7  300 kW: DE*GEF*E7*1 DC 150 kW, DE*GEF*E7*2 DC 150 kW
+  DE*GEF*S8  44 kW: DE*GEF*E8*1 AC_ThreePhases 22 kW, DE*GEF*E8*2 AC_ThreePhases 22 kW
+
+The proof of revision 6, from the archive, in checkpoint 0: valid
+A segment with a commit changed: The commit identification 'c0784b6d681e16c50647e650ffabb23a97ad0f29f5356bb2e09a586c7b34d354' is not the one of its content, '68f52f7db849bec52147902cedba58e3284c68a88325464fb766a88e0ebd95f6'!
+A segment with another base: Invalid roaming network of the snapshot: The ETags of the roaming network 'QA' do not match its content: The JSON ETag (SHA256) differs!
+
+
+Committed, revision 13: The AC and the DC charging tariffs
+Committed, revision 14: The EVSE templates name the tariffs
+Checkpoint 3 of revision 14: 2 commit(s), 3 signatures, dbb4c8f6039990dbe0bde059d263c40bb2c792f3341e0bb6dd14ee771f79ce57
+
+DE*GEF*E1*1, 0.59 €/kWh, sequence 0: Taken
+DE*GEF*E1*2, 0.59 €/kWh, sequence 0: Taken
+DE*GEF*E1*1, 0.79 €/kWh, sequence 1: Taken
+DE*GEF*E1*1, sequence 0 again: Outdated, The EVSE 'DE*GEF*E1*1' has the price statement 1 already, a later one than 0!
+DE*GEF*E1*1, another statement of the sequence 1: Refused, The EVSE 'DE*GEF*E1*1' has another price statement 1: two statements of one sequence are a split view!
+DE*GEF*E1*2, signed by the infrastructure key: Refused, The signing key 'b3da2e83a904425eedda297fbda09ddf54330992c2321f8ae3c484cb6f7a8a5d' of the charging station operator 'DE*GEF' may not sign 'priceStatements', only 'infrastructure'!
+
+Committed, revision 15: The AC charging tariff: 0.52 €/kWh
+Checkpoint 4 of revision 15: 1 commit(s), 3 signatures, d2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758
+  naming 3 price statements, root be90bff4…
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:eeeb5d893c7900a78bdf88ea0ef30ec9874f5f9ff8ef0879470758e8b410f520
+cbor          cbor:sha256:hex:201e283345d07a9c94c244c2bc28297c190c193dc534c711c133e532ac0aa920
+effectiveTree effectiveTree:sha256:hex:76806dfc33fdaf521366ebe10c570ac0e9243d0d03734fcd1f40aca6dc3f44f7
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 15, commit 23d367ac94b47ec0d24366e0b96d76ee6816bc4ff8bd6fb5fd20722d4bf66f6e, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:eeeb5d893c7900a78bdf88ea0ef30ec9874f5f9ff8ef0879470758e8b410f520, cbor:sha256:hex:201e283345d07a9c94c244c2bc28297c190c193dc534c711c133e532ac0aa920
+Checkpoint 3 of epoch 1: revision 14, 2 commit(s) since checkpoint 99056522…, signed by AlphaOrg, BetaOrg, GammaOrg
+Checkpoint 4 of epoch 1: revision 15, 1 commit(s) since checkpoint dbb4c8f6…, signed by AlphaOrg, BetaOrg, GammaOrg
+DE*GEF*E1*1: DE*GEF*T_DC 0.69 €/kWh
+DE*GEF*E1*2: DE*GEF*T_DC 0.69 €/kWh
+DE*GEF*T_AC: 0.52 €/kWh
+
+EVSE DE*GEF*E1*1, sequence 1: DE*GEF*T_DC 0.79 €/kWh, signed by DE*GEF, valid now: True, after checkpoint 3
+
+Checkpoint 4 names 3 price statements; the root of those published: the same
+The proof of DE*GEF*E1*1, sequence 0, in checkpoint 4: valid
+
+Joined from checkpoint 4 with its price statements: revision 15, 3 statements
+Joined with a statement less: The checkpoint of the snapshot can not be taken: The price statements are not those the checkpoint 'd2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758' names!
+A statement of another price: The signature of the price statement is invalid: The signature is invalid!
+
+
+calibration.example, checkpoint 4 without its price statements: The price statements of the checkpoint 'd2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758' are not checked here; a witness signs only checkpoints it checked!
+calibration.example, a price statement missing: The price statements are not those the checkpoint 'd2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758' names!
+calibration.example, a price statement changed: The price statements are not those the checkpoint 'd2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758' names!
+calibration.example: revision 15, signs checkpoint 3, and checkpoint 4 with its 3 price statements checked
+
+association.example, checkpoint 4 without its price statements: The price statements of the checkpoint 'd2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758' are not checked here; a witness signs only checkpoints it checked!
+association.example, a price statement missing: The price statements are not those the checkpoint 'd2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758' names!
+association.example, a price statement changed: The price statements are not those the checkpoint 'd2d331fc74ea10633884f9dabbc9ccf3edcb89f206b6799a976c5433ddfd9758' names!
+association.example: revision 15, signs checkpoint 3, and checkpoint 4 with its 3 price statements checked
+
+Checkpoint 3, dbb4c8f6…: 2 signatures more, 5 in all
+Checkpoint 4, d2d331fc…: 2 signatures more, 5 in all
+
+Roaming network 'QA'/'Quality Assurance' ('The roaming network of the examples'), operated by 'OCC'/'Open Charging Cloud'
+
+json          json:sha256:hex:eeeb5d893c7900a78bdf88ea0ef30ec9874f5f9ff8ef0879470758e8b410f520
+cbor          cbor:sha256:hex:201e283345d07a9c94c244c2bc28297c190c193dc534c711c133e532ac0aa920
+effectiveTree effectiveTree:sha256:hex:76806dfc33fdaf521366ebe10c570ac0e9243d0d03734fcd1f40aca6dc3f44f7
+the commit's  JSON, CBOR, EffectiveTree: the same
+
+QA is checked: revision 15, commit 23d367ac94b47ec0d24366e0b96d76ee6816bc4ff8bd6fb5fd20722d4bf66f6e, signed by AlphaOrg and BetaOrg and GammaOrg
+beforeETags of the next change set: json:sha256:hex:eeeb5d893c7900a78bdf88ea0ef30ec9874f5f9ff8ef0879470758e8b410f520, cbor:sha256:hex:201e283345d07a9c94c244c2bc28297c190c193dc534c711c133e532ac0aa920
+Checkpoint 3 of epoch 1: revision 14, 2 commit(s) since checkpoint 99056522…, signed by AlphaOrg, BetaOrg, GammaOrg
+  witnessed by calibration.example, association.example
+Checkpoint 4 of epoch 1: revision 15, 1 commit(s) since checkpoint dbb4c8f6…, signed by AlphaOrg, BetaOrg, GammaOrg
+  witnessed by calibration.example, association.example, its 3 price statements checked
+
+The proof of DE*GEF*E1*1, sequence 0, 0.59 €/kWh, in checkpoint 4, witnessed by calibration.example, association.example: valid
+Joined from checkpoint 4, signed by the roaming network operator and its witnesses: revision 15, 3 price statements
+
+
+Revision 15 attested as OCC by AlphaOrg, BetaOrg, GammaOrg, until 2026-12-20T20:26:50.475Z
+DE*GEF*E1*1, 0.65 €/kWh, sequence 2: Taken
+
+The app, at DE*GEF*E1*1: Quality Assurance of Open Charging Cloud, revision 15
+DE*GEF*S1: GraphDefined Charging Stations GD-DC300
+DE*GEF*M1*1, the energy meter of DE*GEF*E1*1: Kernberg DC Metering KDM-500, serial DCM-2026-001-1, OCMF, ECDSA-secp256r1 key 06f65dba…
+DE*GEF*E1*1, 150 kW: DE*GEF*T_DC 0.69 €/kWh, by the price statement 0.65 €/kWh
+Kept: driver/evidence-DE_GEF_E1_1.json, 37 KiB
+
+Committed, revision 16: The DC charging tariff: 0.72 €/kWh
+Checkpoint 5 of revision 16: 1 commit(s), 3 signatures, ec2ee504b2c174a5679958bba7b283f14cc261f3a926d48ddd960bcef850c8fb
+  naming 1 price statement(s)
+Checkpoint 5, ec2ee504…: 2 signatures more, 5 in all
+
+Completed: driver/evidence-DE_GEF_E1_1.json, 46 KiB: the proof of revision 15 in checkpoint 4, of the statement in checkpoint 5, and both checkpoints
+
+Checkpoint 4: revision 15, signed by AlphaOrg, BetaOrg, GammaOrg, witnessed by calibration.example, association.example
+Checkpoint 5: revision 16, signed by AlphaOrg, BetaOrg, GammaOrg, witnessed by calibration.example, association.example
+
+At 2026-12-20T20:11:50.534Z, when charging began: the station proof attested, the price statement valid
+2027-03-20T20:11:50.534Z, by its attestations alone: Valid attestations of trusted keys of 0 holders attest the root effectiveTree:sha256:hex:76806dfc33fdaf521366ebe10c570ac0e9243d0d03734fcd1f40aca6dc3f44f7 of the proof, not of 2!
+Revision 15, the version of the station proof: in checkpoint 4, witnessed
+The price statement, sequence 2: after checkpoint 4, before checkpoint 5, witnessed
+
+DE*GEF*S1: GraphDefined Charging Stations GD-DC300
+DE*GEF*M1*1, the energy meter of DE*GEF*E1*1: Kernberg DC Metering KDM-500, serial DCM-2026-001-1, OCMF, ECDSA-secp256r1 key 06f65dba…
+DE*GEF*E1*1, 150 kW: DE*GEF*T_DC 0.69 €/kWh, by the price statement 0.65 €/kWh
+
+A statement of another price: The signature of the price statement is invalid: The signature is invalid!
+Charging begun an hour earlier: The price statement is not valid at 2026-12-20T19:11:50.534Z: it is valid from 2026-12-20T20:11:50.489Z until 2026-12-20T21:11:50.489Z!
+A station proof of 300 kW: The proof leads to effectiveTree:sha256:hex:d31f5835b71bbee6f7d751b514574bc218669b836bc425a61710930c121a8197, not to effectiveTree:sha256:hex:76806dfc33fdaf521366ebe10c570ac0e9243d0d03734fcd1f40aca6dc3f44f7!
+A station proof naming another meter key: The proof leads to effectiveTree:sha256:hex:a8e40e617c1a386fafb78b38bc8b9f5c9fe4a15f62bd2cf41bef5b52e19751dc, not to effectiveTree:sha256:hex:76806dfc33fdaf521366ebe10c570ac0e9243d0d03734fcd1f40aca6dc3f44f7!
+Checkpoint 5 without its witnesses: witnessed by 0 of 2
+
+
+Committed, revision 17 of epoch 1: OCC: ML-DSA keys next to the old ones
+Committed, revision 18 of epoch 1: DE*GEF: ML-DSA keys in place of its old ones
+
+Checkpoint 6, final, of revision 18: 2 commit(s), names epoch 2, sha512, ML-DSA-65, ML-DSA-87
+Epoch 1: Closing; a commit now: The epoch 1 of the roaming network 'QA' is closed by its final checkpoint '265feedef969364e85cf896e5b6d11a2ca3cc05a90b839ba65c1c84d1b9c7f6e': what follows belongs to the epoch 2!
+Checkpoint 6, 265feede…: 2 signatures more, 8 in all
+
+Epoch 2, genesis 128 hexadecimal digits: 577f6e8b524cc30df829eac6533946005a1e237edaf680c546cd6995b3f9c4fa1542fc6b352c31ce26508dcb06f998c1489a5f5bec835f4bb4bd82c4153cb2c4
+  revision 0, the ETags of checkpoint 6: the same; epoch 1: Closed
+  price statements taken along: 0 of 2; not those signed with ES256
+  calibration.example: genesis 577f6e8b…, the same
+  association.example: genesis 577f6e8b…, the same
+Epoch 1, revision 15: proved in checkpoint 4, as the driver keeps it
+
+Signed by the old identity keys: The signature algorithm 'ES512' of a signature of the change set is not one of the epoch 2, ML-DSA-65, ML-DSA-87!
+Committed, revision 1 of epoch 2: OCC: the old keys out
+The new trust anchor: 3 keys, minConsensus 2, QR code of 591 characters
+Signed by its old tariffs key: The signature algorithm 'ES256' of a signature of the change set is not one of the epoch 2, ML-DSA-65, ML-DSA-87!
+Committed, revision 2 of epoch 2: The DC charging tariff: 0.69 €/kWh
+A price statement by its old tariffs key: The signature algorithm 'ES256' of the price statement is not one of the epoch 2, ML-DSA-65, ML-DSA-87!
+DE*GEF*E1*1, 0.59 €/kWh, sequence 3, ML-DSA-65: Taken
+
+Checkpoint 0 of epoch 2, of revision 2: 3 commit(s), 1 price statement(s), after checkpoint 6 of epoch 1, signed with ML-DSA-65, ES256
+calibration.example: revision 2 of epoch 2, signs checkpoint 0 with Ed25519 and ML-DSA-65
+association.example: revision 2 of epoch 2, signs checkpoint 0 with ES384 and ML-DSA-65
+Checkpoint 0 of epoch 2: 10 signatures
+
+Old trust: revision 18, checkpoint 6, final, witnessed by calibration.example, association.example; next: epoch 2, sha512, ML-DSA-65, ML-DSA-87
+Old trust: epoch 2 started, genesis 577f6e8b…, the published one
+Old trust: checkpoint 0 of epoch 2, after checkpoint 6 of epoch 1: the final one it took; with the old keys signed by AlphaOrg, BetaOrg, GammaOrg, witnessed by calibration.example, association.example
+The head with the old trust anchor alone: The key statement is signed by trusted identity keys of 0 holders, not of 2!
+The new trust anchor: the identity keys and the quorum of the key statement it followed
+
+New trust: joined epoch 2 from checkpoint 0, revision 2, 128 hexadecimal digits, signed with ML-DSA-65, witnessed by calibration.example, association.example
+DE*GEF*E1*1, sequence 3, 0.59 €/kWh, ML-DSA-65, after checkpoint 6 of epoch 1: the final one
+A commit of epoch 1: Commit 0: The commit 'c92a0a7232f63e349dd52e51d666d27de904d4ec52e5f4798f32e68a962f77d0' is one of the epoch 1, but this history is of the epoch 2!
+A genesis of another version: Invalid roaming network of the snapshot: The ETags of the roaming network 'QA' do not match its content: The JSON ETag (SHA256) differs!
+The driver's evidence of example A10, revision 15 in checkpoint 4 of epoch 1: valid
+
+
+OCC serves QA, revision 2 of epoch 2: ws://127.0.0.1:50863/RNs/QA/history/ws
+The mirror follows: revision 2 of epoch 2, the head of OCC: True, 114 runtime statuses and 1 price statement(s) taken; it serves ws://127.0.0.1:50880/RNs/QA/history/ws
+
+→ [2,"1","subscribe",{"topics":["statusUpdates","energyStatusUpdates","priceStatusUpdates","commits"]}]
+← [3,"1",{"topics":["commits","energyStatusUpdates","priceStatusUpdates","statusUpdates"]}]
+DE*GEF*E1*1 status: available since 2026-12-20T20:11:43.644Z
+DE*GEF*E1*1 adminStatus: operational since 2026-12-20T20:11:43.644Z
+DE*GEF*E1*1 priceStatus: {"prices":[{"chargingTariffId":"DE*GEF*T_DC","elements":[{"priceComponents":[{"type":"ENERGY","price":0.59,"stepSize":1}]}]}]} since 2026-12-20T20:11:51.906Z
+The head: revision 2
+
+→ [2,"1","setStatus",{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"status","value":"charging"}]
+← [3,"1",{"current":{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"status","timestamp":"2026-12-20T20:11:53.670Z","value":"charging"},"result":"Updated"}]
+⇐ [6,"p1","statusUpdate",{"@context":"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusUpdate/v1","entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"status","oldTimestamp":"2026-12-20T20:11:43.644Z","oldValue":"available","timestamp":"2026-12-20T20:11:53.670Z","value":"charging"}]
+→ [2,"2","setStatus",{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"energyStatus","value":{"available":52000,"currentVoltage":780,"remainingChargingTime":1500,"used":98000}}]
+← [3,"2",{"current":{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"energyStatus","timestamp":"2026-12-20T20:11:53.690Z","value":{"available":52000,"currentVoltage":780,"remainingChargingTime":1500,"used":98000}},"result":"Updated"}]
+⇐ [6,"p2","energyStatusUpdate",{"@context":"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusUpdate/v1","entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"energyStatus","timestamp":"2026-12-20T20:11:53.690Z","value":{"available":52000,"currentVoltage":780,"remainingChargingTime":1500,"used":98000}}]
+→ [2,"3","setStatus",{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"priceStatus","value":{"prices":[{"chargingTariffId":"DE*GEF*T_DC","elements":[{"priceComponents":[{"price":0.49,"stepSize":1,"type":"ENERGY"}]}]}]}}]
+← [3,"3",{"current":{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"priceStatus","timestamp":"2026-12-20T20:11:53.705Z","value":{"prices":[{"chargingTariffId":"DE*GEF*T_DC","elements":[{"priceComponents":[{"price":0.49,"stepSize":1,"type":"ENERGY"}]}]}]}},"result":"Updated"}]
+⇐ [6,"p3","priceStatusUpdate",{"@context":"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusUpdate/v1","entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"priceStatus","oldTimestamp":"2026-12-20T20:11:51.906Z","oldValue":{"prices":[{"chargingTariffId":"DE*GEF*T_DC","elements":[{"priceComponents":[{"price":0.59,"stepSize":1,"type":"ENERGY"}]}]}]},"timestamp":"2026-12-20T20:11:53.705Z","value":{"prices":[{"chargingTariffId":"DE*GEF*T_DC","elements":[{"priceComponents":[{"price":0.49,"stepSize":1,"type":"ENERGY"}]}]}]}}]
+→ [2,"4","setStatus",{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"status","value":"available"}]
+← [3,"4",{"current":{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"status","timestamp":"2026-12-20T20:11:53.708Z","value":"available"},"result":"Updated"}]
+⇐ [6,"p4","statusUpdate",{"@context":"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusUpdate/v1","entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"status","oldTimestamp":"2026-12-20T20:11:53.670Z","oldValue":"charging","timestamp":"2026-12-20T20:11:53.708Z","value":"available"}]
+→ [2,"5","setStatus",{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"status","timestamp":"2026-12-20T20:06:53.709Z","value":"charging"}]
+← [3,"5",{"current":{"entityId":"DE*GEF*E1*1","entityType":"EVSE","kind":"status","timestamp":"2026-12-20T20:11:53.708Z","value":"available"},"description":"The EVSE 'DE*GEF*E1*1' has a status since 2026-12-20T20:11:53.708Z!","result":"Outdated"}]
+The app sets the status at OCC's server: The sender may not set this status!
+Another token: The server returned status code '401' when status code '101' was expected.
+The head after them: revision 2, the same commit: True
+
+DE*GEF commits 'The DC charging tariff: 0.65 €/kWh': Committed, revision 3
+⇐ [6,"p5","commit",{"@context":"https://open.charging.cloud/contexts/wwcp/roamingNetwork/commit/v3","@id":"024338905fb482bf6de976a48fce775d151f4c84b4a007e5b20e5723c48e2a08f7d15ae970203cb293d4a6829c85120855d41ec99bb6e284b7da52503488b200","changeSet":"…","eTags":[["json","sha256","hex","9b8737f7079126990b7a426f59da5df2e317e434d60561b6c37526a0a142a688"],["cbor","sha256","hex","f581bf2b2d10efb09ac1ea8b7b4e974db9a7c66afd56e560f3b7022c07ccea8f"],["effectiveTree","sha256","hex","8384bf61883ddca15d2286d6b3308a0d43d1fa23053183da816470630b3b9bf6"]],"epoch":2,"parentIds":["df608abb2d7c7caa7dacd433c3adb205585be3a43f0e973f33fbb2f32e26b96eb82340eec51cbb1fe655ab4f84f795e12d24fb976f301f52f96c638a700a4f08"],"revision":3,"roamingNetworkId":"QA","signatures":"… 3 signatures"}]
+The mirror: revision 3, the head of OCC: True
+
+Connected again: 0 pushes without subscribing
+Asked for: DE*GEF*E1*1 status charging since 2026-12-20T20:11:53.811Z
+
+The app got 4 status updates, 2 statusUpdate, 1 energyStatusUpdate, 1 priceStatusUpdate, none signed: True
+The head before and after them: revision 2 and 2, the same commit: True
+The commit pushed: revision 3, 'The DC charging tariff: 0.65 €/kWh', signed by DE*GEF with ML-DSA-65; 3 of its 3 signatures by signing keys of OCC, ML-DSA-65, checked against the trust anchor of epoch 2; the head of the mirror: True
+The live snapshot: DE*GEF*E1*1 charging since 2026-12-20T20:11:53.811Z; without its runtime status the same version: True
+Checkpoint 0 of epoch 2 holds runtime status: False
+
+
+Committed, revision 4 of epoch 2: GraphDefined, transparency software manufacturer, the PTB and the BSI, conformity assessment bodies
+Signed by the roaming network operator: Change 0: Add of the TransparencySoftware 'GraphDefined:chargy-1.5.0' needs a signature by a signing key of the TransparencySoftwareManufacturer 'GraphDefined'!
+Committed, revision 5 of epoch 2: Chargy 1.5.0
+A certificate of the PTB under the CRA: Change 0: The given JSON representation of a conformity assessment body is invalid: The certificate 'PTB:2026-0042' is issued under the legislation 'CRA', which the conformity assessment body 'PTB' is not notified for!
+Committed, revision 6 of epoch 2: PTB:2026-0042 for the GD-DC300 with the KDM-500, PTB:2026-0017 for the KDM-500, each with Chargy 1.5.0
+Committed, revision 7 of epoch 2: The DC stations: PTB:2026-0042; their energy meters: PTB:2026-0017, Chargy 1.5.0 under the German calibration law
+
+The station proof of DE*GEF*E1*1, revision 7: 142 KiB
+
+The station proof, revision 7, by its attestations: valid
+The charging station DE*GEF*S1: a GD-DC300 of GraphDefined, GraphDefined DC 300, hardware 1.0, firmware 2.5.0
+  PTB:2026-0042, under the MID, by the PTB, notified body 0102 for MID; stated by itself
+    for the GD-DC300 of GraphDefined, hardware 1.0, firmware 2.5.0: the model, hardware revision and firmware version of the charging station
+    with GraphDefined:chargy-1.5.0 verified, the KDM-500 of KERNBERG, hardware 2.1, firmware 3.2
+The energy meter DE*GEF*M1*1: a KDM-500 of KERNBERG, Kernberg DC meter 500 A, hardware 2.1, firmware 3.2
+  PTB:2026-0017, by the PTB, notified body 0102 for MID; stated by itself
+    for the KDM-500 of KERNBERG, hardware 2.1, firmware 3.2: the model, hardware revision and firmware version of the energy meter
+    with GraphDefined:chargy-1.5.0 verified
+DE*GEF*M1*1, the energy meter of DE*GEF*E1*1: Chargy Transparency Software 1.5.0, germanCalibrationLaw, as PTB:2026-0042 and PTB:2026-0017 name it
+  by GraphDefined GmbH, manufacturer, supported until 2031-12-20T20:11:54.529Z, vulnerabilities to security@graphdefined.example, bill of materials https://www.graphdefined.example/chargy/1.5.0/sbom.cdx.json
+Conformity assessment bodies the proof gives: PTB
+The certificate for another model: roamingNetwork.conformityAssessmentBodies.@leaves[0].@entity.certificates.@leaves[1]: it leads to another root than the leaves before!
+
+
+Committed, revision 8 of epoch 2: EM-LAB, a calibration laboratory
+Signed by the key of the PTB for itself: The signing key '2e16c6dcd81a60eb149d54d707878acbbdeb4ae84264f40a5a93ed6e060830f1' of the conformity assessment body 'PTB' may not sign 'certificates', only 'party'!
+The PTB: DE-26-M-PTB-0108, module B under the MID, for the SM-3 of SAALE, signed with ML-DSA-65
+The PTB: DE-26-QS-PTB-0042, module D under the MID, for the quality system of SAALE, scope MI-003, signed with ML-DSA-65
+Signed by the roaming network operator: The key '9b1652d04a21c79c277050c26aa1613939167ff6d7d40998ff0d068de5e64a6c' of the digital declaration of conformity 'DoC-SM-3-2026-01' is no signing key of the energy meter manufacturer 'SAALE'!
+SAALE: DoC-SM-3-2026-01, the SM-3 under the MID, EMC, RoHS, naming DE-26-M-PTB-0108 and DE-26-QS-PTB-0042, signed with ES256
+EM-LAB: DCC-2026-0815, the energy meter 'DE*GEF*M2*1', the SM-3 of SAALE of serial number ACM-2026-002-1, signed with ML-DSA-65
+
+QA, revision 8 of epoch 2: checked against the trust anchor of epoch 2
+DE-26-M-PTB-0108, by the PTB, notified body 0102: valid
+  module B, under the MID (Directive 2014/32/EU), for the SM-3 of SAALE, hardware 1.4, firmware 1.0.7
+  The type SM-3 meets the essential requirements of the MID, Annex I and Annex V (MI-003), accuracy class B.
+DE-26-QS-PTB-0042, by the PTB, notified body 0102: valid
+  module D, under the MID (Directive 2014/32/EU), for the quality system of SAALE, scope MI-003, until 2029-12-20
+  The quality system of SAALE for production, final product inspection and testing meets the MID, Annex II, module D, for MI-003. Subject to the surveillance of the notified body.
+DoC-SM-3-2026-01, by SAALE, the manufacturer of the SM-3: valid
+  under the MID (Directive 2014/32/EU), EMC (Directive 2014/30/EU), RoHS (Directive 2011/65/EU); signed in Halle (Saale) by Jane Doe, Managing director
+  DE-26-M-PTB-0108 of the notified body 0102, the PTB, module B: the certificate it names
+  DE-26-QS-PTB-0042 of the notified body 0102, the PTB, module D: the certificate it names
+DCC-2026-0815, by EM-LAB, D-K-12345-01-00: valid
+  accredited by the DAkkS, D-K-12345-01-00, after ISO/IEC 17025:2017, for EnergyMeter, 2025-03-01 to 2030-02-28
+  the energy meter 'DE*GEF*M2*1', the SM-3 of SAALE of serial number ACM-2026-002-1, hardware 1.4, firmware 1.0.7: as QA names it
+  Imin  0.25 A  +0.42 % ± 0.08 % (k = 2), limits ± 1.5 %: Pass
+  Itr   0.5 A   -0.18 % ± 0.08 % (k = 2), limits ± 1.0 %: Pass
+  Iref  5 A     +0.06 % ± 0.08 % (k = 2), limits ± 1.0 %: Pass
+  Imax  63 A    -0.21 % ± 0.08 % (k = 2), limits ± 1.0 %: Pass
+  passes: True; recalibration due 2034-12-20; signed by Dr. Erika Mustermann, Head of laboratory
+  DE-26-M-PTB-0108 covers it: its model, hardware revision and firmware version
+  DE-26-QS-PTB-0042 covers it: an energy meter of SAALE, of MI-003
+Another error at Imax: The signature of the digital calibration certificate 'DCC-2026-0815' is invalid: The signature is invalid!
+Another accreditation: The calibration laboratory code 'D-K-99999-01-00' of the digital calibration certificate 'DCC-2026-0815' is no accreditation of the calibration laboratory 'EM-LAB' for an energy meter valid at 2026-12-20T20:11:55.408Z!
+DE-26-M-PTB-0108 for the meter of DE*GEF*E1*1: The energy meter 'DE*GEF*M1*1' is no 'SM-3' of 'SAALE'!
+DE-26-QS-PTB-0042 for the meter of DE*GEF*E1*1: The energy meter 'DE*GEF*M1*1' is none of 'SAALE'!
+
+
+Committed, revision 9 of epoch 2: DE*GEF: a signing key for payments
+Signed by the key of DE*GEF for the party: Change 0: UpdateProperty of the ChargingStationOperator 'DE*GEF' ('evTaler') needs a signature by a signing key of the ChargingStationOperator 'DE*GEF' that may sign 'payments'!
+Committed, revision 10 of epoch 2: DE*GEF: its EV Taler merchant, accepting an exchange in euros and one in Swiss francs, and its web payment pages
+EVTaler without a secure dynamic QR code: The charging pool 'DE*GEF*P1' names the payment option 'EVTaler' without the authentication mode 'SecureDynamicQRCode': an EV Taler session names the one-time password its EVSE gives right then!
+Committed, revision 11 of epoch 2: Jena Paradies: EV Taler, with a secure dynamic QR code
+At DE*GEF*E1*1, as the server sees it: EV Taler (Example Exchange, EUR)
+
+The station proof of DE*GEF*E1*1, revision 11: 146 KiB
+
+The station proof, revision 11, by its attestations: valid
+DE*GEF*P1, Jena Paradies: payment options EVTaler, authentication modes SecureDynamicQRCode (Display)
+DE*GEF*E1*1: its EV Taler tariff DE*GEF*T_DC, in EUR
+  EV Taler (Example Exchange, EUR): coins of the exchange F80MFRG8HVH6R9CQ47KRFQSJP3T6DBJ4K1D9B703RJY3Z39TBMJ0 at https://exchange.example.eu/
+  not offered there: EV Taler (Example Franc Exchange, CHF)
+An offer for DE*GEF*E1*1 is DE*GEF's when its taler://pay URI names https://taler.gef.example/instances/de-gef/ and its contract terms are signed by ESMBKNR5CMZPAYH9AD0QNKCPYSJSE0EN5MH4FMPKN683R63HMD3G
+The app asks for offers at https://poi.gef.example/RNs/QA/EVSEs/DE*GEF*E1*1/evTaler/sessions
+Web payment page: https://pay.gef.example/pools/P1, of its pool before https://pay.gef.example/ of DE*GEF
+Another merchant key: Valid attestations of trusted keys of 0 holders attest the root effectiveTree:sha256:hex:2a6c7458d520ea136b96a86e3c039333b1dcab96e9e859d901b180a02b6a698c of the proof, not of 2!
+
+
+The app, at DE*GEF*E1*1: the EV Taler tariff DE*GEF*T_DC, priced by the price statement 16eb4f1f…, sequence 3: current True
+Step 1, order 2026.309-01GEF1: 0 to 5 kWh at 0.59 €/kWh 2.95 €, flat fee 0.00 €, reserve 1.00 €, 3.95 €: exact
+The start value of DE*GEF*M1*1, OCMF, as the station sends it with OCPP 2.1: OCMF|{"FV":"1.0","GI":"GraphDefined GD-DC300","GS":"DE*GEF*S…
+Step 2, order 2026.309-02GEF1: 5 to 10 kWh, 2.95 €: exact; the start value 1234.567 kWh of DE*GEF*M1*1, serial DCM-2026-001-1
+Settled by DE*GEF, ML-DSA-65: 8.214 kWh, 4.85 €; paid 6.90 €, refunded 2.05 €
+Kept: driver/evidence-DE_GEF_E1_1-evTaler.json, 166 KiB
+
+Was this the operator's price when the session began? DE*GEF*T_DC, 0.59 €/kWh by the price statement 16eb4f1f…, signed by DE*GEF, current at 2026-12-20 20:11:56Z
+Did I pay the operator? 2 orders, each of the merchant ESMBKNR5… the station proof gives, with exchanges of its evTaler
+Did I get what I paid for? 1234.567 kWh to 1242.781 kWh, 8.214 kWh, both signed by DE*GEF*M1*1, serial DCM-2026-001-1, key 06f65dba…
+Was the rest refunded? 4.85 € of 6.90 €, exact by the tariff; 2.05 € refunded, signed by DE*GEF with its key for payments
+
+Another price: The signature of the settlement statement is invalid: The signature is invalid!
+Without the end value: A settlement statement names both signed meter values, at the start and at the end!
+Step 1 of another merchant: The step is offered by the merchant 'https://taler.gef.example/instances/de-gef/' (YJ7H5JVNVM5SG5FAE3BGQ35AEPHXBH27MWNRPFQ0SVW9BH0BN9B0), not by the operator's 'https://taler.gef.example/instances/de-gef/' (ESMBKNR5CMZPAYH9AD0QNKCPYSJSE0EN5MH4FMPKN683R63HMD3G)!
+Step 2 naming the end value as the start: The signed meter value at the start is not the one the contract terms of the steps name!
+
+
+EM-LAB: DCC-2026-0815, issued 2026-12-20, the energy meter 'DE*GEF*M2*1', 13679 characters, signed with http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256
+Signed again: the same text
+
+QA, revision 8 of epoch 2: checked against the trust anchor of epoch 2
+DCC-2026-0815, by EM-LAB, D-K-12345-01-00: valid
+  the energy meter 'DE*GEF*M2*1', the SM-3 of SAALE of serial number ACM-2026-002-1, hardware 1.4, firmware 1.0.7: as QA names it
+  issued 2026-12-20, standing for its time of signing; recalibration due 2034-12-20; passes: True
+  signature 1: http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256, the key 'a08cd8022cb23c95ef948b827a3d63528dc5cecdf715eb08e6a85204d7c5b4bc' of EM-LAB, valid on the whole issue date
+  digest: ccb36b787e6825a6902e18e5fcdc71281ea73c7ee0f1eb0cbbb6cae7457a2ef8
+The bundle: full-metrological-chain, for the energy meter 'DE*GEF*M2*1', valid until 2027-12-20
+  certificateOfConformity    DE-26-M-PTB-0108   by PTB     signed 2026-12-20 by 1 key(s)
+  certificateOfConformity    DE-26-QS-PTB-0042  by PTB     signed 2026-12-20 by 1 key(s)
+  declarationOfConformity    DoC-SM-3-2026-01   by SAALE   signed 2026-12-20 by 1 key(s)
+  calibrationCertificate     DCC-2026-0815      by EM-LAB  signed 2026-12-20 by 1 key(s)
+  ptbCalibrationCertificate  DCC-2026-0815      by EM-LAB  signed 2026-12-20 by 1 key(s)
+Another error at Imax: The signature 1 of the XML calibration certificate 'DCC-2026-0815' is invalid!
+Signed by another key: The public key of the signature 1 of the XML calibration certificate 'DCC-2026-0815' is no signing key of the calibration laboratory 'EM-LAB'!
+At 2034-12-20T00:00:00.000Z: The XML calibration certificate 'DCC-2026-0815' is due for recalibration at 2034-12-20T00:00:00.000Z!

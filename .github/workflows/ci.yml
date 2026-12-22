@@ -19,10 +19,9 @@ jobs:
     # As in ChargyCore.TS, the axis that matters for a pure JavaScript package is the Node version, so the matrix spans
     # it and both operating systems:
     #
-    #  * Ubuntu on Node 22.18, the exact minimum package.json promises (and tsup 9 demands): a declared engine range
-    #    nobody runs is a guess, this leg makes it a tested claim.
+    #  * Ubuntu on Node 24.11.0 tests the exact minimum in package.json, the first Node 24 supported by tsup 9.
     #  * Ubuntu on Node 26, which development happens on.
-    #  * Windows on Node 24, the LTS in between, on the other operating system. It is the leg that catches what depends
+    #  * Windows on the latest Node 24 release. It is the leg that catches what depends
     #    on the platform here: the test vectors are the exact bytes the C# implementation published, digested and
     #    signed, which a checkout converting line endings would change (.gitattributes keeps them as they are), and
     #    paths in the tests and the scripts.
@@ -33,8 +32,8 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            node: '22.18'
-            leg: ubuntu-node-22.18
+            node: '24.11.0'
+            leg: ubuntu-node-24.11.0
           - os: ubuntu-latest
             node: '26'
             leg: ubuntu-node-26

@@ -82,6 +82,7 @@ export { CONFLICT_MARKER_PROPERTY, MERGE_CONFLICT_CONTEXT, MergeBase, commonAnce
 
 // QI-Digital metrological documents (14.10; concepts/QIDigital.md): read and checked against roaming networks and station proofs
 export { QIDigitalDocument, QIDigitalSignature }            from './qidigital/document.ts';
+export { PTBCalibrationCertificate, PTB_DCC_SCHEMA_VERSION, subjectPublicKeyInfoOf, type PTBCalibrationCertificateSignature } from './qidigital/ptbCalibrationCertificate.ts';
 export { DigitalCalibrationCertificate, DCCMeasurementResult, DCCResult, DCCStatement, DCC_PERFORMANCE_LOCATIONS, type DCCPerformanceLocation } from './qidigital/calibrationCertificate.ts';
 export { DigitalCertificateOfConformity, DCOC_MODULES, approvesQualitySystem, type DCoCModule } from './qidigital/certificateOfConformity.ts';
 export { DigitalDeclarationOfConformity, DDoCNotifiedBody } from './qidigital/declarationOfConformity.ts';
@@ -108,6 +109,7 @@ export { EVTalerAmountChecks, EVTalerContractTerms, evTalerSessionPrices, evTale
 export { EVTalerSettlement, EV_TALER_SETTLEMENT_CONTEXT, type EVTalerSettledOrder, type EVTalerSettlementVerification } from './evTaler/settlement.ts';
 export { parseTrustedWitnesses, verifyCheckpointLine, verifyCheckpointSignatures, type CheckpointSignatures, type TrustedWitness } from './verifier/checkpoints.ts';
 export { parseEvidence, verifyEvidence, type Evidence, type VerifiedEvidence } from './verifier/evidence.ts';
+export { TIME_ZONE_DATABASE_VERSION } from './network/timeZoneData.ts';
 export { DEFAULT_MAX_RESPONSE_SIZE, DEFAULT_TIMEOUT, POIClient, type POIClientOptions, type CheckedAbsenceProof, type CheckedChargingStation, type CheckedChargingTariffOffers, type CheckedQIDigitalBundle, type CheckedStatusStatements, type CheckedTrustList, type Fetch } from './client.ts';
 export { LIVE_TOPICS, RUNTIME_STATUS_KINDS, STATUS_UPDATE_CONTEXT, RuntimeStatus, liveRequest, parseFrame, parseStatusUpdate, subscribeRequest, type LiveFrame, type RuntimeStatusEntry, type RuntimeStatusKind, type StatusUpdate } from './live.ts';
 
@@ -141,7 +143,7 @@ export { PRICE_PUBLICATION_RECEIPT_CONTEXT, PricePublicationReceipt, WITNESS_PUB
          type PricePublicationVerification, type PublicationWitness, type WitnessPublicationPolicy } from './verifier/pricePublication.ts';
 export { CUSTOMER_CONSENT_CONTEXT, CUSTOMER_CONSENT_RECEIPT_CONTEXT, CustomerConsent, CustomerConsentReceipt, customerConsentHashes, parseCustomerConsentPolicy, verifyCustomerConsentReceipt,
          type CustomerConsentHashes, type CustomerConsentPolicy, type CustomerConsentStatus, type CustomerConsentVerification, type VerifyCustomerConsentOptions } from './verifier/customerConsent.ts';
-export { parseQIDigitalDocument, qiDigitalBodyIds, verifyQIDigitalBundle,
+export { parseQIDigitalDocument, qiDigitalBodyIds, qiDigitalLaboratoryIds, verifyQIDigitalBundle,
          type ParsedQIDigitalDocument, type QIDigitalBundlePolicy, type QIDigitalComplianceLevel, type QIDigitalDocumentKind, type QIDigitalTrustSource, type VerifiedQIDigitalBundle,
          type VerifiedQIDigitalDocumentEntry, type VerifyQIDigitalBundleBaseRequest, type VerifyQIDigitalBundleRequest } from './verifier/qiDigital.ts';
 export { verifyStatusAvailability,

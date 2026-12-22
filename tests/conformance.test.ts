@@ -2,7 +2,7 @@ import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import {
-    applies, canonical, chargyDocument, deviates, discovery, encodings, evTaler, histories, history, historyDocument, lifecycle, patched, qiDigital, qiDigitalDocument,
+    applies, canonical, chargyDocument, deviates, discovery, encodings, evTaler, histories, history, historyDocument, lifecycle, patched, qiDigital, qiDigitalDocument, qiDigitalText,
     refusals, runDocument, runText, specification, status, tariffs, trust, verifier, type AnchoredSnapshotCase, type DiscoveryReviewCase,
     type DiscoveryTrustListCase, type DocumentRef, type DocumentStep,
     type EVTalerRatesGiven, type EVTalerVector, type HistoryReplayVector,
@@ -51,7 +51,7 @@ import type { EVTalerMerchant }             from '../src/network/evTaler.ts';
 import type { VerifiedChargingStation }     from '../src/verifier/chargingStation.ts';
 import { applyTrustListSelection, calculateChargingSessionCostFromJSON, CustomerConsentReceipt, historicalOperatorContext, HistoricalTrustContext, initialTrustEpoch, isHashAlgorithm, KeyStatement,
          parseCustomerConsentPolicy, parseTrustedWitnesses, parseWitnessPublicationPolicy, pricePublicationOfferHashes, PricePublicationReceipt,
-         qiDigitalBodyIds, redactArchiveSegment, reviewTrustList, selectCanonicalHead, TrustContext, TrustList, TrustListCuratorAnchor, TrustTransition, trustPolicyId, trustStatementDigest,
+         qiDigitalBodyIds, qiDigitalLaboratoryIds, PTBCalibrationCertificate, redactArchiveSegment, reviewTrustList, selectCanonicalHead, TrustContext, TrustList, TrustListCuratorAnchor, TrustTransition, trustPolicyId, trustStatementDigest,
          verifyAbsenceProof, verifyAbsenceProofAgainstETag, verifyArchiveSegment, verifyChargingDocumentKeys, verifyChargingTariffOffers, verifyCheckpointEvidenceChain, verifyCheckpointEvidenceRecord,
          verifyTrustedArchiveSegment, type AlgorithmLifetime, type ArchiveVerificationCoverage, type EvidenceChainPolicy, type EvidenceSignatureDecision,
          verifyCustomerConsentReceipt, verifyEpochRecovery, verifyHistoricalMeterEvidence, verifyMeterKey, verifyQIDigitalBundle,
@@ -690,6 +690,14 @@ describe('Golden vectors: the QI-Digital documents of example A14, checked as WW
     /** The check of the vector, of the given case: read, then verified, checked against the certificate, or covering the meter. Throws when it is refused. */
     function check(vector: QIDigitalVector, given: QIDigitalCase): void {
 
+        // The calibration certificate of the PTB as XML (concepts/QIDigital.md 3.4): a text, read as it is given.
+        if (vector.kind === 'ptbCalibrationCertificate') {
+            if (vector.check !== 'verify')
+                throw new Error(`An XML calibration certificate is not checked by '${vector.check}' in these tests: the vector files are newer than the tests!`);
+            PTBCalibrationCertificate.parse(qiDigitalText(given.document)).verify(networkOf(given), given.at);
+            return;
+        }
+
         const document = qiDigitalDocument(given.document);
 
         switch (vector.check) {
@@ -760,16 +768,26 @@ describe('Golden vectors: the QI-Digital documents of example A14, checked as WW
             ...(policy.requireCompleteDeclarationCertificates === undefined ? {} : { requireCompleteDeclarationCertificates: policy.requireCompleteDeclarationCertificates }),
             ...(policy.requirePassingCalibration              === undefined ? {} : { requirePassingCalibration:              policy.requirePassingCalibration }),
             ...(policy.requireNotDueForRecalibration          === undefined ? {} : { requireNotDueForRecalibration:          policy.requireNotDueForRecalibration }),
+            ...(policy.requireAccreditedCalibration           === undefined ? {} : { requireAccreditedCalibration:           policy.requireAccreditedCalibration }),
             ...(policy.revokedKeyIds === undefined ? {} : { revocations: policy.revokedKeyIds.map(keyId => ({ keyId, invalidFrom: 0 })) }),
         };
     }
 
-    function checkBundle(given: QIDigitalBundleCase): { readonly bundle: VerifiedQIDigitalBundle; readonly requiredBodyIds: readonly string[] } {
-        const documents       = given.documents.map(ref => qiDigitalDocument(ref));
-        const requiredBodyIds = qiDigitalBodyIds(documents);
-        const policy          = bundlePolicyOf(given.policy);
-        const common          = {
+    interface CheckedBundle {
+        readonly bundle:                 VerifiedQIDigitalBundle;
+        readonly requiredBodyIds:        readonly string[];
+        readonly requiredLaboratoryIds:  readonly string[];
+    }
+
+    function checkBundle(given: QIDigitalBundleCase): CheckedBundle {
+        const documents             = given.documents.map(ref => qiDigitalDocument(ref));
+        const xmlDocuments          = (given.xmlDocuments ?? []).map(ref => qiDigitalText(ref));
+        const requiredBodyIds       = qiDigitalBodyIds(documents);
+        const requiredLaboratoryIds = qiDigitalLaboratoryIds(documents, xmlDocuments);
+        const policy                = bundlePolicyOf(given.policy);
+        const common                = {
             documents,
+            ...(xmlDocuments.length === 0 ? {} : { xmlDocuments }),
             at: given.at,
             ...(given.chargingStationOperatorId === undefined ? {} : { chargingStationOperatorId: given.chargingStationOperatorId }),
             ...(given.chargingStationId         === undefined ? {} : { chargingStationId:         given.chargingStationId }),
@@ -780,7 +798,7 @@ describe('Golden vectors: the QI-Digital documents of example A14, checked as WW
         };
 
         if (given.network !== undefined)
-            return { bundle: verifyQIDigitalBundle({ ...common, network: RoamingNetwork.parse(patched(given.network)) }), requiredBodyIds };
+            return { bundle: verifyQIDigitalBundle({ ...common, network: RoamingNetwork.parse(patched(given.network)) }), requiredBodyIds, requiredLaboratoryIds };
 
         if (given.trustAnchor === undefined || given.stationProof === undefined)
             throw new Error('The QI-Digital bundle case names neither network nor trustAnchor + stationProof');
@@ -788,6 +806,7 @@ describe('Golden vectors: the QI-Digital documents of example A14, checked as WW
         return {
             bundle: verifyQIDigitalBundle({ ...common, trust: parseJSON(given.trustAnchor), stationProof: parseJSON(given.stationProof) }),
             requiredBodyIds,
+            requiredLaboratoryIds,
         };
     }
 
@@ -795,7 +814,7 @@ describe('Golden vectors: the QI-Digital documents of example A14, checked as WW
         it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
 
             if (vector.expected === 'accepted') {
-                const { bundle, requiredBodyIds } = checkBundle(vector);
+                const { bundle, requiredBodyIds, requiredLaboratoryIds } = checkBundle(vector);
                 expect({
                     trustSource:      bundle.trustSource,
                     complianceLevel:  bundle.complianceLevel,
@@ -804,6 +823,7 @@ describe('Golden vectors: the QI-Digital documents of example A14, checked as WW
                     validUntil:       bundle.validUntil === undefined ? undefined : new Date(bundle.validUntil).toISOString(),
                     documentIds:      bundle.documents.map(doc => doc.id),
                     requiredBodyIds,
+                    requiredLaboratoryIds,
                 }).toEqual(vector.result);
                 return;
             }

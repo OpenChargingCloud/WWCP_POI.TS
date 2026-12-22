@@ -57,6 +57,8 @@ export const CHILD_ARRAYS: Readonly<Record<TreeNodeKind, Readonly<Record<string,
         energyMeterManufacturers:          'energyMeterManufacturer',
         transparencySoftwareManufacturers: 'transparencySoftwareManufacturer',
         conformityAssessmentBodies:        'conformityAssessmentBody',
+        // Without child arrays: each a leaf of the network, its JSON its skeleton.
+        calibrationLaboratories:           'leaf',
     },
 
     chargingStationOperator: {

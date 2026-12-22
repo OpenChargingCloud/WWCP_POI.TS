@@ -1,5 +1,5 @@
 /*
- * Checks what the C# examples A1 to A16 of WWCP_POI published, as their Validate() methods do, and prints what it checked.
+ * Checks what the C# examples A1 to A17 of WWCP_POI published, as their Validate() methods do, and prints what it checked.
  *
  *   npx tsx examples/validate-examples.ts                                   the run kept in tests/vectors
  *   npx tsx examples/validate-examples.ts <WWCP_POI>/examples/csharp        a run of your own, after `dotnet run` there
@@ -11,13 +11,15 @@
  * began, as the app does.
  */
 
-import { createPublicKey, verify }  from 'node:crypto';
+import { createPublicKey, generateKeyPairSync, verify, webcrypto } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join }                     from 'node:path';
 
+import { DCCSignatureAlgorithm, DCCXmlSignature, type DCCSigningKey } from '@vanaheimr/dcc';
+
 import {
     ArchiveSegment, Checkpoint, CheckpointProof, Decimal, DigitalCalibrationCertificate, DigitalCertificateOfConformity,
-    DigitalDeclarationOfConformity, EVTalerContractTerms, EVTalerSettlement, History, KeyStatement, NetDecimal, OperatorTrust, POIPublicKey,
+    DigitalDeclarationOfConformity, PTBCalibrationCertificate, verifyQIDigitalBundle, EVTalerContractTerms, EVTalerSettlement, History, KeyStatement, NetDecimal, OperatorTrust, POIPublicKey,
     PriceStatement, PriceStatementProof, QIDigitalItem, RoamingNetwork, RuntimeStatus, TrustAnchor, clone, describeVersion,
     etagToText, evTalerExchangesAt, evTalerMerchantOf, evTalerTariffOf, get, isArray, isObject, parseArchiveSegmentInfo,
     parseEvidence, parseFrame, parseJSON, parsePriceStatements, parseStatusUpdate, parseTrustedWitnesses, paymentOptionName,
@@ -104,8 +106,8 @@ function verifyOCMF(value: EVTalerSignedMeterValue, key: EVTalerMeasurementKey):
 const args       = process.argv.slice(2);
 const atIndex    = args.indexOf('--at');
 const at         = atIndex >= 0 ? defined(args[atIndex + 1], 'time after --at') : undefined;
-const directory  = args.find((arg, index) => !arg.startsWith('--') && (atIndex < 0 || index !== atIndex + 1)) ?? join(import.meta.dirname, '..', 'tests', 'vectors', 'csharp-c94c762');
-const time       = at ?? (directory.includes('csharp-c94c762') ? '2026-11-27T01:29:00.000Z' : new Date().toISOString());
+const directory  = args.find((arg, index) => !arg.startsWith('--') && (atIndex < 0 || index !== atIndex + 1)) ?? join(import.meta.dirname, '..', 'tests', 'vectors', 'csharp-9634070');
+const time       = at ?? (directory.includes('csharp-9634070') ? '2026-12-20T20:12:45.000Z' : new Date().toISOString());
 
 const file  = (name: string): string     => join(directory, name);
 const text  = (name: string): string     => readFileSync(file(name), 'utf8');
@@ -757,6 +759,83 @@ if (has('driver/evidence-DE_GEF_E1_1-evTaler.json'))
 
     });
 
+
+
+/**
+ * The XML calibration certificate of example A17 without its signature, signed again by a new P-256 key, none of EM-LAB,
+ * as DCC.NET signs it (enveloped, exclusive canonicalization, its key the DER of its public key).
+ */
+async function signedByAnotherKey(xml: string): Promise<string> {
+
+    const ECDSA_P256   = { name: 'ECDSA', namedCurve: 'P-256' };
+    const ECDSA_SHA256 = { name: 'ECDSA', hash: 'SHA-256' };
+
+    const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const signingKey: DCCSigningKey = {
+        algorithm:                  DCCSignatureAlgorithm.ECDSA_P256_SHA256,
+        exportSubjectPublicKeyInfo: () => new Uint8Array(publicKey.export({ format: 'der', type: 'spki' })),
+        verify:                     async (message, signature): Promise<boolean> => {
+            const key = await webcrypto.subtle.importKey('spki', publicKey.export({ format: 'der', type: 'spki' }), ECDSA_P256, false, [ 'verify' ]);
+            return webcrypto.subtle.verify(ECDSA_SHA256, key, new Uint8Array(signature), new Uint8Array(message));
+        },
+        sign:                       async (message): Promise<Uint8Array> => {
+            const key = await webcrypto.subtle.importKey('pkcs8', privateKey.export({ format: 'der', type: 'pkcs8' }), ECDSA_P256, false, [ 'sign' ]);
+            return new Uint8Array(await webcrypto.subtle.sign(ECDSA_SHA256, key, new Uint8Array(message)));
+        },
+    };
+
+    const unsigned = xml.replace(/<Signature xmlns="http:\/\/www\.w3\.org\/2000\/09\/xmldsig#">[\s\S]*?<\/Signature>/u, '');
+    if (unsigned === xml)
+        throw new Error('no signature in the XML calibration certificate');
+
+    return DCCXmlSignature.sign(unsigned, { signingKey });
+
+}
+
+const xmlCalibration    = 'published/EM-LAB-DCC-2026-0815.xml';
+const signedByOtherKey  = has(xmlCalibration) ? await signedByAnotherKey(text(xmlCalibration)) : '';
+
+if (has(xmlCalibration))
+    step('Example A17: the calibration certificate of the PTB, in its XML', () => {
+
+        const anchorPQ  = TrustAnchor.parse(text('published/QA-trustAnchor-mldsa.txt'));
+        const qa        = verifyVersion(anchorPQ, json('published/QA.json'), json('published/QA-commit.json'), time);
+        console.log(`QA, revision ${qa.commit.revision} of epoch ${qa.commit.epoch}: checked against the trust anchor of epoch 2`);
+
+        const day = (value: number | undefined): string => value === undefined ? '-' : new Date(value).toISOString().slice(0, 10);
+
+        // The certificate, read from its bytes as they are: a byte order mark would be refused, not taken out.
+        const xml         = readFileSync(file(xmlCalibration)).toString('utf8');
+        const certificate = PTBCalibrationCertificate.parse(xml);
+        const keys        = certificate.verify(qa.network, time);
+        const item        = certificate.item;
+        console.log(`${certificate.id}, by ${certificate.calibrationLaboratoryId}, ${certificate.calibrationLaboratoryCode ?? '-'}: valid`);
+        console.log(`  the ${item.text}, the ${item.modelId ?? '-'} of ${item.manufacturerId ?? '-'} of serial number ${item.serialNumber ?? '-'}, hardware ${item.hardwareRevision ?? '-'}, firmware ${item.firmwareVersion ?? '-'}: as QA names it`);
+        console.log(`  issued ${day(certificate.issueDate)}, standing for its time of signing; recalibration due ${day(certificate.recalibrationDueAt)}; passes: ${certificate.passes}`);
+        for (const [ index, signature ] of certificate.signatures.entries())
+            console.log(`  signature ${signature.number}: ${signature.signatureMethod}, the key '${defined(keys[index], 'key of the signature').id}' of ${certificate.calibrationLaboratoryId}, valid on the whole issue date`);
+        console.log(`  digest: ${certificate.digest}`);
+
+        // In one bundle with the papers of example A14: the JSON documents first, then the XML one; both calibration
+        // certificates are for the same meter, which the certificates of conformity cover.
+        const documents = [ 'published/PTB-DE-26-M-PTB-0108.json', 'published/PTB-DE-26-QS-PTB-0042.json', 'published/SAALE-DoC-SM-3-2026-01.json', 'published/EM-LAB-DCC-2026-0815.json' ].map(json);
+        const bundle    = verifyQIDigitalBundle({ network: qa.network, documents, xmlDocuments: [ xml ], at: time });
+        console.log(`The bundle: ${bundle.complianceLevel}, for the ${bundle.targetItem?.text ?? '-'}, valid until ${day(bundle.validUntil)}`);
+        for (const entry of bundle.documents)
+            console.log(`  ${entry.kind.padEnd(26)} ${entry.id.padEnd(18)} by ${entry.issuerId.padEnd(7)} signed ${day(entry.signedAt)} by ${entry.keyIds.length} key(s)`);
+
+        // What is refused: another error at Imax, changed after it was signed; the same document signed by a key which is
+        // none of the laboratory's; the bundle once the meter is due for recalibration.
+        const changed = xml.replace('<si:value>-0.21</si:value>', '<si:value>-0.12</si:value>');
+        if (changed === xml)
+            throw new Error('no error of -0.21 % in the XML calibration certificate');
+        refused('Another error at Imax', () => PTBCalibrationCertificate.parse(changed).verify(qa.network, time));
+        refused('Signed by another key', () => PTBCalibrationCertificate.parse(signedByOtherKey).verify(qa.network, time));
+
+        const dueAt = defined(certificate.recalibrationDueAt, 'recalibration due date');
+        refused(`At ${new Date(dueAt).toISOString()}`, () => verifyQIDigitalBundle({ network: qa.network, documents: [], xmlDocuments: [ xml ], at: dueAt }));
+
+    });
 
 if (has('proofs/QA-proof-station-DE_GEF_S1.json'))
     step('The app: the proof of a charging station and its prices', () => {

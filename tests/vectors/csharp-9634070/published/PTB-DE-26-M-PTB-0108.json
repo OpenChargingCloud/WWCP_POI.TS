@@ -1,0 +1,70 @@
+{
+  "@context": "https://open.charging.cloud/contexts/wwcp/qiDigital/digitalCertificateOfConformity/v1",
+  "@id": "DE-26-M-PTB-0108",
+  "revision": 0,
+  "module": "B",
+  "legislation": {
+    "name": "MID",
+    "act": "Directive 2014/32/EU"
+  },
+  "conformityAssessmentBodyId": "PTB",
+  "notifiedBodyNumber": "0102",
+  "model": {
+    "type": "EnergyMeterModel",
+    "manufacturerId": "SAALE",
+    "modelId": "SM-3",
+    "hardwareRevisions": [
+      "1.4"
+    ],
+    "firmwareVersions": [
+      "1.0.7"
+    ]
+  },
+  "validFrom": "2026-12-20T20:11:55.015Z",
+  "validUntil": "2036-12-20T20:11:55.015Z",
+  "standards": [
+    {
+      "reference": "EN 50470-1:2006"
+    },
+    {
+      "reference": "EN 50470-3:2022"
+    }
+  ],
+  "characteristics": [
+    {
+      "refType": "mid_maximumCurrent",
+      "value": 63,
+      "unit": "\\ampere"
+    },
+    {
+      "refType": "mid_transitionalCurrent",
+      "value": 0.5,
+      "unit": "\\ampere"
+    },
+    {
+      "refType": "mid_minimumCurrent",
+      "value": 0.25,
+      "unit": "\\ampere"
+    },
+    {
+      "refType": "mid_referenceVoltage",
+      "value": 230,
+      "unit": "\\volt"
+    }
+  ],
+  "conclusion": {
+    "en": "The type SM-3 meets the essential requirements of the MID, Annex I and Annex V (MI-003), accuracy class B."
+  },
+  "conditions": [
+    {
+      "en": "Sealed as the annex of this certificate shows."
+    }
+  ],
+  "documentURL": "https://www.ptb.example/certificates/DE-26-M-PTB-0108.pdf",
+  "signature": {
+    "signedAt": "2026-12-20T20:11:55.175Z",
+    "algorithm": "ML-DSA-65",
+    "keyId": "7257b5ed2e6a8957809050e2aa2e0ff0321b5d9d450b63fd6cab915e30eef0ae",
+    "value": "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"
+  }
+}

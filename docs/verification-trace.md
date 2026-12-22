@@ -43,12 +43,26 @@ When an optional policy or options argument precedes the trace, pass `{}` or `un
 | `verifyEvidence`, `verifyChargingDocumentKeys` | Session evidence, station verification and document key selection |
 | `verifySessionPriceEvidence`, `assessSessionPriceEvidence` | Signature, agreement, applicability, publication, pre-start receipt and consent decisions |
 | `verifyArchiveSegment`, `verifyTrustedArchiveSegment` | Commit and batch coverage. Only the trusted variant checks checkpoint authority. |
-| `verifyQIDigitalBundle` | Document digests, signing keys, signing times and bundle result |
+| `verifyQIDigitalBundle` | Document digests, signing keys, signing times, PTB policy decisions, target selection and bundle result |
+| `PTBCalibrationCertificate.verify(network, at, requireAccreditation, trace)` | Laboratory, individual signers, accreditation and network item identity |
 
 A trace is a local diagnostic record. Keep the original documents, the verifier version, policy and reference
 times for replay. Never authorize a key or accept a claim on the basis of a serialized trace. A trace contains
 identifiers, hashes and times that can correlate sessions. Limit access and retention accordingly. The built-in
 steps omit raw documents, raw key material, signature values, meter serial numbers and exception messages.
+
+## PTB calibration decisions
+
+The [A17 audit procedure](audit/README.md#review-a-ptb-xml-calibration-certificate) uses a frozen
+XML document. In a bundle, follow `qi.ptb.parse`, `qi.ptb.laboratory`, one `qi.ptb.signature` per signer,
+`qi.ptb.accreditation` and `qi.ptb.item`. The bundle checks `qi.ptb.revocation` per key, then
+`qi.ptb.conformity` and `qi.ptb.recalibration`. A successful `qi.document` can still precede
+a failed `qi.target` when the selected EVSE differs. Inspect the enclosing `qi.bundle` result.
+
+For XML, `signedAt` denotes the start of the UTC issue date. It does not establish an exact signing
+instant. A missing due date produces `not-applicable`. A waived failure produces `ignored` with
+`CALIBRATION_FAILED` or `CALIBRATION_EXPIRED`. If accreditation is optional, a named laboratory
+code is still checked. Only an unnamed code permits the accreditation step to be skipped.
 
 ## Reading version 1
 
@@ -115,7 +129,7 @@ Run `npm run test:coverage:verifier` with the locked development dependencies. O
 `artifacts/verifier-coverage/index.html` to inspect the uncovered branches or read
 `artifacts/verifier-coverage/coverage-summary.json` for the counts. The Node 26 CI job publishes
 both in the `verifier-coverage` artifact. The [configuration](../vitest.verifier.config.ts)
-lists the twelve test files and enforces a branch minimum separately for each module.
+lists the focused suites and enforces branch minima separately for 35 modules.
 
 | Decision under review | Implementation | Examples of negative cases |
 | --- | --- | --- |
@@ -125,6 +139,8 @@ lists the twelve test files and enforces a branch minimum separately for each mo
 | Does the CPO assignment bind the tariff to this session? | [sessionPrices.ts](../src/verifier/sessionPrices.ts) | [Foreign signer, malformed assignment digest, proof without checkpoint](../tests/sessionPrices.test.ts) |
 | What does the archive prove? | [archiveRedaction.ts](../src/verifier/archiveRedaction.ts) | [Empty statement batches, missing roots, incomplete authorized coverage](../tests/lifecycle.test.ts) |
 | Which certificates and declarations apply? | [qiDigital.ts](../src/verifier/qiDigital.ts) | [Duplicate documents, revoked issuer, incomplete declaration, conflicting equipment selectors](../tests/qidigital.test.ts) |
+| Does the PTB XML bind this meter and both signers? | [ptbCalibrationCertificate.ts](../src/qidigital/ptbCalibrationCertificate.ts) | [Schema, whole-document reference, serial, accreditation, second signer cutoff and waivers](../tests/ptbCalibrationCertificate.test.ts) |
+| Can replay start from this snapshot? | [history.ts](../src/history/history.ts) | [Malformed components, mismatched revisions, foreign checkpoint and missing verified role](../tests/snapshots.test.ts) |
 
 For a time boundary, reproduce both sides with the same signed input. For example, the historical
 test moves the local compromise time from one millisecond after the second reading to the instant
@@ -132,5 +148,5 @@ of that reading. Compare the selected readings and the refusal code. A recorded 
 cannot establish that the verifier reached the right conclusion.
 
 The full `npm run test:coverage` run reports the Node suite under `coverage/`, including a separate
-`coverage-summary.json`. It includes other modules and additional tests for these six modules.
+`coverage-summary.json`. It includes additional modules and test cases.
 Compare runs with the same scope, source revision and toolchain when measuring changes to the tests.

@@ -205,6 +205,13 @@ describe('Signed trust and witness discovery lists and review-before-trust impor
         });
         expect(checked.verified.listDigest).toBe(verifiedV1.listDigest);
         expect(checked.source).toBe('https://nap.example.de/poi/trustLists/DE-NAP');
+        const bytes = new TextEncoder().encode('  ' + canonicalJSON(signedV1));
+        const retained = await POIClient.trustList(curator, {
+            at: '2026-10-17T13:05:00.000Z', previous: verifiedV0.list.chainState, retainOriginalBytes: true,
+            fetch: async () => Promise.resolve(new Response(bytes)),
+        });
+        expect(retained.originalBytes?.trustList).toEqual(bytes);
+        expect(retained.verified.listDigest).toBe(verifiedV1.listDigest);
 
     });
 

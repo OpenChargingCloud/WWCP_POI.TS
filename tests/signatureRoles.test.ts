@@ -135,8 +135,8 @@ describe('A checkpoint taken with the signatures that verify here (S39)', () => 
     const named       = (taken: Checkpoint): string[] =>
         taken.signatures.map(signature => `${signature.role} ${signature.signer ?? ''} ${signature.keyId.slice(0, 8)}`);
 
-    const VERIFIED    = [ 'roamingNetworkOperator OCC cce62680', 'roamingNetworkOperator OCC 8a07cd55', 'roamingNetworkOperator OCC d11a09ba',
-                          'witness calibration.example 262bf512', 'witness association.example a32ef2af' ];
+    const VERIFIED    = [ 'roamingNetworkOperator OCC 9b1652d0', 'roamingNetworkOperator OCC d61be45f', 'roamingNetworkOperator OCC 571784df',
+                          'witness calibration.example d6fd0972', 'witness association.example 5d0b7216' ];
 
     /** Why the first signature not verified here was left out, as WWCP_POI says it: by a key of the operator not trusted here. */
     const first       = defined(signatures[3]);
@@ -144,7 +144,7 @@ describe('A checkpoint taken with the signatures that verify here (S39)', () => 
 
     it('takes it with the signatures that verify here only, the others left out', () => {
 
-        expect(asText(first['keyId'])).toMatch(/^2d73b59e/);
+        expect(asText(first['keyId'])).toMatch(/^ea440cef/);
 
         const taken = upTo(historyOf({ requiredCheckpointSignatureRoles: [ 'roamingNetworkOperator', 'witness' ] }, witnessed())).takeCheckpoint(checkpoint);
 
@@ -190,7 +190,7 @@ describe('A checkpoint taken with the signatures that verify here (S39)', () => 
         const history = History.fromSnapshot(readJSON('published/QA-epoch-2-checkpoint-0-snapshot.json'), { ...witnessed(), unanchored: true, requiredCheckpointSignatureRoles: [ 'witness' ] });
 
         expect(named(defined(history.checkpoints[0]))).toEqual([ ...VERIFIED.slice(0, 3),
-                                                                 'roamingNetworkOperator OCC 2d73b59e', 'roamingNetworkOperator OCC 4f347606', 'roamingNetworkOperator OCC f1fa1047',
+                                                                 'roamingNetworkOperator OCC ea440cef', 'roamingNetworkOperator OCC bfc59544', 'roamingNetworkOperator OCC 428cc72c',
                                                                  ...VERIFIED.slice(3) ]);
 
     });

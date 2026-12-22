@@ -3331,6 +3331,147 @@
     ]
   },
   {
+    "id": "REQ-PTB-001",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Read the original UTF-8 PTB XML under DCC 3.4.0-rc.4 and bind its SHA-256 digest to the verification trace.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-002",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Require an unambiguous laboratory, exactly one equipment identity and consistent issue, performance and recalibration dates.",
+    "threats": [
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-003",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Accept only whole-document XML signatures with the supported reference, transforms, digest and unambiguous key information.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-004",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Require the named laboratory and a matching authorized signing key for each XML signature.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-005",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Verify the signed XML content and signature value independently of schema acceptance.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-006",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Require distinct co-signers with keys valid throughout the UTC issue day and at evaluation.",
+    "threats": [
+      "THR-003",
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-007",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Bind DER and RSAKeyValue representations to the same laboratory SPKI and require a compatible signature method.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-008",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Check accreditation scope and the named code over the entire issue day. Optional accreditation cannot waive an explicit code.",
+    "threats": [
+      "THR-003",
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-009",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Bind the calibrated serial number to the network item and the certificate to the selected EVSE meter.",
+    "threats": [
+      "THR-002",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-010",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Apply the inclusive revocation cutoff to each signer at the later of issue day end and evaluation.",
+    "threats": [
+      "THR-003",
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-011",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Require passing stated conformities by default and retain a failed finding under explicit waiver.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-012",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Enforce the recalibration deadline from UTC midnight, bounding validity by the signing keys when no deadline is given.",
+    "threats": [
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-013",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Reject duplicate PTB certificate identifiers in a bundle without regard to case.",
+    "threats": [
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-PTB-014",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Allow PTB XML to complete the metrological chain only when all included calibrations pass and are current.",
+    "threats": [
+      "THR-003",
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
     "id": "REQ-STATUS-004",
     "status": "implemented",
     "source": "WWCP/POI 14.11",

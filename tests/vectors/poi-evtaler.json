@@ -1,7 +1,7 @@
 {
-  "specification": "WWCP POI 3: EV Taler (libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 9 and open point 3), a concept of WWCP_POI, no part of SPECIFICATION.md; the session of example A16 in test-vectors/runs/csharp-c94c762",
+  "specification": "WWCP POI 3: EV Taler (libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 9 and open point 3), a concept of WWCP_POI, no part of SPECIFICATION.md; the session of example A16 in test-vectors/runs/csharp-9634070",
   "description": "EV Taler conformance vectors: \"vectors\" (amounts: rates, step, session rounding), \"payURIs\" (EVTalerPayURI parsing & merchant verification), \"steps\" (EVTalerStep parsing & round-trip), \"signedMeterValues\" (EVTalerSignedMeterValue parsing & verification against the station proof with OCMF), \"contractTerms\" (EVTalerContractTerms parsing & verification of step 1 and chained step 2), and \"settlements\" (EVTalerSettlement parsing & ML-DSA-65 verification against steps and OCMF meter values).",
-  "run": "runs/csharp-c94c762",
+  "run": "runs/csharp-9634070",
   "vectors": [
     {
       "id": "evtaler-rates-of-the-run",
@@ -857,7 +857,7 @@
         "patch": []
       },
       "expected": "accepted",
-      "canonical": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/evTalerStep/v1\",\"EVSEId\":\"DE*GEF*E1*1\",\"chargingTariffId\":\"DE*GEF*T_DC\",\"covers\":{\"from\":\"0\",\"to\":\"5\",\"unit\":\"kWh\"},\"priceStatement\":\"23199b6f67f325f95b572a1eff86fdfcef5ce43675df9edaa306749b3223ea9b\",\"roamingNetworkId\":\"QA\",\"sessionId\":\"kq3Vd0sY0f9hJ2bW8Qm1tA\",\"step\":1}"
+      "canonical": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/evTalerStep/v1\",\"EVSEId\":\"DE*GEF*E1*1\",\"chargingTariffId\":\"DE*GEF*T_DC\",\"covers\":{\"from\":\"0\",\"to\":\"5\",\"unit\":\"kWh\"},\"priceStatement\":\"16eb4f1f43e3822974101bba9480da6bc3031050f97470a692aa716aa76c036f\",\"roamingNetworkId\":\"QA\",\"sessionId\":\"kq3Vd0sY0f9hJ2bW8Qm1tA\",\"step\":1}"
     },
     {
       "id": "evtaler-step-doc-2-of-the-run",
@@ -869,7 +869,7 @@
         "patch": []
       },
       "expected": "accepted",
-      "canonical": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/evTalerStep/v1\",\"EVSEId\":\"DE*GEF*E1*1\",\"chargingTariffId\":\"DE*GEF*T_DC\",\"covers\":{\"from\":\"5\",\"to\":\"10\",\"unit\":\"kWh\"},\"previousOrderId\":\"2026.309-01GEF1\",\"priceStatement\":\"23199b6f67f325f95b572a1eff86fdfcef5ce43675df9edaa306749b3223ea9b\",\"roamingNetworkId\":\"QA\",\"sessionId\":\"kq3Vd0sY0f9hJ2bW8Qm1tA\",\"startMeterValue\":{\"encodingMethod\":\"OCMF\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/0pZTnSutechJQ5sjhaQ3nofMxuP7IZvGaJ9Gc2FhaT9NcBskgJJBUqa1SD8QLH8K8vEjQqsBOxGyzgWAhlMxQ==\",\"signedMeterData\":\"T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMS0yN1QwMToyOToxMSwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwMjJCMTE3RkI4QUMwMUQzNzU0NEMyNzE3ODM0RTk4MDcxQTFENENCQzE1MUNDRjA3OURGMzIxRDZFRTBDRjFCRjAyMjA2ODQ5NjU2NTRBMDNEQjM2RjFBRDkzQ0VBMEZGRkMxNkRCRDBCNDQ5MjlGOTc5MUM4M0VCREM1OUFGM0ZCQTIyIn0=\",\"signingMethod\":\"ECDSA-secp256r1-SHA256\"},\"step\":2}"
+      "canonical": "{\"@context\":\"https://open.charging.cloud/contexts/wwcp/roamingNetwork/evTalerStep/v1\",\"EVSEId\":\"DE*GEF*E1*1\",\"chargingTariffId\":\"DE*GEF*T_DC\",\"covers\":{\"from\":\"5\",\"to\":\"10\",\"unit\":\"kWh\"},\"previousOrderId\":\"2026.309-01GEF1\",\"priceStatement\":\"16eb4f1f43e3822974101bba9480da6bc3031050f97470a692aa716aa76c036f\",\"roamingNetworkId\":\"QA\",\"sessionId\":\"kq3Vd0sY0f9hJ2bW8Qm1tA\",\"startMeterValue\":{\"encodingMethod\":\"OCMF\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl/p7yJ8vHRF+6cWB9aDrjiMu9RgA/jS+b+vwhax/FrM/v/i4mWMStYz1cVaZh/M3xeyaN+yyx6i2ogh1j52Oqg==\",\"signedMeterData\":\"T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMi0yMFQyMDoxMjo1NiwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwN0QxRjJBOUVFOUZEODM5QkY2N0RFMkM4N0Y2MTVFMzYzRjFENjVERUJBOTUyRkE3NkQ3N0E1M0FDMjMxNDA2MzAyMjAyOEVGRTU4MzMzRTAzN0E1OUIxREZBNzlDMEQ5QTZBQjhGRDUzRUU5RUExMzk0NEU3OTgwRjQzNUJBQzg2RjU2In0=\",\"signingMethod\":\"ECDSA-secp256r1-SHA256\"},\"step\":2}"
     },
     {
       "id": "evtaler-step-doc-unknown-property",
@@ -991,10 +991,10 @@
             "op": "add",
             "path": "/startMeterValue",
             "value": {
-              "signedMeterData": "T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMS0yN1QwMToyOToxMSwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwMjJCMTE3RkI4QUMwMUQzNzU0NEMyNzE3ODM0RTk4MDcxQTFENENCQzE1MUNDRjA3OURGMzIxRDZFRTBDRjFCRjAyMjA2ODQ5NjU2NTRBMDNEQjM2RjFBRDkzQ0VBMEZGRkMxNkRCRDBCNDQ5MjlGOTc5MUM4M0VCREM1OUFGM0ZCQTIyIn0=",
+              "signedMeterData": "T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMi0yMFQyMDoxMjo1NiwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwN0QxRjJBOUVFOUZEODM5QkY2N0RFMkM4N0Y2MTVFMzYzRjFENjVERUJBOTUyRkE3NkQ3N0E1M0FDMjMxNDA2MzAyMjAyOEVGRTU4MzMzRTAzN0E1OUIxREZBNzlDMEQ5QTZBQjhGRDUzRUU5RUExMzk0NEU3OTgwRjQzNUJBQzg2RjU2In0=",
               "signingMethod": "ECDSA-secp256r1-SHA256",
               "encodingMethod": "OCMF",
-              "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/0pZTnSutechJQ5sjhaQ3nofMxuP7IZvGaJ9Gc2FhaT9NcBskgJJBUqa1SD8QLH8K8vEjQqsBOxGyzgWAhlMxQ=="
+              "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl/p7yJ8vHRF+6cWB9aDrjiMu9RgA/jS+b+vwhax/FrM/v/i4mWMStYz1cVaZh/M3xeyaN+yyx6i2ogh1j52Oqg=="
             }
           }
         ]
@@ -1098,7 +1098,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1107,11 +1107,11 @@
       },
       "expected": "accepted",
       "verified": {
-        "keyId": "facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8",
+        "keyId": "06f65dbaca9719f66e703a95b092b1624e0f7025fcd7898de2f8f14ed92b775d",
         "signedBy": "DE*GEF*M1*1",
         "meterSerialNumber": "DCM-2026-001-1",
         "energy": "1234.567",
-        "timestamp": "2026-11-27T01:29:11.000Z"
+        "timestamp": "2026-12-20T20:12:56.000Z"
       }
     },
     {
@@ -1120,7 +1120,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1129,11 +1129,11 @@
       },
       "expected": "accepted",
       "verified": {
-        "keyId": "facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8",
+        "keyId": "06f65dbaca9719f66e703a95b092b1624e0f7025fcd7898de2f8f14ed92b775d",
         "signedBy": "DE*GEF*M1*1",
         "meterSerialNumber": "DCM-2026-001-1",
         "energy": "1242.781",
-        "timestamp": "2026-11-27T02:03:11.000Z"
+        "timestamp": "2026-12-20T20:46:56.000Z"
       }
     },
     {
@@ -1142,7 +1142,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1164,7 +1164,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1173,7 +1173,7 @@
           {
             "op": "replace",
             "path": "/signedMeterData",
-            "value": " T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMS0yN1QwMToyOToxMSwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwMjJCMTE3RkI4QUMwMUQzNzU0NEMyNzE3ODM0RTk4MDcxQTFENENCQzE1MUNDRjA3OURGMzIxRDZFRTBDRjFCRjAyMjA2ODQ5NjU2NTRBMDNEQjM2RjFBRDkzQ0VBMEZGRkMxNkRCRDBCNDQ5MjlGOTc5MUM4M0VCREM1OUFGM0ZCQTIyIn0="
+            "value": " T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMi0yMFQyMDoxMjo1NiwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY3LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwN0QxRjJBOUVFOUZEODM5QkY2N0RFMkM4N0Y2MTVFMzYzRjFENjVERUJBOTUyRkE3NkQ3N0E1M0FDMjMxNDA2MzAyMjAyOEVGRTU4MzMzRTAzN0E1OUIxREZBNzlDMEQ5QTZBQjhGRDUzRUU5RUExMzk0NEU3OTgwRjQzNUJBQzg2RjU2In0="
           }
         ]
       },
@@ -1186,7 +1186,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1208,7 +1208,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1217,7 +1217,7 @@
           {
             "op": "replace",
             "path": "/publicKey",
-            "value": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/0pZTnSutechJQ5sjhaQ3nofMxuP7IZvGaJ9Gc2FhaT9NcBskgJJBUqa1SD8QLH8K8vEjQqsBOxGyzgWAhlMxQ== "
+            "value": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl/p7yJ8vHRF+6cWB9aDrjiMu9RgA/jS+b+vwhax/FrM/v/i4mWMStYz1cVaZh/M3xeyaN+yyx6i2ogh1j52Oqg== "
           }
         ]
       },
@@ -1230,7 +1230,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1252,7 +1252,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1261,17 +1261,17 @@
           {
             "op": "replace",
             "path": "/publicKey",
-            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNGZmNGE1OTRlNzRhZWI1ZTcyMTI1MGU2YzhlMTY5MGRlN2ExZjMzMWI4ZmVjODY2ZjE5YTI3ZDE5Y2Q4NTg1YTRmZDM1YzA2YzkyMDI0OTA1NGE5YWQ1MjBmYzQwYjFmYzJiY2JjNDhkMGFhYzA0ZWM0NmNiMzgxNjAyMTk0Y2M1"
+            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNDk3ZmE3YmM4OWYyZjFkMTE3ZWU5YzU4MWY1YTBlYjhlMjMyZWY1MTgwMGZlMzRiZTZmZWJmMDg1YWM3ZjE2YjMzZmJmZjhiODk5NjMxMmI1OGNmNTcxNTY5OTg3ZjMzN2M1ZWM5YTM3ZWNiMmM3YThiNmEyMDg3NThmOWQ4ZWFh"
           }
         ]
       },
       "expected": "accepted",
       "verified": {
-        "keyId": "facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8",
+        "keyId": "06f65dbaca9719f66e703a95b092b1624e0f7025fcd7898de2f8f14ed92b775d",
         "signedBy": "DE*GEF*M1*1",
         "meterSerialNumber": "DCM-2026-001-1",
         "energy": "1234.567",
-        "timestamp": "2026-11-27T01:29:11.000Z"
+        "timestamp": "2026-12-20T20:12:56.000Z"
       }
     },
     {
@@ -1280,7 +1280,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1289,17 +1289,17 @@
           {
             "op": "replace",
             "path": "/publicKey",
-            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJBODY0OENFM0QwMjAxMDYwODJBODY0OENFM0QwMzAxMDcwMzQyMDAwNEZGNEE1OTRFNzRBRUI1RTcyMTI1MEU2QzhFMTY5MERFN0ExRjMzMUI4RkVDODY2RjE5QTI3RDE5Q0Q4NTg1QTRGRDM1QzA2QzkyMDI0OTA1NEE5QUQ1MjBGQzQwQjFGQzJCQ0JDNDhEMEFBQzA0RUM0NkNCMzgxNjAyMTk0Q0M1"
+            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJBODY0OENFM0QwMjAxMDYwODJBODY0OENFM0QwMzAxMDcwMzQyMDAwNDk3RkE3QkM4OUYyRjFEMTE3RUU5QzU4MUY1QTBFQjhFMjMyRUY1MTgwMEZFMzRCRTZGRUJGMDg1QUM3RjE2QjMzRkJGRjhCODk5NjMxMkI1OENGNTcxNTY5OTg3RjMzN0M1RUM5QTM3RUNCMkM3QThCNkEyMDg3NThGOUQ4RUFB"
           }
         ]
       },
       "expected": "accepted",
       "verified": {
-        "keyId": "facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8",
+        "keyId": "06f65dbaca9719f66e703a95b092b1624e0f7025fcd7898de2f8f14ed92b775d",
         "signedBy": "DE*GEF*M1*1",
         "meterSerialNumber": "DCM-2026-001-1",
         "energy": "1234.567",
-        "timestamp": "2026-11-27T01:29:11.000Z"
+        "timestamp": "2026-12-20T20:12:56.000Z"
       }
     },
     {
@@ -1308,7 +1308,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1330,7 +1330,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1352,7 +1352,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1361,7 +1361,7 @@
           {
             "op": "replace",
             "path": "/publicKey",
-            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNGZmNGE1OTRlNzRhZWI1ZTcyMTI1MGU2YzhlMTY5MGRlN2ExZjMzMWI4ZmVjODY2ZjE5YTI3ZDE5Y2Q4NTg1YTRmZDM1YzA2YzkyMDI0OTA1NGE5YWQ1MjBmYzQwYjFmYzJiY2JjNDhkMGFhYzA0ZWM0NmNiMzgxNjAyMTk0Y2M="
+            "value": "b2NhOmJhc2UxNjphc24xOjMwNTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNDk3ZmE3YmM4OWYyZjFkMTE3ZWU5YzU4MWY1YTBlYjhlMjMyZWY1MTgwMGZlMzRiZTZmZWJmMDg1YWM3ZjE2YjMzZmJmZjhiODk5NjMxMmI1OGNmNTcxNTY5OTg3ZjMzN2M1ZWM5YTM3ZWNiMmM3YThiNmEyMDg3NThmOWQ4ZWE="
           }
         ]
       },
@@ -1374,7 +1374,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1383,7 +1383,7 @@
           {
             "op": "replace",
             "path": "/publicKey",
-            "value": "b2NhOmJhc2UxNjphc24xOnp6NTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNGZmNGE1OTRlNzRhZWI1ZTcyMTI1MGU2YzhlMTY5MGRlN2ExZjMzMWI4ZmVjODY2ZjE5YTI3ZDE5Y2Q4NTg1YTRmZDM1YzA2YzkyMDI0OTA1NGE5YWQ1MjBmYzQwYjFmYzJiY2JjNDhkMGFhYzA0ZWM0NmNiMzgxNjAyMTk0Y2M1"
+            "value": "b2NhOmJhc2UxNjphc24xOnp6NTkzMDEzMDYwNzJhODY0OGNlM2QwMjAxMDYwODJhODY0OGNlM2QwMzAxMDcwMzQyMDAwNDk3ZmE3YmM4OWYyZjFkMTE3ZWU5YzU4MWY1YTBlYjhlMjMyZWY1MTgwMGZlMzRiZTZmZWJmMDg1YWM3ZjE2YjMzZmJmZjhiODk5NjMxMmI1OGNmNTcxNTY5OTg3ZjMzN2M1ZWM5YTM3ZWNiMmM3YThiNmEyMDg3NThmOWQ4ZWFh"
           }
         ]
       },
@@ -1396,7 +1396,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "document": {
         "file": "driver/evidence-DE_GEF_E1_1-evTaler.json",
@@ -1405,12 +1405,12 @@
           {
             "op": "replace",
             "path": "/signedMeterData",
-            "value": "T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMS0yN1QwMToyOToxMSwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY4LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwMjJCMTE3RkI4QUMwMUQzNzU0NEMyNzE3ODM0RTk4MDcxQTFENENCQzE1MUNDRjA3OURGMzIxRDZFRTBDRjFCRjAyMjA2ODQ5NjU2NTRBMDNEQjM2RjFBRDkzQ0VBMEZGRkMxNkRCRDBCNDQ5MjlGOTc5MUM4M0VCREM1OUFGM0ZCQTIyIn0="
+            "value": "T0NNRnx7IkZWIjoiMS4wIiwiR0kiOiJHcmFwaERlZmluZWQgR0QtREMzMDAiLCJHUyI6IkRFKkdFRipTMSIsIlBHIjoiVDEiLCJNViI6Iktlcm5iZXJnIERDIE1ldGVyaW5nIiwiTU0iOiJLRE0tNTAwIiwiTVMiOiJEQ00tMjAyNi0wMDEtMSIsIklTIjpmYWxzZSwiUkQiOlt7IlRNIjoiMjAyNi0xMi0yMFQyMDoxMjo1NiwwMDArMDAwMCBTIiwiVFgiOiJCIiwiUlYiOjEyMzQuNTY4LCJSSSI6IjEtYjoxLjguMCIsIlJVIjoia1doIiwiUlQiOiJEQyIsIlNUIjoiRyJ9XX18eyJTQSI6IkVDRFNBLXNlY3AyNTZyMS1TSEEyNTYiLCJTRCI6IjMwNDQwMjIwN0QxRjJBOUVFOUZEODM5QkY2N0RFMkM4N0Y2MTVFMzYzRjFENjVERUJBOTUyRkE3NkQ3N0E1M0FDMjMxNDA2MzAyMjAyOEVGRTU4MzMzRTAzN0E1OUIxREZBNzlDMEQ5QTZBQjhGRDUzRUU5RUExMzk0NEU3OTgwRjQzNUJBQzg2RjU2In0="
           }
         ]
       },
       "expected": "refused",
-      "reason": "The signed meter value is not verified with the key 'facb8d6f52d7d1fd8c063f4ad73d121611ea93152af706c46ccf09203a4e73f8' of 'DE*GEF*M1*1':"
+      "reason": "The signed meter value is not verified with the key '06f65dbaca9719f66e703a95b092b1624e0f7025fcd7898de2f8f14ed92b775d' of 'DE*GEF*M1*1':"
     }
   ],
   "contractTerms": [
@@ -1420,7 +1420,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "payURI": "taler://pay/taler.gef.example/instances/de-gef/2026.309-01GEF1/",
@@ -1446,7 +1446,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 1,
       "payURI": "taler://pay/taler.gef.example/instances/de-gef/2026.309-02GEF1/",
@@ -1471,7 +1471,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "document": {
@@ -1494,7 +1494,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "document": {
@@ -1517,7 +1517,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "document": {
@@ -1540,7 +1540,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "payURI": "taler://pay/taler.gef.example/instances/de-gef/2026.309-OTHER/",
@@ -1558,7 +1558,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "document": {
@@ -1581,7 +1581,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "document": {
@@ -1604,7 +1604,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "document": {
@@ -1626,7 +1626,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 0,
       "document": {
@@ -1649,7 +1649,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 1,
       "document": {
@@ -1672,7 +1672,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 1,
       "document": {
@@ -1695,7 +1695,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepIndex": 1,
       "document": {
@@ -1720,7 +1720,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1745,7 +1745,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1768,7 +1768,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1791,7 +1791,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1813,7 +1813,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1836,7 +1836,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1859,7 +1859,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1882,7 +1882,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1892,7 +1892,7 @@
           {
             "op": "replace",
             "path": "/keyId",
-            "value": "69dd44c86d96a3add6dd75721f46c3126053c3582f5bfbcc3ab47c179deec438"
+            "value": "9d16be4c2216be68999ac0224b121671bebf107063f880d9eac4a5e50904ce01"
           }
         ]
       },
@@ -1905,7 +1905,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 2,
       "document": {
@@ -1915,7 +1915,7 @@
           {
             "op": "replace",
             "path": "/value",
-            "value": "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"
+            "value": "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"
           }
         ]
       },
@@ -1928,7 +1928,7 @@
       "basis": "libs/WWCP_POI/concepts/EVTaler.md, sections 5 to 7; WWCP_POI3/EVTaler/*.cs, WWCP_POI.TS src/evTaler/*.ts",
       "evidenceFile": "driver/evidence-DE_GEF_E1_1-evTaler.json",
       "trustAnchor": "published/QA-trustAnchor-mldsa.txt",
-      "at": "2026-11-27T01:28:11.000Z",
+      "at": "2026-12-20T20:11:56.000Z",
       "evseId": "DE*GEF*E1*1",
       "stepCount": 1,
       "document": {

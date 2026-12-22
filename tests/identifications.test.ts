@@ -7,7 +7,8 @@ import { ChangeSet, CHANGE_SET_CONTEXT, changeSetIdentification } from '../src/h
 import { cborETag, etagToJSON, jsonETag } from '../src/etags.ts';
 import { clone, type JSONArray, type JSONObject } from '../src/json/value.ts';
 import { RoamingNetwork, ROAMING_NETWORK_CONTEXT } from '../src/network/roamingNetwork.ts';
-import { duplicateIdentification } from '../src/network/identifications.ts';
+import { duplicateIdentification, ignoringCase } from '../src/network/identifications.ts';
+import { sameId } from '../src/qidigital/json.ts';
 
 
 // Identifications WWCP_POI keeps unique within the roaming network, not only within their party: grid connection points,
@@ -211,6 +212,53 @@ describe('Identifications unique within the roaming network', () => {
         expect(() => read({ parkingOperators: [ entity('DE*PRK', { parkingProducts: [ { '@id': 'P1' } ] }),
                                                 entity('DE*PRL', { parkingProducts: [ { '@id': 'P1' } ] }) ] }))
             .toThrow("The parking product 'P1' must not be given twice in the roaming network!");
+
+    });
+
+});
+
+
+describe('Identifications compared without case (D40)', () => {
+
+    it('compares every character by its simple upper case, as StringComparison.OrdinalIgnoreCase of .NET does', () => {
+
+        expect(ignoringCase('lab-ä')).toBe('LAB-Ä');
+        expect(ignoringCase('µ')).toBe('Μ');
+        expect(ignoringCase('ÿ')).toBe('Ÿ');
+        expect(ignoringCase('LAB-ᾳ')).toBe(ignoringCase('LAB-ᾼ'));
+        expect(ignoringCase('ᾀ')).toBe('ᾈ');
+        expect(ignoringCase('ῳ')).toBe('ῼ');
+
+    });
+
+    it('compares no character beyond ASCII as one of ASCII: ı is not I, ſ is not S, the Kelvin sign is not K', () => {
+
+        expect(ignoringCase('VDı')).not.toBe(ignoringCase('VDI'));
+        expect(ignoringCase('ſGS')).not.toBe(ignoringCase('SGS'));
+        expect(ignoringCase('\u212A')).not.toBe(ignoringCase('k'));
+        expect(ignoringCase('ß')).toBe('ß');
+
+    });
+
+    it('compares whole code points, not UTF-16 code units, and keeps a lone surrogate as it is', () => {
+
+        expect(ignoringCase('LAB-\u{10428}')).toBe('LAB-\u{10400}');
+        expect(ignoringCase('\u{10D70}')).toBe('\u{10D50}');
+        expect(ignoringCase('a\uD800b')).toBe('A\uD800B');
+
+    });
+
+    it('compares as the .NET tables do, not as the Unicode version of the JavaScript engine', () => {
+
+        expect(ignoringCase('\u019B')).toBe('\u019B');
+        expect(ignoringCase('\u{16EBB}')).toBe('\u{16EBB}');
+
+    });
+
+    it('compares QI-Digital identifications alike', () => {
+
+        expect(sameId('LAB-ᾳ', 'LAB-ᾼ')).toBe(true);
+        expect(sameId('VDı', 'VDI')).toBe(false);
 
     });
 

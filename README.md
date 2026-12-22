@@ -50,10 +50,10 @@ retain their own signature policies. Local trust contexts, compact trust transit
 publication verification are specified in sections 13 and 14 of `SPECIFICATION.md`; a package release does not
 establish production witness services or independently verified actual measurement time.
 
-**Milestone 1: the examples of WWCP_POI, checked in TypeScript.** The examples A1 to A16 of
+**Milestone 1: the examples of WWCP_POI, checked in TypeScript.** The examples A1 to A17 of
 [WWCP_POI/examples](https://github.com/OpenChargingCloud/WWCP_POI/tree/master/examples) are checked from what the C#
 examples publish, as their `Validate()` methods check them, and the same for proofs of charging stations the C#
-implementation makes: in the tests from the run of WWCP_POI `c94c762` vendored here, and every night from a new run of
+implementation makes: in the tests from the run of WWCP_POI `9634070` vendored here, and every night from a new run of
 WWCP_POI master, with new keys. EV Taler phase 2, which example A16 shows, is also checked on the proof of example A15
 and probed against WWCP_POI3. See [Tests](#tests).
 
@@ -68,6 +68,12 @@ this library and the C# implementation alike, and where they differ, written dow
 This repository vendors the vectors and runs them in its own suite (`tests/conformance.test.ts`).
 
 
+## Calendar rules for replay
+
+Store the exported `TIME_ZONE_DATABASE_VERSION` with the verifier version when archiving tariff decisions.
+Zone names are case-sensitive, including aliases. The checked-in IANA data supplies both names and offsets
+on every platform. See [calendar data and review](docs/audit/software-separation.md) for update and projection rules.
+
 ## Installation
 
 From npm, as [`@open-charging-cloud/wwcp-poi`](https://www.npmjs.com/package/@open-charging-cloud/wwcp-poi):
@@ -76,9 +82,11 @@ From npm, as [`@open-charging-cloud/wwcp-poi`](https://www.npmjs.com/package/@op
 npm install @open-charging-cloud/wwcp-poi
 ```
 
-ESM, Node 22.18 or newer, browsers and React Native alike: no `node:*` module, no `Buffer`, no WebCrypto. The
+ESM, Node 24.11.0 or newer, browsers and React Native alike: no `node:*` module, no `Buffer`, no WebCrypto. The
 cryptography is [`@vanaheimr/cose`](https://github.com/Vanaheimr/COSE.TS) on the `@noble` family, the CBOR codec
-[`@vanaheimr/metrological-cbor`](https://github.com/Vanaheimr/MetrologicalCBOR.TS).
+[`@vanaheimr/metrological-cbor`](https://github.com/Vanaheimr/MetrologicalCBOR.TS), the XML calibration certificates of the PTB are
+read and checked against their schemas by [`@vanaheimr/dcc`](https://github.com/Vanaheimr/DCC.TS); their XML signatures
+are checked here, by `@vanaheimr/cose`.
 
 
 ## An app: a charging station and its prices
@@ -125,6 +133,18 @@ aborts, no further server is asked, and the reason of the abort is thrown.
 ```ts
 const client = new POIClient(trustAnchor, { timeout: 10_000, maxResponseSize: 4 * 1024 * 1024 });
 ```
+
+For offline replay, pass `retainOriginalBytes: true` to the constructor or to `POIClient.trustList`.
+The result includes `originalBytes` for the successful downloads, keyed like `documents`. For example,
+`parseJSONBytes(result.originalBytes.chargingStationProof)` recovers the parsed station proof.
+Store the returned byte arrays before modifying them. These are the JSON body bytes exposed by Fetch after
+HTTP content decoding. Whitespace is preserved. The signatures cover the protocol's canonical inputs.
+Archive caller-supplied QI-Digital documents separately.
+
+The client prefers the response stream, then `arrayBuffer()`. Both use the same strict UTF-8 decoding
+and BOM rejection as `parseJSONBytes`. A custom adapter exposing only `text()` remains usable when
+retention is off. Its original encoding cannot be checked or recovered. Only a stream can enforce the
+size limit while reading when Content-Length is missing.
 
 When a roaming network moves into a new epoch and replaces the keys of its operator (example A11), its operator publishes
 a new QR code: a key statement signed only by the new keys is refused under the old trust anchor. A verifier that follows
@@ -235,7 +255,7 @@ epoch2.root.commit.id;    // the published genesis of epoch 2, 128 hexadecimal d
 | Canonical JSON, deterministic CBOR (Styx) | complete, including Styx's string escaping and decimals as `System.Decimal` holds them |
 | Keys, thumbprints, signatures | EC2, OKP, AKP and RSA COSE keys, read in the words of WWCP_POI; all signature algorithms of section 4; the key usages `infrastructure`, `tariffs`, `priceStatements`, `models`, `software`, `certificates`, `payments`, `party` |
 | Trust anchors & discovery lists (8.6, 13.4) | QR code (`WWCP/TA-2:` and Base45 of CBOR), URL and JSON forms, read and written; key statements followed by succession; curator-signed trust and witness discovery lists (`TrustList`, `TrustListCuratorAnchor`, `verifyTrustList`, `reviewTrustList`, `applyTrustListSelection`, `POIClient.trustList`) with review-before-trust diffing and warning guards |
-| Roaming networks | ETags `json`, `cbor`, `effectiveTree`; the roaming network operator, its key statement and certificates; the keys of every party and of the roaming network operator as WWCP_POI reads them, none twice, none both a signing and an identity key, no identity key naming usages; the identifications unique within the network (grid connection points, energy meters, parking entities, transparency software releases and certificates, energy meter templates and groups, groups of operators and providers, offers), each once, compared as the C# types compare them; transparency software releases and certificates identified under the manufacturer or body that has them (SPECIFICATION.md 4.1): its `@id`, a colon and a name without one, the prefix compared without case, also after a change set; hardware revisions, firmware versions and serial numbers as WWCP_POI reads them, not empty, no whitespace at either end, those of a model each once; certificates as WWCP_POI reads them, for exactly one model, with its versions and releases; the conformity assessment bodies issuing them as WWCP_POI reads them, a notified body number of four digits for one body only, the legislations they are notified for neither empty nor twice, in their ordinal order, a certificate only under one of them; the content as WWCP_POI writes it (SPECIFICATION.md 2): what it takes and writes otherwise is refused, as written again it would be another text than the one hashed (ordered lists out of their order or with untrimmed texts, lists it leaves out given empty or writes also empty left out, properties given as null, embedded objects naming a JSON-LD context, texts in languages not as Styx writes them or empty, timestamps not UTC to the millisecond, entities without their lastChange, parties without their name, identifications given as numbers, properties of keys and of EV Taler merchants and exchanges it does not read, their base URLs and currencies not as it writes them); the roaming network operator, its key statement and certificates, the tree hash algorithms and the identifications of entities in the words of WWCP_POI.; of every entity what its type in WWCP_POI3 neither writes nor reads, and values it writes otherwise (trimmed, with a scheme, in its case, coordinates as doubles, numbers, booleans and texts as their types, durations in whole ticks, opening times as Styx writes them, NUTS codes in upper case, countries of addresses by their alpha-3 codes, flags in the order of their values, each once, languages given by their numbers by their names), in the words of its written form since 3de830a ("the content leaves it out", "the content holds it as …"). Every entity WWCP_POI3 reads, as it reads it, refused in its words and order (`reading.ts`): JSON types, mandatory properties, values, identifications, names of enumerations, currencies, URLs, timestamps, texts in languages, data licenses, and what the constructor of each entity refuses of what it read; the references the constructor of the roaming network checks, with the identifications unique within it, in its order (`references.ts`): manufacturers, models, hardware revisions, firmware versions, releases, certificates, grid connection points, charging stations, parking spaces and maintainers the network has, stations and meters within what their models allow, no key of two parties; time zones of charging pools and their templates of a region of the IANA time zone database, as it writes them, which the platform knows; charging tariff offers of an operator not overlapping, in the time zones of their EVSEs, and of an e-mobility provider not made to overlap by a change set of it (`offers.ts`); measurement public keys and their certificates as WWCP_POI3 checks them with BouncyCastle (`measurementPublicKey.ts`): DER, RSA, EC of the 84 named curves BouncyCastle knows, Ed25519, Ed448, X25519, X448, DSA, ML-DSA, ML-KEM, SLH-DSA, each certificate issued by the next one. Taken as given, where WWCP_POI3 checks them: points on curves over binary fields, explicit curve parameters, keys of Diffie-Hellman, ElGamal, GOST and DSTU |
+| Roaming networks | ETags `json`, `cbor`, `effectiveTree`; the roaming network operator, its key statement and certificates; the keys of every party and of the roaming network operator as WWCP_POI reads them, none twice, none both a signing and an identity key, no identity key naming usages; the identifications unique within the network (grid connection points, energy meters, parking entities, transparency software releases and certificates, energy meter templates and groups, groups of operators and providers, offers), each once, compared as the C# types compare them; transparency software releases and certificates identified under the manufacturer or body that has them (SPECIFICATION.md 4.1): its `@id`, a colon and a name without one, the prefix compared without case, also after a change set; hardware revisions, firmware versions and serial numbers as WWCP_POI reads them, not empty, no whitespace at either end, those of a model each once; certificates as WWCP_POI reads them, for exactly one model, with its versions and releases; the conformity assessment bodies issuing them as WWCP_POI reads them, a notified body number of four digits for one body only, the legislations they are notified for neither empty nor twice, in their ordinal order, a certificate only under one of them; the content as WWCP_POI writes it (SPECIFICATION.md 2): what it takes and writes otherwise is refused, as written again it would be another text than the one hashed (ordered lists out of their order or with untrimmed texts, lists it leaves out given empty or writes also empty left out, properties given as null, embedded objects naming a JSON-LD context, texts in languages not as Styx writes them or empty, timestamps not UTC to the millisecond, entities without their lastChange, parties without their name, identifications given as numbers, properties of keys and of EV Taler merchants and exchanges it does not read, their base URLs and currencies not as it writes them); the roaming network operator, its key statement and certificates, the tree hash algorithms and the identifications of entities in the words of WWCP_POI.; of every entity what its type in WWCP_POI3 neither writes nor reads, and values it writes otherwise (trimmed, with a scheme, in its case, coordinates as doubles, numbers, booleans and texts as their types, durations in whole ticks, opening times as Styx writes them, NUTS codes in upper case, countries of addresses by their alpha-3 codes, flags in the order of their values, each once, languages given by their numbers by their names), in the words of its written form since 3de830a ("the content leaves it out", "the content holds it as …"). Every entity WWCP_POI3 reads, as it reads it, refused in its words and order (`reading.ts`): JSON types, mandatory properties, values, identifications, names of enumerations, currencies, URLs, timestamps, texts in languages, data licenses, and what the constructor of each entity refuses of what it read; the references the constructor of the roaming network checks, with the identifications unique within it, in its order (`references.ts`): manufacturers, models, hardware revisions, firmware versions, releases, certificates, grid connection points, charging stations, parking spaces and maintainers the network has, stations and meters within what their models allow, no key of two parties; time zones of charging pools and their templates of a region of the IANA time zone database, as the bundled database writes them; charging tariff offers of an operator not overlapping, in the time zones of their EVSEs, and of an e-mobility provider not made to overlap by a change set of it (`offers.ts`); measurement public keys and their certificates as WWCP_POI3 checks them with BouncyCastle (`measurementPublicKey.ts`): DER, RSA, EC of the 84 named curves BouncyCastle knows, Ed25519, Ed448, X25519, X448, DSA, ML-DSA, ML-KEM, SLH-DSA, each certificate issued by the next one. Taken as given, where WWCP_POI3 checks them: points on curves over binary fields, explicit curve parameters, keys of Diffie-Hellman, ElGamal, GOST and DSTU |
 | Effective members (9.2) | complete: EVSEs, charging stations, charging pools, charging tariffs, parking spaces, and energy meters (including those of grid connection points) |
 | Proofs (8.4), attestations (8.5), offer proofs (14.7) | complete, with the manufacturers and models of the station and its meters, the transparency software releases and certificates of the meters; subject attestations do not count for a whole proof; whether a proof gives a child array of an entity completely, and its size also where it gives some or none (`givesCompletely`, `sizeOf`); offer proofs (`verifyChargingTariffOffers`, `POIClient.offers`) proving all covering and applicable charging tariff offers of the operator and of an optional e-mobility provider, precedence, and absence of withheld offers |
 | Change sets (4) | `Add`, `Remove`, `UpdateProperty`, `RemoveProperty` of parties (charging station operators, e-mobility providers, grid and parking operators, charging station and energy meter manufacturers, transparency software manufacturers, conformity assessment bodies), the roaming network and its operator, of charging pools, stations, EVSEs, tariffs, templates and groups of charging station operators, energy meter templates and groups, models of manufacturers, transparency software releases and certificates, with their owners' signatures, quorum and proof of possession, and the properties a change set may change: not the version of a release, also not by removing it and adding it again; the `notifiedBodyNumber` and `notifiedFor` of a conformity assessment body by the roaming network operator only. The charging tariff offers of operators and providers, the groups of providers, the grid connection points of grid operators, the parking data of parking operators and the parking spaces of operators, owned by the party embedding them, a grid connection point by its maintainer. `AddElement`, `RemoveElement`, `ReplaceElement`, `UpdateElementProperty`, `RemoveElementProperty` of all of these, by their element path, as WWCP_POI3 applies them (`elements.ts`): as the change of the property of the entity their path starts with, owned and checked as that change, their old value compared with the element they address; keys and tree hash algorithms changed as a whole only. The properties of infrastructure a change set may change, as WWCP_POI3 names them. Preconditions as WWCP_POI3 checks them (`preconditions.ts`): the ETag an entity still has in the version a change set is applied to, over its representation as the roaming network embeds it, in JSON or CBOR, the entity found by its type and identification as its type compares it. A change is read as the C# implementation reads it, its texts and the segments of its element path, and refused as `Change N: …` in the words of its refusal, the same whether it is read or created; a change set is identified by its changes as the C# implementation writes them again: without the context of a change or of a segment, without an empty element path, its texts trimmed where it reads them trimmed. Stamped as WWCP_POI 12e993a stamps it (S5): the lastChange of the network, of what it changes, adds and embeds, and the created of what it adds without one, are its createdAt, or the lastChange of the version it is applied to where that is later, so that no lastChange goes back; its keys are checked at its createdAt. An old value no longer there is refused naming the value found, as its canonical JSON or `absent`, as the C# implementation names it. A new value not given as the content holds it is refused as the C# implementation refuses it (`TryHeldAsGiven`), after the party it changed is read again, naming what the content holds, or that it holds none. The party a change changed is read again right after the change, as the C# implementation reads it, and refused as `Change N: …` in its words, also where a later change would make it valid again; the groups, offers and payment options of charging station operators, the references and the identifications unique within the network are checked after the last change, as the C# implementation checks them there, in its words and order |
@@ -389,14 +409,14 @@ The test command runs the following steps.
   a session, checked in Chromium (Vitest browser mode with Playwright; once: `npx playwright install chromium`).
 
 For a focused review, run `npm run test:coverage:verifier`. The Node 26 CI job checks a separate
-branch coverage minimum for the resource budget and each of six verification modules and publishes the HTML and JSON reports.
-The [verification review guide](docs/verification-trace.md#reviewing-branches-and-refusals) maps each
-module to its decisions and negative tests. Use `npm run test:coverage` for the full Node test suite.
+branch coverage minimum for each of 35 modules and publishes the HTML and JSON reports.
+The [verification review guide](docs/verification-trace.md#reviewing-branches-and-refusals) links selected
+decisions to negative tests, including the PTB XML calibration profile. Use `npm run test:coverage` for the full Node test suite.
 
-GitHub Actions run the verification steps on every push and pull request (`.github/workflows/ci.yml`): Ubuntu on Node 22.18, the minimum
-`package.json` names, and on Node 26, Windows on Node 24. Every night (`.github/workflows/nightly.yml`) the same suite
+GitHub Actions run the verification steps on every push and pull request (`.github/workflows/ci.yml`). Ubuntu tests
+the minimum Node 24.11.0 and Node 26. Windows tests the latest Node 24 release. Every night (`.github/workflows/nightly.yml`) the same suite
 runs again, and, informational, with the dependencies the lockfile does not pin, with the newest releases of
-`@vanaheimr/cose` and `@vanaheimr/metrological-cbor`, and as `npm audit`. The C# implementation as it is today is checked
+`@vanaheimr/cose`, `@vanaheimr/dcc` and `@vanaheimr/metrological-cbor`, and as `npm audit`. The C# implementation as it is today is checked
 every night by [WWCPPOIConformanceTests](https://github.com/OpenChargingCloud/WWCPPOIConformanceTests): its nightly run
 holds WWCP_POI master and this library to the same golden vectors, and runs the C# examples of WWCP_POI master anew,
 checked with `examples/validate-examples.ts` of this repository, which turns red the day WWCP_POI moves on and this port
@@ -415,7 +435,7 @@ never edit them here, and its `VendoredCopiesTests` fail when these copies drift
   and session, meter and price publication verification (`poi-verifier.json`, `SPECIFICATION.md` sections 13 and 14)
   checked against the fixtures of ChargyWebApp below as WWCP_POI3 checks them (the format: the
   [README of the vectors](https://github.com/OpenChargingCloud/WWCPPOIConformanceTests/blob/master/test-vectors/README.md));
-- `tests/vectors/csharp-c94c762`, what one run of the C# examples A1 to A16 of WWCP_POI at commit `c94c762` published
+- `tests/vectors/csharp-9634070`, what one run of the C# examples A1 to A17 of WWCP_POI at commit `9634070` published
   (public data only; its output is `csharp-output.log` there): QA beginning with AlphaOrg alone, BetaOrg and GammaOrg
   joining (the revisions 0 to 2, each with its commit and the trust anchor of its time, and the key statements of OCC
   one after the other, `QA-keyStatements.json`), the EV Taler session of example A16 among it, and in
@@ -622,6 +642,10 @@ contradictions. Metadata projection helpers for station proofs, checkpoint posit
 do not authenticate anything: call the usual role, quorum, subject and validity verifiers before recording them. The
 caller owns durable storage and must compare and replace the state atomically. The app uses a separate IndexedDB journal
 scoped to the exact local anchor policy and authenticated RN/RNO identity.
+
+Current status compares each selected tip with its previously accepted head. A batch that moves a head returns
+`advanced`. Otherwise a new head returns `first-seen` and an unchanged selection returns `matches`.
+Historical observations and refused gaps never establish the comparison head.
 
 Current selection rejects known rollbacks, unresolved forks, missing checkpoint, price or live predecessors, and
 unverified epoch changes. Historical inspection allows older coordinates and never advances current heads. Authenticated

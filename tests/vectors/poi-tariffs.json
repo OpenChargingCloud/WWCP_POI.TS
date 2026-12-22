@@ -7,7 +7,7 @@
       "description": "The settled EV Taler session of example A16 (8.214 kWh in 34 minutes at 0.59 EUR/kWh): 4.85 EUR, matching EVTalerRates.SessionPrice.",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 14.8 (\"wwcp-poi-tariff-calculation/v1\"); WWCP_POI3 ChargingSessionCost.TryCalculate; WWCP_POI.TS calculateChargingSessionCost",
       "expected": "accepted",
-      "request": "{\"periods\":[{\"endTimestamp\":\"2026-11-27T02:03:11.000Z\",\"energyKWh\":8.214,\"startTimestamp\":\"2026-11-27T01:29:11.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T_DC\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.59,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":0}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
+      "request": "{\"periods\":[{\"endTimestamp\":\"2026-12-20T20:46:56.000Z\",\"energyKWh\":8.214,\"startTimestamp\":\"2026-12-20T20:12:56.000Z\"}],\"tariff\":{\"@id\":\"DE*GEF*T_DC\",\"created\":\"2026-01-01T00:00:00.000Z\",\"currency\":\"EUR\",\"elements\":[{\"priceComponents\":[{\"price\":0.59,\"stepSize\":1,\"type\":\"ENERGY\",\"vat\":0}]}],\"lastChange\":\"2026-01-01T00:00:00.000Z\"}}",
       "result": {
         "currency": "EUR",
         "totalEnergyKWh": "8.214",

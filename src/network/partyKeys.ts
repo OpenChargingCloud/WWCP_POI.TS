@@ -88,7 +88,7 @@ export function readPartyKeys(party: JSONObject): PartyKeys | string {
  * party refuses them (`POIPartyKeys.Check`): a key given twice, a key both a signing and an identity key, an identity key
  * naming usages.
  */
-export function checkPartyKeys(keys: PartyKeys, name: string): string | undefined {
+export function checkPartyKeys(keys: PartyKeys, name: string, signingKeyUsages?: ReadonlySet<string>): string | undefined {
 
     // POIPublicKey.Ordered: without one given twice, in the order of their identifications.
     for (const [ list, description ] of [ [ keys.signingKeys, 'signing key' ], [ keys.identityKeys, 'identity key' ] ] as const) {
@@ -108,6 +108,13 @@ export function checkPartyKeys(keys: PartyKeys, name: string): string | undefine
     const withUsages = identities.find(key => key.usages.length > 0);
     if (withUsages !== undefined)
         return `The identity key '${withUsages.id}' of ${name} names no usages: they are of signing keys!`;
+
+    // A signing key names only the usages its party may name: those given, a calibration laboratory's; every one but
+    // 'calibrationCertificates' otherwise (SPECIFICATION.md 4.1, POIPartyKeys.Check).
+    for (const key of [ ...keys.signingKeys ].sort((a, b) => ordinal(a.id, b.id)))
+        for (const usage of key.usages)
+            if (signingKeyUsages !== undefined ? !signingKeyUsages.has(usage) : usage === 'calibrationCertificates')
+                return `The signing key '${key.id}' of ${name} may not name the usage '${usage}'!`;
 
     return undefined;
 

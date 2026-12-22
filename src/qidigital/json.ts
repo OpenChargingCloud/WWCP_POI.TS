@@ -18,6 +18,7 @@
 import { toTimestamp, withArticle } from '../common.ts';
 import { Decimal }       from '../json/decimal.ts';
 import { get, isArray, isNumber, isObject, normalizeNumber, set, toDecimal, type JSONObject, type JSONValue } from '../json/value.ts';
+import { ignoringCase }    from '../network/identifications.ts';
 import { isText, trimmed } from '../network/versionTexts.ts';
 import { POIError }      from '../errors.ts';
 
@@ -483,13 +484,6 @@ export const idOf = (text: string): string | undefined => {
 /** A hardware revision, firmware version or serial number: exactly as it is given, not empty, no whitespace at its ends. */
 export const versionOf = (text: string): string | undefined =>
     isText(text) ? text : undefined;
-
-/** A text as `StringComparison.OrdinalIgnoreCase` compares it: every character by its simple upper case. */
-const ignoringCase = (text: string): string =>
-    Array.from(text, character => {
-        const upper = character.toUpperCase();
-        return upper.length === character.length ? upper : character;
-    }).join('');
 
 /** Whether both are the same identification, as identifications compare: without case (`QIDigitalModel.SameId`). */
 export const sameId = (left: string | undefined, right: string | undefined): boolean =>
