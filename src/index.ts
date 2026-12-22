@@ -47,6 +47,8 @@ export {
     type VerificationReportPlan,
     type VerificationReport,
     type ReportOptions,
+    type ReplayOptions,
+    type ReplayMatch,
     type ReportInput,
     type ReportRole,
     type ReportEvidence,

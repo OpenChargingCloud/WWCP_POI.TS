@@ -83,7 +83,21 @@ export type VerificationReportPlan = Plan &
 export interface ReportOptions {
     readonly evidence?: 'digests' | 'full';
     readonly signal?: { readonly aborted: boolean };
+    /** Monotonic milliseconds for the elapsed runtime only. */
     readonly clock?: () => number;
+    /** UTC Unix milliseconds of the wall clock, read once as the report is completed: its `createdAt`. `Date.now` by default. */
+    readonly now?: () => number;
+}
+
+/**
+ * How a replay is compared with the original. `exact` (the default) compares everything but the creation time and the
+ * elapsed runtime. `findings` compares only the inputs, the configuration and the decision: the report of another version
+ * or of other software is confirmed without its software, time zone database, trace, algorithms and counters.
+ */
+export type ReplayMatch = 'exact' | 'findings';
+
+export interface ReplayOptions extends Omit<ReportOptions, 'evidence'> {
+    readonly match?: ReplayMatch;
 }
 
 export type ReportFinding =
@@ -110,8 +124,12 @@ export type ReportDecision =
 /** A versioned observation. Neither decoding nor authenticating it authorizes the underlying evidence. */
 export interface VerificationReport {
     readonly version: typeof REPORT_VERSION;
+    /** The software that created the report. Any name: reports of other implementations may be read and compared by findings. */
     readonly software: { readonly name: string; readonly version: string };
+    /** UTC Unix milliseconds when the report was created, by the wall clock of its creator. Signed, never replayed. */
+    readonly createdAt: number;
     readonly profile: VerificationReportPlan['profile'];
+    /** UTC Unix milliseconds the evidence was evaluated at, as the plan chose it. */
     readonly evaluatedAt: number;
     readonly timeBasis: 'evaluation' | 'signed-measurement-timestamps' | 'charging-start';
     readonly timeZoneDatabase: string;

@@ -36,7 +36,9 @@ const plan = {
     target: { evseId: 'DE*GEF*E2*1' },
     policy: {},
 } as const;
-const fixed = { clock: (): number => 0 };
+// The creation time of the reports below: a day after they evaluate A17, by a fixed wall clock.
+const CREATED = Date.parse('2026-12-22T12:00:00Z');
+const fixed = { clock: (): number => 0, now: (): number => CREATED };
 const testKey = (seed: number): CoseKey =>
     CoseKey.fromOkpPrivateKey(CoseCurves.Ed25519, new Uint8Array(32).fill(seed), {
         algorithm: CoseAlgorithms.Ed25519,
@@ -86,6 +88,7 @@ describe('Versioned verification reports', () => {
                     mutable.fill(0);
                     return 0;
                 },
+                now: fixed.now,
             },
         );
         expect(full.decision).toEqual(accepted.decision);
@@ -101,9 +104,9 @@ describe('Versioned verification reports', () => {
     });
 
     it('reproduces canonical JSON, deterministic mCBOR and COSE bytes with a fixed clock', () => {
-        expect(sha(json)).toBe('ef93ea870bd7327a71f5c5608dd44141821b002b466f11703a492e70461f3571');
-        expect(sha(mcbor)).toBe('07c33c0bc4a4288e04cd4d1cb02ea11027a1e8c40770168a86d368909e729ce6');
-        expect(sha(signed)).toBe('a446d8ce6f77a6ffeb11e82a3657126f8934eae6ad12d601c5d15e36805d0cdf');
+        expect(sha(json)).toBe('257736d3f41c2a33d5f4f1afdb1f0474b069ac5ba22836090cf734d50cd66cb4');
+        expect(sha(mcbor)).toBe('d8da1afb5a3640ed0ab4b376bae322f7cc3bef557d98dc8f6eb4f40ed5d51818');
+        expect(sha(signed)).toBe('10a45f2ccd21f8aca7acf78b0976b4dca61cb25622a94ff93417b6dafc714c57');
         expect(parseVerificationReport(json)).toEqual(accepted);
         expect(decodeVerificationReportMcbor(mcbor)).toEqual(accepted);
         expect(encodeVerificationReportToMcbor(parseVerificationReport(json))).toEqual(mcbor);
@@ -206,7 +209,7 @@ describe('Versioned verification reports', () => {
         expect(check(() => verifyVerificationReportCose(foreign, pub))).toMatchObject({ reasonCode: 'REPORT_SIGNER_UNTRUSTED' });
     });
 
-    it('keeps interruptions distinct from negative findings and excludes only elapsed time from replay', () => {
+    it('keeps interruptions distinct from negative findings and excludes only elapsed and creation time from exact replay', () => {
         for (const [limits, reasonCode] of [
             [{ maxDocumentBytes: 1 }, 'DOCUMENT_TOO_LARGE'],
             [{ maxTraceSteps: 1 }, 'RESOURCE_LIMIT_EXCEEDED'],
@@ -232,6 +235,53 @@ describe('Versioned verification reports', () => {
         expect(replay.usage.elapsedMs).toBeGreaterThan(0);
         const changedUsage = parseVerificationReport(json.replace('"hashes":102', '"hashes":101'));
         expect(() => replayVerificationReport(changedUsage, plan, inputs)).toThrow('not reproduced');
+        const later = replayVerificationReport(accepted, plan, inputs, { ...fixed, now: () => CREATED + 60_000 });
+        expect(later.createdAt).toBe(CREATED + 60_000);
+    });
+
+    it('records when it was created apart from the evaluation time it was asked for, signed and not replayed', () => {
+        expect(accepted.createdAt).toBe(CREATED);
+        expect(accepted.evaluatedAt).toBe(Date.parse(AT));
+        expect(json).toContain(`"createdAt":${String(CREATED)},`);
+        expect(verifyVerificationReportCose(signed, pub).report.createdAt).toBe(CREATED);
+        const before = Date.now();
+        const byWallClock = createVerificationReport(plan, inputs).createdAt;
+        expect(byWallClock).toBeGreaterThanOrEqual(before);
+        expect(byWallClock).toBeLessThanOrEqual(Date.now());
+        expect(() => createVerificationReport(plan, inputs, { now: () => 0.5 })).toThrow('creation time');
+        expect(() => createVerificationReport(plan, inputs, { now: () => Number.NaN })).toThrow('creation time');
+        expect(check(() => parseVerificationReport(json.replace(`"createdAt":${String(CREATED)},`, '')))).toMatchObject({
+            ok: false,
+            reasonCode: 'REPORT_INVALID',
+        });
+    });
+
+    it('confirms by findings the report of another version or other software, not one of other inputs, configuration or decision', () => {
+        const findings = { ...fixed, match: 'findings' } as const;
+        const foreign = parseVerificationReport(
+            json.replace(JSON.stringify(REPORT_SOFTWARE), JSON.stringify({ name: 'ChargyCore.NET', version: '2.1.0' })),
+        );
+        expect(foreign.software).toEqual({ name: 'ChargyCore.NET', version: '2.1.0' });
+        expect(() => replayVerificationReport(foreign, plan, inputs, fixed)).toThrow('not reproduced');
+        expect(replayVerificationReport(foreign, plan, inputs, findings)).toEqual(accepted);
+        const counted = parseVerificationReport(json.replace('"hashes":102', '"hashes":101').replace('"ES256",', ''));
+        expect(() => replayVerificationReport(counted, plan, inputs, fixed)).toThrow('not reproduced');
+        expect(replayVerificationReport(counted, plan, inputs, findings).decision).toEqual(accepted.decision);
+
+        const altered = parseVerificationReport(json.replace('"calibrated"', '"full-metrological-chain"'));
+        expect(() => replayVerificationReport(altered, plan, inputs, findings)).toThrow('not reproduced');
+        expect(() => replayVerificationReport(foreign, { ...plan, evaluatedAt: plan.evaluatedAt + 1 }, inputs, findings)).toThrow(
+            'not reproduced',
+        );
+        expect(() =>
+            replayVerificationReport(foreign, { ...plan, policy: { requirePassingCalibration: false } }, inputs, findings),
+        ).toThrow('not reproduced');
+        expect(() => replayVerificationReport(foreign, plan, [inputs[0], { ...inputs[1], source: 'new' }], findings)).toThrow(
+            'not reproduced',
+        );
+        expect(() =>
+            replayVerificationReport(foreign, plan, inputs, { match: 'roughly' } as unknown as { match: 'findings' }),
+        ).toThrow('replay match');
     });
 
     it('charges the same hashes with cold and warm measurement key caches', () => {

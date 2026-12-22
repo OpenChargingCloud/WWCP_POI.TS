@@ -16004,7 +16004,7 @@
     ],
     "positive": {
       "file": "tests/verificationReport.test.ts",
-      "test": "keeps interruptions distinct from negative findings and excludes only elapsed time from replay",
+      "test": "keeps interruptions distinct from negative findings and excludes only elapsed and creation time from exact replay",
       "expected": "A deterministic budget interruption is reproducible and stays incomplete."
     },
     "negative": {
@@ -16117,13 +16117,55 @@
     ],
     "positive": {
       "file": "tests/verificationReport.test.ts",
-      "test": "keeps interruptions distinct from negative findings and excludes only elapsed time from replay",
-      "expected": "A new elapsed runtime is permitted. A different hash count is refused."
+      "test": "keeps interruptions distinct from negative findings and excludes only elapsed and creation time from exact replay",
+      "expected": "A new elapsed runtime and creation time are permitted. A different hash count is refused."
     },
     "negative": {
       "file": "tests/verificationReport.test.ts",
       "test": "refuses changed policy, provenance, decisions and semantically equivalent JSON reformatting on replay",
       "expected": "Changing the local policy, original bytes, provenance or decision prevents reproduction."
+    }
+  },
+  {
+    "id": "REQ-REPORT-013",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "createVerificationReport"
+    },
+    "steps": [],
+    "codes": [
+      "REPORT_INVALID"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "records when it was created apart from the evaluation time it was asked for, signed and not replayed",
+      "expected": "The report carries the creation time of its wall clock apart from the evaluation time, also after signing."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "records when it was created apart from the evaluation time it was asked for, signed and not replayed",
+      "expected": "A creation time that is no integer, and a report without one, are refused."
+    }
+  },
+  {
+    "id": "REQ-REPORT-014",
+    "implementation": {
+      "file": "src/report/verification.ts",
+      "symbol": "replayVerificationReport"
+    },
+    "steps": [],
+    "codes": [
+      "REPORT_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "confirms by findings the report of another version or other software, not one of other inputs, configuration or decision",
+      "expected": "The report of other software, or with other counters and algorithms, is confirmed by its findings."
+    },
+    "negative": {
+      "file": "tests/verificationReport.test.ts",
+      "test": "confirms by findings the report of another version or other software, not one of other inputs, configuration or decision",
+      "expected": "Another decision, evaluation time, policy or input provenance is not confirmed, nor an unknown comparison."
     }
   },
   {

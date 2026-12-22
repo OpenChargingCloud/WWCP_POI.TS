@@ -27,7 +27,6 @@ import {
     type ReportEvidence,
     MAX_EVIDENCE_BYTES,
     MAX_REPORT_BYTES,
-    REPORT_SOFTWARE,
     REPORT_VERSION,
     type VerificationReport,
     type VerificationReportPlan,
@@ -252,6 +251,30 @@ export function inputsDigest(inputs: readonly ReportEvidence[]): string {
     return fingerprint(inputs.map(({ base64: _base64, ...description }) => description));
 }
 
+/**
+ * What a replay compares with the original: everything but the creation time and the elapsed runtime, or, by `findings`,
+ * only the inputs, the configuration and the decision, without the software, time zone database, trace, algorithms and
+ * counters of whoever created it.
+ */
+export function replayFingerprint(report: VerificationReport, match: 'exact' | 'findings'): string {
+    if (match === 'exact') {
+        const { createdAt: _createdAt, ...rest } = report;
+        return fingerprint({ ...rest, usage: { ...report.usage, elapsedMs: 0 } });
+    }
+    const { profile, evaluatedAt, timeBasis, authoritySha256, policy, targetSha256, limits, inputsSha256, decision } = report;
+    return fingerprint({
+        profile,
+        evaluatedAt,
+        timeBasis,
+        authoritySha256,
+        policy,
+        targetSha256,
+        limits,
+        inputsSha256,
+        decision,
+    });
+}
+
 export function configurationDigest(
     report: Pick<
         VerificationReport,
@@ -335,7 +358,8 @@ export function validateReport(input: unknown): VerificationReport {
         {
             version: one(REPORT_VERSION),
             profile: profiles,
-            software: shape({ name: one(REPORT_SOFTWARE.name), version: text }),
+            software: shape({ name: text, version: text }),
+            createdAt: time,
             evaluatedAt: time,
             timeBasis: one(timeBasis[profile]),
             timeZoneDatabase: text,

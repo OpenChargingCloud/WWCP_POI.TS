@@ -25,9 +25,14 @@ New audit packages include the JSON under `reports/verification-report.json`.
 
 ```ts
 import {
-    createVerificationReport, serializeVerificationReport, encodeVerificationReportToMcbor,
-    signVerificationReportCose, verifyVerificationReportCose, replayVerificationReport,
-    type VerificationReportPlan, type ReportInput,
+    createVerificationReport,
+    serializeVerificationReport,
+    encodeVerificationReportToMcbor,
+    signVerificationReportCose,
+    verifyVerificationReportCose,
+    replayVerificationReport,
+    type VerificationReportPlan,
+    type ReportInput,
 } from '@open-charging-cloud/wwcp-poi';
 
 // network and xml are original Uint8Array inputs. The pin below belongs only to the A17 fixture.
@@ -50,6 +55,8 @@ const envelope = signVerificationReportCose(local, privateCoseKey);
 // The recipient selects the public key and plan independently.
 const authenticated = verifyVerificationReportCose(envelope, pinnedPublicCoseKey);
 const reproduced = replayVerificationReport(authenticated.report, plan, inputs);
+// The report of an earlier version or of other software: compare inputs, configuration and decision only.
+const confirmed = replayVerificationReport(authenticated.report, plan, inputs, { match: 'findings' });
 if (reproduced.decision.result !== 'valid') {
     console.log(reproduced.decision.reasonCode);
 } else {
@@ -68,11 +75,11 @@ label and a receipt time may be attached to each input. Neither causes retrieval
 When using the HTTP client, enable `retainOriginalBytes` and preserve the original response bodies.
 Text parsing followed by reserialization may change a digest even when the document still verifies.
 
-| Profile | Ordered roles | Local authority and time |
-| --- | --- | --- |
-| `qi-bundle` | `network` or `trust-anchor` followed by `station-proof`, then JSON `document` inputs followed by `ptb-xml` inputs | Pin SHA-256 of the original network or anchor bytes. Verify at `evaluatedAt`. An accepted bundle may be partial. Check its `complianceLevel`. |
-| `historical-meter` | `trust-anchor`, then a Chargy `session` or separate `key-statement` and `historical-evidence`, then optional `witnesses` | Pin anchor bytes and set `policy.trustedIdentityKeyIds`. Evaluate trust at `evaluatedAt`. Supply `target.measurementTimes` and the meter selection independently. |
-| `session-evidence` | A10 `session-evidence`, then optional `witnesses` | Pin SHA-256 of the UTF-8 bytes of the decoded `trustAnchor` string independently. Require the selected EVSE. The proof and prices are evaluated at the charging start in the evidence. |
+| Profile            | Ordered roles                                                                                                            | Local authority and time                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `qi-bundle`        | `network` or `trust-anchor` followed by `station-proof`, then JSON `document` inputs followed by `ptb-xml` inputs        | Pin SHA-256 of the original network or anchor bytes. Verify at `evaluatedAt`. An accepted bundle may be partial. Check its `complianceLevel`.                                          |
+| `historical-meter` | `trust-anchor`, then a Chargy `session` or separate `key-statement` and `historical-evidence`, then optional `witnesses` | Pin anchor bytes and set `policy.trustedIdentityKeyIds`. Evaluate trust at `evaluatedAt`. Supply `target.measurementTimes` and the meter selection independently.                      |
+| `session-evidence` | A10 `session-evidence`, then optional `witnesses`                                                                        | Pin SHA-256 of the UTF-8 bytes of the decoded `trustAnchor` string independently. Require the selected EVSE. The proof and prices are evaluated at the charging start in the evidence. |
 
 The historical and session profiles accept `policy.witnessesSha256` for the exact witness list bytes.
 A witness input and pin must appear together. Set `requiredWitnesses` explicitly when required.
@@ -95,8 +102,17 @@ The report leaves independent time and latest-version evidence at `not-proven`.
 - `algorithms` lists the distinct hash and signature algorithms reached by the instrumented POI
   primitives, including attempted checks. A listed algorithm alone does not establish acceptance.
   The meter key algorithms and the COSE report signature are separate observations.
-- Replay requires the same version, configuration, input descriptors, decisions, trace and counters.
-  Only measured `usage.elapsedMs` is excluded from comparison. Its original value is signed.
+- `createdAt` records when the report was created, by the wall clock of its creator (`Date.now`
+  unless `options.now` is given). `evaluatedAt` is the time the plan chose for the evaluation and may
+  lie long before. Both are signed. Neither the creation time nor the creator's clock is evidence of
+  when the evaluated documents existed.
+- An exact replay (the default) requires the same software, version, configuration, input descriptors,
+  decisions, trace and counters. Only `createdAt` and the measured `usage.elapsedMs` are excluded from
+  comparison. Their original values are signed, and the replay records its own.
+  `{ match: 'findings' }` compares only profile, evaluation time, time basis, authority pin, effective
+  policy, target digest, resource limits, `inputsSha256` and the decision. It confirms the report of an
+  earlier version or of other software, whose software, time zone database version, trace, algorithms
+  and counters may differ. `software.name` may therefore name any implementation.
   Use an injected monotonic clock only for controlled tests. An interrupted replay cannot promote
   a prior decision to success. Timeouts and caller cancellation may differ between runs.
 - `invalid` records a refusal. `incomplete` records resource exhaustion, cancellation or timeout.

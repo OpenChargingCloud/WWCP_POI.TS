@@ -39,6 +39,7 @@ import {
     type ReportFinding,
     type ReportInput,
     type ReportOptions,
+    type ReplayOptions,
     type ReportRole,
     type VerificationReport,
     type VerificationReportPlan,
@@ -51,6 +52,7 @@ import {
     fingerprint,
     inputsDigest,
     localPlan,
+    replayFingerprint,
     role,
     timeBasis,
     validateReport,
@@ -215,9 +217,12 @@ export function createVerificationReport(
         limits: budget.limits,
     };
     const result = check(() => budget.run(() => execute(plan, captured.sources, trace)));
+    const createdAt = (options.now ?? Date.now)();
+    demand(Number.isSafeInteger(createdAt), 'creation time');
     const report = validateReport({
         version: REPORT_VERSION,
         software: REPORT_SOFTWARE,
+        createdAt,
         ...configuration,
         configurationSha256: configurationDigest(configuration),
         evidence,
@@ -236,13 +241,19 @@ export function createVerificationReport(
     return report;
 }
 
-/** Re-evaluate the exact sources under independent local trust. A reproduced refusal is still a refusal. */
+/**
+ * Re-evaluate the exact sources under independent local trust. A reproduced refusal is still a refusal. By default the
+ * replay must equal the original but for its creation time and elapsed runtime; `{ match: 'findings' }` compares only
+ * inputs, configuration and decision, e.g. for the report of an earlier version or of other software.
+ */
 export function replayVerificationReport(
     original: VerificationReport,
     request: VerificationReportPlan,
     detached?: readonly ReportInput[],
-    options: Omit<ReportOptions, 'evidence'> = {},
+    options: ReplayOptions = {},
 ): VerificationReport {
+    const { match = 'exact', ...run } = options;
+    demand(['exact', 'findings'].includes(match), 'replay match');
     const expected = validateReport(original);
     const inputs =
         detached ??
@@ -250,11 +261,9 @@ export function replayVerificationReport(
             demand(base64 !== undefined, 'detached evidence required');
             return { bytes: fromBase64(base64), role, source, receivedAt };
         });
-    const actual = createVerificationReport(request, inputs, { ...options, evidence: expected.evidence });
-    // A runtime measurement is authenticated in the original but is not a replay invariant.
-    const comparable = (report: VerificationReport): string =>
-        fingerprint({ ...report, usage: { ...report.usage, elapsedMs: 0 } });
-    if (comparable(actual) !== comparable(expected)) {
+    const actual = createVerificationReport(request, inputs, { ...run, evidence: expected.evidence });
+    // The creation time and a runtime measurement are authenticated in the original but are no replay invariants.
+    if (replayFingerprint(actual, match) !== replayFingerprint(expected, match)) {
         if (actual.decision.result === 'incomplete')
             throw new POIError('Replay interrupted', { code: actual.decision.reasonCode });
         throw new POIError('The verification report was not reproduced', { code: 'REPORT_MISMATCH' });

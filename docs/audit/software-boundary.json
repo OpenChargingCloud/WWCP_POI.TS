@@ -1643,7 +1643,9 @@
         "src/verifier/historicalMeasurements.ts",
         "src/verifier/qiDigital.ts"
       ],
-      "ambient": []
+      "ambient": [
+        "Date.now"
+      ]
     },
     {
       "file": "src/verificationBudget.ts",

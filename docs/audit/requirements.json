@@ -5810,10 +5810,30 @@
     "id": "REQ-REPORT-012",
     "status": "implemented",
     "source": "Implementation profile",
-    "rule": "Compare replay under independent local configuration with the original findings, ordered inputs and deterministic resource counts. Exclude only elapsed runtime.",
+    "rule": "Compare replay under independent local configuration with the original findings, ordered inputs and deterministic resource counts. Exclude only elapsed runtime and the creation time.",
     "threats": [
       "THR-001",
       "THR-007",
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-013",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "Record when the report was created, by the creator's wall clock, as a signed field separate from the evaluation time the plan chose.",
+    "threats": [
+      "THR-007",
+      "THR-012"
+    ]
+  },
+  {
+    "id": "REQ-REPORT-014",
+    "status": "implemented",
+    "source": "Implementation profile",
+    "rule": "On request, confirm a report by inputs, configuration and decision only, also one of another version or of other software.",
+    "threats": [
+      "THR-001",
       "THR-012"
     ]
   },

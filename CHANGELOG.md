@@ -22,6 +22,12 @@
   Capture ordered input digests or full original bytes, policy, trust pins, time basis, algorithm
   observations, resource use and decisions. Export canonical JSON or deterministic Metrological CBOR,
   authenticate COSE_Sign1 reports under a pinned key and replay with independent local inputs.
+- Verification reports record `createdAt`, when they were created by the wall clock of their
+  creator (`Date.now`, or `options.now`), signed apart from the chosen `evaluatedAt`. An exact replay
+  excludes it besides `usage.elapsedMs`. `replayVerificationReport(…, { match: 'findings' })` compares
+  only inputs, configuration and decision, and `software.name` may name other implementations, so that
+  reports of earlier versions or other software can be confirmed. The report format of the unreleased
+  version 1 changes: its frozen JSON, CBOR and COSE digests are new (REQ-REPORT-013/014).
 - Isolated network measurement key caches per verification budget. Prior runs no longer change
   hash counts or allow a later verification to pass with insufficient budget.
 - Added twelve report criteria to the audit matrix, four coverage thresholds and an offline
@@ -150,7 +156,7 @@
   `xmlDocuments`, after the JSON documents, as `ptbCalibrationCertificate` entries (with `keyIds` of all their
   signatures; every entry has `keyIds` now); its policy has `requireAccreditedCalibration`, true unless set false.
 - **Breaking:** `qiDigitalBodyIds` names the conformity assessment bodies alone; `qiDigitalLaboratoryIds(documents,
-  xmlDocuments)` names the calibration laboratories, which a station proof gives by `?calibrationLaboratoryIds=`
+xmlDocuments)` names the calibration laboratories, which a station proof gives by `?calibrationLaboratoryIds=`
   (8.4). `POIClient.chargingStation` takes `calibrationLaboratoryIds`, `POIClient.qiDigital` takes `xmlDocuments`
   and asks for both lists.
 - The vectors of WWCPPOIConformanceTests `f541f54` are mirrored: the accreditations of calibration certificates and
@@ -388,27 +394,27 @@ names it (D36, P11).
   replay of `poi-histories.json` names a reason for each implementation any more.
 - Epochs and their profiles are read as WWCP_POI3 `83b7dce` reads them (`RoamingNetworkEpoch.TryParse`,
   `RoamingNetworkEpochProfiles.TryParse`):
-  - **Breaking:** the signature algorithms of the profiles are kept each once, in their ordinal order, as WWCP_POI3
-    keeps and writes them again (`Distinct().Order(StringComparer.Ordinal)`), e.g. `["ML-DSA-87", "ML-DSA-65",
-    "ML-DSA-87"]` as `["ML-DSA-65", "ML-DSA-87"]`. 0.7.0 kept them as given, so a genesis or final checkpoint naming
-    them in another order or one twice was identified otherwise than WWCP_POI3 identifies it, and `sameEpoch` told
-    such profiles apart where WWCP_POI3 takes them as the same.
-  - An epoch that is no JSON object, or whose number is no whole number from 1 to 4294967295, is refused as "An epoch
-    must be { epoch, profiles }, its number from 1 on!"; one naming another property than `@context`, `epoch`,
-    `profiles`, `previous` and `previousProfiles` still as "An epoch must not name the property '…'!" ("The next
-    epoch …" in a final checkpoint, "Epoch recovery newEpoch …" in an epoch recovery), before its number, as WWCP_POI3
-    refuses it; a property of the profiles not defined as "Unknown profile '…'
-    of an epoch!"; the canonicalization and contexts "…, the one(s) this implementation calculates!", where this
-    library said "this library".
-  - The epoch before (`previous` of the first checkpoint of an epoch and of the epoch of a snapshot) naming another
-    property than `@context`, `epoch`, `checkpointId` and `eTags` is refused first, where it is an object, as "The epoch
-    before must not name the property '…'!", as WWCP_POI3 21d915f refuses it; 0.7.0 passed it over.
-  - The epoch of a snapshot, its `previous` and its `previousProfiles` are refused as "Invalid epoch of the snapshot:
-    …", also the epoch of the root snapshot of `selectCanonicalHead`; the profiles of a genesis as "Invalid profiles of
-    the epoch: …", no longer naming the commit; the `newEpoch` of an epoch recovery in the words of the epoch alone.
-  - A checkpoint of another epoch than the history is refused as "The checkpoint is of the epoch …, but this history is
-    of the epoch …!", one identified with another hash than its epoch as "The checkpoint is identified with sha256, but
-    the epoch 2 with sha512!", both no longer naming the checkpoint.
+    - **Breaking:** the signature algorithms of the profiles are kept each once, in their ordinal order, as WWCP_POI3
+      keeps and writes them again (`Distinct().Order(StringComparer.Ordinal)`), e.g. `["ML-DSA-87", "ML-DSA-65",
+"ML-DSA-87"]` as `["ML-DSA-65", "ML-DSA-87"]`. 0.7.0 kept them as given, so a genesis or final checkpoint naming
+      them in another order or one twice was identified otherwise than WWCP_POI3 identifies it, and `sameEpoch` told
+      such profiles apart where WWCP_POI3 takes them as the same.
+    - An epoch that is no JSON object, or whose number is no whole number from 1 to 4294967295, is refused as "An epoch
+      must be { epoch, profiles }, its number from 1 on!"; one naming another property than `@context`, `epoch`,
+      `profiles`, `previous` and `previousProfiles` still as "An epoch must not name the property '…'!" ("The next
+      epoch …" in a final checkpoint, "Epoch recovery newEpoch …" in an epoch recovery), before its number, as WWCP_POI3
+      refuses it; a property of the profiles not defined as "Unknown profile '…'
+      of an epoch!"; the canonicalization and contexts "…, the one(s) this implementation calculates!", where this
+      library said "this library".
+    - The epoch before (`previous` of the first checkpoint of an epoch and of the epoch of a snapshot) naming another
+      property than `@context`, `epoch`, `checkpointId` and `eTags` is refused first, where it is an object, as "The epoch
+      before must not name the property '…'!", as WWCP_POI3 21d915f refuses it; 0.7.0 passed it over.
+    - The epoch of a snapshot, its `previous` and its `previousProfiles` are refused as "Invalid epoch of the snapshot:
+      …", also the epoch of the root snapshot of `selectCanonicalHead`; the profiles of a genesis as "Invalid profiles of
+      the epoch: …", no longer naming the commit; the `newEpoch` of an epoch recovery in the words of the epoch alone.
+    - A checkpoint of another epoch than the history is refused as "The checkpoint is of the epoch …, but this history is
+      of the epoch …!", one identified with another hash than its epoch as "The checkpoint is identified with sha256, but
+      the epoch 2 with sha512!", both no longer naming the checkpoint.
 
 ### Migration
 
@@ -494,15 +500,16 @@ records, certificate chains of measurement keys, merges. What an upgrade from 0.
   `applyTrustListSelection` and `POIClient.trustList` read curator-signed lists of roaming networks and witnesses, to be
   reviewed before anything of them is trusted (`tests/trustList.test.ts`, `poi-discovery.json`).
 - Proofs of absence, archives, evidence records and epoch recovery (8.4, 8.6, 10.6, 14.12 to 14.14):
-  - `History.keyStatements` keeps the key statements of the operator across compactions and epochs.
-  - `verifyAbsenceProof` and `POIClient.absenceProof` prove an entity absent by its bounding leaves.
-  - `redactArchiveSegment` and `verifyArchiveSegment` redact and verify archive segments with their price and status
-    statements.
-  - `CheckpointEvidenceRecord` and `verifyCheckpointEvidenceRecord` re-anchor checkpoints under sha384 or sha512 and
-    ML-DSA.
-  - `EpochRecovery` and `verifyEpochRecovery` verify a witness-anchored recovery of an epoch.
+    - `History.keyStatements` keeps the key statements of the operator across compactions and epochs.
+    - `verifyAbsenceProof` and `POIClient.absenceProof` prove an entity absent by its bounding leaves.
+    - `redactArchiveSegment` and `verifyArchiveSegment` redact and verify archive segments with their price and status
+      statements.
+    - `CheckpointEvidenceRecord` and `verifyCheckpointEvidenceRecord` re-anchor checkpoints under sha384 or sha512 and
+      ML-DSA.
+    - `EpochRecovery` and `verifyEpochRecovery` verify a witness-anchored recovery of an epoch.
 
-  `tests/lifecycle.test.ts`, `poi-lifecycle.json`.
+    `tests/lifecycle.test.ts`, `poi-lifecycle.json`.
+
 - Also exported: `ordinal`, `isHashAlgorithm`, `merkleTreeHeadToJSON`, the contexts of price statements, checkpoints
   and archive segments, and the context, statuses and helpers of status statements.
 - The vectors of EV Taler in `poi-evtaler.json` (57 more, 114 in all): pay URIs, steps, signed meter values, contract
@@ -526,20 +533,20 @@ different identities.
 - The vectors of WWCPPOIConformanceTests `2bd1736`: every refusal names its reason, and where the two implementations
   word it otherwise, `reasons` by implementation; the tests hold this library to its own words there.
 - `verifyCheckpointEvidenceRecord` counts signatures as WWCP_POI3 and SPECIFICATION.md 14.13 do:
-  - A signature that does not count is passed over and spoils no valid quorum. Before, an invalid signature of a known
-    key refused the record ("Invalid roamingNetworkOperator signature by …", "Invalid witness signature by …"), so
-    anybody could spoil a valid record by adding one.
-  - A signature made before `createdAt` counts for nothing.
-  - The operator is trusted as it was at the `signedAt` of each signature, not at `createdAt`.
-  - The new `policy.revocations` (`[{ keyId, invalidFrom }]`) names compromised keys. A signature by one, or by a
-    signing key one certified, made at `invalidFrom` or later, counts for nothing.
-  - A witness key counts once.
-  - Holders of the operator count also where `requireOperatorQuorum` is `false`, so their signature alone suffices for
-    a record.
-  - Without the operator, the record is refused for its quorum ("… carries 0 RNO holder signature(s), requiring N!"),
-    no longer for the missing operator.
-  - A renewal names the record before by its digest in its own `hashAlgorithm`, so it can move from sha384 to sha512.
-  Found by a review of WWCPPOIConformanceTests.
+    - A signature that does not count is passed over and spoils no valid quorum. Before, an invalid signature of a known
+      key refused the record ("Invalid roamingNetworkOperator signature by …", "Invalid witness signature by …"), so
+      anybody could spoil a valid record by adding one.
+    - A signature made before `createdAt` counts for nothing.
+    - The operator is trusted as it was at the `signedAt` of each signature, not at `createdAt`.
+    - The new `policy.revocations` (`[{ keyId, invalidFrom }]`) names compromised keys. A signature by one, or by a
+      signing key one certified, made at `invalidFrom` or later, counts for nothing.
+    - A witness key counts once.
+    - Holders of the operator count also where `requireOperatorQuorum` is `false`, so their signature alone suffices for
+      a record.
+    - Without the operator, the record is refused for its quorum ("… carries 0 RNO holder signature(s), requiring N!"),
+      no longer for the missing operator.
+    - A renewal names the record before by its digest in its own `hashAlgorithm`, so it can move from sha384 to sha512.
+      Found by a review of WWCPPOIConformanceTests.
 - `verifyEpochRecovery` passes over a witness signature made outside `[signedAt, validUntil]` of the recovery, as
   WWCP_POI3 does.
 - `poi-histories.json` of WWCPPOIConformanceTests `0c358ae`: three head selections where Beta's root attestation, RNO
@@ -547,70 +554,73 @@ different identities.
   is no quorum, and B4 leads; `selectCanonicalHead` already chose so.
 - `poi-lifecycle.json` of WWCPPOIConformanceTests `e8f9491`: twelve more vectors of evidence records and epoch
   recoveries.
-  - Ten hold the counting of signatures above.
-  - Two are known deviations of this library. D23: an RNO signature naming another `signer` is passed over, where
-    WWCP_POI3 counts it. D24: a renewal of another `sourceEpoch` is refused, where WWCP_POI3, as 14.13, does not ask
-    for the same one.
+    - Ten hold the counting of signatures above.
+    - Two are known deviations of this library. D23: an RNO signature naming another `signer` is passed over, where
+      WWCP_POI3 counts it. D24: a renewal of another `sourceEpoch` is refused, where WWCP_POI3, as 14.13, does not ask
+      for the same one.
 
-  The tests read the new `revocations` and `targetOperator` of the vectors.
+    The tests read the new `revocations` and `targetOperator` of the vectors.
+
 - `verifyCheckpointEvidenceRecord` no longer deviates in D23 and D24, as WWCP_POI3 and 14.13 have it:
-  - An RNO signature counts by its key and the holder of it, whatever `signer` it names. Before, it was passed over
-    where that was not the operator.
-  - A renewal chains from the record before by `roamingNetworkId`, `sequence`, `previousRecordDigest`, `createdAt` and
-    `targetEpoch`, no longer also by `sourceEpoch`. Before, a renewal of another `sourceEpoch` was refused ("Renewal
-    evidence record does not validly chain from previous evidence record!").
+    - An RNO signature counts by its key and the holder of it, whatever `signer` it names. Before, it was passed over
+      where that was not the operator.
+    - A renewal chains from the record before by `roamingNetworkId`, `sequence`, `previousRecordDigest`, `createdAt` and
+      `targetEpoch`, no longer also by `sourceEpoch`. Before, a renewal of another `sourceEpoch` was refused ("Renewal
+      evidence record does not validly chain from previous evidence record!").
 - The vectors of WWCPPOIConformanceTests `f81e579`:
-  - `poi-lifecycle.json` no longer marks D23 and D24 as deviations of this library; it has no other deviation left.
-  - `poi-histories.json` has a new head selection, `head-selection-reordered-changeSet-signatures-not-quorum`: a commit
-    signature signs the signatures of the change set in their order (5.4). Reordering them breaks it, so the commit is
-    no quorum. `selectCanonicalHead` already chose so.
+    - `poi-lifecycle.json` no longer marks D23 and D24 as deviations of this library; it has no other deviation left.
+    - `poi-histories.json` has a new head selection, `head-selection-reordered-changeSet-signatures-not-quorum`: a commit
+      signature signs the signatures of the change set in their order (5.4). Reordering them breaks it, so the commit is
+      no quorum. `selectCanonicalHead` already chose so.
 - The profiles of an epoch identify the genesis of the epoch and the final checkpoint naming it as WWCP_POI3 writes
   them again:
-  - without their `@context`;
-  - every property named;
-  - an absent list of signature algorithms as `[]`, every one;
-  - the signature algorithms as given, in their order.
+    - without their `@context`;
+    - every property named;
+    - an absent list of signature algorithms as `[]`, every one;
+    - the signature algorithms as given, in their order.
 
-  The same holds for what their signatures sign. Before, they were identified as given, so a genesis leaving
-  `signatureAlgorithms` out was taken where WWCP_POI3 refuses it ("The commit identification '…' is not the one of its
-  content, '…'!"), and so was such a final checkpoint. `EpochProfiles` keeps the algorithms as given, no longer
-  sorted, and `sameEpoch` compares profiles as written, as WWCP_POI3 does (`tests/epochProfilesAsWritten.test.ts`).
-  Observed by WWCPPOIConformanceTests with the vectors of `fa7815e`.
+    The same holds for what their signatures sign. Before, they were identified as given, so a genesis leaving
+    `signatureAlgorithms` out was taken where WWCP_POI3 refuses it ("The commit identification '…' is not the one of its
+    content, '…'!"), and so was such a final checkpoint. `EpochProfiles` keeps the algorithms as given, no longer
+    sorted, and `sameEpoch` compares profiles as written, as WWCP_POI3 does (`tests/epochProfilesAsWritten.test.ts`).
+    Observed by WWCPPOIConformanceTests with the vectors of `fa7815e`.
+
 - The final checkpoint of the epoch before, `previous` of the first checkpoint of an epoch (11.3), is read and written
   again as WWCP_POI3 does (`RoamingNetworkEpochLink`):
-  - It identifies the checkpoint, and is signed with it, as `{ epoch, checkpointId, eTags }`: without its `@context`,
-    nothing else besides, the ETags in hex. Before, it was taken as given, so a checkpoint identified over a `previous`
-    naming its context was taken where WWCP_POI3 refuses it.
-  - What else it names is passed over, as WWCP_POI3 passes it over; before, it was refused.
-  - An epoch before that is not an object, has no epoch from 1 on, no identification of 64, 96 or 128 lower hex digits,
-    or no ETags is refused in one message: "The epoch before must be { epoch, checkpointId, eTags }!". ETags it can not
-    read: "Invalid epoch before: …".
-  - `epochLinkAsWritten` is new (`tests/epochProfilesAsWritten.test.ts`).
+    - It identifies the checkpoint, and is signed with it, as `{ epoch, checkpointId, eTags }`: without its `@context`,
+      nothing else besides, the ETags in hex. Before, it was taken as given, so a checkpoint identified over a `previous`
+      naming its context was taken where WWCP_POI3 refuses it.
+    - What else it names is passed over, as WWCP_POI3 passes it over; before, it was refused.
+    - An epoch before that is not an object, has no epoch from 1 on, no identification of 64, 96 or 128 lower hex digits,
+      or no ETags is refused in one message: "The epoch before must be { epoch, checkpointId, eTags }!". ETags it can not
+      read: "Invalid epoch before: …".
+    - `epochLinkAsWritten` is new (`tests/epochProfilesAsWritten.test.ts`).
 - Commit signatures naming the signatures of the change set they cover (`commitSignature/v2`, 5.4), as WWCP_POI
   `bbe1c59` has them:
-  - A signature of a commit may name the keys of the change set signatures it covers, in their order:
-    `changeSetSignatures`.
-  - Its input is the commit with exactly those, under `commitSignature/v2`, the names included (`Commit.signingBytes`).
-    One naming none stays `commitSignature/v1` and covers every one, in the order the commit holds them.
-  - Read as WWCP_POI3 reads it:
-    - "The changeSetSignatures of … must be a JSON array of texts!";
-    - "… must not name an empty key!";
-    - "… must not name the key '…' twice!";
-    - and a signature of a checkpoint naming them is refused as any other property.
-  - `History.append` refuses a commit with a signature naming one its change set does not hold ("… covers a signature
-    of its change set by '…', which the commit does not hold here!"). It also refuses one naming signatures that do not
-    suffice for the change set in the version before ("… covers signatures of its change set that do not suffice:
-    …").
-  - `RoleSignature.changeSetSignatures`, `Commit.namesChangeSetSignatures`, `Commit.namedChangeSetSignatures` and
-    `Commit.coversEveryChangeSetSignature` are new.
-  - `tests/commitSignatureV2.test.ts` checks the vector of section 6 byte for byte: the leader's signature naming
-    alpha and gamma verifies, whether the commit holds the signature of beta or not.
+    - A signature of a commit may name the keys of the change set signatures it covers, in their order:
+      `changeSetSignatures`.
+    - Its input is the commit with exactly those, under `commitSignature/v2`, the names included (`Commit.signingBytes`).
+      One naming none stays `commitSignature/v1` and covers every one, in the order the commit holds them.
+    - Read as WWCP_POI3 reads it:
+        - "The changeSetSignatures of … must be a JSON array of texts!";
+        - "… must not name an empty key!";
+        - "… must not name the key '…' twice!";
+        - and a signature of a checkpoint naming them is refused as any other property.
+    - `History.append` refuses a commit with a signature naming one its change set does not hold ("… covers a signature
+      of its change set by '…', which the commit does not hold here!"). It also refuses one naming signatures that do not
+      suffice for the change set in the version before ("… covers signatures of its change set that do not suffice:
+      …").
+    - `RoleSignature.changeSetSignatures`, `Commit.namesChangeSetSignatures`, `Commit.namedChangeSetSignatures` and
+      `Commit.coversEveryChangeSetSignature` are new.
+    - `tests/commitSignatureV2.test.ts` checks the vector of section 6 byte for byte: the leader's signature naming
+      alpha and gamma verifies, whether the commit holds the signature of beta or not.
 - The vectors of WWCPPOIConformanceTests `a59c598` for `commitSignature/v2`:
-  - `poi-specification.json` has the leader signature of section 6 (`spec-6-signature-8`).
-  - `poi-histories.json` has 11 replays of co-signing (`cosigning-*`).
+    - `poi-specification.json` has the leader signature of section 6 (`spec-6-signature-8`).
+    - `poi-histories.json` has 11 replays of co-signing (`cosigning-*`).
 
-  `cosigning-v1-takes-no-more` does not apply to this library, as it takes the same commit a second time. The others
-  pass as `a860f37` has them, every refusal in the words of both.
+    `cosigning-v1-takes-no-more` does not apply to this library, as it takes the same commit a second time. The others
+    pass as `a860f37` has them, every refusal in the words of both.
+
 - `poi-lifecycle.json` of WWCPPOIConformanceTests `fa7815e`: five epoch recoveries bound by the signature algorithms of
   their new epoch (14.14, invariant 4; WWCP_POI `de772bf`). `verifyEpochRecovery` already refused and counted them so,
   in the same words.
@@ -625,19 +635,20 @@ different identities.
 - **Breaking:** an epoch recovery needs the quorum of the operator at its anchor and at its genesis (14.14, invariants
   2 and 3), as WWCP_POI `bee7578` has it. Before, two witnesses alone could choose the anchor, the content the new
   epoch starts with and its holders, where no holder survived. `verifyEpochRecovery` now asks:
-  - `anchorVersion` and `recoveryVersion`, both: "Epoch recovery requires both anchorVersion and recoveryVersion!". So
-    the check that only the operator changed always runs, and `contentPreserved` is always `true`.
-  - `roamingNetworkOperator` signatures of at least `minConsensus` holders of the pre-loss trust anchor on the anchor
-    checkpoint, by signing keys `anchorVersion` certifies for their identity keys, valid at their `signedAt`, for
-    signing as a party, besides the witness signatures. A signature that does not count is passed over: "Anchor
-    checkpoint carries roamingNetworkOperator signatures of N holder(s) of the pre-loss trust anchor, requiring M!".
-  - such signatures of at least `newAnchor.minConsensus` holders of `newAnchor` on the recovery genesis, by signing keys
-    `newOperator` certifies, in algorithms `newEpoch` accepts: "Recovery genesis carries roamingNetworkOperator
-    signatures of N holder(s) of newAnchor, requiring M!". Here every such signature must count, or the recovery is
-    refused: "Invalid roamingNetworkOperator signature of the recovery genesis by '…': …!".
+    - `anchorVersion` and `recoveryVersion`, both: "Epoch recovery requires both anchorVersion and recoveryVersion!". So
+      the check that only the operator changed always runs, and `contentPreserved` is always `true`.
+    - `roamingNetworkOperator` signatures of at least `minConsensus` holders of the pre-loss trust anchor on the anchor
+      checkpoint, by signing keys `anchorVersion` certifies for their identity keys, valid at their `signedAt`, for
+      signing as a party, besides the witness signatures. A signature that does not count is passed over: "Anchor
+      checkpoint carries roamingNetworkOperator signatures of N holder(s) of the pre-loss trust anchor, requiring M!".
+    - such signatures of at least `newAnchor.minConsensus` holders of `newAnchor` on the recovery genesis, by signing keys
+      `newOperator` certifies, in algorithms `newEpoch` accepts: "Recovery genesis carries roamingNetworkOperator
+      signatures of N holder(s) of newAnchor, requiring M!". Here every such signature must count, or the recovery is
+      refused: "Invalid roamingNetworkOperator signature of the recovery genesis by '…': …!".
 
-  The messages "anchorVersion does not match anchorCheckpoint ETags!" and "recoveryVersion does not match
-  recoveryGenesis ETags!" are now those of WWCP_POI3.
+    The messages "anchorVersion does not match anchorCheckpoint ETags!" and "recoveryVersion does not match
+    recoveryGenesis ETags!" are now those of WWCP_POI3.
+
 - **Breaking:** `EpochRecovery.parse` refuses a `newOperator` whose `keyStatement` or `signingKeyCertificates` are signed
   in an algorithm `newEpoch` does not accept (14.14, invariant 1), as WWCP_POI `943a2ba` has it: "Epoch recovery
   newOperator keyStatement signature algorithm '…' is not permitted by newEpoch!" and "Epoch recovery newOperator
@@ -645,17 +656,18 @@ different identities.
 - **Breaking:** a checkpoint evidence record counts only signatures in algorithms the verifier accepts (14.13), as
   WWCP_POI `183f5f3` has it. A record outlives the classical algorithms it was made against, and once they are broken
   anybody could make a classical signature.
-  - Its `signatureAlgorithms` name a post-quantum algorithm, or it is refused: "Checkpoint evidence record
-    signatureAlgorithms must name a post-quantum algorithm (ML-DSA-44, ML-DSA-44-Ed25519, ML-DSA-65, ML-DSA-87)!".
-  - `CheckpointEvidencePolicy.acceptedAlgorithms` names the algorithms the verifier counts, by default
-    `CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS`, ML-DSA-65 and ML-DSA-87. For the quorum of the operator and for
-    witnesses alike, a signature in another algorithm is passed over. A record naming none of them is refused:
-    "Checkpoint evidence record accepts none of the signature algorithms of the verifier (…)!".
-  - A verifier may accept classical algorithms explicitly; the record then proves no more than they do.
-  - `CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS` is new.
+    - Its `signatureAlgorithms` name a post-quantum algorithm, or it is refused: "Checkpoint evidence record
+      signatureAlgorithms must name a post-quantum algorithm (ML-DSA-44, ML-DSA-44-Ed25519, ML-DSA-65, ML-DSA-87)!".
+    - `CheckpointEvidencePolicy.acceptedAlgorithms` names the algorithms the verifier counts, by default
+      `CHECKPOINT_EVIDENCE_DEFAULT_ACCEPTED_ALGORITHMS`, ML-DSA-65 and ML-DSA-87. For the quorum of the operator and for
+      witnesses alike, a signature in another algorithm is passed over. A record naming none of them is refused:
+      "Checkpoint evidence record accepts none of the signature algorithms of the verifier (…)!".
+    - A verifier may accept classical algorithms explicitly; the record then proves no more than they do.
+    - `CHECKPOINT_EVIDENCE_POST_QUANTUM_ALGORITHMS` is new.
 
-  `tests/lifecycle.test.ts` checks all three rules. Its evidence records name ML-DSA-65 and are verified accepting
-  Ed25519 explicitly, besides a witness signing with ML-DSA-65. Its recovery genesis is signed by Alpha and Gamma.
+    `tests/lifecycle.test.ts` checks all three rules. Its evidence records name ML-DSA-65 and are verified accepting
+    Ed25519 explicitly, besides a witness signing with ML-DSA-65. Its recovery genesis is signed by Alpha and Gamma.
+
 - `poi-lifecycle.json` of WWCPPOIConformanceTests `04acfc2`, made under these three rules: evidence records signed in
   ML-DSA-65 and ML-DSA-87, recoveries whose genesis Alpha and Gamma sign. Six new evidence vectors check the accepted
   algorithms, explicitly classical ones included. Ten new recovery vectors check the missing versions, the
@@ -667,35 +679,37 @@ different identities.
   example, "Checkpoint evidence record hashAlgorithm must be sha384 or sha512!", "Invalid sourceEpoch / targetEpoch in
   checkpoint evidence record!", "Epoch recovery is signed by N trusted witness organization(s), requiring M!" and
   "Invalid witness signature on epoch recovery!". Several checks of one part give one message, as in C#:
-  - the fields of an epoch recovery's `newAnchor`, of a surviving holder signature or of a witness signature, and of a
-    checkpoint evidence entry or signature;
-  - a covered checkpoint that differs from its evidence entry in network, epoch, sequence, commit, ETags or digest:
-    "Checkpoint '…' fullCheckpointDigest mismatch in checkpoint evidence record!". One the record does not cover:
-    "Checkpoint '…' is not bound in this checkpoint evidence record!".
+    - the fields of an epoch recovery's `newAnchor`, of a surviving holder signature or of a witness signature, and of a
+      checkpoint evidence entry or signature;
+    - a covered checkpoint that differs from its evidence entry in network, epoch, sequence, commit, ETags or digest:
+      "Checkpoint '…' fullCheckpointDigest mismatch in checkpoint evidence record!". One the record does not cover:
+      "Checkpoint '…' is not bound in this checkpoint evidence record!".
 
-  An epoch recovery checks `newOperator` before its `reason` and window, as WWCP_POI3 does. A checkpoint evidence record
-  reads signatures of any role and of any algorithm, with a `signer` of at most 128 characters. A signature in an
-  algorithm its `signatureAlgorithms` do not name is passed over when verifying, not refused when parsing.
+    An epoch recovery checks `newOperator` before its `reason` and window, as WWCP_POI3 does. A checkpoint evidence record
+    reads signatures of any role and of any algorithm, with a `signer` of at most 128 characters. A signature in an
+    algorithm its `signatureAlgorithms` do not name is passed over when verifying, not refused when parsing.
+
 - **Breaking:** the `certificateChain` of a measurement public key follows fixed X.509 rules (14.1), as WWCP_POI
   `bab34e7` has them, in its order and words:
-  - It holds at most 4 certificates (`MAX_CERTIFICATE_CHAIN_LENGTH`), each once.
-  - Each certificate is X.509 v3, names one signature algorithm inside and outside its TBSCertificate and no extension
-    twice. It marks no extension critical but basicConstraints, keyUsage, extendedKeyUsage, subjectAltName and the key
-    identifiers.
-  - The end-entity certificate is no CA, and a critical extendedKeyUsage of it allows anyExtendedKeyUsage.
-  - A CA's pathLenConstraint counts the intermediate CAs below it that are not self-issued.
-  - Each certificate is signed with ecdsa-with-SHA2, sha2WithRSAEncryption, RSASSA-PSS of SHA-2 with MGF1 of the same
-    hash, EdDSA or ML-DSA, by a key of an algorithm the verifier accepts:
-    `ParseMeasurementPublicKeyOptions.acceptedCertificateAlgorithms`, also of `VerifyMeterKeyRequest` and of the request
-    of `verifyHistoricalMeterEvidence`. By default `DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS`: EC P-256/384/521,
-    brainpool P256r1/P384r1/P512r1, Ed25519, Ed448, ML-DSA-44/65/87, and `RSA` of at least 2048 bits
-    (`MIN_RSA_MODULUS_BITS`).
-  - A caller-trusted CA issuing the chain obeys the same rules: "The caller-trusted CA certificate issuing the
-    measurement certificate chain …".
+    - It holds at most 4 certificates (`MAX_CERTIFICATE_CHAIN_LENGTH`), each once.
+    - Each certificate is X.509 v3, names one signature algorithm inside and outside its TBSCertificate and no extension
+      twice. It marks no extension critical but basicConstraints, keyUsage, extendedKeyUsage, subjectAltName and the key
+      identifiers.
+    - The end-entity certificate is no CA, and a critical extendedKeyUsage of it allows anyExtendedKeyUsage.
+    - A CA's pathLenConstraint counts the intermediate CAs below it that are not self-issued.
+    - Each certificate is signed with ecdsa-with-SHA2, sha2WithRSAEncryption, RSASSA-PSS of SHA-2 with MGF1 of the same
+      hash, EdDSA or ML-DSA, by a key of an algorithm the verifier accepts:
+      `ParseMeasurementPublicKeyOptions.acceptedCertificateAlgorithms`, also of `VerifyMeterKeyRequest` and of the request
+      of `verifyHistoricalMeterEvidence`. By default `DEFAULT_ACCEPTED_CERTIFICATE_ALGORITHMS`: EC P-256/384/521,
+      brainpool P256r1/P384r1/P512r1, Ed25519, Ed448, ML-DSA-44/65/87, and `RSA` of at least 2048 bits
+      (`MIN_RSA_MODULUS_BITS`).
+    - A caller-trusted CA issuing the chain obeys the same rules: "The caller-trusted CA certificate issuing the
+      measurement certificate chain …".
 
-  A chain breaking a rule of its structure is refused as `invalid-key`. One whose signature algorithms or signing keys
-  break them is refused as `untrusted-certificate`, also for a caller-trusted CA. `tests/meterCertificateChainRules.test.ts`
-  checks every rule with certificates it builds, as `MeterCertificateChainRuleTests` of WWCP_POI does.
+    A chain breaking a rule of its structure is refused as `invalid-key`. One whose signature algorithms or signing keys
+    break them is refused as `untrusted-certificate`, also for a caller-trusted CA. `tests/meterCertificateChainRules.test.ts`
+    checks every rule with certificates it builds, as `MeterCertificateChainRuleTests` of WWCP_POI does.
+
 - WWCP_POI `f6332a9` gives words to a server that does not hold the version the change set of its head applies to, as
   after a snapshot: it takes no further signatures of that change set. `History` takes no further signatures of a commit
   it holds, and checks a commit's signatures naming signatures of its change set only on the version it holds before
@@ -704,46 +718,47 @@ different identities.
   apart. All 25 such vectors now take the words of WWCP_POI3 too: 23 as WWCP_POI3 had them, the last 2 (a trust
   anchor of another QR code version, a QI-Digital number beyond Int64) in words WWCP_POI `07549ac` gives both.
 
-  The words, by part:
-  - Attestations (8.5): `Attestation.parse` checks in the order of `RoamingNetworkAttestation.TryParse`. It also
-    refuses what WWCP_POI3 refuses and the TS port took before: a `commitId` of other than 64, 96 or 128 lowercase hex
-    digits, and a `subject` other than `{ entityType, entityId, digest }`, its digest in lowercase hex of the hash
-    algorithm of the ETag. A snapshot and a proof name the attestation they cannot read by its index:
-    "Invalid attestation 2 of the snapshot: …".
-  - Ownership of a change set (10.2): `applyChangeSet` checks change by change, as `TryCheckOwners` does:
-    - the signatures of the owners of a change, then the change of its parties, then the proof of possession of each
-      identity key it enters anew: "Change 0: … needs a signature by the new identity key '…' of the
-      ChargingStationOperator 'DE*GEF', as the proof that it holds it!";
-    - a signature of an unknown key: "Signature 0: the key '…' is no key of a party of the roaming network 'rn1'!".
-  - Status and price statements (12.6, 14.11):
-    - "Missing or invalid operational status of the ChargingStation status statement!";
-    - "A status statement is not valid before it was signed!";
-    - "The digest of the statement before must be 64 lowercase hexadecimal digits!", then "A price statement names the
-      digest of the one before it, unless it is the first one of its entity!";
-    - a split view by the entity as WWCP_POI3 writes it;
-    - "Status statement '…' was signed after checkpoint '…' was created!";
-    - a revoked signing key with the time of its revocation in .NET's round-trip form, "…+00:00".
-  - Archive segments (14.12): "Archive segment base must carry either roamingNetwork or prunedRoamingNetwork!" and
-    "Redacted commit '…' must omit changeSet and signatures!".
-  - ETags and checkpoints:
-    - "Unsupported ETag hash algorithm." and "A sha256 digest requires 64 lowercase hexadecimal digits.";
-    - a checkpoint without its epoch: "Missing or invalid 'epoch'!", and of epoch 0: "Invalid epoch!".
-  - Measurement keys (14.1): every refusal of `parseMeasurementPublicKey` and `verifyMeterKey` ends with "!" and has the
-    words of `VerifyMeterKeyBinding`. For example:
-    - "A measurement public key is a JSON object with an @id and a key!";
-    - "The SHA-256 of the measurement SubjectPublicKeyInfo does not match its @id!";
-    - "The measurement COSE key is invalid: 90 unexpected trailing byte(s) after the CBOR data item!";
-    - "Unsupported or malformed OKP COSE measurement key!";
-    - "Invalid ML-DSA-65 measurement public key length (1951 != 1952)!";
-    - "The certificate 2 of the measurement public key must be DER encoded!";
-    - "A caller-trusted CA certificate must be canonical Base64!".
+    The words, by part:
+    - Attestations (8.5): `Attestation.parse` checks in the order of `RoamingNetworkAttestation.TryParse`. It also
+      refuses what WWCP_POI3 refuses and the TS port took before: a `commitId` of other than 64, 96 or 128 lowercase hex
+      digits, and a `subject` other than `{ entityType, entityId, digest }`, its digest in lowercase hex of the hash
+      algorithm of the ETag. A snapshot and a proof name the attestation they cannot read by its index:
+      "Invalid attestation 2 of the snapshot: …".
+    - Ownership of a change set (10.2): `applyChangeSet` checks change by change, as `TryCheckOwners` does:
+        - the signatures of the owners of a change, then the change of its parties, then the proof of possession of each
+          identity key it enters anew: "Change 0: … needs a signature by the new identity key '…' of the
+          ChargingStationOperator 'DE*GEF', as the proof that it holds it!";
+        - a signature of an unknown key: "Signature 0: the key '…' is no key of a party of the roaming network 'rn1'!".
+    - Status and price statements (12.6, 14.11):
+        - "Missing or invalid operational status of the ChargingStation status statement!";
+        - "A status statement is not valid before it was signed!";
+        - "The digest of the statement before must be 64 lowercase hexadecimal digits!", then "A price statement names the
+          digest of the one before it, unless it is the first one of its entity!";
+        - a split view by the entity as WWCP_POI3 writes it;
+        - "Status statement '…' was signed after checkpoint '…' was created!";
+        - a revoked signing key with the time of its revocation in .NET's round-trip form, "…+00:00".
+    - Archive segments (14.12): "Archive segment base must carry either roamingNetwork or prunedRoamingNetwork!" and
+      "Redacted commit '…' must omit changeSet and signatures!".
+    - ETags and checkpoints:
+        - "Unsupported ETag hash algorithm." and "A sha256 digest requires 64 lowercase hexadecimal digits.";
+        - a checkpoint without its epoch: "Missing or invalid 'epoch'!", and of epoch 0: "Invalid epoch!".
+    - Measurement keys (14.1): every refusal of `parseMeasurementPublicKey` and `verifyMeterKey` ends with "!" and has the
+      words of `VerifyMeterKeyBinding`. For example:
+        - "A measurement public key is a JSON object with an @id and a key!";
+        - "The SHA-256 of the measurement SubjectPublicKeyInfo does not match its @id!";
+        - "The measurement COSE key is invalid: 90 unexpected trailing byte(s) after the CBOR data item!";
+        - "Unsupported or malformed OKP COSE measurement key!";
+        - "Invalid ML-DSA-65 measurement public key length (1951 != 1952)!";
+        - "The certificate 2 of the measurement public key must be DER encoded!";
+        - "A caller-trusted CA certificate must be canonical Base64!".
+
 - **Breaking:** `verifyTrustList` (13.4) and `verifyEpochRecovery` (14.14, invariant 1) take the time they verify at,
   as WWCP_POI `94d6e68` has them. Without one, an expired list or recovery verified forever.
-  - `VerifyTrustListOptions.at` and `EpochRecoveryPolicy.at` are required. `signedAt` ≤ `at` ≤ `validUntil` is always
-    checked.
-  - An application that accepted a list of the same curator before must give the state of the last one it accepted
-    as `previous` (13.4).
-  - `POIClient.trustList` gives the current time, as before, when it is given none.
+    - `VerifyTrustListOptions.at` and `EpochRecoveryPolicy.at` are required. `signedAt` ≤ `at` ≤ `validUntil` is always
+      checked.
+    - An application that accepted a list of the same curator before must give the state of the last one it accepted
+      as `previous` (13.4).
+    - `POIClient.trustList` gives the current time, as before, when it is given none.
 - **Breaking:** `VerifiedEpochRecovery` no longer has `contentPreserved`, as WWCP_POI `d025137` has it. It was always
   `true`: a recovery that verifies changes nothing but the operator (14.14, point 3).
 - A caller-trusted CA certificate is read for a repeated extension before it is parsed, as WWCP_POI `d6252bb` does:
@@ -751,46 +766,46 @@ different identities.
 - The vectors of WWCPPOIConformanceTests `a556e50`: `meterKey-cert-anchor-repeated-extension`, and the recoveries of
   `poi-lifecycle.json` without `contentPreserved`.
 - Merges (5.3), as WWCP_POI3 calculates them (`src/history/merge.ts`, `tests/mergesAndTemplates.test.ts`):
-  - `tryMergeCommits` and `tryMergeVersions` merge two commits deterministically over their merge base
-    (`resolveMergeBase`, `commonAncestryOf`). Several common ancestors give a virtual merge base, its conflicts marked
-    with `@conflict` (`CONFLICT_MARKER_PROPERTY`, `MERGE_CONFLICT_CONTEXT`). Arrays are merged element by element.
-    Preconditions broken by the other branch and keys the other branch revoked are conflicts (`MergeConflict`,
-    `MergeConflictKind`, `mergeConflictToJSON`). `mergeChangeSetId` identifies the merge change set.
-  - `Commit.merge` builds the unsigned merge commit of two commits: its parents in canonical commit order, its revision
-    one above the higher one, its change set embedded without `@context` and `signatures`. `Commit.isMerge` says
-    whether a commit has two parents. `Commit.withSignatures` adds signatures to a commit, each once.
-  - `selectCanonicalHead` takes a merge commit only if it is the merge of its parents, and refuses a signed merge
-    change set: "The change set of the merge commit '…' is signed, which the change set of a merge never is!".
+    - `tryMergeCommits` and `tryMergeVersions` merge two commits deterministically over their merge base
+      (`resolveMergeBase`, `commonAncestryOf`). Several common ancestors give a virtual merge base, its conflicts marked
+      with `@conflict` (`CONFLICT_MARKER_PROPERTY`, `MERGE_CONFLICT_CONTEXT`). Arrays are merged element by element.
+      Preconditions broken by the other branch and keys the other branch revoked are conflicts (`MergeConflict`,
+      `MergeConflictKind`, `mergeConflictToJSON`). `mergeChangeSetId` identifies the merge change set.
+    - `Commit.merge` builds the unsigned merge commit of two commits: its parents in canonical commit order, its revision
+      one above the higher one, its change set embedded without `@context` and `signatures`. `Commit.isMerge` says
+      whether a commit has two parents. `Commit.withSignatures` adds signatures to a commit, each once.
+    - `selectCanonicalHead` takes a merge commit only if it is the merge of its parents, and refuses a signed merge
+      change set: "The change set of the merge commit '…' is signed, which the change set of a merge never is!".
 - **Breaking:** `History` holds branches (5.3), as `TryAppend` of WWCP_POI3 does:
-  - `append` takes a commit on any version it holds, and a merge commit of two of them. It no longer refuses a commit
-    that does not follow the head ("The commit '…' does not follow the head '…' of this history!"). It refuses one
-    whose parent it does not hold: "The parent '…' of the commit '…' is unknown here!". It also refuses a change set
-    committed before: "The change set '…' was committed already!".
-  - After each commit, `append` merges the tips that do not conflict. `appendAll` takes a batch of commits in their
-    order and merges the tips once, at the end.
-  - `tips` gives the tips, in quorum-anchored canonical commit order. `head` is the first of them. `conflicts` gives
-    the conflicts of the tips that were not merged.
-  - A merge commit is refused if its parents are not in canonical commit order, if one is an ancestor of the other, if
-    they conflict, or if it is not their merge.
+    - `append` takes a commit on any version it holds, and a merge commit of two of them. It no longer refuses a commit
+      that does not follow the head ("The commit '…' does not follow the head '…' of this history!"). It refuses one
+      whose parent it does not hold: "The parent '…' of the commit '…' is unknown here!". It also refuses a change set
+      committed before: "The change set '…' was committed already!".
+    - After each commit, `append` merges the tips that do not conflict. `appendAll` takes a batch of commits in their
+      order and merges the tips once, at the end.
+    - `tips` gives the tips, in quorum-anchored canonical commit order. `head` is the first of them. `conflicts` gives
+      the conflicts of the tips that were not merged.
+    - A merge commit is refused if its parents are not in canonical commit order, if one is an ancestor of the other, if
+      they conflict, or if it is not their merge.
 - **Breaking:** signatures of a commit naming signatures of its change set (`commitSignature/v2`, 5.4):
-  - A signature of a genesis or a merge commit must not name `changeSetSignatures`: "A signature of a genesis commit
-    must not name the property 'changeSetSignatures'!", or "… of a merge commit …".
-  - The root of a history, and of `selectCanonicalHead`, refuses a commit signature naming none of the signatures of
-    its change set: "The signature of the commit '…' by … covers signatures of its change set that do not suffice: no
-    signature of the change set is named!".
-  - `selectCanonicalHead` refuses a commit signature whose named signatures do not suffice for the owners of the change
-    set, and counts no such signature for a quorum.
-  - `sameRoleSignature` also compares the `changeSetSignatures` two signatures name.
+    - A signature of a genesis or a merge commit must not name `changeSetSignatures`: "A signature of a genesis commit
+      must not name the property 'changeSetSignatures'!", or "… of a merge commit …".
+    - The root of a history, and of `selectCanonicalHead`, refuses a commit signature naming none of the signatures of
+      its change set: "The signature of the commit '…' by … covers signatures of its change set that do not suffice: no
+      signature of the change set is named!".
+    - `selectCanonicalHead` refuses a commit signature whose named signatures do not suffice for the owners of the change
+      set, and counts no such signature for a quorum.
+    - `sameRoleSignature` also compares the `changeSetSignatures` two signatures name.
 - Effective members (9.2): `effectiveParkingOperator` and `effectiveGridOperator` calculate the parking spaces and the
   energy meters of grid connection points that take templates. Before, they were refused: "… takes properties of
   templates, which this library does not calculate yet!". The effective members are now complete.
 - A root snapshot may name `keyStatements`.
 - **Breaking:** measurement certificate chains (14.1):
-  - A `certificateChain` of one certificate needs its issuing CA in `trustedCertificates`: "A certificateChain of one
-    certificate has no issuing CA certificate in the chain or in trustedCertificates!" (`untrusted-certificate`).
-  - A basicConstraints extension is read as DER: a `cA` of FALSE written out, a `pathLenConstraint` without `cA`,
-    negative or beyond Int32, or anything further is refused: "The certificate … has an invalid basicConstraints
-    extension!". A keyUsage that cannot be read: "… has an invalid keyUsage extension!".
+    - A `certificateChain` of one certificate needs its issuing CA in `trustedCertificates`: "A certificateChain of one
+      certificate has no issuing CA certificate in the chain or in trustedCertificates!" (`untrusted-certificate`).
+    - A basicConstraints extension is read as DER: a `cA` of FALSE written out, a `pathLenConstraint` without `cA`,
+      negative or beyond Int32, or anything further is refused: "The certificate … has an invalid basicConstraints
+      extension!". A keyUsage that cannot be read: "… has an invalid keyUsage extension!".
 - **Breaking:** `verifyCheckpointEvidenceRecord`, given a bare `TrustAnchor` and no `policy.at`, verifies at the current
   time, as `CheckpointEvidenceRecord.TryVerify` does. Before, it checked no time then: a record created in the future
   and signatures signed after the time of evaluation counted.
@@ -800,7 +815,8 @@ different identities.
   `commitSignature/v2`, in `poi-histories.json`, `poi-refusals.json`, `poi-verifier.json` and
   `chargy/POIPrices/meter-certificate-chains.json`.
 
-  Achim's WP 5.1 (`d45fab6`).
+    Achim's WP 5.1 (`d45fab6`).
+
 - `Commit.parse` reads the change set of a commit before it checks the identification of the commit, as
   `RoamingNetworkCommit.TryParse` does. A change set it cannot read is refused in its own words, after "Invalid change
   set: ". For example: "Invalid change set: A change set must not name the property 'note'!". Before, it was refused
@@ -817,18 +833,19 @@ different identities.
   `merge-refused-key-expired-on-the-other-branch`. A change set signed by a key the other branch removed, or let
   expire, conflicts in the merge (5.3).
 - The last 2 refusals in words of the TS port now have words both share, as WWCP_POI `07549ac` gives them:
-  - A trust anchor whose text starts with the QR code prefix of another version, `WWCP/TA-1:`, is said to be one:
-    "A trust anchor of another version, 'WWCP/TA-1:', is not read: its QR code starts with 'WWCP/TA-2:'!". The prefix
-    is compared with its case, after the text is trimmed. Any text neither `WWCP/TA-2:` nor an http(s) URL gets the
-    sentence it got before.
-  - A number of a QI-Digital quantity that is a whole number beyond Int64 is refused where it is read, however it is
-    written, with its plain digits: "The coverage factor 9223372036854775808 is beyond the whole numbers WWCP_POI holds
-    (Int64)!". `9223372036854775808.0` and `9.223372036854775808E18` are refused so too. Before, the document was read
-    and its signature refused with "Value was either too large or too small for an Int64.". A whole number of 30
-    digits gets this sentence, not "… is out of range!".
-  - Written again, a whole number beyond Int64 is written as it is, as `POIJSON.Number` writes it, no longer refused.
+    - A trust anchor whose text starts with the QR code prefix of another version, `WWCP/TA-1:`, is said to be one:
+      "A trust anchor of another version, 'WWCP/TA-1:', is not read: its QR code starts with 'WWCP/TA-2:'!". The prefix
+      is compared with its case, after the text is trimmed. Any text neither `WWCP/TA-2:` nor an http(s) URL gets the
+      sentence it got before.
+    - A number of a QI-Digital quantity that is a whole number beyond Int64 is refused where it is read, however it is
+      written, with its plain digits: "The coverage factor 9223372036854775808 is beyond the whole numbers WWCP_POI holds
+      (Int64)!". `9223372036854775808.0` and `9.223372036854775808E18` are refused so too. Before, the document was read
+      and its signature refused with "Value was either too large or too small for an Int64.". A whole number of 30
+      digits gets this sentence, not "… is out of range!".
+    - Written again, a whole number beyond Int64 is written as it is, as `POIJSON.Number` writes it, no longer refused.
 
-  The vectors of WWCPPOIConformanceTests `5e3b49c` give both one reason, so no vector keeps words of the TS port.
+    The vectors of WWCPPOIConformanceTests `5e3b49c` give both one reason, so no vector keeps words of the TS port.
+
 - `src/index.ts` names what it exports, also of the verifiers it exported with `export *` before. What builds a proof
   of absence or an evidence record, or gives the bytes to sign one, is no longer public: `buildAbsenceProof`,
   `boundingIndicesOf`, `buildCheckpointEvidenceContent`, `checkpointEvidenceSigningBytes`,
@@ -846,7 +863,8 @@ different identities.
 - `verifyArchiveSegment` says what it does not do: it does not verify the checkpoints it is given, and it counts every
   archived batch of statements, also of a checkpoint not given, whose root it could not check, as WWCP_POI3 does.
 
-  Found by a review of WWCPPOIConformanceTests.
+    Found by a review of WWCPPOIConformanceTests.
+
 - For development, ESLint 10.16.0, globals 17.15.0, Playwright 1.65.2 and Vite 8.4.1, and beneath ESLint cross-spawn
   7.1.2 and minimatch 11.0.10, which close the advisories `npm audit` named for them. TypeScript stays at 6.0:
   typescript-eslint 8.74.0 still requires a version below 6.1. What the package depends on is unchanged.
@@ -939,24 +957,24 @@ are taken, and the words of some refusals change.
   offers, `offersURL` of its EV Taler merchant, and its web payment pages, `webPaymentURL` of the operator and of
   its charging pool P1. WWCP_POI3 is unchanged since `039303b`, of which the run before this one was
   (`csharp-039303b`, WWCPPOIConformanceTests `a50bc7e`), never part of a release.
-  - Two lists new to `tests/conformance.test.ts`, 34 vectors: `keyStatementChains` of `poi-trust.json`, 29 chains of
-    key statements against identity keys trusted per holder, taken with the holder of every key trusted then or
-    refused in the words of WWCP_POI3 (`KeyStatement.parseChain`, `KeyStatement.verifyChain`), among them a holder
-    leaving, the statement signed and decided by the one leaving, and a signer the statement does not name, alone and
-    given; and `keyStatementChains` of `poi-history.json`, 5, of `QA-keyStatements.json` against the trust anchors
-    of the run. D19 of WWCPPOIConformanceTests is gone with the port above.
-  - Four vectors of who states a certificate, D20 of WWCPPOIConformanceTests, gone with the change below: three
-    versions of QA in `poi-refusals.json`, a certificate stated by its body, by the roaming network operator in
-    another case and by no text, and in `poi-histories.json` a change set of the roaming network operator whose
-    second certificate names its body, refused at that change. All 1031 vectors hold, none deviating.
-  - The values of the tests are those of this run. Checked against WWCP_POI3 at `464e712`, which is `c94c762` but
-    for its workflows and example A15: the 571 change sets the tests apply to 60 versions
-    (`TryApplyPendingChangeSet`), the same verdict and words for 516, among them every one of the 237 taken, with
-    its after ETags; the others are those refused for their signatures or owners, which that probe does not check,
-    and the words of an ETag that differs, which this library names and WWCP_POI3 does not. And the 898 versions the
-    tests read (`RoamingNetwork.TryParse`), the same verdict, words and ETags for 854, among them every one of the
-    179 taken but four with numbers the probe reads as doubles; the others quote JSON the probe wrote
-    in another order of its properties, or end with a "(Parameter 'Text')" of the older Hermod of the probe.
+    - Two lists new to `tests/conformance.test.ts`, 34 vectors: `keyStatementChains` of `poi-trust.json`, 29 chains of
+      key statements against identity keys trusted per holder, taken with the holder of every key trusted then or
+      refused in the words of WWCP_POI3 (`KeyStatement.parseChain`, `KeyStatement.verifyChain`), among them a holder
+      leaving, the statement signed and decided by the one leaving, and a signer the statement does not name, alone and
+      given; and `keyStatementChains` of `poi-history.json`, 5, of `QA-keyStatements.json` against the trust anchors
+      of the run. D19 of WWCPPOIConformanceTests is gone with the port above.
+    - Four vectors of who states a certificate, D20 of WWCPPOIConformanceTests, gone with the change below: three
+      versions of QA in `poi-refusals.json`, a certificate stated by its body, by the roaming network operator in
+      another case and by no text, and in `poi-histories.json` a change set of the roaming network operator whose
+      second certificate names its body, refused at that change. All 1031 vectors hold, none deviating.
+    - The values of the tests are those of this run. Checked against WWCP_POI3 at `464e712`, which is `c94c762` but
+      for its workflows and example A15: the 571 change sets the tests apply to 60 versions
+      (`TryApplyPendingChangeSet`), the same verdict and words for 516, among them every one of the 237 taken, with
+      its after ETags; the others are those refused for their signatures or owners, which that probe does not check,
+      and the words of an ETag that differs, which this library names and WWCP_POI3 does not. And the 898 versions the
+      tests read (`RoamingNetwork.TryParse`), the same verdict, words and ETags for 854, among them every one of the
+      179 taken but four with numbers the probe reads as doubles; the others quote JSON the probe wrote
+      in another order of its properties, or end with a "(Parameter 'Text')" of the older Hermod of the probe.
 
 - A certificate names who states it, `statedBy`, as WWCP_POI3 reads it, when the certificate is read: none, for its
   conformity assessment body, or `roamingNetworkOperator` (4.1). **A version naming another, which was taken, is
@@ -994,7 +1012,6 @@ are taken, and the words of some refusals change.
   minimum runtime remains Node 22.18, and the package remains ESM-only. The package is 4.0 MB unpacked, as 0.5.0
   was.
 
-
 ## 0.5.0 (2026-11-17)
 
 The holders of the keys of a roaming network operator join and leave, and a roaming network names where its copies are:
@@ -1009,41 +1026,41 @@ refused are taken, and the words of some refusals change.
 - WWCP_POI `c1b641b` ported: the holders of a roaming network operator join and leave one by one, a roaming network
   names the URLs of its copies, and the key statements of its operator one after the other lead from an old trust
   anchor to the keys of today.
-  - **The quorum of a roaming network operator fits its keys in every version, not between the changes of one change
-    set** (SPECIFICATION.md 4.1, "Holders joining and leaving"): a change set changes its keys and its `minConsensus`
-    one by one, e.g. a second holder joining the only one. A change set is authorized by the version before, as
-    before. A version after a change set whose quorum does not fit its keys is refused in the words of the quorum
-    alone, without "Change N:" and without "The given JSON representation of a roaming network operator is
-    invalid:", before what the roaming network refuses of its key statement. This changes a refusal 0.4.0 gave: of
-    `minConsensus` 9 it was "Change 0: The given JSON representation of a roaming network operator is invalid: The
-    minConsensus 9 …", it is "The minConsensus 9 of the roaming network operator 'OCC' needs signing keys of as many
-    holders, not of 3!". A quorum of one is written as none: an `UpdateProperty` of `minConsensus` to 1 is refused
-    ("… is given as '1', which the content does not hold at all!"), it is removed; a version writing
-    `"minConsensus": 1` is refused as not written as the content holds it.
-  - **`urls` of a roaming network** (section 2): the URLs of its copies, `~/RNs/{RN_Id}` at every server holding
-    it, part of its content and so of its ETags; `RoamingNetwork.urls`. An array of 1 to 16 absolute https URLs of
-    this roaming network, each at most 512 characters and once, without user information, a query, a fragment or a
-    trailing slash, in their order; read and refused in the words and the order of WWCP_POI3
-    (`POINetworkURLs`), held as Hermod writes a URL. Owned by the roaming network operator, changed as a whole
-    (`UpdateProperty`, `RemoveProperty`), not element by element. 0.4.0 refused a version naming `urls` as not
-    written as the content holds it.
-  - **`KeyStatement.verifyChain(keyStatements, trustedHolders, { minConsensus, at, otherIdentityKeys })`**
-    (section 8.6, `TryVerifyChain` of WWCP_POI3, in its words) verifies the key statements of one roaming network
-    operator, the oldest first, as `GET ~/RNs/{RN_Id}/keyStatements` gives them
-    (`KeyStatement.parseChain` reads `{ "keyStatements": [ … ] }`): those before the first one verified as a
-    single one is are passed over; every one after it is of the same roaming network and operator, signed not before
-    the one it follows and while that was valid, by identity keys that one names of as many of its holders as its
-    `minConsensus` requires, and by its own quorum; the last one valid at `at`. It returns the last statement
-    and the holder of each of its identity keys, or throws. `KeyStatement.verifyRequiring` is the check of one
-    statement with the number of holders given.
-  - **`OperatorTrust.followedBy`** asks the quorum trusted before of a later key statement, no longer the larger of
-    it and the quorum of the later statement, which the holders known before could not give where a holder joins: a
-    version is refused whose key statement its own quorum did not sign.
-  - Probed against WWCP_POI3 at `c1b641b`: 41 versions of QA with other `urls` and quorums
-    (`RoamingNetwork.TryParse`), the same verdict and words for each; 65 change sets of `urls`, of the quorum
-    and of holders joining and leaving (`TryApplyPendingChangeSet`), the same for 64, the one left a line ending
-    within the JSON it names; the 282 change sets the tests of changes apply, the same for each but the one the probe
-    does not check the signatures of; the ETags of the 20 networks of the EV Taler tests, the same.
+    - **The quorum of a roaming network operator fits its keys in every version, not between the changes of one change
+      set** (SPECIFICATION.md 4.1, "Holders joining and leaving"): a change set changes its keys and its `minConsensus`
+      one by one, e.g. a second holder joining the only one. A change set is authorized by the version before, as
+      before. A version after a change set whose quorum does not fit its keys is refused in the words of the quorum
+      alone, without "Change N:" and without "The given JSON representation of a roaming network operator is
+      invalid:", before what the roaming network refuses of its key statement. This changes a refusal 0.4.0 gave: of
+      `minConsensus` 9 it was "Change 0: The given JSON representation of a roaming network operator is invalid: The
+      minConsensus 9 …", it is "The minConsensus 9 of the roaming network operator 'OCC' needs signing keys of as many
+      holders, not of 3!". A quorum of one is written as none: an `UpdateProperty` of `minConsensus` to 1 is refused
+      ("… is given as '1', which the content does not hold at all!"), it is removed; a version writing
+      `"minConsensus": 1` is refused as not written as the content holds it.
+    - **`urls` of a roaming network** (section 2): the URLs of its copies, `~/RNs/{RN_Id}` at every server holding
+      it, part of its content and so of its ETags; `RoamingNetwork.urls`. An array of 1 to 16 absolute https URLs of
+      this roaming network, each at most 512 characters and once, without user information, a query, a fragment or a
+      trailing slash, in their order; read and refused in the words and the order of WWCP_POI3
+      (`POINetworkURLs`), held as Hermod writes a URL. Owned by the roaming network operator, changed as a whole
+      (`UpdateProperty`, `RemoveProperty`), not element by element. 0.4.0 refused a version naming `urls` as not
+      written as the content holds it.
+    - **`KeyStatement.verifyChain(keyStatements, trustedHolders, { minConsensus, at, otherIdentityKeys })`**
+      (section 8.6, `TryVerifyChain` of WWCP_POI3, in its words) verifies the key statements of one roaming network
+      operator, the oldest first, as `GET ~/RNs/{RN_Id}/keyStatements` gives them
+      (`KeyStatement.parseChain` reads `{ "keyStatements": [ … ] }`): those before the first one verified as a
+      single one is are passed over; every one after it is of the same roaming network and operator, signed not before
+      the one it follows and while that was valid, by identity keys that one names of as many of its holders as its
+      `minConsensus` requires, and by its own quorum; the last one valid at `at`. It returns the last statement
+      and the holder of each of its identity keys, or throws. `KeyStatement.verifyRequiring` is the check of one
+      statement with the number of holders given.
+    - **`OperatorTrust.followedBy`** asks the quorum trusted before of a later key statement, no longer the larger of
+      it and the quorum of the later statement, which the holders known before could not give where a holder joins: a
+      version is refused whose key statement its own quorum did not sign.
+    - Probed against WWCP_POI3 at `c1b641b`: 41 versions of QA with other `urls` and quorums
+      (`RoamingNetwork.TryParse`), the same verdict and words for each; 65 change sets of `urls`, of the quorum
+      and of holders joining and leaving (`TryApplyPendingChangeSet`), the same for 64, the one left a line ending
+      within the JSON it names; the 282 change sets the tests of changes apply, the same for each but the one the probe
+      does not check the signatures of; the ETags of the 20 networks of the EV Taler tests, the same.
 
 - The frozen run is `csharp-c1b641b` (WWCP_POI `c1b641b`, Hermod `a58a53af`, Styx `a6b9f9fb`), AT
   `2026-11-16T20:31:00.000Z`, made by WWCPPOIConformanceTests (`21be7d4`), with `poi-history.json`,
@@ -1102,7 +1119,6 @@ refused are taken, and the words of some refusals change.
   minimum runtime remains Node 22.18, and the package remains ESM-only. The package is 4.0 MB unpacked, where 0.4.0
   was 3.9 MB.
 
-
 ## 0.4.0 (2026-11-13)
 
 Change sets and commits as WWCP_POI3 writes them again, and EV Taler phase 3: a change is read, applied and refused as
@@ -1147,7 +1163,7 @@ refusals change.
 
 - `poi-histories.json` of WWCPPOIConformanceTests `d552a8a` vendored, its other vectors those of `674b173`: 4
   replays of a change set WWCP_POI3 writes again, it and its commit identified and signed so (`791219c`): a
-  precondition with ` DE*GEF `, `preconditions: []` and `metadata: {}` taken; the precondition identified as given
+  precondition with `DE*GEF`, `preconditions: []` and `metadata: {}` taken; the precondition identified as given
   refused, "is not identified by its content".
 
 - `poi-refusals.json` and `poi-histories.json` of WWCPPOIConformanceTests `674b173` vendored, its other vectors those of
@@ -1156,7 +1172,7 @@ refusals change.
 
 - A commit is identified and signed over its change set as WWCP_POI3 writes it again (`RoamingNetworkCommit.TryParse`),
   as its change set is since `7f5fbe5`: a change set with `metadata: {}`, `preconditions: []` or a precondition with
-  ` DE*GEF `, its commit identified over it as written again, this library refused, "The commit identification '…' is
+  `DE*GEF`, its commit identified over it as written again, this library refused, "The commit identification '…' is
   not the one of its content, '…'!", where WWCP_POI3 takes it (reported by WWCPPOIConformanceTests). A change set is
   read in the order WWCP_POI3 reads it, identified by its content last, so that one wrong in two ways is refused for
   the same: its roaming network and createdAt first, then its changes, ETags, description, metadata, preconditions and
@@ -1185,7 +1201,7 @@ refusals change.
   other property, none where there are none (`preconditions: []`); its roaming network trimmed; its description as Styx
   reads a text in languages (each language in lower case, a text of no language it reads left out), none where it is
   JSON null or has no text left; no metadata where they hold nothing. This library identified them as given: a change
-  set with ` DE*GEF*P1 ` in a precondition, identified so, it took, which WWCP_POI3 refuses as "not identified by its
+  set with `DE*GEF*P1` in a precondition, identified so, it took, which WWCP_POI3 refuses as "not identified by its
   content". Its signatures are verified over it as written again, as WWCP_POI3 signs and verifies them
   (`ToJSON(Embedded: true, IncludeSignatures: false)`), not over it as given, also of the changes written again since
   `eb607f9`. Read as WWCP_POI3 reads it: the texts of a precondition trimmed, empty ones read and refused when applied,
@@ -1420,7 +1436,6 @@ refusals change.
 - The dependencies are those of 0.3.0, `@vanaheimr/cose` ^0.15.0 and `@vanaheimr/metrological-cbor` ^0.12.0. The
   minimum runtime remains Node 22.18, and the package remains ESM-only. The package is 3.9 MB unpacked, where 0.3.0
   was 3.7 MB.
-
 
 ## 0.3.0 (2026-11-08)
 
@@ -1715,7 +1730,6 @@ before upgrading: versions, change sets and signatures 0.2.0 took are refused, a
   takes about 20 µs, a key of RSA about as long as one exponentiation with its modulus, a certificate of ECDSA a few
   milliseconds.
 
-
 ### Migration
 
 - Versions WWCP_POI3 refuses and 0.2.0 took are refused now, in the words of WWCP_POI3; of the probed versions and the
@@ -1759,7 +1773,6 @@ before upgrading: versions, change sets and signatures 0.2.0 took are refused, a
   Temporal, on Node 22 and 24, a time zone Intl names by another name is taken in any case, e.g. `Asia/KOLKATA`, which
   it names `Asia/Calcutta`; Node 26 takes it only as the database writes it.
 
-
 ## 0.2.0 (2026-11-02)
 
 Shared trust and session verification APIs, previously delivered as the unpublished 0.1.2-dev.0 development candidate.
@@ -1787,7 +1800,6 @@ The experimental evidence and delegation profiles described below remain experim
   it; the epoch change of `tests/vectors/trust-transitions.json` names the ETags of its versions.
 - `trustTransitions.ts` and `documentKeys.ts` with the license header and in the layout of the other sources.
 
-
 ### Migration
 
 - Commits must name all three version ETags: `json`, `cbor` and `effectiveTree`. A commit accepted by 0.1.1 with
@@ -1801,7 +1813,6 @@ The experimental evidence and delegation profiles described below remain experim
 - The minimum runtime remains Node 22.18, and the package remains ESM-only. Local trust decisions, durable observation
   storage and independently authorized witness policies remain the caller's responsibility. No production trust roots
   or witness service are bundled.
-
 
 ## 0.1.1 (2026-10-31)
 
@@ -1843,7 +1854,6 @@ whose `notAfter` is written with an offset, as a date only or as null, and one w
 COSE key. WWCP_POI refuses them too since `a425530` (D13 there, SPECIFICATION.md 2, Written forms), as this library did;
 the key not in deterministic CBOR now in its words: "Invalid COSE key: Invalid deterministic CBOR: the key of the public
 key '…' is not written as the deterministic CBOR of its COSE key!"
-
 
 The four vectors of WWCPPOIConformanceTests `ad7c73e` vendored, `poi-refusals.json` of 97 vectors: a conformity
 assessment body as its constructor in WWCP_POI checks it, a certificate issued under a legislation it is not notified
@@ -1953,7 +1963,6 @@ words of this library, refused where it reads them, before the written form, as 
 decision of 2026-10-30): a property of a key of a party, of an EV Taler merchant or of an exchange, the merchant base URL,
 the base URL and the currency of an exchange not as written. Probed against WWCP_POI3 at `3de830a` with 1257 versions of
 QA: none it takes is refused here; of what it refuses as written otherwise, all in its words but those seven.
-
 
 ## 0.1.0 (2026-10-29)
 
@@ -2159,7 +2168,7 @@ certificate's model, versions, releases and legislation are those of the network
 library leaves to WWCP_POI; an unknown property, also of a certificate, this library does not refuse.
 
 A history starts from a snapshot of another server only anchored in the trust anchor of the roaming network, fail
-closed, as a peer of WWCP_POI starts since `ff2c56f` (SPECIFICATION.md 10.5, *Anchored*; `History.fromSnapshot` with
+closed, as a peer of WWCP_POI starts since `ff2c56f` (SPECIFICATION.md 10.5, _Anchored_; `History.fromSnapshot` with
 `SnapshotOptions`): a snapshot of a checkpoint by the checkpoint, signed in the role of the roaming network operator by
 signing keys of as many holders as the trust anchor and the key statement of its version require, each certified by a
 trusted identity key of its holder, valid when it signed and at `at` (`ChargingStationProof.verifyCheckpoint`, as
