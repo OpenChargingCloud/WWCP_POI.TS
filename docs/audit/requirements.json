@@ -5223,6 +5223,16 @@
     ]
   },
   {
+    "id": "REQ-HISTORY-005",
+    "status": "implemented",
+    "source": "Local policy",
+    "rule": "With the latest versions a client saw, pass over a server giving an older version of the roaming network, an earlier price statement, another one in its place, or none while the one seen is still valid, and remember only what verified.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
     "id": "REQ-COMMIT-018",
     "status": "implemented",
     "source": "WWCP/POI 5.4",

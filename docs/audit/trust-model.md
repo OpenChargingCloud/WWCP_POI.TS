@@ -33,7 +33,8 @@ chain never records a local approval. All fixture identities and signing seeds a
 3. **Check the extent of publication.** Require commit inclusion and witness thresholds according
    to local policy. For prices, distinguish signed terms, applicability, checkpoint publication,
    independent publication before the signed start and customer consent. Compare authenticated
-   heads with retained [observations](../../src/verifier/observedVersions.ts). Persist conflicts
+   heads with retained [observations](../../src/verifier/observedVersions.ts), or with the
+   [latest versions seen](../../src/verifier/lastSeenVersions.ts) of a client asking one server at a time. Persist conflicts
    even on refusal. See [publication](traceability.md#req-price-002) and [history](traceability.md#req-history-001).
 
 ## Time and state

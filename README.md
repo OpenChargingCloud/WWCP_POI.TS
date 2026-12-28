@@ -124,6 +124,9 @@ What is checked (sections 8.4 to 8.6, 12.4 of the specification):
   `priceStatements`, names only charging tariffs of its EVSE, and chains with the statements before it; it is current no
   longer than its key.
 
+A server that gives an older price than the app already saw is found out where the app keeps what it saw: see
+[A server giving an older price](#a-server-giving-an-older-price).
+
 The client waits for each document at most `timeout` milliseconds (30 s by default) and reads at most `maxResponseSize`
 bytes of it (16 MiB by default, 2 MiB for a trust list) before it parses anything; a `Content-Type` that is not JSON is
 refused. A server that fails one of these is passed over like one that does not answer. Where the caller's `signal`
@@ -658,6 +661,38 @@ statement identity and related checkpoint forks are checked separately. A later 
 publication, independent time or sole/latest offer. Original decimals are preserved. There is no P-256-only restriction
 on CPO price/assignment signatures. See the app's price guide.
 
+
+### A server giving an older price
+
+A price statement without `validUntil` is valid until the next one, so a server that did not get the next one, or keeps
+it back, gives the old one validly signed. A client that keeps the latest versions it saw finds that out:
+
+```ts
+import { LastSeenVersions, OutdatedAnswersError, POIClient } from '@open-charging-cloud/wwcp-poi';
+
+const lastSeen = stored === undefined ? new LastSeenVersions() : LastSeenVersions.parse(stored);
+
+try {
+    const checked = await client.chargingStation({ evseId: 'DE*GEF*E1*1' }, { lastSeen });
+    checked.outdatedAnswers;         // the servers passed over before this one: [{ source, description }]
+} catch (e) {
+    if (e instanceof OutdatedAnswersError) e.outdatedAnswers;   // no server gave anything newer
+    else throw e;
+}
+
+stored = lastSeen.toText();          // keep it across a restart, where only this app writes
+```
+
+A server is passed over, and the next one of the trust anchor asked, where it gives an older version of the roaming
+network than seen, an earlier price statement of the same pool, station or EVSE, another one in its place, or none while
+the one seen is still valid. A version attested later than the one seen is taken, also with a lower revision: it is what
+the operator says to be its version now. One `LastSeenVersions` serves all charging stations and roaming networks, also of
+calls at the same time; only what verified is remembered, and it grows with the stations asked for. `forget(id)` drops what
+was seen of a roaming network, e.g. where its operator says that what its servers give now is right.
+
+It is the `LastSeenVersions` of WWCP_POI3 and reads its text. It is local state (13.5): what no server ever gave here is
+not missed. Several servers need not agree; use `compareChargingStation` below where they should. Give it for what is asked
+about now, not with an `at` in the past. `offers`, `qiDigital` and `statusStatements` do not use it.
 
 ### Locally observed versions
 

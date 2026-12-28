@@ -21,11 +21,13 @@ import { TrustAnchor } from './proofs/trustAnchor.ts';
 import {
     verifyChargingStation,
     verifyPriceHistory,
+    verifyStationWithProof,
     verifyStatusStatements,
     type VerifiedChargingStation,
     type VerifiedPrice,
     type VerifiedStatus,
 } from './verifier/chargingStation.ts';
+import { seenBy, takeVersions, type LastSeenVersions } from './verifier/lastSeenVersions.ts';
 import type { MeasurementKeySource } from './verifier/measurementKeys.ts';
 import { verifyChargingTariffOffers, type VerifiedChargingTariffOffers } from './verifier/offers.ts';
 import {
@@ -339,6 +341,30 @@ export interface CheckedChargingStation {
     readonly source: string;
     /** Parsed JSON documents for replay with verifyEvidence. */
     readonly documents: { readonly chargingStationProof: JSONValue; readonly priceStatements: JSONValue };
+    /** With `lastSeen`: the answers passed over before this one, as they are older than what was seen, or contradict it. */
+    readonly outdatedAnswers?: readonly OutdatedAnswer[];
+}
+
+/**
+ * An answer of a server that is validly signed and yet older than what was seen before (`LastSeenVersions`), or something
+ * else in its place. Its server may be just behind, or keep something back: worth telling whoever runs it.
+ */
+export interface OutdatedAnswer {
+    /** The server it came from. */
+    readonly source: string;
+    /** What is older, or contradicts what was seen. */
+    readonly description: string;
+}
+
+/** No server gave what verifies, and at least one gave something older than what was seen before, or contradicting it. */
+export class OutdatedAnswersError extends POIError {
+    public readonly outdatedAnswers: readonly OutdatedAnswer[];
+
+    constructor(message: string, outdatedAnswers: readonly OutdatedAnswer[]) {
+        super(message);
+        this.name = 'OutdatedAnswersError';
+        this.outdatedAnswers = outdatedAnswers;
+    }
 }
 
 export interface StationQuery {
@@ -462,28 +488,35 @@ export class POIClient {
     /**
      * The charging station of the given EVSE (or the given charging station), with its prices, checked at `at`, now by
      * default: `GET ~/RNs/{RN_Id}/EVSEs/{EVSE_Id}/proof` and `…/priceStatements`, or `~/RNs/{RN_Id}/CSs/{CS_Id}/…`.
+     *
+     * With the latest versions the caller saw (`lastSeen`), a server giving older ones, or none in their place, is passed
+     * over as well and named in `outdatedAnswers`, or in an `OutdatedAnswersError` where no other one is left; what is given
+     * is remembered in them. Several servers need not agree. For what is asked about now, not about the past.
      */
     public async chargingStation(
         id: { evseId: string } | { chargingStationId: string },
-        options: StationQuery = {},
+        options: StationQuery & { readonly lastSeen?: LastSeenVersions } = {},
     ): Promise<CheckedChargingStation> {
         const operation = new ClientOperation(this.limits.budget, options.signal);
         const at = options.at ?? Date.now();
         const errors: string[] = [];
+        const outdated: OutdatedAnswer[] = [];
         for (const source of this.anchor.urls) {
             try {
-                return await this.stationAt(operation, source, id, at, options);
+                const checked = await this.stationAt(operation, source, id, at, options, undefined, options.lastSeen);
+                return options.lastSeen === undefined ? checked : { ...checked, outdatedAnswers: outdated };
             } catch (e) {
                 operation.retry(e, options.signal);
+                if (e instanceof OutdatedAnswersError) outdated.push(...e.outdatedAnswers);
                 errors.push(source + ': ' + (e instanceof Error ? e.message : String(e)));
             }
         }
-        throw new POIError(
+        const message =
             "No server of the roaming network '" +
-                this.anchor.id +
-                "' gave a proof and price statements that verify: " +
-                errors.join('; '),
-        );
+            this.anchor.id +
+            "' gave a proof and price statements that verify: " +
+            errors.join('; ');
+        throw outdated.length > 0 ? new OutdatedAnswersError(message, outdated) : new POIError(message);
     }
 
     /** Compare every configured origin, with one vote per origin and no fallback on contradiction. */
@@ -526,7 +559,10 @@ export class POIClient {
         at: number | Date | string,
         options: StationQuery,
         observations?: SourceHeads[],
+        lastSeen?: LastSeenVersions,
     ): Promise<CheckedChargingStation> {
+        // As it was when this server was asked: it is not behind where another call sees something new meanwhile.
+        const before = lastSeen === undefined ? undefined : seenBy(lastSeen);
         const base =
             'evseId' in id ? '/EVSEs/' + encodeURIComponent(id.evseId) : '/CSs/' + encodeURIComponent(id.chargingStationId);
         const proofPath = POIClient.proofPath(
@@ -535,8 +571,8 @@ export class POIClient {
             options.calibrationLaboratoryIds ?? [],
         );
         const proof = await this.get(operation, source, proofPath, options.signal);
-        const station = operation.run(() =>
-            verifyChargingStation(this.anchor, proof.value, {
+        const { station, verified } = operation.run(() =>
+            verifyStationWithProof(this.anchor, proof.value, {
                 at,
                 ...('evseId' in id ? { evseId: id.evseId } : { chargingStationId: id.chargingStationId }),
             }),
@@ -567,6 +603,19 @@ export class POIClient {
                     predecessors,
                     prices: [...prices.values()].map(price => priceVersionObservation(price.statement)),
                 };
+            }
+            if (lastSeen !== undefined && before !== undefined) {
+                const outdated = takeVersions(
+                    lastSeen,
+                    {
+                        station,
+                        attestations: verified.attestations,
+                        chains: chains.values(),
+                        evseId: 'evseId' in id ? id.evseId : undefined,
+                    },
+                    before,
+                );
+                if (outdated !== undefined) throw new OutdatedAnswersError(outdated, [{ source, description: outdated }]);
             }
             return {
                 station,

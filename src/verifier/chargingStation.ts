@@ -128,8 +128,8 @@ export interface NamedTransparencySoftware {
 
 const STATION_BASIS = new WeakMap<VerifiedChargingStation, TrustAnchor | TrustContext>();
 
-/** How far a price or status statement may lie beyond the one before, as a server takes it (12.2, 12.6; `MaxPriceStatementSequenceGap`, `MaxStatusStatementSequenceGap`). */
-const MAX_STATEMENT_SEQUENCE_GAP = 1_000_000;
+/** Internal. How far a price or status statement may lie beyond the one before, as a server takes it (12.2, 12.6; `MaxPriceStatementSequenceGap`, `MaxStatusStatementSequenceGap`). */
+export const MAX_STATEMENT_SEQUENCE_GAP = 1_000_000;
 
 /** Internal accessor returning the trust anchor or trust context that verified `station`. */
 export function stationBasisOf(station: VerifiedChargingStation): TrustAnchor | TrustContext | undefined {

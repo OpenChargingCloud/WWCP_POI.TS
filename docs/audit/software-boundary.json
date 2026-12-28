@@ -17,6 +17,7 @@
     "src/verifier/trustList.ts",
     "src/verifier/observationArchive.ts",
     "src/verifier/sourceHeads.ts",
+    "src/verifier/lastSeenVersions.ts",
     "src/verifier/epochRecovery.ts",
     "src/history/headSelection.ts",
     "src/verifier/absenceProof.ts",
@@ -38,6 +39,7 @@
         "src/verificationBudget.ts",
         "src/verifier/absenceProof.ts",
         "src/verifier/chargingStation.ts",
+        "src/verifier/lastSeenVersions.ts",
         "src/verifier/measurementKeys.ts",
         "src/verifier/observedVersions.ts",
         "src/verifier/offers.ts",
@@ -724,6 +726,7 @@
         "src/verifier/evTaler.ts",
         "src/verifier/evidence.ts",
         "src/verifier/historicalMeasurements.ts",
+        "src/verifier/lastSeenVersions.ts",
         "src/verifier/longTermEvidence.ts",
         "src/verifier/measurementKeys.ts",
         "src/verifier/observationArchive.ts",
@@ -1901,6 +1904,24 @@
       "ambient": [
         "Date.now"
       ]
+    },
+    {
+      "file": "src/verifier/lastSeenVersions.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/encoding/text.ts",
+        "src/errors.ts",
+        "src/json/canonical.ts",
+        "src/json/parse.ts",
+        "src/json/value.ts",
+        "src/network/identifications.ts",
+        "src/network/versionTexts.ts",
+        "src/proofs/attestation.ts",
+        "src/proofs/priceStatement.ts",
+        "src/verifier/chargingStation.ts"
+      ],
+      "ambient": []
     },
     {
       "file": "src/verifier/longTermEvidence.ts",

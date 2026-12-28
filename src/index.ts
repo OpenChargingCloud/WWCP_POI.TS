@@ -398,6 +398,7 @@ export { TIME_ZONE_DATABASE_VERSION } from './network/timeZoneData.ts';
 export {
     DEFAULT_MAX_RESPONSE_SIZE,
     DEFAULT_TIMEOUT,
+    OutdatedAnswersError,
     POIClient,
     type ClientBudgetOptions,
     type StationQuery,
@@ -410,7 +411,9 @@ export {
     type CheckedStatusStatements,
     type CheckedTrustList,
     type Fetch,
+    type OutdatedAnswer,
 } from './client.ts';
+export { LastSeenVersions } from './verifier/lastSeenVersions.ts';
 export {
     LIVE_TOPICS,
     RUNTIME_STATUS_KINDS,

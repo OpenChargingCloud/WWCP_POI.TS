@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `POIClient.chargingStation` takes `lastSeen`, the latest versions its caller saw (`LastSeenVersions`, as WWCP_POI3
+  `b53b0b4` has them for its proof client), and passes over a server giving an older version of the roaming network than
+  seen, an earlier price statement, another one in its place, or none while the one seen is still valid. A price statement
+  without `validUntil` is valid until the next one, so a server keeping the next one back went unnoticed. The servers passed
+  over are named in `outdatedAnswers`; where no other one is left, an `OutdatedAnswersError`, a `POIError`, names them.
+  `toText()` and `LastSeenVersions.parse` keep what was seen across a restart. Without `lastSeen` nothing changes.
 - A change that needs a signature names everyone who may sign it, in the order and words of WWCP_POI3 (`TryCheckOwners`,
   4.1): the identity keys of a party and those of the roaming network operator recovering it, where 0.9.0 named one kind
   of key of the party alone; "that may sign …" on each of several signing keys where one signed that may not sign the

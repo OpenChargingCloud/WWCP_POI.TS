@@ -46,6 +46,7 @@ const seeds = [
     'verifier/trustList',
     'verifier/observationArchive',
     'verifier/sourceHeads',
+    'verifier/lastSeenVersions',
     'verifier/epochRecovery',
     'history/headSelection',
     'verifier/absenceProof',

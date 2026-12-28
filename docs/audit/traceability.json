@@ -14675,6 +14675,25 @@
     }
   },
   {
+    "id": "REQ-HISTORY-005",
+    "implementation": {
+      "file": "src/verifier/lastSeenVersions.ts",
+      "symbol": "takeVersions"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/lastSeenVersions.test.ts",
+      "test": "do not blame a server asked before the new price was seen, nor does it take that price back",
+      "expected": "Take the answer of a server asked before a newer price was seen, and keep the newer one as the one seen."
+    },
+    "negative": {
+      "file": "tests/lastSeenVersions.test.ts",
+      "test": "pass over a server giving an older price than seen, or none, and name it",
+      "expected": "Pass over the servers giving the older price statement and none, name both, and refuse where no other server is left."
+    }
+  },
+  {
     "id": "REQ-COMMIT-018",
     "implementation": {
       "file": "src/history/commit.ts",
