@@ -31,6 +31,12 @@
   - It reads its root as a history reads its snapshot: `effectiveLastChanges`, the epoch before with its profiles and ETags,
     and the signature algorithms of its commit.
   - Both refuse a snapshot whose epoch before is not the one just before (11.3).
+- `History.takeCheckpoint` takes a final checkpoint whose commit is not the head here, as the specification says since
+  WWCP_POI `9826377` (11.2) and WWCP_POI3 does (D49): commits the roaming network operator did not have when it closed the
+  epoch stay behind there, and the next epoch starts without them and their key statements. The audit package pins
+  `SPECIFICATION.md` of `9826377` instead of `9634070`.
+- `History.fromSnapshot` takes a snapshot of the genesis of a later epoch that names no `epoch`, with the epoch and the
+  profiles its genesis names, as WWCP_POI3 and `selectCanonicalHead` take it (D50). It was refused.
 - The vectors of WWCPPOIConformanceTests `7432ec3`, with such a change set signed by keys of two kinds (D41).
 
 ## 0.9.0 (2026-12-22)

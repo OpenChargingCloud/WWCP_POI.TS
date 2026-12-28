@@ -47,7 +47,12 @@ const epochNumbered = (epoch: number): JSONObject => ({
 });
 
 /** An unsigned checkpoint of the given commit, its commits as given, identified by its content. */
-function checkpointOf(commit: JSONObject, commits: readonly JSONObject[], previous?: JSONObject): JSONObject {
+function checkpointOf(
+    commit: JSONObject,
+    commits: readonly JSONObject[],
+    previous?: JSONObject,
+    more: JSONObject = {},
+): JSONObject {
     const content: JSONObject = {
         ...without(quorumHead('checkpoint-branch-a-2'), '@id', 'signatures'),
         sequence: previous === undefined ? 0 : (previous['sequence'] as number) + 1,
@@ -64,6 +69,7 @@ function checkpointOf(commit: JSONObject, commits: readonly JSONObject[], previo
             ),
             '@size': commits.length,
         },
+        ...more,
     };
     const context = 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/checkpoint/v1';
     return { '@id': toHex(hash('sha256', canonicalJSONBytes({ ...content, '@context': context }))), ...content };
@@ -314,6 +320,30 @@ describe('What a history and the head selection refuse alike of the snapshot the
         }
     });
 
+    it('takes the genesis of a later epoch naming no epoch, with the epoch and the profiles its genesis names', () => {
+        for (const root of [second, third]) {
+            const { epoch, ...bare } = root;
+            const history = History.fromSnapshot(bare, { unanchored: true, verifyCommit: () => undefined });
+
+            expect(history.epoch.number).toBe((epoch as JSONObject)['epoch']);
+            expect(history.epoch.profiles.toJSON()).toEqual(
+                History.fromSnapshot(root, { unanchored: true, verifyCommit: () => undefined }).epoch.profiles.toJSON(),
+            );
+            expect(selectCanonicalHead({ root: bare, at: AT }).headCommitId).toBe(history.root.commit.id);
+        }
+    });
+
+    it('refuses a later commit of a later epoch naming no epoch: it names no profiles', () => {
+        const history = History.fromSnapshot(third, { unanchored: true, verifyCommit: () => undefined });
+        const { network, commit } = history.append(documentOf('history-epochs', 'epoch-3-commit-1'));
+        const bare = { commit: commit.json, roamingNetwork: network.content };
+
+        for (const start of starts) {
+            expect(() => start({ ...bare, epoch: third['epoch'] as JSONValue })).not.toThrow();
+            expect(() => start(bare)).toThrow('epoch 1!');
+        }
+    });
+
     it('refuses an epoch before that is not the one just before', () => {
         for (const start of starts) {
             for (const epoch of [2, 3])
@@ -431,5 +461,72 @@ describe('History.takeCheckpoint: a checkpoint given again (10.2)', () => {
             "The signature algorithm 'Ed448' of a signature of the checkpoint",
         );
         expect(epoch3.checkpoints).toEqual([held]);
+    });
+});
+
+describe('A final checkpoint whose commit is not the head here (11.2)', () => {
+    const [commit1, a2, b2] = branches as [JSONObject, JSONObject, JSONObject];
+    const genesis = quorumHead('genesis')['commit'] as JSONObject;
+    const closing: JSONObject = { final: true, next: epochNumbered(2) };
+    const start = (name: string, history = 'history-quorum-head'): History =>
+        History.fromSnapshot(documentOf(history, name), { unanchored: true, verifyCommit: () => undefined });
+
+    /** The genesis of the next epoch as a server holding nothing else starts it. */
+    function genesisAfter(final: JSONObject, commits: readonly JSONObject[]): string {
+        const history = start('genesis');
+        history.appendAll(commits);
+        history.takeCheckpoint(final);
+        return history.startNextEpoch().root.commit.id;
+    }
+
+    it('is taken where late commits follow it or are on a branch beside it, which stay behind in the ending epoch', () => {
+        for (const [closed, late] of [
+            [[commit1], [a2]],
+            [
+                [commit1, a2],
+                [b2, branches[3]],
+            ],
+        ] as [JSONObject[], JSONObject[]][]) {
+            const last = closed.at(-1);
+            if (last === undefined) throw new Error('Nothing to close');
+            const final = checkpointOf(last, [genesis, ...closed], undefined, closing);
+            const history = start('genesis');
+
+            history.appendAll([...closed, ...late]);
+            expect(history.head.commit.id).not.toBe(last['@id']);
+            history.takeCheckpoint(final);
+
+            const next = history.startNextEpoch();
+
+            expect(next.root.commit.id).toBe(genesisAfter(final, closed));
+            for (const commit of late) {
+                expect(history.versionOf(commit['@id'] as string)).toBeDefined();
+                expect(next.versionOf(commit['@id'] as string)).toBeUndefined();
+            }
+            // The epoch is closed all the same.
+            expect(() => history.append(branches[4] as JSONValue)).toThrow('is closed by its final checkpoint');
+        }
+    });
+
+    it('is refused where its commit is unknown here', () => {
+        const history = start('genesis');
+        history.append(commit1);
+
+        expect(() => history.takeCheckpoint(checkpointOf(a2, [genesis, commit1, a2], undefined, closing))).toThrow(
+            'is unknown here',
+        );
+        expect(history.epochStatus).toBe('active');
+    });
+
+    it('leaves the key statements of the late commits behind as well', () => {
+        const history = start('genesis', 'history-operator');
+        const root = history.root.commit.json;
+
+        history.append(documentOf('history-operator', 'urls-named'));
+        history.append(documentOf('history-operator', 'gamma-joins'));
+        expect(history.keyStatements()).toHaveLength(2);
+        history.takeCheckpoint(checkpointOf(root, [root], undefined, { ...closing, roamingNetworkId: history.root.network.id }));
+
+        expect(history.startNextEpoch().keyStatements()).toEqual(history.keyStatements().slice(0, 1));
     });
 });

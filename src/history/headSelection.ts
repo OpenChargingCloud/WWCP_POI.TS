@@ -27,13 +27,14 @@ import { Checkpoint } from './checkpoint.ts';
 import { ChangeSet, changeSetAsWritten, MERGE_CHANGE_SET_ID_PREFIX } from './changeSet.ts';
 import { applyChangeSet, checkOwnership } from './apply.ts';
 import { isCanonicalCommitOrder, tryMergeCommits } from './merge.ts';
-import { FIRST_EPOCH, sameEpoch, type Epoch } from './epoch.ts';
+import { sameEpoch } from './epoch.ts';
 import {
     checkCheckpointAlgorithms,
     checkCheckpointLink,
     checkCommitAlgorithms,
     checkEffectiveLastChanges,
-    parseSnapshotEpoch,
+    epochOfGenesis,
+    epochOfSnapshot,
     type EpochContext,
 } from './snapshot.ts';
 import type { Version } from './history.ts';
@@ -96,9 +97,7 @@ function parseRoot(root: JSONValue | Version): { readonly version: Version; read
         if (root.commit.roamingNetworkId !== root.network.id || !root.network.matchesCommitETags(root.commit.eTags))
             throw new POIError('The roaming network of the root does not lead to the ETags of its commit!');
         checkSnapshotCommitCoverage(root.commit);
-        const epoch: Epoch =
-            root.commit.profiles !== undefined ? { number: root.commit.epoch, profiles: root.commit.profiles } : FIRST_EPOCH;
-        return { version: root, context: { epoch } };
+        return { version: root, context: { epoch: epochOfGenesis(root.commit) } };
     }
 
     const json = requireObject(root, 'The root snapshot');
@@ -124,10 +123,7 @@ function parseRoot(root: JSONValue | Version): { readonly version: Version; read
 
     checkEffectiveLastChanges(get(json, 'effectiveLastChanges'));
 
-    const context: EpochContext =
-        get(json, 'epoch') !== undefined
-            ? parseSnapshotEpoch(get(json, 'epoch'))
-            : { epoch: commit.profiles !== undefined ? { number: commit.epoch, profiles: commit.profiles } : FIRST_EPOCH };
+    const context = epochOfSnapshot(get(json, 'epoch'), commit);
     const { epoch, previous } = context;
 
     if (commit.roamingNetworkId !== network.id || !network.matchesCommitETags(commit.eTags))

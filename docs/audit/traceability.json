@@ -16408,5 +16408,43 @@
       "test": "refuses an epoch before that is not the one just before",
       "expected": "Refuse a snapshot of the second epoch naming a checkpoint of the second or third one."
     }
+  },
+  {
+    "id": "REQ-EPOCH-014",
+    "implementation": {
+      "file": "src/history/history.ts",
+      "symbol": "History.takeCheckpoint"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/headSelection.test.ts",
+      "test": "is taken where late commits follow it or are on a branch beside it, which stay behind in the ending epoch",
+      "expected": "Close the epoch and start the same next epoch as a server without the late commits."
+    },
+    "negative": {
+      "file": "tests/headSelection.test.ts",
+      "test": "is refused where its commit is unknown here",
+      "expected": "Refuse the final checkpoint and keep the epoch active."
+    }
+  },
+  {
+    "id": "REQ-EPOCH-015",
+    "implementation": {
+      "file": "src/history/snapshot.ts",
+      "symbol": "epochOfSnapshot"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/headSelection.test.ts",
+      "test": "takes the genesis of a later epoch naming no epoch, with the epoch and the profiles its genesis names",
+      "expected": "Start the history and select the head in the epoch of the genesis."
+    },
+    "negative": {
+      "file": "tests/headSelection.test.ts",
+      "test": "refuses a later commit of a later epoch naming no epoch: it names no profiles",
+      "expected": "Refuse the snapshot in the history and in the head selection."
+    }
   }
 ]

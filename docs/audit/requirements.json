@@ -5956,5 +5956,25 @@
       "THR-004",
       "THR-010"
     ]
+  },
+  {
+    "id": "REQ-EPOCH-014",
+    "status": "implemented",
+    "source": "WWCP/POI 11.2",
+    "rule": "Take a final checkpoint whose commit is not the head of the local history, and start the next epoch without the commits it leaves behind and their key statements.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-015",
+    "status": "implemented",
+    "source": "WWCP/POI 11.3",
+    "rule": "Take the epoch and the profiles of a snapshot naming no epoch from the genesis it starts from, and those of the first epoch where its commit is no genesis of a later one.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
   }
 ]

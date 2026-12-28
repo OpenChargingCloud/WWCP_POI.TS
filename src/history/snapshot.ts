@@ -23,7 +23,7 @@ import { sameETags } from '../etags.ts';
 import { ChangeSet } from './changeSet.ts';
 import type { Commit, RoleSignature } from './commit.ts';
 import type { Checkpoint } from './checkpoint.ts';
-import { EpochProfiles, parseEpoch, parseEpochLink, type Epoch, type EpochLink } from './epoch.ts';
+import { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, type Epoch, type EpochLink } from './epoch.ts';
 import { POIError } from '../errors.ts';
 
 // What a history started from a snapshot (10.5, 11.3) and the head selection (5.3) read and refuse alike: the epoch of a
@@ -99,6 +99,16 @@ export function parseSnapshotEpoch(value: JSONValue | undefined): EpochContext {
         );
 
     return context;
+}
+
+/** The epoch a genesis names with its profiles (11.3), or the first one: a later commit names the number of its epoch only. */
+export function epochOfGenesis(commit: Commit): Epoch {
+    return commit.profiles !== undefined ? { number: commit.epoch, profiles: commit.profiles } : FIRST_EPOCH;
+}
+
+/** The epoch a snapshot names, or the one of its genesis where it names none, as WWCP_POI3 takes it. */
+export function epochOfSnapshot(epoch: JSONValue | undefined, commit: Commit): EpochContext {
+    return epoch === undefined ? { epoch: epochOfGenesis(commit) } : parseSnapshotEpoch(epoch);
 }
 
 /**

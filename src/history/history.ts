@@ -45,14 +45,14 @@ import { Checkpoint } from './checkpoint.ts';
 import { ChangeSet, changeSetAsWritten } from './changeSet.ts';
 import { applyChangeSet, checkOwnership } from './apply.ts';
 import { isCanonicalCommitOrder, tryMergeCommits, type MergeConflict } from './merge.ts';
-import { FIRST_EPOCH, sameEpoch, type EpochProfiles, type Epoch, type EpochLink } from './epoch.ts';
+import { sameEpoch, type EpochProfiles, type Epoch, type EpochLink } from './epoch.ts';
 import {
     checkCheckpointAlgorithms,
     checkCheckpointLink,
     checkCommitAlgorithms,
     checkEffectiveLastChanges,
     checkEpochAlgorithm,
-    parseSnapshotEpoch,
+    epochOfSnapshot,
     profilesOfTheEpochBefore,
     type EpochContext,
 } from './snapshot.ts';
@@ -193,10 +193,15 @@ export class History {
      * of the versions held in memory, oldest first, capped at `maxCount` latest statements (SPECIFICATION.md 8.6, 8.8 p. 9, 11.4).
      */
     public keyStatements(maxCount = 100): readonly KeyStatement[] {
+        return this.keyStatementsOf(this.versions, maxCount);
+    }
+
+    /** The key statements retained, followed by those of the given versions of this history, as `keyStatements`. */
+    private keyStatementsOf(versions: readonly Version[], maxCount: number): readonly KeyStatement[] {
         if (!Number.isInteger(maxCount) || maxCount < 1) return [];
         const merged: KeyStatement[] = [];
         for (const ks of this.retainedKeys) History.appendDistinctKeyStatement(merged, ks);
-        for (const v of this.versions) {
+        for (const v of versions) {
             const ks = v.network.operator?.keyStatement;
             if (ks !== undefined) History.appendDistinctKeyStatement(merged, ks);
         }
@@ -251,8 +256,8 @@ export class History {
     /**
      * Starts a history from a snapshot, `{ timestamp?, commit, roamingNetwork, effectiveLastChanges?, runtimeStatus?,
      * epoch?, checkpoint?, attestations? }` (8.5, 10.5, 11.3): the version leads to the ETags of its commit, the commit is
-     * one of the epoch the snapshot names, `{epoch, profiles, previous?, previousProfiles?}`, the first one when it names
-     * none, the profiles of the epoch before only from the third epoch on; the commit of a checkpoint is the commit of the
+     * one of the epoch the snapshot names, `{epoch, profiles, previous?, previousProfiles?}`, the one of its genesis,
+     * or the first one, when it names none, the profiles of the epoch before only from the third epoch on; the commit of a checkpoint is the commit of the
      * snapshot, with its revision and ETags, and the checkpoint carries the signatures required. The runtime status beside
      * the version is not part of it, and not taken.
      *
@@ -340,8 +345,7 @@ export class History {
         }
 
         // The epoch of a history after the first one: { epoch, profiles, previous?, previousProfiles? }, as WWCP_POI3 reads it.
-        const { epoch, previous, previousProfiles }: EpochContext =
-            get(json, 'epoch') === undefined ? { epoch: FIRST_EPOCH } : parseSnapshotEpoch(get(json, 'epoch'));
+        const { epoch, previous, previousProfiles } = epochOfSnapshot(get(json, 'epoch'), commit);
 
         if (commit.roamingNetworkId !== network.id || !network.matchesCommitETags(commit.eTags))
             throw new POIError('The roaming network of the snapshot does not lead to the ETags of its commit!');
@@ -910,9 +914,10 @@ export class History {
      * Takes the next checkpoint of the line (10.1): of this roaming network and epoch, its commit one this history holds
      * with its revision and ETags, following the latest checkpoint taken (sequence one more, naming it), its commits those
      * since the commit of the previous checkpoint (all since the root for the first one this history takes), signed in the
-     * roles required by signatures that verify here. A final checkpoint names the head, or the commit of the checkpoint
-     * before it alone (11.2). Returns it as taken: with the signatures verified here only (S39). One held already only brings
-     * the signatures that verify in addition (10.2).
+     * roles required by signatures that verify here. A final checkpoint may name the commit of the checkpoint before it
+     * alone, and is not refused because its commit is not the head here: commits its roaming network operator did not have
+     * stay behind in the ending epoch (11.2). Returns it as taken: with the signatures verified here only (S39). One held
+     * already only brings the signatures that verify in addition (10.2).
      *
      * With the price statements it names, as `GET ~/history/checkpoints/{checkpointId}/priceStatements` gives them, those
      * are checked as WWCP_POI3 checks them (`TryAddCheckpoint(…, PriceStatements)`, 12.3), where it names any: its tree,
@@ -948,11 +953,6 @@ export class History {
         if (version === undefined || !checkpoint.isOf(version.commit))
             throw new POIError(
                 `The commit '${checkpoint.commitId}' of the checkpoint is unknown here, or not of its revision and ETags!`,
-            );
-
-        if (checkpoint.isFinal && version !== this.head)
-            throw new POIError(
-                `The final checkpoint '${checkpoint.id}' does not name the head of the epoch ${this.epoch.number}!`,
             );
 
         if (latest !== undefined) {
@@ -1132,19 +1132,24 @@ export class History {
     /**
      * Starts the next epoch from the version of the final checkpoint of this one (11.4): applies nothing, so its genesis is
      * the one of `nextEpochGenesis`, whoever starts it. A genesis published with signatures is the same when its `@id` is.
-     * It knows the profiles of this epoch, for the signatures of its first checkpoint.
+     * It knows the profiles of this epoch, for the signatures of its first checkpoint, and the key statements up to the
+     * commit of the final checkpoint: what this history holds beyond it stays behind (11.2).
      */
     public startNextEpoch(options: HistoryOptions = this.options): History {
         const genesis = this.nextEpochGenesis();
         const final = required(this.finalCheckpoint, `The epoch ${this.epoch.number} has no final checkpoint yet!`);
         const epoch = required(final.next, `The epoch ${this.epoch.number} has no final checkpoint yet!`);
+        const followed = this.ancestorsOf(final.commitId);
         const next = new History(
             genesis,
             epoch,
             { epoch: final.epoch, checkpointId: final.id, eTags: final.eTags },
             this.epoch.profiles,
             options,
-            this.keyStatements(4096),
+            this.keyStatementsOf(
+                this.versions.filter(version => followed.has(version.commit.id)),
+                4096,
+            ),
         );
 
         this.nextEpochStarted = true;
