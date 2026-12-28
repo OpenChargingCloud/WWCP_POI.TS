@@ -5976,5 +5976,33 @@
       "THR-004",
       "THR-005"
     ]
+  },
+  {
+    "id": "REQ-TRUST-055",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4",
+    "rule": "Refuse a key of a trust list with a property that POI does not write for a key.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-PRICE-055",
+    "status": "implemented",
+    "source": "WWCP/POI 14.6",
+    "rule": "Check a public HTTPS URL as it is written, not as a URL parser repairs it.",
+    "threats": [
+      "THR-002",
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-METER-074",
+    "status": "implemented",
+    "source": "WWCP/POI 14.2",
+    "rule": "Refuse historical evidence giving a commit proof that is no JSON object, whether or not its version is used.",
+    "threats": [
+      "THR-002"
+    ]
   }
 ]

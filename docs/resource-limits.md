@@ -49,6 +49,10 @@ start a fresh budget. Set `budget` on the constructor or the trust list options.
 read by the client, including bodies later refused. Content-Length alone does not spend the budget.
 A non-streaming adapter allocates its whole response before the client can check its size.
 
+Each server asked has an equal share of the time left until the deadline, the last one all of it. A server
+that has not answered when its share is over is passed over, and it is asked nothing more once the share is
+used up. Time a server leaves unused goes to the next ones. Verification running when the share ends is completed.
+
 The original per-response `timeout` and `maxResponseSize` remain local to each attempt.
 A local failure permits failover within the shared limits. An aggregate interruption rejects the
 whole call, even after enough sources have answered. The monotonic deadline covers waiting, parsing,

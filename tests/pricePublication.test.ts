@@ -219,7 +219,10 @@ test('bounds witness receipt time, publication identifiers and public source URL
         expect(() => PricePublicationReceipt.parse({ ...receipt, signedAt: new Date(observed + delta).toISOString() })).toThrow();
     for (const witnessId of [' ', 'a\u001fb', 'w'.repeat(513)])
         expect(() => PricePublicationReceipt.parse({ ...receipt, witnessId })).toThrow();
-    expect(() => PricePublicationReceipt.parse({ ...receipt, publicSourceURL: publicSourceURL + 'x' })).toThrow();
+    for (const url of [publicSourceURL + 'x', 'https:/poi.example/', 'https://poi.example/#', 'https://[2001:db8::1]/'])
+        expect(() => PricePublicationReceipt.parse({ ...receipt, publicSourceURL: url })).toThrow(
+            'Publication sources require public HTTPS without credentials or fragments',
+        );
 });
 
 test('enforces publication endpoint, clock and distinct organization policy limits', () => {

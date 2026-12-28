@@ -712,6 +712,8 @@ export interface VerifierPolicy {
     readonly requirePublication?: boolean;
     readonly publicationPolicy?: DocumentRef;
     readonly consentPolicy?: DocumentRef;
+    /** The keys the verifier was told are compromised, and since when. */
+    readonly revocations?: readonly { readonly keyId: string; readonly invalidFrom: string }[];
 }
 
 /** A check of a verifier vector: its inputs as documents of the fixtures. */

@@ -37,6 +37,20 @@
   `SPECIFICATION.md` of `cf40bd9` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50.
 - `History.fromSnapshot` takes a snapshot of the genesis of a later epoch that names no `epoch`, with the epoch and the
   profiles its genesis names, as WWCP_POI3 and `selectCanonicalHead` take it (D50). It was refused.
+- **`POIClient`** and `POIClient.trustList` share the time of a call among their servers, as WWCP_POI3 does since
+  `b53b0b4`: each one asked gets an equal share of what is left of `maxVerificationTimeMs`, the last one all of it. With the
+  defaults of 0.9.0 a first server that did not answer used up the 30 s, and the next one was never asked. Of three servers
+  the first one has 10 s now, whatever its `timeout`; raise `budget.limits.maxVerificationTimeMs` to wait longer.
+  `compareChargingStation` counts a silent server among its `failures` and still compares the others.
+- Refused as WWCP_POI3 refuses it (D52, D54 and D55 of WWCPPOIConformanceTests), where 0.9.0 took it:
+  - a key in a trust list with a property POI does not know, "A key in a trust list is not in canonical POI written form!"
+    (13.4);
+  - a public HTTPS URL (14.6) that is none as it is written and that `URL` repairs: `https:/host`, backslashes for slashes,
+    a tab or line feed within, a percent-encoded or empty part of the host, an empty fragment; and a host refused
+    without a dot at its end, `localhost.`, `*.local.` or `*.localhost.`, which WWCP_POI3 `cf40bd9` still takes. This
+    concerns trust lists, curator anchors, witness publication policies, publication receipts and the new anchor of an
+    epoch recovery;
+  - historical meter evidence giving a `commitProof` that is no JSON object, also in a version no measurement is of (14.2).
 - The vectors of WWCPPOIConformanceTests `b8c957b`: change sets signed by keys of two kinds (D41), and what a history and the
   head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50). No
   vector marks a deviation of this library.

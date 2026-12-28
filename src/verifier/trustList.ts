@@ -73,6 +73,9 @@ function holderGroupKey(key: POIPublicKey): string {
     return key.holder !== undefined && key.holder.length > 0 ? `h:${key.holder}` : '__unnamed__';
 }
 
+/** What POI writes of a key within another document, without its `@context` (4.1). */
+const KEY_PROPERTIES: readonly string[] = ['@id', 'key', 'notBefore', 'notAfter', 'holder', 'usages'];
+
 function parseEmbeddedKeyArray(value: JSONValue | undefined, maxCount: number): POIPublicKey[] {
     const arr = requireArray(value, 'Public keys');
     if (arr.length < 1 || arr.length > maxCount) throw new POIError(`Expected 1 to ${maxCount} public keys!`);
@@ -85,9 +88,9 @@ function parseEmbeddedKeyArray(value: JSONValue | undefined, maxCount: number): 
         if (get(keyObj, '@context') !== undefined) throw new POIError("Embedded keys in a trust list must not carry '@context'!");
 
         const parsed = POIPublicKey.parse(keyObj);
-        const canonicalExpected = without(parsed.json, '@context');
 
-        if (canonicalJSON(keyObj) !== canonicalJSON(canonicalExpected))
+        // What the parser reads is as POI writes it (4.1); a property it does not know is not.
+        if (Object.keys(keyObj).some(property => !KEY_PROPERTIES.includes(property)))
             throw new POIError('A key in a trust list is not in canonical POI written form!');
 
         if (prevId !== undefined && ordinal(prevId, parsed.id) >= 0)

@@ -106,7 +106,11 @@ export function parseHistoricalMeterEvidence(value: JSONValue): HistoricalMeterE
             onlyProperties(version, ['chargingStationProof', 'commitProof', 'checkpoints'], 'A historical station version');
             return {
                 proof: requireObject(version['chargingStationProof'], 'A historical station proof'),
-                ...(version['commitProof'] === undefined ? {} : { commitProof: version['commitProof'] }),
+                ...(version['commitProof'] === undefined
+                    ? {}
+                    : {
+                          commitProof: requireObject(version['commitProof'], 'The commit proof of a historical station version'),
+                      }),
                 checkpoints: (version['checkpoints'] === undefined
                     ? []
                     : limitedList('maxCheckpoints', requireArray(version['checkpoints'], 'Historical checkpoints'))

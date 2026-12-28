@@ -457,6 +457,43 @@ test('bounds jurisdiction lists and rejects non-public or credential-bearing dis
         );
 });
 
+test('takes the keys of a discovery list only as POI writes them, and its addresses as they are written', () => {
+    const list = discovery();
+    const issuer = list['issuer'] as JSONObject;
+    const parse = (patch: JSONObject): TrustList => TrustList.parse({ ...list, issuer: { ...issuer, ...patch } });
+    const [key, ...others] = issuer['identityKeys'] as JSONObject[];
+    if (!key) throw new Error('Missing issuer key');
+    const written = {
+        ...key,
+        notBefore: '2026-01-01T00:00:00.000Z',
+        notAfter: '2036-01-01T00:00:00.000Z',
+        holder: 'A',
+    };
+    expect(parse({ identityKeys: [{ ...written }, ...others] }).issuer.identityKeys[0]?.holder).toBe('A');
+    expect(() => parse({ identityKeys: [{ ...written, comment: 'x' }, ...others] })).toThrow(
+        'A key in a trust list is not in canonical POI written form!',
+    );
+    for (const url of ['https://poi.example.org/list?a=b', 'HTTPS://POI.example.org.:8443', 'https://xn--mnchen-3ya.example/'])
+        expect(parse({ url }).issuer.url).toBe(new URL(url).href);
+    for (const url of [
+        'https://poi.example.org/list#',
+        'https:/poi.example.org/list',
+        'https:///poi.example.org/list',
+        'https:\\\\poi.example.org\\list',
+        'https://poi.example.org\\list',
+        'https://poi.exa\tmple.org/list',
+        'https://poi.ex%61mple.org/list',
+        'https://poi..example.org/list',
+        'https://poi.example.org\u0000',
+        'h\nttps://poi.example.org/list',
+        'https://localhost./',
+        'https://poi.localhost./',
+        'https://poi.local.:8443/',
+        'https://poi./',
+    ])
+        expect(() => parse({ url }), JSON.stringify(url)).toThrow('Public HTTPS URL required!');
+});
+
 // Re-sign the existing two-holder Ed25519 test epoch. The transition signatures cover
 // the complete changed checkpoint, so an invalid outer signature cannot mask the rule.
 function fixtureSignature(seed: number, bytes: Uint8Array): string {

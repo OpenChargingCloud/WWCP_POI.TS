@@ -102,6 +102,7 @@ export interface ClientBudgetOptions {
 }
 
 class ClientOperation extends Operation {
+    private shareEnd = Infinity;
     private bytes = 0;
     private requests = 0;
     private readonly maxRequests: number;
@@ -122,10 +123,20 @@ class ClientOperation extends Operation {
         this.poll();
     }
 
-    public begin(): number {
+    /** Gives the next one of the servers left an equal share of the time left, so that one not answering leaves the others theirs. */
+    public share(servers: number): void {
         this.poll();
+        const { maxVerificationTimeMs } = this.limits;
+        this.shareEnd = servers > 1 ? this.elapsed + (maxVerificationTimeMs - this.elapsed) / servers : maxVerificationTimeMs;
+    }
+
+    /** What is left of the time of the whole call, and of the share of the server asked. */
+    public begin(): { readonly remaining: number; readonly share: number } {
+        this.poll();
+        const share = this.shareEnd - this.elapsed;
+        if (share <= 0) throw shareUsedUp();
         if (++this.requests > this.maxRequests) throw new POIError('Exceeded maxRequests', { code: 'RESOURCE_LIMIT_EXCEEDED' });
-        return this.limits.maxVerificationTimeMs - this.elapsed;
+        return { remaining: this.limits.maxVerificationTimeMs - this.elapsed, share };
     }
 
     public charge(bytes: number, documentSize: number): void {
@@ -139,6 +150,10 @@ class ClientOperation extends Operation {
         this.poll();
         if (isInterrupted(error)) throw error;
     }
+}
+
+function shareUsedUp(): POIError {
+    return new POIError('The server did not answer in its share of the time all URLs are asked for.');
 }
 
 interface Limits {
@@ -187,7 +202,7 @@ async function download(
     signal?: AbortSignal,
 ): Promise<Download> {
     rethrowIfAborted(signal);
-    const remaining = operation.begin();
+    const { remaining, share } = operation.begin();
     const controller = new AbortController();
     const onAbort = (): void => {
         controller.abort(signal?.reason);
@@ -199,12 +214,14 @@ async function download(
     const timer = setTimeout(
         () => {
             controller.abort(
-                remaining <= limits.timeout
-                    ? new POIError('Verification reached maxVerificationTimeMs', { code: 'VERIFICATION_TIMEOUT' })
-                    : new POIError('No answer within ' + String(limits.timeout) + ' ms!'),
+                share > limits.timeout
+                    ? new POIError('No answer within ' + String(limits.timeout) + ' ms!')
+                    : share < remaining
+                      ? shareUsedUp()
+                      : new POIError('Verification reached maxVerificationTimeMs', { code: 'VERIFICATION_TIMEOUT' }),
             );
         },
-        Math.min(2_147_483_647, Math.ceil(remaining), limits.timeout),
+        Math.min(2_147_483_647, Math.ceil(share), limits.timeout),
     );
 
     // Also where a fetch does not listen to its signal, the download ends with it.
@@ -501,7 +518,8 @@ export class POIClient {
         const at = options.at ?? Date.now();
         const errors: string[] = [];
         const outdated: OutdatedAnswer[] = [];
-        for (const source of this.anchor.urls) {
+        for (const [index, source] of this.anchor.urls.entries()) {
+            operation.share(this.anchor.urls.length - index);
             try {
                 const checked = await this.stationAt(operation, source, id, at, options, undefined, options.lastSeen);
                 return options.lastSeen === undefined ? checked : { ...checked, outdatedAnswers: outdated };
@@ -531,14 +549,16 @@ export class POIClient {
         const at = options.at === undefined ? Date.now() : new Date(options.at).getTime();
         if (!Number.isFinite(at)) throw new POIError('Invalid comparison time');
         const target = { ...id };
-        const origins = new Set<string>();
+        const sources = new Map<string, string>();
+        for (const source of this.anchor.urls) {
+            const { origin } = new URL(source);
+            if (!sources.has(origin)) sources.set(origin, source);
+        }
         const observations: SourceHeads[] = [];
         const failures: { source: string; error: string }[] = [];
         const answers = new Map<string, CheckedChargingStation>();
-        for (const source of this.anchor.urls) {
-            const origin = new URL(source).origin;
-            if (origins.has(origin)) continue;
-            origins.add(origin);
+        for (const [index, source] of [...sources.values()].entries()) {
+            operation.share(sources.size - index);
             try {
                 answers.set(source, await this.stationAt(operation, source, target, at, options, observations));
             } catch (e) {
@@ -648,7 +668,8 @@ export class POIClient {
         const path = `/EVSEs/${encodeURIComponent(evseId)}/offerProof${query}`;
         const errors: string[] = [];
 
-        for (const source of this.anchor.urls) {
+        for (const [index, source] of this.anchor.urls.entries()) {
+            operation.share(this.anchor.urls.length - index);
             try {
                 const proof = await this.get(operation, source, path, options.signal);
                 const offers = operation.run(() =>
@@ -713,7 +734,8 @@ export class POIClient {
         );
         const errors: string[] = [];
 
-        for (const source of this.anchor.urls) {
+        for (const [index, source] of this.anchor.urls.entries()) {
+            operation.share(this.anchor.urls.length - index);
             try {
                 const proof = await this.get(operation, source, proofPath, options.signal);
                 const station = operation.run(() =>
@@ -769,7 +791,8 @@ export class POIClient {
             'evseId' in id ? `/EVSEs/${encodeURIComponent(id.evseId)}` : `/CSs/${encodeURIComponent(id.chargingStationId)}`;
         const errors: string[] = [];
 
-        for (const source of this.anchor.urls) {
+        for (const [index, source] of this.anchor.urls.entries()) {
+            operation.share(this.anchor.urls.length - index);
             try {
                 const proof = await this.get(operation, source, `${base}/proof`, options.signal);
                 const station = operation.run(() =>
@@ -827,7 +850,8 @@ export class POIClient {
         const reqPath = `/absenceProof?${params.join('&')}`;
         const errors: string[] = [];
 
-        for (const source of this.anchor.urls) {
+        for (const [index, source] of this.anchor.urls.entries()) {
+            operation.share(this.anchor.urls.length - index);
             try {
                 const proof = await this.get(operation, source, reqPath, options.signal);
                 const absence = operation.run(() => verifyAbsenceProof(this.anchor, proof.value, query, { at }));
@@ -878,7 +902,8 @@ export class POIClient {
         const at = options.at ?? Date.now();
         const errors: string[] = [];
 
-        for (const source of urls) {
+        for (const [index, source] of urls.entries()) {
+            operation.share(urls.length - index);
             try {
                 // The text as it came, so that its size is that of what the curator signed, not of a reserialization.
                 const { text, bytes } = await download(fetchFn, source, limits, operation, options.signal);

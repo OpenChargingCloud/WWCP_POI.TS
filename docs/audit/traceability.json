@@ -16446,5 +16446,62 @@
       "test": "refuses a later commit of a later epoch naming no epoch: it names no profiles",
       "expected": "Refuse the snapshot in the history and in the head selection."
     }
+  },
+  {
+    "id": "REQ-TRUST-055",
+    "implementation": {
+      "file": "src/verifier/trustList.ts",
+      "symbol": "TrustList.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "takes the keys of a discovery list only as POI writes them, and its addresses as they are written",
+      "expected": "Take a key with its validity and its holder."
+    },
+    "negative": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "takes the keys of a discovery list only as POI writes them, and its addresses as they are written",
+      "expected": "Refuse the same key with a further property."
+    }
+  },
+  {
+    "id": "REQ-PRICE-055",
+    "implementation": {
+      "file": "src/verifier/pricePublication.ts",
+      "symbol": "publicPublicationURL"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "takes the keys of a discovery list only as POI writes them, and its addresses as they are written",
+      "expected": "Take URLs with a query, a port, uppercase letters and an encoded international host."
+    },
+    "negative": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "takes the keys of a discovery list only as POI writes them, and its addresses as they are written",
+      "expected": "Refuse missing and additional slashes, backslashes, control characters, encoded or empty host labels, an empty fragment and local hosts with a dot after them."
+    }
+  },
+  {
+    "id": "REQ-METER-074",
+    "implementation": {
+      "file": "src/verifier/historicalMeasurements.ts",
+      "symbol": "parseHistoricalMeterEvidence"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/historicalMeasurements.test.ts",
+      "test": "refuses a commit proof that is no object, also in a version no measurement is of",
+      "expected": "Take a further version with a commit proof and without one."
+    },
+    "negative": {
+      "file": "tests/historicalMeasurements.test.ts",
+      "test": "refuses a commit proof that is no object, also in a version no measurement is of",
+      "expected": "Refuse a text, null, an array and a number."
+    }
   }
 ]

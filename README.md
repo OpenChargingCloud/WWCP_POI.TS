@@ -136,6 +136,9 @@ aborts, no further server is asked, and the reason of the abort is thrown.
 const client = new POIClient(trustAnchor, { timeout: 10_000, maxResponseSize: 4 * 1024 * 1024 });
 ```
 
+The servers share the time of a call, 30 s by default: each one asked has an equal share of the time left, the last one all
+of it, so that a server that does not answer leaves the next ones theirs.
+
 Each call shares [transport and verification limits](docs/resource-limits.md#online-requests) across servers.
 
 For offline replay, pass `retainOriginalBytes: true` to the constructor or to `POIClient.trustList`.

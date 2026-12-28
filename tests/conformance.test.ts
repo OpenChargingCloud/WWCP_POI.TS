@@ -1477,6 +1477,14 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
         ...(policy?.consentPolicy === undefined
             ? {}
             : { consentPolicy: parseCustomerConsentPolicy(chargyDocument(policy.consentPolicy)) }),
+        ...(policy?.revocations === undefined
+            ? {}
+            : {
+                  revocations: policy.revocations.map(({ keyId, invalidFrom }) => ({
+                      keyId,
+                      invalidFrom: Date.parse(invalidFrom),
+                  })),
+              }),
     });
 
     /**

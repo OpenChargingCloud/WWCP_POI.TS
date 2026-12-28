@@ -64,12 +64,23 @@ function identifier(json: JSONObject, property: string): string {
         if (text.charCodeAt(index) < 32) throw new POIError('Invalid publication identity');
     return text;
 }
+/**
+ * An HTTPS URL as it is written: a host of nonempty labels (letters, digits, `-`, `_` and what is not ASCII), a port, a
+ * path and a query, without credentials or fragment. `URL` alone repairs what is none: it adds slashes, turns backslashes
+ * round, decodes the host and leaves out tabs, line feeds and an empty fragment.
+ */
+const PUBLIC_URL = /^https:\/\/@?[a-z\d_\u0080-\u{10ffff}-]+(?:\.[a-z\d_\u0080-\u{10ffff}-]+)*\.?(?::\d*)?(?:[/?][^#]*)?$/iu;
+
 /** Syntax only. Callers must additionally apply their own public-network transport policy before fetching. */
 export function publicPublicationURL(text: string): string {
-    const url = new URL(text);
-    if (url.protocol !== 'https:' || url.username !== '' || url.password !== '' || url.hash !== '' || text.length > 2048)
+    if (text.length > 2048 || !PUBLIC_URL.test(text))
         throw new POIError('Publication sources require public HTTPS without credentials or fragments');
-    const host = url.hostname.toLowerCase().replace(/^\[|\]$/gu, '');
+    const url = new URL(text);
+    // A dot at its end names the same host, from the root of the DNS.
+    const host = url.hostname
+        .toLowerCase()
+        .replace(/^\[|\]$/gu, '')
+        .replace(/\.$/u, '');
     if (
         host === 'localhost' ||
         host.endsWith('.localhost') ||

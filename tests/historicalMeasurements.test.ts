@@ -9,6 +9,7 @@ import {
     TrustAnchor,
     TrustContext,
     KeyStatement,
+    parseHistoricalMeterEvidence,
     verifyHistoricalMeterEvidence,
     parseTrustedWitnesses,
     HistoricalTrustContext,
@@ -169,6 +170,23 @@ describe('Historical meter evidence under current local authority', () => {
                 reasonCode: 'INVALID_DATA',
             });
         }
+    });
+
+    test('refuses a commit proof that is no object, also in a version no measurement is of', () => {
+        const history = (copy()['poiEvidence'] as JSONObject)['historicalEvidence'] as JSONObject;
+        const versions = history['versions'] as JSONObject[];
+        const [first] = versions;
+        if (!first) throw new Error('Missing version');
+        // A further version of the same proof, which is not chosen where the first one is as good.
+        const { commitProof, ...unproven } = first;
+        expect(
+            parseHistoricalMeterEvidence({ ...history, versions: [first, unproven] }).versions[1]?.commitProof,
+        ).toBeUndefined();
+        expect(parseHistoricalMeterEvidence({ ...history, versions: [first, first] }).versions[1]?.commitProof).toBe(commitProof);
+        for (const none of ['a text', null, [], 1])
+            expect(() =>
+                parseHistoricalMeterEvidence({ ...history, versions: [first, { ...unproven, commitProof: none }] }),
+            ).toThrow('The commit proof of a historical station version must be a JSON object!');
     });
 
     test('refuses malformed publication and witness requirements before historical selection', () => {

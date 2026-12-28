@@ -109,6 +109,56 @@ test('stops at the shared deadline even during failover or an unresponsive fetch
     await expect(hanging.compareChargingStation(id)).rejects.toMatchObject({ reasonCode: 'VERIFICATION_TIMEOUT' });
 });
 
+// The time passes only where a server lets it: one that hangs until its share is over, or answers after a while.
+function slowly(answers: Record<string, number | 'hangs'>, share: number): { client: POIClient; calls: string[] } {
+    let now = 0;
+    const calls: string[] = [];
+    const fetch: Fetch = async (url, init) => {
+        calls.push(url);
+        const answer = answers[new URL(url).hostname] ?? 0;
+        if (answer === 'hangs')
+            return new Promise((_, reject) => {
+                init?.signal?.addEventListener('abort', () => {
+                    now += share;
+                    reject(new Error('aborted'));
+                });
+            });
+        now += answer;
+        return Promise.resolve(jsonResponse(url.endsWith('/proof') ? proof : prices));
+    };
+    const budget = { limits: { maxVerificationTimeMs: 3 * share }, clock: (): number => now };
+    return { client: new POIClient(anchor, { fetch, budget }), calls };
+}
+
+const SHARE = 'The server did not answer in its share of the time all URLs are asked for.';
+
+test('leaves each server an equal share of the time left, so that silent ones do not use up that of the next', async () => {
+    const silent = slowly({ 'a.example': 'hangs', 'b.example': 'hangs' }, 30);
+    expect((await silent.client.chargingStation(id, { at: AT })).source).toBe(urls[2]);
+    expect(silent.calls.map(url => new URL(url).hostname)).toEqual(['a.example', 'b.example', 'c.example', 'c.example']);
+
+    const compared = await slowly({ 'a.example': 'hangs' }, 30).client.compareChargingStation(id, { at: AT });
+    expect(compared.status).toBe('agreed');
+    expect(compared.supporting).toEqual(urls.slice(1));
+    expect(compared.failures).toEqual([{ source: urls[0], error: SHARE }]);
+});
+
+test('asks a server nothing more once its share is used up, and the last one until the deadline of the call', async () => {
+    const before = slowly({ 'a.example': 29 }, 60);
+    expect((await before.client.chargingStation(id, { at: AT })).source).toBe(urls[0]);
+
+    const at = slowly({ 'a.example': 60 }, 60);
+    expect((await at.client.chargingStation(id, { at: AT })).source).toBe(urls[1]);
+    expect(at.calls.map(url => new URL(url).hostname)).toEqual(['a.example', 'b.example', 'b.example']);
+
+    const all = slowly({ 'a.example': 'hangs', 'b.example': 'hangs', 'c.example': 'hangs' }, 30);
+    await expect(all.client.chargingStation(id, { at: AT })).rejects.toMatchObject({
+        reasonCode: 'VERIFICATION_TIMEOUT',
+        message: 'Verification reached maxVerificationTimeMs',
+    });
+    expect(all.calls).toHaveLength(3);
+});
+
 test('stops a streaming adapter at the first excess byte and respects pre-cancellation', async () => {
     let cancelled = false;
     let requests = 0;
