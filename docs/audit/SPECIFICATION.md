@@ -2253,8 +2253,9 @@ commit and no checkpoint after it.
 
 A server MUST NOT refuse a final checkpoint because its commit is not the head there: the server may hold
 commits the RNO did not have when it closed the epoch. Such commits stay behind in the ending epoch, where
-they can still be read, and the next epoch starts without them (11.4): their change sets name a version of
-the ending epoch, so their owners make and sign them anew for the next one.
+they can still be read, and the next epoch starts without them (11.4), also without the key statements they
+made (8.6) and the runtime status of entities only they have: their change sets name a version of the ending
+epoch, so their owners make and sign them anew for the next one.
 
 ### 11.3 The start of the next one
 
@@ -2279,6 +2280,10 @@ epoch before from the epoch it closed, those of the first epoch are the default 
 an epoch after the second names them: its `epoch` is `{epoch, profiles, previous?, previousProfiles?}`.
 A server not knowing them accepts the signatures of the first checkpoint only with the algorithms of
 its own epoch.
+
+A snapshot of the genesis of an epoch may leave `epoch` out: the genesis names its epoch and its profiles
+itself. A snapshot of a later commit of an epoch after the first one MUST be refused without it, as such a
+commit names only the number of its epoch, not the profiles.
 
 ### 11.4 Moving on
 

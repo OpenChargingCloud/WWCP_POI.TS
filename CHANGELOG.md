@@ -34,10 +34,12 @@
 - `History.takeCheckpoint` takes a final checkpoint whose commit is not the head here, as the specification says since
   WWCP_POI `9826377` (11.2) and WWCP_POI3 does (D49): commits the roaming network operator did not have when it closed the
   epoch stay behind there, and the next epoch starts without them and their key statements. The audit package pins
-  `SPECIFICATION.md` of `9826377` instead of `9634070`.
+  `SPECIFICATION.md` of `cf40bd9` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50.
 - `History.fromSnapshot` takes a snapshot of the genesis of a later epoch that names no `epoch`, with the epoch and the
   profiles its genesis names, as WWCP_POI3 and `selectCanonicalHead` take it (D50). It was refused.
-- The vectors of WWCPPOIConformanceTests `7432ec3`, with such a change set signed by keys of two kinds (D41).
+- The vectors of WWCPPOIConformanceTests `b8c957b`: change sets signed by keys of two kinds (D41), and what a history and the
+  head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50). No
+  vector marks a deviation of this library.
 
 ## 0.9.0 (2026-12-22)
 
