@@ -5916,5 +5916,45 @@
     "threats": [
       "THR-009"
     ]
+  },
+  {
+    "id": "REQ-HISTORY-006",
+    "status": "implemented",
+    "source": "WWCP/POI 5.3",
+    "rule": "Count the signatures of a commit or checkpoint given again for the quorum of the head selection, as a history does, and only those that verify.",
+    "threats": [
+      "THR-004",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-032",
+    "status": "implemented",
+    "source": "WWCP/POI 10.2",
+    "rule": "Add the signatures of a checkpoint given again that verify to the one held, the first of each key and role, and leave the others out.",
+    "threats": [
+      "THR-004",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-CHECKPOINT-033",
+    "status": "implemented",
+    "source": "WWCP/POI 10.1",
+    "rule": "Require for the head selection the commit of every checkpoint, following the commit of the checkpoint before.",
+    "threats": [
+      "THR-004",
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-EPOCH-013",
+    "status": "implemented",
+    "source": "WWCP/POI 11.3",
+    "rule": "Require the epoch before a snapshot names to be the one just before its own.",
+    "threats": [
+      "THR-004",
+      "THR-010"
+    ]
   }
 ]

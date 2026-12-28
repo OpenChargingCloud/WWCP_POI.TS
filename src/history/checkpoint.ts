@@ -105,27 +105,36 @@ export class Checkpoint {
             return true;
         });
 
-        return kept.length === this.signatures.length
-            ? this
-            : new Checkpoint(
-                  this.id,
-                  this.roamingNetworkId,
-                  this.epoch,
-                  this.sequence,
-                  this.previousId,
-                  this.commitId,
-                  this.revision,
-                  this.eTags,
-                  this.commits,
-                  this.priceStatements,
-                  this.statusStatements,
-                  this.createdAt,
-                  kept,
-                  this.identificationHash,
-                  this.next,
-                  this.previous,
-                  { ...this.json, signatures: kept.map(signature => signature.json) },
-              );
+        return kept.length === this.signatures.length ? this : this.signedBy(kept);
+    }
+
+    /** This checkpoint with the given signatures added, but for those it has already (`WithSignatures`), its identification the same. */
+    public withSignatures(additional: readonly RoleSignature[]): Checkpoint {
+        const added = additional.filter(signature => !this.signatures.some(held => sameRoleSignature(held, signature)));
+
+        return added.length === 0 ? this : this.signedBy([...this.signatures, ...added]);
+    }
+
+    private signedBy(signatures: readonly RoleSignature[]): Checkpoint {
+        return new Checkpoint(
+            this.id,
+            this.roamingNetworkId,
+            this.epoch,
+            this.sequence,
+            this.previousId,
+            this.commitId,
+            this.revision,
+            this.eTags,
+            this.commits,
+            this.priceStatements,
+            this.statusStatements,
+            this.createdAt,
+            signatures,
+            this.identificationHash,
+            this.next,
+            this.previous,
+            { ...this.json, signatures: signatures.map(signature => signature.json) },
+        );
     }
 
     public static parse(value: JSONValue | undefined): Checkpoint {

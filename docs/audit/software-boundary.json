@@ -582,6 +582,7 @@
         "src/history/epoch.ts",
         "src/history/history.ts",
         "src/history/merge.ts",
+        "src/history/snapshot.ts",
         "src/json/canonical.ts",
         "src/json/value.ts",
         "src/keys.ts",
@@ -603,6 +604,7 @@
         "src/history/commit.ts",
         "src/history/epoch.ts",
         "src/history/merge.ts",
+        "src/history/snapshot.ts",
         "src/json/canonical.ts",
         "src/json/value.ts",
         "src/keys.ts",
@@ -613,8 +615,7 @@
         "src/proofs/priceStatement.ts",
         "src/proofs/stationProof.ts",
         "src/proofs/statusStatement.ts",
-        "src/proofs/trustAnchor.ts",
-        "src/qidigital/json.ts"
+        "src/proofs/trustAnchor.ts"
       ],
       "ambient": []
     },
@@ -650,6 +651,23 @@
         "src/json/value.ts",
         "src/network/poiJSON.ts",
         "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
+      "file": "src/history/snapshot.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/common.ts",
+        "src/errors.ts",
+        "src/etags.ts",
+        "src/history/changeSet.ts",
+        "src/history/checkpoint.ts",
+        "src/history/commit.ts",
+        "src/history/epoch.ts",
+        "src/json/value.ts",
+        "src/network/poiJSON.ts",
+        "src/qidigital/json.ts"
       ],
       "ambient": []
     },

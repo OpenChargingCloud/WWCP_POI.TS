@@ -26,6 +26,7 @@ import {
     trust,
     verifier,
     type AnchoredSnapshotCase,
+    type HeadSelectionCase,
     type DiscoveryReviewCase,
     type DiscoveryTrustListCase,
     type DocumentRef,
@@ -118,6 +119,7 @@ import {
     redactArchiveSegment,
     reviewTrustList,
     selectCanonicalHead,
+    type HeadSelectionResult,
     TrustContext,
     TrustList,
     TrustListCuratorAnchor,
@@ -548,7 +550,9 @@ describe('Golden vectors: histories WWCPPOIConformanceTests signed, what they ta
             const options = optionsOf(vector);
 
             if (vector.expected === 'accepted') {
-                replay(vector.steps, documentOf, options);
+                // A known deviation pinned: once it is taken, the marker goes in WWCPPOIConformanceTests.
+                if (deviates(vector)) expect(() => replay(vector.steps, documentOf, options)).toThrow();
+                else replay(vector.steps, documentOf, options);
                 return;
             }
 
@@ -671,21 +675,41 @@ describe('Golden vectors: snapshots of another server, a history started from th
 describe('Golden vectors: conflicting tips and quorum-anchored head selection (5.3)', () => {
     for (const vector of histories.headSelections.filter(applies))
         it(`${vector.id}: ${vector.description}`, () => {
-            const root = historyDocument(vector.history, vector.root);
-            const commits = vector.commits.map(name => historyDocument(vector.history, name));
-            const checkpoints = (vector.checkpoints ?? []).map(name => historyDocument(vector.history, name));
-            const attestDoc = vector.attestations === undefined ? [] : historyDocument(vector.history, vector.attestations);
-            const attestations = isArray(attestDoc) ? attestDoc : [];
-
-            expect(
-                selectCanonicalHead({
-                    root,
-                    commits,
-                    checkpoints,
-                    attestations,
+            const select = ({ root, commits, checkpoints, attestations }: HeadSelectionCase): HeadSelectionResult => {
+                const given = attestations === undefined ? [] : historyDocument(vector.history, attestations);
+                return selectCanonicalHead({
+                    root: historyDocument(vector.history, root),
+                    commits: commits.map(name => historyDocument(vector.history, name)),
+                    checkpoints: (checkpoints ?? []).map(name => historyDocument(vector.history, name)),
+                    attestations: isArray(given) ? given : [],
                     at: vector.at,
-                }),
-            ).toEqual(vector.result);
+                });
+            };
+
+            if (vector.expected === 'accepted') {
+                if (vector.result === undefined) throw new Error(`The head selection ${vector.id} names no result`);
+
+                // A known deviation pinned: it still chooses otherwise, or refuses.
+                if (deviates(vector)) {
+                    let chosen: HeadSelectionResult | undefined;
+                    try {
+                        chosen = select(vector);
+                    } catch {
+                        chosen = undefined;
+                    }
+                    expect(chosen).not.toEqual(vector.result);
+                } else expect(select(vector)).toEqual(vector.result);
+                return;
+            }
+
+            if (vector.control === undefined) throw new Error(`The refusal ${vector.id} names no control`);
+
+            // The control: the same head selection, what the vector is about given otherwise, is taken.
+            select({ ...vector, ...vector.control });
+
+            if (deviates(vector)) select(vector);
+            else if (vector.reason === undefined) expect(() => select(vector)).toThrow();
+            else expect(() => select(vector)).toThrow(vector.reason);
         });
 });
 

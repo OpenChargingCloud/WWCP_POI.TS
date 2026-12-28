@@ -18,6 +18,19 @@
   `maintainedBy` of a grid connection point whose grid operator has no signing keys where one of two holders signed with a
   signing key and the other with an identity key. Such a change set is taken now. One holder signing with several keys
   still counts once.
+- `selectCanonicalHead` and `History` follow WWCP_POI3 where they did not (D43 to D46 and D48 of
+  WWCPPOIConformanceTests). Head selections may choose another head than 0.9.0, or refuse what it took:
+  - The signatures of a commit given again count for the quorum (5.3). 0.9.0 passed over them without a word, and chose a
+    conflicting branch of a higher revision although the quorum had signed for the other one.
+  - A checkpoint given again brings its further signatures (10.2) to `selectCanonicalHead` and `History.takeCheckpoint`,
+    which refused it ("is taken already!"). `History` adds those that verify, its `verifyCheckpoint` seeing them with
+    those held, and checks the price and status statements given with it.
+  - `selectCanonicalHead` refuses a checkpoint whose commit is not given, or does not follow the commit of the checkpoint
+    before (10.1), one signed in an algorithm its epoch does not accept, and the first one of an epoch naming another final
+    checkpoint of the epoch before than its root.
+  - It reads its root as a history reads its snapshot: `effectiveLastChanges`, the epoch before with its profiles and ETags,
+    and the signature algorithms of its commit.
+  - Both refuse a snapshot whose epoch before is not the one just before (11.3).
 - The vectors of WWCPPOIConformanceTests `7432ec3`, with such a change set signed by keys of two kinds (D41).
 
 ## 0.9.0 (2026-12-22)

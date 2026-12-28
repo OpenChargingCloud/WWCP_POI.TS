@@ -15,10 +15,9 @@
  * limitations under the License.
  */
 
-import { onlyProperties, requireArray, requireObject, CONTEXT_PREFIX } from '../common.ts';
+import { onlyProperties, requireArray, requireObject } from '../common.ts';
 import { get, isArray, isObject, without, type JSONValue } from '../json/value.ts';
-import { operatorId, timestampOf } from '../network/poiJSON.ts';
-import { compactJSON } from '../qidigital/json.ts';
+import { operatorId } from '../network/poiJSON.ts';
 import { sameETags } from '../etags.ts';
 import { KeyUsages, POIPublicKey } from '../keys.ts';
 import { RoamingNetwork } from '../network/roamingNetwork.ts';
@@ -46,35 +45,18 @@ import { Checkpoint } from './checkpoint.ts';
 import { ChangeSet, changeSetAsWritten } from './changeSet.ts';
 import { applyChangeSet, checkOwnership } from './apply.ts';
 import { isCanonicalCommitOrder, tryMergeCommits, type MergeConflict } from './merge.ts';
-import { EpochProfiles, FIRST_EPOCH, parseEpoch, parseEpochLink, sameEpoch, type Epoch, type EpochLink } from './epoch.ts';
+import { FIRST_EPOCH, sameEpoch, type EpochProfiles, type Epoch, type EpochLink } from './epoch.ts';
+import {
+    checkCheckpointAlgorithms,
+    checkCheckpointLink,
+    checkCommitAlgorithms,
+    checkEffectiveLastChanges,
+    checkEpochAlgorithm,
+    parseSnapshotEpoch,
+    profilesOfTheEpochBefore,
+    type EpochContext,
+} from './snapshot.ts';
 import { POIError, required } from '../errors.ts';
-
-/** The context of an effective last change, where it is given. */
-const EFFECTIVE_LAST_CHANGE_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/effectiveLastChange/v1';
-
-/**
- * Refuses the `effectiveLastChanges` of a snapshot WWCP_POI3 does not read (`TryTakeEffectiveFloors`, POIEffectiveLastChange):
- * an array of `{entityType, entityId, lastChange}`, absent or `null` when there are none. They are the floors of the
- * `lastChange` of effective members POI_API keeps at runtime (8.8, point 3): the effective tree takes the `lastChange` of an
- * effective member without them (8.1), so they are read, not taken.
- */
-function checkEffectiveLastChanges(value: JSONValue | undefined): void {
-    if (value === undefined || value === null) return;
-
-    if (!isArray(value)) throw new POIError('The effective last changes of a snapshot must be a JSON array!');
-
-    for (const item of value) {
-        const valid =
-            isObject(item) &&
-            (get(item, '@context') === undefined || get(item, '@context') === EFFECTIVE_LAST_CHANGE_CONTEXT) &&
-            typeof get(item, 'entityType') === 'string' &&
-            typeof get(item, 'entityId') === 'string' &&
-            typeof get(item, 'lastChange') === 'string' &&
-            timestampOf(get(item, 'lastChange') as string) !== undefined;
-
-        if (!valid) throw new POIError(`Invalid effective last change '${compactJSON(item)}' of a snapshot!`);
-    }
-}
 
 /** A version with the commit leading to it. */
 export interface Version {
@@ -158,6 +140,12 @@ export interface SnapshotOptions extends HistoryOptions {
     readonly unanchored?: boolean;
 }
 
+/** The price and status statements given with a checkpoint that names them (12.3, 12.6). */
+interface CheckpointStatements {
+    readonly priceStatements?: JSONValue | readonly PriceStatement[];
+    readonly statusStatements?: JSONValue | readonly StatusStatement[];
+}
+
 /** The status of the epoch of a history (11.4): its final checkpoint not taken yet, taken, or the next epoch started. */
 export type EpochStatus = 'active' | 'closing' | 'closed';
 
@@ -221,7 +209,7 @@ export class History {
      * it was started from, or from the snapshot it started from (`PreviousEpochProfiles`).
      */
     public get previousEpochProfiles(): EpochProfiles | undefined {
-        return this.epoch.number === 1 ? undefined : this.epoch.number === 2 ? EpochProfiles.FIRST : this.previousProfiles;
+        return profilesOfTheEpochBefore(this.epochContext);
     }
 
     /** The canonical head version (first tip in quorum-anchored canonical commit order, 5.3). */
@@ -325,9 +313,6 @@ export class History {
 
         let network: RoamingNetwork;
         let commit: Commit;
-        let epoch: Epoch = FIRST_EPOCH;
-        let previous: EpochLink | undefined;
-        let previousProfiles: EpochProfiles | undefined;
 
         try {
             network = RoamingNetwork.parse(get(json, 'roamingNetwork'));
@@ -355,26 +340,8 @@ export class History {
         }
 
         // The epoch of a history after the first one: { epoch, profiles, previous?, previousProfiles? }, as WWCP_POI3 reads it.
-        if (get(json, 'epoch') !== undefined) {
-            try {
-                epoch = parseEpoch(get(json, 'epoch'));
-                const epochJSON = requireObject(get(json, 'epoch'), 'The epoch of a snapshot');
-                previous = get(epochJSON, 'previous') === undefined ? undefined : parseEpochLink(get(epochJSON, 'previous'));
-                previousProfiles =
-                    get(epochJSON, 'previousProfiles') === undefined
-                        ? undefined
-                        : EpochProfiles.parse(get(epochJSON, 'previousProfiles'));
-            } catch (e) {
-                throw new POIError(`Invalid epoch of the snapshot: ${e instanceof Error ? e.message : String(e)}`);
-            }
-        }
-
-        if (previousProfiles !== undefined && epoch.number <= 2)
-            throw new POIError(
-                epoch.number === 1
-                    ? 'The first epoch has no epoch before, nor its profiles!'
-                    : 'The epoch before the epoch 2 is the first one, of the default profiles: they are not given!',
-            );
+        const { epoch, previous, previousProfiles }: EpochContext =
+            get(json, 'epoch') === undefined ? { epoch: FIRST_EPOCH } : parseSnapshotEpoch(get(json, 'epoch'));
 
         if (commit.roamingNetworkId !== network.id || !network.matchesCommitETags(commit.eTags))
             throw new POIError('The roaming network of the snapshot does not lead to the ETags of its commit!');
@@ -582,21 +549,17 @@ export class History {
                 `The commit '${commit.id}' is identified with ${commit.identificationHash}, but the epoch ${this.epoch.number} with ${this.epoch.profiles.identificationHash}!`,
             );
 
-        for (const signature of commit.signatures)
-            this.checkAlgorithm(signature.algorithm, `a signature of the commit '${commit.id}'`);
-
-        if (commit.changeSet !== undefined)
-            for (const signature of ChangeSet.parse(commit.changeSet).signatures)
-                this.checkAlgorithm(signature.algorithm, `a signature of the change set of the commit '${commit.id}'`);
+        checkCommitAlgorithms(this.epoch, commit);
     }
 
     /** Refuses a version whose operator states its keys with algorithms the epoch does not accept (`VersionEpochError`). */
     private checkVersionEpoch(network: RoamingNetwork): void {
         for (const signature of network.operator?.keyStatement?.signatures ?? [])
-            this.checkAlgorithm(signature.algorithm, 'the key statement of the roaming network operator');
+            checkEpochAlgorithm(this.epoch, signature.algorithm, 'the key statement of the roaming network operator');
 
         for (const certificate of network.operator?.signingKeyCertificates ?? [])
-            this.checkAlgorithm(
+            checkEpochAlgorithm(
+                this.epoch,
                 certificate.algorithm,
                 `the certificate of the signing key '${certificate.signingKey.id}' of the roaming network operator`,
             );
@@ -618,55 +581,13 @@ export class History {
                 `The checkpoint is identified with ${checkpoint.identificationHash}, but the epoch ${this.epoch.number} with ${this.epoch.profiles.identificationHash}!`,
             );
 
-        // The same final checkpoint with other ETags is told as such, not by naming one id twice, as WWCP_POI3 tells it.
-        if (
-            checkpoint.previous !== undefined &&
-            this.previousEpoch !== undefined &&
-            (checkpoint.previous.epoch !== this.previousEpoch.epoch ||
-                checkpoint.previous.checkpointId !== this.previousEpoch.checkpointId ||
-                !sameETags(checkpoint.previous.eTags, this.previousEpoch.eTags))
-        )
-            throw new POIError(
-                checkpoint.previous.checkpointId === this.previousEpoch.checkpointId
-                    ? `The checkpoint names the final checkpoint '${checkpoint.previous.checkpointId}' of the epoch before with other ETags than this epoch starts from!`
-                    : `The checkpoint names the final checkpoint '${checkpoint.previous.checkpointId}' of the epoch before, but this epoch starts from '${this.previousEpoch.checkpointId}'!`,
-            );
-
-        for (const signature of checkpoint.signatures)
-            this.checkCheckpointAlgorithm(
-                checkpoint.previous !== undefined,
-                signature.algorithm,
-                `a signature of the checkpoint '${checkpoint.id}'`,
-            );
+        checkCheckpointLink(this.epochContext, checkpoint);
+        checkCheckpointAlgorithms(this.epochContext, checkpoint);
     }
 
-    private checkCheckpointAlgorithm(firstOfAnEpoch: boolean, algorithm: string, what: string): void {
-        if (!firstOfAnEpoch || this.epoch.profiles.allowsSignatureAlgorithm(algorithm)) {
-            this.checkAlgorithm(algorithm, what);
-            return;
-        }
-
-        const before = this.previousEpochProfiles;
-
-        if (before === undefined)
-            throw new POIError(
-                `The signature algorithm '${algorithm}' of ${what} is not one of the epoch ${this.epoch.number}, ${this.epoch.profiles.signatureAlgorithms.join(', ')}, and the profiles of the epoch ${this.epoch.number - 1} are not known here!`,
-            );
-
-        if (!before.allowsSignatureAlgorithm(algorithm))
-            throw new POIError(
-                `The signature algorithm '${algorithm}' of ${what} is neither one of the epoch ${this.epoch.number}, ${this.epoch.profiles.signatureAlgorithms.join(', ')}, nor of the epoch ${this.epoch.number - 1}, ${before.signatureAlgorithms.join(', ')}!`,
-            );
-    }
-
-    private checkAlgorithm(algorithm: string, what: string): void {
-        if (!this.epoch.profiles.allowsSignatureAlgorithm(algorithm))
-            throw new POIError(
-                `The signature algorithm '${algorithm}' of ${what} is not one of the epoch ${this.epoch.number}` +
-                    (this.epoch.profiles.signatureAlgorithms.length > 0
-                        ? `, ${this.epoch.profiles.signatureAlgorithms.join(', ')}!`
-                        : '!'),
-            );
+    /** The epoch of this history, with what it knows of the one before. */
+    private get epochContext(): EpochContext {
+        return { epoch: this.epoch, previous: this.previousEpoch, previousProfiles: this.previousProfiles };
     }
 
     private checkOpen(): void {
@@ -990,7 +911,8 @@ export class History {
      * with its revision and ETags, following the latest checkpoint taken (sequence one more, naming it), its commits those
      * since the commit of the previous checkpoint (all since the root for the first one this history takes), signed in the
      * roles required by signatures that verify here. A final checkpoint names the head, or the commit of the checkpoint
-     * before it alone (11.2). Returns it as taken: with the signatures verified here only (S39).
+     * before it alone (11.2). Returns it as taken: with the signatures verified here only (S39). One held already only brings
+     * the signatures that verify in addition (10.2).
      *
      * With the price statements it names, as `GET ~/history/checkpoints/{checkpointId}/priceStatements` gives them, those
      * are checked as WWCP_POI3 checks them (`TryAddCheckpoint(…, PriceStatements)`, 12.3), where it names any: its tree,
@@ -999,13 +921,7 @@ export class History {
      * `GET ~/history/checkpoints/{checkpointId}/statusStatements` gives them, are checked so as well
      * (`CheckCheckpointStatusStatements`, 12.6), the algorithms of the epoch included, after the price statements.
      */
-    public takeCheckpoint(
-        value: JSONValue | Checkpoint,
-        options?: {
-            readonly priceStatements?: JSONValue | readonly PriceStatement[];
-            readonly statusStatements?: JSONValue | readonly StatusStatement[];
-        },
-    ): Checkpoint {
+    public takeCheckpoint(value: JSONValue | Checkpoint, options?: CheckpointStatements): Checkpoint {
         const checkpoint = value instanceof Checkpoint ? value : Checkpoint.parse(value);
 
         if (checkpoint.roamingNetworkId !== this.head.network.id)
@@ -1013,9 +929,17 @@ export class History {
                 `The checkpoint '${checkpoint.id}' is one of the roaming network '${checkpoint.roamingNetworkId}'!`,
             );
 
+        const heldAt = this.checkpointList.findIndex(held => held.id === checkpoint.id);
+
+        if (heldAt >= 0) {
+            const held = this.takeCheckpointSignatures(heldAt, checkpoint);
+            this.checkStatements(held, options);
+            return held;
+        }
+
         const latest = this.checkpointList.at(-1);
 
-        if (latest?.id !== checkpoint.id) this.checkOpen();
+        this.checkOpen();
 
         this.checkCheckpointEpoch(checkpoint);
 
@@ -1032,8 +956,6 @@ export class History {
             );
 
         if (latest !== undefined) {
-            if (latest.id === checkpoint.id) throw new POIError(`The checkpoint '${checkpoint.id}' is taken already!`);
-
             if (checkpoint.epoch === latest.epoch && checkpoint.sequence === latest.sequence)
                 throw new POIError(
                     `This history has another checkpoint of the sequence ${checkpoint.sequence}: two checkpoints of one sequence are a split view!`,
@@ -1069,16 +991,60 @@ export class History {
 
         const taken = this.verifyCheckpointSignatures(checkpoint);
 
-        if (options?.priceStatements !== undefined && (taken.priceStatements?.size ?? 0) > 0)
-            this.checkPriceStatements(taken, options.priceStatements);
-
-        if (options?.statusStatements !== undefined && (taken.statusStatements?.size ?? 0) > 0)
-            this.checkStatusStatements(taken, options.statusStatements);
+        this.checkStatements(taken, options);
 
         this.checkpointList.push(taken);
         this.sortTips();
 
         return taken;
+    }
+
+    /**
+     * Adds the signatures of a checkpoint given again to the one held (10.2, `TryAddCheckpointSignatures`): those that
+     * verify here, the first of each key and role it has none of yet. One that does not verify is left out and refuses
+     * nothing; one in an algorithm its epoch does not accept refuses it. `verifyCheckpoint` sees them with those held, so
+     * that a quorum is counted over all of them.
+     */
+    private takeCheckpointSignatures(heldAt: number, given: Checkpoint): Checkpoint {
+        const held = required(this.checkpointList[heldAt], `checkpoint '${given.id}'`);
+        const news = given.signatures.filter(
+            signature => !held.signatures.some(heldSignature => ofTheSameKeyAndRole(heldSignature, signature)),
+        );
+
+        if (news.length === 0) return held;
+
+        checkCheckpointAlgorithms(this.epochContext, held, news);
+
+        if (this.options.verifyCheckpoint === undefined)
+            throw new POIError(`The checkpoint '${held.id}' is signed, but there is no verifier of checkpoint signatures!`);
+
+        const joined = held.withSignatures(news);
+        const verified = this.options.verifyCheckpoint(joined) ?? joined.signatures;
+        const added: RoleSignature[] = [];
+
+        for (const signature of news)
+            if (
+                !added.some(other => ofTheSameKeyAndRole(other, signature)) &&
+                verified.some(other => sameRoleSignature(other, signature))
+            )
+                added.push(signature);
+
+        if (added.length === 0) return held;
+
+        const taken = held.withSignatures(added);
+        this.checkpointList[heldAt] = taken;
+        this.sortTips();
+
+        return taken;
+    }
+
+    /** Checks the price and status statements given with a checkpoint, where it names any. */
+    private checkStatements(taken: Checkpoint, options: CheckpointStatements | undefined): void {
+        if (options?.priceStatements !== undefined && (taken.priceStatements?.size ?? 0) > 0)
+            this.checkPriceStatements(taken, options.priceStatements);
+
+        if (options?.statusStatements !== undefined && (taken.statusStatements?.size ?? 0) > 0)
+            this.checkStatusStatements(taken, options.statusStatements);
     }
 
     /**

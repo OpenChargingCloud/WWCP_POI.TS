@@ -16332,5 +16332,81 @@
       "test": "stops at the shared deadline even during failover or an unresponsive fetch",
       "expected": "Both a sequence of failures and an unresponsive adapter stop at the deadline."
     }
+  },
+  {
+    "id": "REQ-HISTORY-006",
+    "implementation": {
+      "file": "src/history/headSelection.ts",
+      "symbol": "selectCanonicalHead"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/headSelection.test.ts",
+      "test": "counts the signatures of a commit given again for the quorum, as a history does",
+      "expected": "Choose the branch the quorum signed for, the signatures given with the commit or later."
+    },
+    "negative": {
+      "file": "tests/headSelection.test.ts",
+      "test": "does not count signatures of a commit given again that are invalid",
+      "expected": "Keep the branch of the higher revision where the signatures given later are forged."
+    }
+  },
+  {
+    "id": "REQ-CHECKPOINT-032",
+    "implementation": {
+      "file": "src/history/history.ts",
+      "symbol": "History.takeCheckpoint"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/headSelection.test.ts",
+      "test": "adds the signatures that verify to the checkpoint held, and chooses the head again",
+      "expected": "Hold the checkpoint with both signatures and choose the head it backs."
+    },
+    "negative": {
+      "file": "tests/headSelection.test.ts",
+      "test": "refuses new signatures without a verifier, or in an algorithm the epoch does not accept",
+      "expected": "Refuse the checkpoint given again and keep the one held as it is."
+    }
+  },
+  {
+    "id": "REQ-CHECKPOINT-033",
+    "implementation": {
+      "file": "src/history/headSelection.ts",
+      "symbol": "selectCanonicalHead"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/headSelection.test.ts",
+      "test": "takes checkpoints whose commits follow each other",
+      "expected": "Take two checkpoints of one branch."
+    },
+    "negative": {
+      "file": "tests/headSelection.test.ts",
+      "test": "refuses a checkpoint whose commit does not follow the one of the checkpoint before",
+      "expected": "Refuse a second checkpoint of the conflicting branch."
+    }
+  },
+  {
+    "id": "REQ-EPOCH-013",
+    "implementation": {
+      "file": "src/history/snapshot.ts",
+      "symbol": "parseSnapshotEpoch"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/headSelection.test.ts",
+      "test": "takes the epoch before where it is the one just before, and its profiles from the third epoch on",
+      "expected": "Start from the snapshot naming the final checkpoint of the epoch just before."
+    },
+    "negative": {
+      "file": "tests/headSelection.test.ts",
+      "test": "refuses an epoch before that is not the one just before",
+      "expected": "Refuse a snapshot of the second epoch naming a checkpoint of the second or third one."
+    }
   }
 ]

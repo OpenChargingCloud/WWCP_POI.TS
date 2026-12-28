@@ -17,6 +17,8 @@ const thresholds = {
     'src/verifier/lastSeenVersions.ts': { branches: 90 },
     'src/verifier/pricePublication.ts': { branches: 85 },
     'src/history/history.ts': { branches: 70 },
+    'src/history/headSelection.ts': { branches: 80 },
+    'src/history/snapshot.ts': { branches: 85 },
     'src/history/apply.ts': { branches: 72 },
     'src/history/changes/*.ts': { branches: 72 },
     'src/history/changes/catalog.ts': { branches: 80 },

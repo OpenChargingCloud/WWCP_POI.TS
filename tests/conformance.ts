@@ -329,16 +329,24 @@ export interface AnchoredSnapshotVector extends Vector, AnchoredSnapshotCase {
     readonly reason?: string;
 }
 
-export interface HeadSelectionVector extends Vector {
-    readonly basis: string;
-    readonly history: string;
-    readonly expected: 'accepted';
+/** What a head selection is made of: documents of its history, by name. */
+export interface HeadSelectionCase {
     readonly root: string;
     readonly commits: readonly string[];
     readonly checkpoints?: readonly string[];
     readonly attestations?: string;
+}
+
+/** A head selection (5.3): one `accepted` chooses its `result`, one `refused` takes what its `control` gives otherwise. */
+export interface HeadSelectionVector extends Vector, HeadSelectionCase {
+    readonly basis: string;
+    readonly history: string;
+    readonly expected: 'accepted' | 'refused';
     readonly at: string;
-    readonly result: {
+    readonly control?: Partial<HeadSelectionCase>;
+    /** What the refusal names, in the words of this library. */
+    readonly reason?: string;
+    readonly result?: {
         readonly headCommitId: string;
         readonly headRevision: number;
         readonly headQuorumAnchoredRevision: number | null;

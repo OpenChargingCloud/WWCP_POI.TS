@@ -18,7 +18,7 @@
 import { onlyProperties, requireObject, timeOf } from '../common.ts';
 import { canonicalJSON } from '../json/canonical.ts';
 import { get, isObject, without, type JSONValue } from '../json/value.ts';
-import { sameETag } from '../etags.ts';
+import { sameETag, sameETags } from '../etags.ts';
 import { KeyUsages } from '../keys.ts';
 import { RoamingNetwork } from '../network/roamingNetwork.ts';
 import { Attestation } from '../proofs/attestation.ts';
@@ -27,7 +27,15 @@ import { Checkpoint } from './checkpoint.ts';
 import { ChangeSet, changeSetAsWritten, MERGE_CHANGE_SET_ID_PREFIX } from './changeSet.ts';
 import { applyChangeSet, checkOwnership } from './apply.ts';
 import { isCanonicalCommitOrder, tryMergeCommits } from './merge.ts';
-import { FIRST_EPOCH, parseEpoch, sameEpoch, type Epoch } from './epoch.ts';
+import { FIRST_EPOCH, sameEpoch, type Epoch } from './epoch.ts';
+import {
+    checkCheckpointAlgorithms,
+    checkCheckpointLink,
+    checkCommitAlgorithms,
+    checkEffectiveLastChanges,
+    parseSnapshotEpoch,
+    type EpochContext,
+} from './snapshot.ts';
 import type { Version } from './history.ts';
 import { POIError, required } from '../errors.ts';
 
@@ -83,14 +91,14 @@ function isVersion(value: JSONValue | Version): value is Version {
     );
 }
 
-function parseRoot(root: JSONValue | Version): { readonly version: Version; readonly epoch: Epoch } {
+function parseRoot(root: JSONValue | Version): { readonly version: Version; readonly context: EpochContext } {
     if (isVersion(root)) {
         if (root.commit.roamingNetworkId !== root.network.id || !root.network.matchesCommitETags(root.commit.eTags))
             throw new POIError('The roaming network of the root does not lead to the ETags of its commit!');
         checkSnapshotCommitCoverage(root.commit);
         const epoch: Epoch =
             root.commit.profiles !== undefined ? { number: root.commit.epoch, profiles: root.commit.profiles } : FIRST_EPOCH;
-        return { version: root, epoch };
+        return { version: root, context: { epoch } };
     }
 
     const json = requireObject(root, 'The root snapshot');
@@ -114,17 +122,13 @@ function parseRoot(root: JSONValue | Version): { readonly version: Version; read
     const network = RoamingNetwork.parse(get(json, 'roamingNetwork'));
     const commit = Commit.parse(get(json, 'commit'));
 
-    let epoch: Epoch = FIRST_EPOCH;
+    checkEffectiveLastChanges(get(json, 'effectiveLastChanges'));
 
-    if (get(json, 'epoch') !== undefined) {
-        try {
-            epoch = parseEpoch(get(json, 'epoch'));
-        } catch (e) {
-            throw new POIError(`Invalid epoch of the snapshot: ${e instanceof Error ? e.message : String(e)}`);
-        }
-    } else if (commit.profiles !== undefined) {
-        epoch = { number: commit.epoch, profiles: commit.profiles };
-    }
+    const context: EpochContext =
+        get(json, 'epoch') !== undefined
+            ? parseSnapshotEpoch(get(json, 'epoch'))
+            : { epoch: commit.profiles !== undefined ? { number: commit.epoch, profiles: commit.profiles } : FIRST_EPOCH };
+    const { epoch, previous } = context;
 
     if (commit.roamingNetworkId !== network.id || !network.matchesCommitETags(commit.eTags))
         throw new POIError('The roaming network of the root snapshot does not lead to the ETags of its commit!');
@@ -135,9 +139,14 @@ function parseRoot(root: JSONValue | Version): { readonly version: Version; read
     if (commit.profiles !== undefined && !sameEpoch(epoch, { number: commit.epoch, profiles: commit.profiles }))
         throw new POIError(`The genesis '${commit.id}' does not match epoch ${epoch.number}!`);
 
+    // The genesis of an epoch has the ETags of the final checkpoint before (11.3).
+    if (commit.profiles !== undefined && previous !== undefined && !sameETags(commit.eTags, previous.eTags))
+        throw new POIError(`The genesis '${commit.id}' of the snapshot is not one of its epoch ${epoch.number}!`);
+
+    checkCommitAlgorithms(epoch, commit);
     checkSnapshotCommitCoverage(commit);
 
-    return { version: { commit, network }, epoch };
+    return { version: { commit, network }, context };
 }
 
 /**
@@ -156,7 +165,8 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
         throw new POIError('Head selection input must be an object!');
 
     const at = timeOf(input.at);
-    const { version: root, epoch } = parseRoot(input.root);
+    const { version: root, context } = parseRoot(input.root);
+    const { epoch } = context;
     const versions = new Map<string, Version>([[root.commit.id, root]]);
     const referencedAsParent = new Set<string>();
 
@@ -174,11 +184,43 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
         return visited;
     };
 
+    /** Refuses a commit signed with an algorithm its epoch does not accept (11.1). */
+    const checkAlgorithmsOf = (commit: Commit): void => {
+        for (const signature of commit.signatures)
+            if (!epoch.profiles.allowsSignatureAlgorithm(signature.algorithm))
+                throw new POIError(
+                    `The signature algorithm '${signature.algorithm}' of a signature of the commit '${commit.id}' is not allowed in epoch ${epoch.number}!`,
+                );
+    };
+
+    /** Refuses a commit with a signature naming signatures of its change set that do not suffice for it (5.4). */
+    const checkCoverage = (commit: Commit, before: RoamingNetwork): void => {
+        for (const signature of commit.signatures) {
+            const covered = commit.namedChangeSetSignatures(signature);
+            if (commit.coversEveryChangeSetSignature(signature) || !commit.namesChangeSetSignatures) continue;
+            try {
+                checkOwnership(before, ChangeSet.parse({ ...commit.changeSet, signatures: covered }));
+            } catch (e) {
+                throw new POIError(
+                    `The signature of the commit '${commit.id}' by ${describeRoleSignature(signature)} covers signatures of its change set that do not suffice: ${e instanceof Error ? e.message : String(e)}`,
+                );
+            }
+        }
+    };
+
     for (const rawCommit of input.commits ?? []) {
         const commit = rawCommit instanceof Commit ? rawCommit : Commit.parse(rawCommit);
 
-        if (versions.has(commit.id)) {
-            for (const parentId of commit.parentIds) referencedAsParent.add(parentId);
+        // Held already: it only brings the signatures it has in addition (5.3), checked as those of a new one.
+        const held = versions.get(commit.id);
+
+        if (held !== undefined) {
+            checkAlgorithmsOf(commit);
+            const parentId = commit.id === root.commit.id ? undefined : commit.parentIds[0];
+            const parent = parentId === undefined ? undefined : versions.get(parentId);
+            if (parent === undefined) checkSnapshotCommitCoverage(commit);
+            else if (!commit.isMerge) checkCoverage(commit, parent.network);
+            versions.set(commit.id, { network: held.network, commit: held.commit.withSignatures(commit.signatures) });
             continue;
         }
 
@@ -190,11 +232,7 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
         if (commit.epoch !== epoch.number || commit.identificationHash !== epoch.profiles.identificationHash)
             throw new POIError(`The commit '${commit.id}' does not match epoch ${epoch.number}!`);
 
-        for (const signature of commit.signatures)
-            if (!epoch.profiles.allowsSignatureAlgorithm(signature.algorithm))
-                throw new POIError(
-                    `The signature algorithm '${signature.algorithm}' of a signature of the commit '${commit.id}' is not allowed in epoch ${epoch.number}!`,
-                );
+        checkAlgorithmsOf(commit);
 
         if (commit.parentIds.length === 0 || commit.parentIds.length > 2)
             throw new POIError(`The commit '${commit.id}' must have one parent, or two for a merge!`);
@@ -223,17 +261,7 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
 
             network = applyChangeSet(parent.network, changeSet);
 
-            for (const signature of commit.signatures) {
-                const covered = commit.namedChangeSetSignatures(signature);
-                if (commit.coversEveryChangeSetSignature(signature) || !commit.namesChangeSetSignatures) continue;
-                try {
-                    checkOwnership(parent.network, ChangeSet.parse({ ...commit.changeSet, signatures: covered }));
-                } catch (e) {
-                    throw new POIError(
-                        `The signature of the commit '${commit.id}' by ${describeRoleSignature(signature)} covers signatures of its change set that do not suffice: ${e instanceof Error ? e.message : String(e)}`,
-                    );
-                }
-            }
+            checkCoverage(commit, parent.network);
         } else {
             const leftId = required(commit.parentIds[0], 'first parent commit identification');
             const rightId = required(commit.parentIds[1], 'second parent commit identification');
@@ -301,30 +329,47 @@ export function selectCanonicalHead(input: HeadSelectionInput): HeadSelectionRes
         if (checkpoint.epoch !== epoch.number || checkpoint.identificationHash !== epoch.profiles.identificationHash)
             throw new POIError(`The checkpoint '${checkpoint.id}' does not match epoch ${epoch.number}!`);
 
+        checkCheckpointLink(context, checkpoint);
+        checkCheckpointAlgorithms(context, checkpoint);
+
+        // Held already: it only brings the signatures it has in addition (10.2).
+        const heldAt = checkpoints.findIndex(held => held.id === checkpoint.id);
+        const held = checkpoints[heldAt];
+
+        if (held !== undefined) {
+            checkpoints[heldAt] = held.withSignatures(checkpoint.signatures);
+            continue;
+        }
+
         const target = versions.get(checkpoint.commitId);
-        if (target !== undefined && !checkpoint.isOf(target.commit))
+
+        if (target === undefined)
+            throw new POIError(
+                `The commit '${checkpoint.commitId}' of the checkpoint is unknown here, or not of its revision and ETags!`,
+            );
+
+        if (!checkpoint.isOf(target.commit))
             throw new POIError(
                 `The checkpoint '${checkpoint.id}' does not match the revision or ETags of its commit '${checkpoint.commitId}'!`,
             );
 
         const latest = checkpoints.at(-1);
-        if (latest !== undefined) {
-            if (checkpoint.sequence !== latest.sequence + 1 || checkpoint.previousId !== latest.id)
-                throw new POIError(`The checkpoint '${checkpoint.id}' does not follow the previous checkpoint '${latest.id}'!`);
-        }
 
-        if (target !== undefined) {
-            const previousCommitId = latest?.commitId;
+        if (latest !== undefined && (checkpoint.sequence !== latest.sequence + 1 || checkpoint.previousId !== latest.id))
+            throw new POIError(`The checkpoint '${checkpoint.id}' does not follow the previous checkpoint '${latest.id}'!`);
+
+        if (checkpoint.isFinal && latest?.commitId === checkpoint.commitId) checkpoint.verifyCommits([target.commit]);
+        else {
             const included = ancestorsOf(checkpoint.commitId);
-            const excluded =
-                previousCommitId !== undefined && versions.has(previousCommitId) ? ancestorsOf(previousCommitId) : undefined;
 
-            const isFinalSameCommit = checkpoint.isFinal && latest?.commitId === checkpoint.commitId;
+            if (latest !== undefined && !included.has(latest.commitId))
+                throw new POIError(
+                    `The commit of the checkpoint '${checkpoint.id}' does not follow the commit of the previous checkpoint!`,
+                );
 
-            if (isFinalSameCommit) {
-                checkpoint.verifyCommits([target.commit]);
-            } else if (previousCommitId === undefined ? root.commit.parentIds.length === 0 : excluded !== undefined) {
-                if (excluded !== undefined) for (const id of excluded) included.delete(id);
+            // The first one of a root that is no genesis is taken without its commits, which are not held here (10.1).
+            if (latest !== undefined || root.commit.parentIds.length === 0) {
+                if (latest !== undefined) for (const id of ancestorsOf(latest.commitId)) included.delete(id);
                 checkpoint.verifyCommits([...included].map(id => required(versions.get(id), `commit '${id}'`).commit));
             }
         }
