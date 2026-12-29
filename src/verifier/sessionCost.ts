@@ -16,7 +16,7 @@
  */
 
 import { POIError } from '../errors.ts';
-import { NetDecimal, roundToNearest } from '../evTaler/amounts.ts';
+import { DecimalRangeError, NetDecimal, roundToNearest } from '../evTaler/amounts.ts';
 import { Decimal } from '../json/decimal.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { appliesAt, offerOf, timeZoneNamed, UTC, type Offer, type TimeZone } from '../network/offers.ts';
@@ -116,8 +116,8 @@ interface ParsedPriceComponent {
 interface ParsedRestrictions {
     readonly startTimeMinutes: number | undefined;
     readonly endTimeMinutes: number | undefined;
-    readonly startDate: string | undefined;
-    readonly endDate: string | undefined;
+    readonly startDay: number | undefined;
+    readonly endDay: number | undefined;
     readonly minEnergy: NetDecimal | undefined;
     readonly maxEnergy: NetDecimal | undefined;
     readonly minCurrent: NetDecimal | undefined;
@@ -214,7 +214,8 @@ function toNetDecimal(value: unknown, propertyName: string): NetDecimal {
     if (value instanceof Decimal) {
         try {
             return NetDecimal.of(value);
-        } catch {
+        } catch (e) {
+            if (!(e instanceof DecimalRangeError)) throw e;
             throw new POIError(`The '${propertyName}' exceeds Decimal range!`);
         }
     }
@@ -256,6 +257,11 @@ function parseMinutesHHMM(value: JSONValue | undefined): number | undefined {
     return parsed === undefined ? undefined : parsed[0] * 60 + parsed[1];
 }
 
+/** The days from 1970-01-01 to a date the reader of tariffs took: compared as numbers, as a local date may be 10000-01-01. */
+function parseDayNumber(value: JSONValue | undefined): number | undefined {
+    return typeof value === 'string' ? Date.parse(`${value}T00:00:00.000Z`) / DAY_MS : undefined;
+}
+
 function parseElementModel(elemJSON: JSONObject): ParsedElement {
     const compsJSON = get(elemJSON, 'priceComponents') as JSONValue[];
     const comps: ParsedPriceComponent[] = compsJSON.map(item => {
@@ -286,8 +292,8 @@ function parseElementModel(elemJSON: JSONObject): ParsedElement {
         restrictions: {
             startTimeMinutes: parseMinutesHHMM(get(rObj, 'startTime')),
             endTimeMinutes: parseMinutesHHMM(get(rObj, 'endTime')),
-            startDate: typeof get(rObj, 'startDate') === 'string' ? (get(rObj, 'startDate') as string) : undefined,
-            endDate: typeof get(rObj, 'endDate') === 'string' ? (get(rObj, 'endDate') as string) : undefined,
+            startDay: parseDayNumber(get(rObj, 'startDate')),
+            endDay: parseDayNumber(get(rObj, 'endDate')),
             minEnergy: optionalDecimalFromJSON(rObj, 'minEnergy'),
             maxEnergy: optionalDecimalFromJSON(rObj, 'maxEnergy'),
             minCurrent: optionalDecimalFromJSON(rObj, 'minCurrent'),
@@ -401,13 +407,6 @@ function regularWeekOfOpeningTimes(openingTimes: JSONObject): Uint8Array {
     return week;
 }
 
-function formatDateYYYYMMDD(utcDate: Date): string {
-    const y = String(utcDate.getUTCFullYear()).padStart(4, '0');
-    const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
-    const d = String(utcDate.getUTCDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-}
-
 function formatUtcTimestamp(ticks: bigint): string {
     return new Date(msFloorOfTicks(ticks)).toISOString();
 }
@@ -421,7 +420,7 @@ function matchesReservationMode(r: ParsedRestrictions | undefined, mode: Chargin
 function restrictionsHold(
     r: ParsedRestrictions | undefined,
     mode: ChargingSessionPeriodMode,
-    localDate: string,
+    localDay: number,
     localTimeMinutes: number,
     localDayOfWeek: number,
     prevDayOfWeek: number,
@@ -436,9 +435,9 @@ function restrictionsHold(
 
     if (r === undefined) return true;
 
-    if (r.startDate !== undefined && localDate < r.startDate) return false;
+    if (r.startDay !== undefined && localDay < r.startDay) return false;
 
-    if (r.endDate !== undefined && localDate >= r.endDate) return false;
+    if (r.endDay !== undefined && localDay >= r.endDay) return false;
 
     if (r.startTimeMinutes !== undefined && r.endTimeMinutes !== undefined && r.endTimeMinutes < r.startTimeMinutes) {
         const inEvening = localTimeMinutes >= r.startTimeMinutes && (r.daysOfWeek.size === 0 || r.daysOfWeek.has(localDayOfWeek));
@@ -578,8 +577,19 @@ export function calculateChargingSessionCostFromJSON(requestJSON: JSONValue): Ch
 /**
  * Deterministically calculates the cost of a charging session over effective POI charging tariffs, price statement
  * overrides, and charging tariff offers (SPECIFICATION.md, section 14.8; profile `"wwcp-poi-tariff-calculation/v1"`).
+ * Each number may be in the range of System.Decimal, but not what is calculated of them, e.g. the Wh of the kWh: such a
+ * session is refused, too.
  */
 export function calculateChargingSessionCost(options: CalculateChargingSessionCostOptions): ChargingSessionCost {
+    try {
+        return calculateInRange(options);
+    } catch (e) {
+        if (!(e instanceof DecimalRangeError)) throw e;
+        throw new POIError('The cost of the charging session exceeds the range it can be calculated in!');
+    }
+}
+
+function calculateInRange(options: CalculateChargingSessionCostOptions): ChargingSessionCost {
     if (options.periods.length === 0 || options.periods.length > MAX_PERIODS)
         throw new POIError(`The 'periods' list must contain between 1 and ${MAX_PERIODS} entries!`);
 
@@ -737,6 +747,8 @@ export function calculateChargingSessionCost(options: CalculateChargingSessionCo
 
     const firstNonRes = periods.find(p => p.mode !== 'reservation') ?? itemAt(periods, 0);
     const sessionStartTicks = firstNonRes.startTicks;
+    // The validity of the tariff is asked of the beginning of the session, also of its reservation, not of each slice.
+    const validityTicks = itemAt(periods, 0).startTicks;
     const buckets = new Map<string, BucketAccumulator>();
     let offerAppliedAll = parsedOffer !== undefined;
 
@@ -793,10 +805,10 @@ export function calculateChargingSessionCost(options: CalculateChargingSessionCo
         const startMs = msFloorOfTicks(sliceStartTicks);
         const localMs = startMs + timeZone.offsetAt(startMs) * MINUTE_MS;
         const localDateObj = new Date(localMs);
-        const localDate = formatDateYYYYMMDD(localDateObj);
+        const localDay = Math.floor(localMs / DAY_MS);
         const localTimeMinutes = localDateObj.getUTCHours() * 60 + localDateObj.getUTCMinutes();
         const localDayOfWeek = localDateObj.getUTCDay();
-        const prevDayOfWeek = new Date(Math.floor(localMs / DAY_MS) * DAY_MS - DAY_MS).getUTCDay();
+        const prevDayOfWeek = new Date((localDay - 1) * DAY_MS).getUTCDay();
         const elapsedSeconds = NetDecimal.ofFraction(sliceStartTicks - sessionStartTicks, 7);
 
         let flat: SelectedComponent | undefined,
@@ -812,7 +824,7 @@ export function calculateChargingSessionCost(options: CalculateChargingSessionCo
                 !restrictionsHold(
                     elem.restrictions,
                     period.mode,
-                    localDate,
+                    localDay,
                     localTimeMinutes,
                     localDayOfWeek,
                     prevDayOfWeek,
@@ -962,13 +974,13 @@ export function calculateChargingSessionCost(options: CalculateChargingSessionCo
                     throw new POIError(
                         `Period ${pIndex}: the offer '${parsedOffer?.id ?? ''}' does not apply throughout the session and no base tariff was given!`,
                     );
-                if (tariffValidFromTicks !== undefined && sStartTicks < tariffValidFromTicks)
+                if (tariffValidFromTicks !== undefined && validityTicks < tariffValidFromTicks)
                     throw new POIError(
-                        `Period ${pIndex}: slice at '${formatUtcTimestamp(sStartTicks)}' is before the tariff's validFrom '${formatUtcTimestamp(tariffValidFromTicks)}'!`,
+                        `Period 0: slice at '${formatUtcTimestamp(validityTicks)}' is before the tariff's validFrom '${formatUtcTimestamp(tariffValidFromTicks)}'!`,
                     );
-                if (tariffValidUntilTicks !== undefined && sStartTicks >= tariffValidUntilTicks)
+                if (tariffValidUntilTicks !== undefined && validityTicks >= tariffValidUntilTicks)
                     throw new POIError(
-                        `Period ${pIndex}: slice at '${formatUtcTimestamp(sStartTicks)}' is not before the tariff's validUntil '${formatUtcTimestamp(tariffValidUntilTicks)}'!`,
+                        `Period 0: slice at '${formatUtcTimestamp(validityTicks)}' is not before the tariff's validUntil '${formatUtcTimestamp(tariffValidUntilTicks)}'!`,
                     );
             }
 

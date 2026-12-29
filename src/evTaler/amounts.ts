@@ -28,6 +28,14 @@ import type { EVTalerCovers } from './step.ts';
 const MAX_MANTISSA = (1n << 96n) - 1n;
 const MAX_SCALE = 28;
 
+/** What System.Decimal does not hold, an `OverflowException` of .NET: a number, or what is calculated of numbers it holds. */
+export class DecimalRangeError extends RangeError {
+    constructor() {
+        super('Value was either too large or too small for a Decimal.');
+        this.name = 'DecimalRangeError';
+    }
+}
+
 const pow10 = (exponent: number): bigint => 10n ** BigInt(exponent);
 
 /** The quotient of the given integers rounded half to even, as System.Decimal rounds what it can not hold. */
@@ -67,8 +75,7 @@ export class NetDecimal {
             scale--;
         }
 
-        if ((mantissa < 0n ? -mantissa : mantissa) > MAX_MANTISSA)
-            throw new RangeError('Value was either too large or too small for a Decimal.');
+        if ((mantissa < 0n ? -mantissa : mantissa) > MAX_MANTISSA) throw new DecimalRangeError();
 
         return new NetDecimal(mantissa, scale);
     }
@@ -143,7 +150,7 @@ export class NetDecimal {
             }
         }
 
-        throw new RangeError('Value was either too large or too small for a Decimal.');
+        throw new DecimalRangeError();
     }
 
     public compareTo(other: NetDecimal): -1 | 0 | 1 {
@@ -297,6 +304,19 @@ export function decimalTextOf(json: JSONObject, name: string): NetDecimal | stri
 const numberOf = (value: JSONValue | undefined): NetDecimal | undefined =>
     typeof value === 'number' || value instanceof Decimal ? NetDecimal.of(value) : undefined;
 
+/** Whether the given number is one System.Decimal does not hold (`TryAsDecimal` of WWCP_POI). */
+function isBeyondDecimal(value: JSONValue | undefined): boolean {
+    if (!(value instanceof Decimal)) return false;
+
+    try {
+        NetDecimal.of(value);
+        return false;
+    } catch (e) {
+        if (e instanceof DecimalRangeError) return true;
+        throw e;
+    }
+}
+
 /**
  * The gross rates an EV Taler session is priced by, where its prices are those of the simple profile (`EVTalerRates`): one
  * element, without restrictions, of ENERGY, TIME and FLAT components each at most once, with their VAT added; no minimum
@@ -348,25 +368,34 @@ export class EVTalerRates {
             flat: NetDecimal | undefined;
 
         const HUNDRED = NetDecimal.of(100);
+        const LARGEST_PRICE = NetDecimal.of(MAX_MANTISSA).dividedBy(NetDecimal.of(200));
+        const beyond = { reason: 'a price component is beyond the range of a decimal' };
 
         for (const component of components) {
-            const price = isObject(component) ? numberOf(get(component, 'price')) : undefined;
+            const given = isObject(component) ? get(component, 'price') : undefined;
 
             if (
                 !isObject(component) ||
-                price === undefined ||
+                !(typeof given === 'number' || given instanceof Decimal) ||
                 Object.keys(component).some(
                     property => property !== 'type' && property !== 'price' && property !== 'vat' && property !== 'stepSize',
                 )
             )
                 return { reason: 'a price component is not one of the simple profile' };
 
+            if (['price', 'vat', 'stepSize'].some(property => isBeyondDecimal(get(component, property)))) return beyond;
+
+            const price = NetDecimal.of(given);
             const vat = numberOf(get(component, 'vat')) ?? NetDecimal.ZERO;
             const step = numberOf(get(component, 'stepSize'));
-            const gross = price.times(HUNDRED.plus(vat)).dividedBy(HUNDRED);
 
             if (price.isNegative() || vat.isNegative() || vat.compareTo(HUNDRED) > 0)
                 return { reason: 'a price component has a negative price or a VAT outside 0..100' };
+
+            // Up to twice the price times a hundred is calculated of it.
+            if (price.compareTo(LARGEST_PRICE) > 0) return beyond;
+
+            const gross = price.times(HUNDRED.plus(vat)).dividedBy(HUNDRED);
 
             const type = get(component, 'type');
             const stepped = step !== undefined && step.compareTo(NetDecimal.ZERO) > 0;

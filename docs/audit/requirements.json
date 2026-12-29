@@ -872,7 +872,7 @@
     "id": "REQ-COST-004",
     "status": "implemented",
     "source": "WWCP/POI 14.8",
-    "rule": "Apply tariff validity to each slice with an exclusive end.",
+    "rule": "Ask the validity of a tariff of the beginning of the session, a reservation included, and price a session begun within it whole.",
     "threats": [
       "THR-013"
     ]
@@ -6006,12 +6006,50 @@
     ]
   },
   {
+    "id": "REQ-METER-075",
+    "status": "implemented",
+    "source": "WWCP/POI 14.1",
+    "rule": "Refuse a basicConstraints extension writing cA as FALSE, its default, or TRUE as another value than 0xFF.",
+    "threats": [
+      "THR-002"
+    ]
+  },
+  {
     "id": "REQ-TRUST-056",
     "status": "implemented",
     "source": "WWCP/POI 13.3, 13.4",
     "rule": "Hash the URLs of a trust anchor or a curator as the WHATWG URL standard serializes them, keeping what is percent-encoded, so that one endpoint spelled otherwise is one policy.",
     "threats": [
       "THR-002"
+    ]
+  },
+  {
+    "id": "REQ-COST-025",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Refuse a number that System.Decimal does not hold, whether it is given or calculated of numbers it holds.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-026",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Calculate 0001-01-01 and 9999-12-31 as any other day, also where the local date is the day before or after them.",
+    "threats": [
+      "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-023",
+    "status": "implemented",
+    "source": "WWCP/POI 2",
+    "rule": "Write midnight as 00:00 of the day it begins, and refuse the hour 24 in timestamps and in the start and end time of a restriction.",
+    "threats": [
+      "THR-007",
+      "THR-013"
     ]
   }
 ]

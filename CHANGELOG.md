@@ -34,8 +34,8 @@
 - `History.takeCheckpoint` takes a final checkpoint whose commit is not the head here, as the specification says since
   WWCP_POI `9826377` (11.2) and WWCP_POI3 does (D49): commits the roaming network operator did not have when it closed the
   epoch stay behind there, and the next epoch starts without them and their key statements. The audit package pins
-  `SPECIFICATION.md` of `5fdeb29` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50, its 13.3 and 14.6
-  those of the normalized and of the public URLs.
+  `SPECIFICATION.md` of `49f2971` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50, its 13.3 and 14.6
+  those of the normalized and of the public URLs, its 14.8 those of the range of a price and of the validity of a tariff.
 - `History.fromSnapshot` takes a snapshot of the genesis of a later epoch that names no `epoch`, with the epoch and the
   profiles its genesis names, as WWCP_POI3 and `selectCanonicalHead` take it (D50). It was refused.
 - **`POIClient`** and `POIClient.trustList` share the time of a call among their servers, as WWCP_POI3 does since
@@ -58,11 +58,23 @@
   `https://1.2.3.4.5/RNs/QA`, as it is written, as WWCP_POI3 does. 0.9.0 hashed the first one with "/" for the backslash and
   threw the `TypeError` of `URL` for the second one. All other policy ids and the fingerprints of curators are unchanged:
   they are of the URLs as the WHATWG URL standard serializes them, which 13.3 and 13.4 state since WWCP_POI `5fdeb29`.
+- `calculateChargingSessionCost` and `calculateChargingSessionCostFromJSON` refuse a session whose numbers are in the range of
+  a decimal, but not what is calculated of them, with a `POIError`, "The cost of the charging session exceeds the range it
+  can be calculated in!", as WWCP_POI3 `d063004` does and 14.8 requires. 0.9.0 threw a `RangeError`. `EVTalerRates.of` gives
+  "a price component is beyond the range of a decimal" as its reason where it threw one, so the contract terms of such a
+  tariff are verified, their amount not recalculated.
+- `calculateChargingSessionCost` and `calculateChargingSessionCostFromJSON` ask the validity of a tariff of the beginning of
+  the session, its first period, a reservation included, as WWCP_POI3 `49f2971` does and 14.8 says since then (D62): a session
+  begun within the validity is priced whole. 0.9.0 asked it of each slice, and refused such a session where a later period
+  or slice began at the `validUntil` or after it. Refused now, where 0.9.0 took it, is a session begun before the `validFrom`
+  under an offer with prices of its own that ends before the session does, the tariff becoming valid in between. The reasons
+  name period 0 and the beginning of the session.
+- A `startDate` or `endDate` of a tariff element is compared with a local date after 9999-12-31, as it is one in
+  Europe/Berlin from 23:00 UTC of that day on, as a day and not as a text, by which 10000-01-01 came before all others.
 - The vectors of WWCPPOIConformanceTests `96835ab`: change sets signed by keys of two kinds (D41), and what a history and the
   head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50); 157
   trust lists and curator anchors, 154 meter keys and their certificate chains, 44 historical evidences and 65 prices of
-  sessions more. Four of them mark a deviation of this library and of WWCP_POI3 (D62): a session whose first
-  period begins before the `validUntil` of its tariff is to be priced whole, where both refuse the parts beginning after it.
+  sessions more. Four of them still mark this library as deviating (D62, above); it is held to them.
 
 ## 0.9.0 (2026-12-22)
 

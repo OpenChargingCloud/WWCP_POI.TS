@@ -45,12 +45,21 @@ const load = (file: string): unknown =>
 
 export interface Applicability {
     readonly knownDeviations?: readonly string[];
+    /** Where WWCPPOIConformanceTests describes the deviation. */
+    readonly deviation?: string;
     readonly notApplicable?: readonly string[];
     readonly requires?: readonly string[];
 }
 
+/**
+ * Deviations fixed here while the vectors mirrored still name them: this library is held to these vectors already. An entry
+ * goes with the vectors of WWCPPOIConformanceTests that do not mark this library any more.
+ */
+const FIXED_DEVIATIONS: ReadonlySet<string> = new Set(['docs/implementation-deviations.md#d62-tariff-validity-of-every-slice']);
+
 /** Whether this library is known to deviate from the vector: it is then held to its deviation, not the vector. */
-export const deviates = (vector: Applicability): boolean => vector.knownDeviations?.includes(IMPLEMENTATION_NAME) ?? false;
+export const deviates = (vector: Applicability): boolean =>
+    (vector.knownDeviations?.includes(IMPLEMENTATION_NAME) ?? false) && !FIXED_DEVIATIONS.has(vector.deviation ?? '');
 
 /** Whether these tests run the vector: not when it requires what this library lacks, or does not apply to it. */
 export function applies(vector: Applicability): boolean {

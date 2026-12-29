@@ -2372,24 +2372,14 @@
     "steps": [],
     "codes": [],
     "positive": {
-      "file": "tests/conformance.test.ts",
-      "vector": {
-        "file": "tests/vectors/poi-tariffs.json",
-        "group": "vectors",
-        "id": "tariff-berlin-day-night-with-intermediate-reading"
-      },
-      "test": "tariff-berlin-day-night-with-intermediate-reading (accepted): Day/night ENERGY tariff in Europe/Berlin (20:00-06:00 local = 18:00Z CEST) with an intermediate meter reading at 18:00Z: 12 kWh at day rate (0.55) and 18 kWh at night rate (0.35).",
-      "expected": "Match the expected result."
+      "file": "tests/sessionCost.test.ts",
+      "test": "prices a session begun within the validity of its tariff whole, however long it lasts and is cut",
+      "expected": "Price later periods and slices beginning after the validity, also after a reservation and with a discount."
     },
     "negative": {
-      "file": "tests/conformance.test.ts",
-      "vector": {
-        "file": "tests/vectors/poi-tariffs.json",
-        "group": "vectors",
-        "id": "tariff-refused-after-tariff-valid-until"
-      },
-      "test": "tariff-refused-after-tariff-valid-until (refused): Session starts at tariff.validUntil (exclusive).",
-      "expected": "Refuse the request."
+      "file": "tests/sessionCost.test.ts",
+      "test": "refuses a session begun outside the validity of its tariff, in the words of WWCP_POI3",
+      "expected": "Refuse a session begun at validUntil, and one whose reservation begins before validFrom."
     }
   },
   {
@@ -16505,6 +16495,35 @@
     }
   },
   {
+    "id": "REQ-METER-075",
+    "implementation": {
+      "file": "src/verifier/measurementKeys.ts",
+      "symbol": "verifyMeterAssignment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-leaf-no-basic"
+      },
+      "test": "meterKey-leaf-no-basic (accepted): A meter certificate without basicConstraints: no CA.",
+      "expected": "Accept a meter certificate without basicConstraints."
+    },
+    "negative": {
+      "file": "tests/conformance.test.ts",
+      "vector": {
+        "file": "tests/vectors/poi-verifier.json",
+        "group": "vectors",
+        "id": "meterKey-refused-leaf-basic-false"
+      },
+      "test": "meterKey-refused-leaf-basic-false (refused): A meter certificate whose basicConstraints writes cA as FALSE, its default, which DER omits.",
+      "expected": "Refuse a cA written as FALSE."
+    }
+  },
+  {
     "id": "REQ-TRUST-056",
     "implementation": {
       "file": "src/verifier/trustTransitions.ts",
@@ -16521,6 +16540,63 @@
       "file": "tests/trustTransitions.test.ts",
       "test": "hashes a URL of a trust anchor that is none, or has a backslash, as it is written",
       "expected": "Never take a backslash for a slash, nor fail on a host that is none."
+    }
+  },
+  {
+    "id": "REQ-COST-025",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCost"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "refuses numbers a decimal does not hold, given or calculated, in the words of WWCP_POI3",
+      "expected": "Calculate an energy beyond Int64 and the longest duration in range exactly."
+    },
+    "negative": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "refuses numbers a decimal does not hold, given or calculated, in the words of WWCP_POI3",
+      "expected": "Refuse the first number beyond the range, the largest energy whose Wh leave it, and a price times its quantity beyond it, each as a POIError."
+    }
+  },
+  {
+    "id": "REQ-COST-026",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "calculates the first and the last day as any other, also a local day before or after them",
+      "expected": "Apply a startDate of 9999-12-31 and the day of the week to the local day after it in Berlin."
+    },
+    "negative": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "calculates the first and the last day as any other, also a local day before or after them",
+      "expected": "Apply no element ended by an endDate of 9999-12-31 to that day, nor one of another day of the week."
+    }
+  },
+  {
+    "id": "REQ-CONTENT-023",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "refuses the hour 24 in the timestamps of a session and its tariff and in the times of a restriction",
+      "expected": "Take 00:00 of the next day, and 24 as a minute and a second."
+    },
+    "negative": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "refuses the hour 24 in the timestamps of a session and its tariff and in the times of a restriction",
+      "expected": "Refuse 24:00 in startTimestamp, endTimestamp, created, validUntil, startTime and endTime."
     }
   }
 ]

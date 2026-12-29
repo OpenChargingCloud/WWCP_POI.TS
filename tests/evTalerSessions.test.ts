@@ -871,6 +871,26 @@ describe('Amounts of EV Taler, as System.Decimal calculates them (EVTalerAmounts
         ).toEqual({ reason: 'the element of the session has restrictions' });
     });
 
+    it('recalculates no price beyond the range of a decimal, in the words of WWCP_POI3', () => {
+        const rates = (given: JSONObject): unknown =>
+            EVTalerRates.of('EUR', {}, [{ priceComponents: [{ type: 'ENERGY', price: 1, vat: 19, stepSize: 1, ...given }] }]);
+        const number = (text: string): Decimal => Decimal.parse(text);
+        const beyond = { reason: 'a price component is beyond the range of a decimal' };
+        const outside = { reason: 'a price component has a negative price or a VAT outside 0..100' };
+
+        // 2^96 - 1 is the largest one, a 200th of it the largest price: with 100 % VAT it is twice as much.
+        expect(rates({ price: number('396140812571321687967719751'), vat: 100 })).toBeInstanceOf(EVTalerRates);
+        expect(rates({ price: number('396140812571321687967719752'), vat: 100 })).toEqual(beyond);
+        expect(rates({ price: number('79228162514264337593543950335') })).toEqual(beyond);
+
+        for (const property of ['price', 'vat', 'stepSize'])
+            for (const sign of ['', '-'])
+                expect(rates({ [property]: number(`${sign}79228162514264337593543950336`) })).toEqual(beyond);
+
+        expect(rates({ price: number('-79228162514264337593543950335') })).toEqual(outside);
+        expect(rates({ vat: number('79228162514264337593543950335') })).toEqual(outside);
+    });
+
     it('reads amounts as GNU Taler writes them, and writes them with the digits of the minor unit', () => {
         expect(talerAmountOf('EUR:3.25')).toEqual({ currency: 'EUR', value: NetDecimal.parse('3.25') });
         expect(talerAmountOf('EUR:4503599627370496.99')).not.toBeTypeOf('string');
