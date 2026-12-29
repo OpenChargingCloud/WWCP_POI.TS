@@ -189,6 +189,7 @@
       "file": "src/evTaler/amounts.ts",
       "role": "verification",
       "dependencies": [
+        "src/errors.ts",
         "src/evTaler/step.ts",
         "src/json/decimal.ts",
         "src/json/value.ts"

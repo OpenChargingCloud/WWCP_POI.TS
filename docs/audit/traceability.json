@@ -16543,6 +16543,25 @@
     }
   },
   {
+    "id": "REQ-TRUST-057",
+    "implementation": {
+      "file": "src/proofs/trustAnchor.ts",
+      "symbol": "TrustAnchor"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "takes hosts in ASCII, an internationalized one in Punycode, also with other characters beside the host",
+      "expected": "Take a host in Punycode, an address and a port as JSON, CBOR, QR code and URL."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "refuses a host not in ASCII or percent-encoded in each form of a trust anchor, in the words of WWCP_POI3",
+      "expected": "Refuse an umlaut, a Kelvin sign, an ideographic full stop and a percent-encoded host."
+    }
+  },
+  {
     "id": "REQ-COST-025",
     "implementation": {
       "file": "src/verifier/sessionCost.ts",
@@ -16578,6 +16597,44 @@
       "file": "tests/sessionCost.test.ts",
       "test": "calculates the first and the last day as any other, also a local day before or after them",
       "expected": "Apply no element ended by an endDate of 9999-12-31 to that day, nor one of another day of the week."
+    }
+  },
+  {
+    "id": "REQ-COST-027",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "applies no element of a duration or an energy limited to 0, as 0 is not below 0",
+      "expected": "Apply an element up to 1 s or 1 Wh to a period without duration or energy."
+    },
+    "negative": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "applies no element of a duration or an energy limited to 0, as 0 is not below 0",
+      "expected": "Pass over one limited to 0 for such a period."
+    }
+  },
+  {
+    "id": "REQ-COST-028",
+    "implementation": {
+      "file": "src/verifier/sessionCost.ts",
+      "symbol": "calculateChargingSessionCostFromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "applies an element of equal limits of power or current at exactly that value",
+      "expected": "Apply it at that value, also at 0."
+    },
+    "negative": {
+      "file": "tests/sessionCost.test.ts",
+      "test": "applies an element of equal limits of power or current at exactly that value",
+      "expected": "Pass over it just below and above that value."
     }
   },
   {

@@ -126,7 +126,7 @@ function verifier(value: EVTalerSignedMeterValue, key: EVTalerMeasurementKey): E
 const step = (
     number: number,
     from: number,
-    to: number,
+    to: number | NetDecimal,
     previous?: string,
     start?: EVTalerSignedMeterValue,
     priceStatement?: string,
@@ -724,6 +724,75 @@ describe('EV Taler, phase 2: the steps of a session and its settlement (WWCP_POI
         ]);
     });
 
+    it('refuses a step and a settlement a decimal does not hold, in the words of WWCP_POI3', () => {
+        const LARGEST = '79228162514264337593543950335';
+        const largest = defined(NetDecimal.parse(LARGEST));
+
+        /** The station, its EV Taler tariff pricing the kWh and a flat fee as given. */
+        const pricing = (perKWh: string): VerifiedChargingStation => ({
+            ...STATION,
+            tariffs: new Map(
+                [...STATION.tariffs].map(([evseId, tariffs]) => [
+                    evseId,
+                    tariffs.map((tariff): JSONObject => ({
+                        ...tariff,
+                        elements: [
+                            {
+                                priceComponents: [
+                                    { type: 'FLAT', price: Decimal.parse('0.5') },
+                                    { type: 'ENERGY', price: Decimal.parse(perKWh), stepSize: 1 },
+                                ],
+                            },
+                        ],
+                    })),
+                ]),
+            ),
+        });
+        const covering = (perKWh: string): string =>
+            refusal(() => terms(step(1, 0, largest), 'O1', 'EUR:4.25', START).verify(pricing(perKWh), [], undefined, undefined));
+        const noStep = `The price of what a step covers, 0 to ${LARGEST} kWh, exceeds the range it can be calculated in!`;
+
+        // The price of the kWh; with the flat fee; and in the range, but more than the amount.
+        expect(covering('1.01')).toBe(noStep);
+        expect(covering('1')).toBe(noStep);
+        expect(covering('0.65')).toMatch(/^The amount 4\.25 EUR of step 1 is not what it covers/u);
+
+        const steps = [terms(step(1, 0, 5), 'O1', 'EUR:4.25', START).verify(STATION, [], undefined, undefined)];
+        const settled = (from: string, to: string, energy: string): string =>
+            refusal(() =>
+                EVTalerSettlement.parse(
+                    settle(
+                        steps,
+                        meterValue(METER.privateKey, from, startAt),
+                        meterValue(METER.privateKey, to, endAt),
+                        startAt,
+                        endAt,
+                        energy,
+                        '3.25',
+                    ),
+                ).verify(STATION, steps, verifier),
+            );
+
+        expect(settled('0', '5', '5')).toBe('taken');
+        expect(settled('0', LARGEST, LARGEST)).toBe('The price of the session exceeds the range it can be calculated in!');
+        expect(settled('-1', LARGEST, LARGEST)).toBe(
+            'The start, the end and the energy of the settlement statement are not those of its signed meter values!',
+        );
+
+        const good = settle(steps, start, end, startAt, endAt, '7.412', '4.82');
+        expect(
+            refusal(() =>
+                EVTalerSettlement.parse(
+                    changed(good, copy => {
+                        copy['orders'] = ['O1', 'O2'].map(orderId => ({ orderId, amount: LARGEST }));
+                    }),
+                ),
+            ),
+        ).toBe(
+            'What a settlement statement says was paid is the sum of its orders, and what was refunded the paid amount less the price!',
+        );
+    });
+
     it('prices a session by the price statement current when it began, which every step names', () => {
         const statements = readJSON('published/QA-epoch-2-checkpoint-0-priceStatements.json');
         const digest = defined([...verifyPriceStatements(STATION, statements, { at: START }).values()][0]).digest;
@@ -889,6 +958,48 @@ describe('Amounts of EV Taler, as System.Decimal calculates them (EVTalerAmounts
 
         expect(rates({ price: number('-79228162514264337593543950335') })).toEqual(outside);
         expect(rates({ vat: number('79228162514264337593543950335') })).toEqual(outside);
+    });
+
+    it('calculates no price of a step or a session a decimal does not hold, in the words of WWCP_POI3', () => {
+        const LARGEST = '79228162514264337593543950335';
+        const decimal = (text: string): NetDecimal => defined(NetDecimal.parse(text));
+        const ratesOf = (type: string, price: string, stepSize = '1'): EVTalerRates => {
+            const rates = EVTalerRates.of('EUR', {}, [
+                {
+                    priceComponents: [{ type, price: Decimal.parse(price), stepSize: Decimal.parse(stepSize) }],
+                },
+            ]);
+            if (!(rates instanceof EVTalerRates)) throw new Error(rates.reason);
+            return rates;
+        };
+        const stepPrice = (rates: EVTalerRates, unit: string): string => {
+            const price = rates.stepPrice(EVTalerCovers.create(0, decimal(LARGEST), unit));
+            return typeof price === 'string' ? price : writeDecimal(price);
+        };
+        const noStep = (unit: string): string =>
+            `The price of what a step covers, 0 to ${LARGEST} ${unit}, exceeds the range it can be calculated in!`;
+
+        expect(stepPrice(ratesOf('ENERGY', '1'), 'kWh')).toBe(LARGEST);
+        expect(stepPrice(ratesOf('ENERGY', '1.01'), 'kWh')).toBe(noStep('kWh'));
+        // Divided by 60 it would be in the range.
+        expect(stepPrice(ratesOf('TIME', '1.01'), 'min')).toBe(noStep('min'));
+        expect(stepPrice(ratesOf('ENERGY', '1'), 'min')).toBe("The charging tariff does not price what a step covers, 'min'!");
+
+        const hour = 3_600_000;
+        const noSession = 'The price of the session exceeds the range it can be calculated in!';
+
+        expect(writeDecimal(ratesOf('ENERGY', '1').sessionPrice(decimal('79228162514264337593543950'), hour))).toBe(
+            '79228162514264337593543950',
+        );
+
+        for (const [rates, energy] of [
+            // The Wh of the kWh, their price, and the increments of a very small step size.
+            [ratesOf('ENERGY', '1'), '79228162514264337593543951'],
+            [ratesOf('ENERGY', '1.01'), '79228162514264337593543950'],
+            [ratesOf('ENERGY', '1', '0.0000000000000000000000001'), '10'],
+            [ratesOf('TIME', '1.01', '0.00000000000000000000000001'), '10'],
+        ] as const)
+            expect(refusal(() => rates.sessionPrice(decimal(energy), hour))).toBe(noSession);
     });
 
     it('reads amounts as GNU Taler writes them, and writes them with the digits of the minor unit', () => {

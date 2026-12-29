@@ -425,9 +425,7 @@ function restrictionsHold(
     localDayOfWeek: number,
     prevDayOfWeek: number,
     elapsedSeconds: NetDecimal,
-    positiveDuration: boolean,
     sampleEnergyWh: NetDecimal,
-    positiveEnergy: boolean,
     powerW: NetDecimal | undefined,
     currentA: NetDecimal | undefined,
 ): boolean {
@@ -451,25 +449,11 @@ function restrictionsHold(
 
     if (r.minDuration !== undefined && elapsedSeconds.compareTo(r.minDuration) < 0) return false;
 
-    if (r.maxDuration !== undefined) {
-        const zeroPointMatch =
-            !positiveDuration &&
-            r.minDuration?.equals(NetDecimal.ZERO) === true &&
-            r.maxDuration.equals(NetDecimal.ZERO) &&
-            elapsedSeconds.equals(NetDecimal.ZERO);
-        if (elapsedSeconds.compareTo(r.maxDuration) >= 0 && !zeroPointMatch) return false;
-    }
+    if (r.maxDuration !== undefined && elapsedSeconds.compareTo(r.maxDuration) >= 0) return false;
 
     if (r.minEnergy !== undefined && sampleEnergyWh.compareTo(r.minEnergy) < 0) return false;
 
-    if (r.maxEnergy !== undefined) {
-        const zeroEnergyMatch =
-            !positiveEnergy &&
-            r.minEnergy?.equals(NetDecimal.ZERO) === true &&
-            r.maxEnergy.equals(NetDecimal.ZERO) &&
-            sampleEnergyWh.equals(NetDecimal.ZERO);
-        if (sampleEnergyWh.compareTo(r.maxEnergy) >= 0 && !zeroEnergyMatch) return false;
-    }
+    if (r.maxEnergy !== undefined && sampleEnergyWh.compareTo(r.maxEnergy) >= 0) return false;
 
     if (r.minPower !== undefined && (powerW === undefined || powerW.compareTo(r.minPower) < 0)) return false;
 
@@ -796,9 +780,7 @@ function calculateInRange(options: CalculateChargingSessionCostOptions): Chargin
         sourceOf: (type: ChargingDimensionType) => 'tariff' | 'offer',
         elements: readonly ParsedElement[],
         sliceStartTicks: bigint,
-        positiveDuration: boolean,
         sampleEnergyWh: NetDecimal,
-        positiveEnergy: boolean,
         period: ParsedPeriod,
         periodIndex: number,
     ): CellSelection => {
@@ -829,9 +811,7 @@ function calculateInRange(options: CalculateChargingSessionCostOptions): Chargin
                     localDayOfWeek,
                     prevDayOfWeek,
                     elapsedSeconds,
-                    positiveDuration,
                     sampleEnergyWh,
-                    positiveEnergy,
                     period.powerW,
                     period.currentA,
                 )
@@ -1010,18 +990,7 @@ function calculateInRange(options: CalculateChargingSessionCostOptions): Chargin
 
             const row: CellSelection[] = [];
             for (let m = 0; m < bandCount; m++)
-                row.push(
-                    selectCell(
-                        sourceOf,
-                        activeElements,
-                        sStartTicks,
-                        positiveDur,
-                        itemAt(energyPoints, m),
-                        positiveEn,
-                        period,
-                        pIndex,
-                    ),
-                );
+                row.push(selectCell(sourceOf, activeElements, sStartTicks, itemAt(energyPoints, m), period, pIndex));
             grid.push(row);
         }
 

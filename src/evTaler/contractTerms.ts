@@ -22,7 +22,7 @@ import { evTalerMerchantOf, isTalerPublicKey, type EVTalerMerchant } from '../ne
 import { ignoringCase } from '../network/identifications.ts';
 import { tariffId as tariffIdOf } from '../network/poiJSON.ts';
 import { verifyPriceStatements, type VerifiedChargingStation, type VerifiedPrice } from '../verifier/chargingStation.ts';
-import { EVTalerRates, NetDecimal, talerAmountOf, writeAmount } from './amounts.ts';
+import { EVTalerRates, NetDecimal, stepPriceOutOfRange, sumOf, talerAmountOf, writeAmount } from './amounts.ts';
 import { verifyMeterValue, type EVTalerMeterValueVerifier, type EVTalerVerifiedMeterValue } from './meterValue.ts';
 import { sameBaseURL, type EVTalerPayURI } from './payURI.ts';
 import { EVTalerStep } from './step.ts';
@@ -417,7 +417,9 @@ export class EVTalerContractTerms {
             if (typeof covered === 'string') throw new POIError(covered);
 
             const estimate = step.covers.unit === 'kWh' ? rates.timePerHour !== undefined : rates.energyPerKWh !== undefined;
-            const base = covered.plus(step.step === 1 ? (rates.flatFee ?? NetDecimal.ZERO) : NetDecimal.ZERO);
+            const base = sumOf([covered, step.step === 1 ? (rates.flatFee ?? NetDecimal.ZERO) : NetDecimal.ZERO]);
+
+            if (base === undefined) throw new POIError(stepPriceOutOfRange(step.covers));
 
             if (this.amount.compareTo(base) < 0 || (step.step > 1 && !estimate && !this.amount.equals(base)))
                 throw new POIError(

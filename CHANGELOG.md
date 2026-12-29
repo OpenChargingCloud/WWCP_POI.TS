@@ -34,8 +34,9 @@
 - `History.takeCheckpoint` takes a final checkpoint whose commit is not the head here, as the specification says since
   WWCP_POI `9826377` (11.2) and WWCP_POI3 does (D49): commits the roaming network operator did not have when it closed the
   epoch stay behind there, and the next epoch starts without them and their key statements. The audit package pins
-  `SPECIFICATION.md` of `49f2971` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50, its 13.3 and 14.6
-  those of the normalized and of the public URLs, its 14.8 those of the range of a price and of the validity of a tariff.
+  `SPECIFICATION.md` of `02881da` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50, its 13.3 and 14.6
+  those of the normalized and of the public URLs, its 8.6 that of the hosts of a trust anchor, its 14.8 those of the range of
+  a price, of the validity of a tariff and of equal limits of power or current, which are as this library applied them.
 - `History.fromSnapshot` takes a snapshot of the genesis of a later epoch that names no `epoch`, with the epoch and the
   profiles its genesis names, as WWCP_POI3 and `selectCanonicalHead` take it (D50). It was refused.
 - **`POIClient`** and `POIClient.trustList` share the time of a call among their servers, as WWCP_POI3 does since
@@ -71,6 +72,19 @@
   name period 0 and the beginning of the session.
 - A `startDate` or `endDate` of a tariff element is compared with a local date after 9999-12-31, as it is one in
   Europe/Berlin from 23:00 UTC of that day on, as a day and not as a text, by which 10000-01-01 came before all others.
+- A tariff element applies only below its `maxDuration` and `maxEnergy`, as 14.8 says (D63): one limited to 0, `minDuration`
+  and `maxDuration` 0 or `minEnergy` and `maxEnergy` 0, never applies. 0.9.0 applied it to a period without duration or
+  energy.
+- **`TrustAnchor`** refuses a URL whose host is not written in ASCII, or is percent-encoded, in each of its forms, as WWCP_POI3
+  `4f842c8` does and 8.6 requires since then (D64): "The host of the URL '…' of a trust anchor must be written in ASCII, an
+  internationalized one in Punycode, 'xn--…'!". A trust anchor naming `https://bücher.example/RNs/rn1` names
+  `https://xn--bcher-kva.example/RNs/rn1` instead.
+- Prices of EV Taler that a decimal does not hold are refused as WWCP_POI3 `a275078` refuses them (D65), where 0.9.0 threw a
+  `RangeError`: `EVTalerRates.stepPrice` returns "The price of what a step covers, …, exceeds the range it can be calculated
+  in!" as its reason, `EVTalerContractTerms.verify` refuses the step with it, also where only the flat fee takes it out of
+  the range, and `EVTalerRates.sessionPrice` and `EVTalerSettlement.verify` throw a `POIError`, "The price of the session
+  exceeds the range it can be calculated in!". Orders of a settlement statement whose sum, and signed meter values whose
+  difference no decimal holds, are refused in the words for a wrong sum and a wrong energy.
 - The vectors of WWCPPOIConformanceTests `96835ab`: change sets signed by keys of two kinds (D41), and what a history and the
   head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50); 157
   trust lists and curator anchors, 154 meter keys and their certificate chains, 44 historical evidences and 65 prices of

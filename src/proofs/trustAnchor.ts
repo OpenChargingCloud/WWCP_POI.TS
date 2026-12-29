@@ -111,6 +111,8 @@ export class TrustAnchor {
 
     /** Reads the URL form of a trust anchor. */
     public static fromURL(url: string): TrustAnchor {
+        checkPlainHost(url);
+
         const queryAt = url.search(/[?#]/);
         const networkURL = queryAt < 0 ? url : url.slice(0, queryAt);
         const fragmentAt = url.indexOf('#');
@@ -143,7 +145,7 @@ export class TrustAnchor {
             throw new POIError('A trust anchor names its minConsensus at most once, as a whole number from 1 to 255!');
 
         const quorum = minConsensus === undefined ? 1 : Number(minConsensus);
-        const urls = [networkURL, ...alsoAt.map(value => decodeURIComponent(value))];
+        const urls = [networkURL, ...alsoAt.map(value => checkPlainHost(decodeURIComponent(value)))];
         const holders = orderedHolders(
             decodeURIComponent(keys)
                 .split(',')
@@ -163,7 +165,7 @@ export class TrustAnchor {
         const id = requireString(json, '@id', 'The roaming network of a trust anchor');
         const urls = requireArray(get(json, 'urls'), 'The urls of a trust anchor').map(url => {
             if (typeof url !== 'string') throw new POIError('A trust anchor names the absolute URLs of its roaming network!');
-            return url;
+            return checkPlainHost(url);
         });
         // One entry per holder: the @id of its key, or the array of the @ids of its keys.
         const keys = requireArray(get(json, 'keys'), 'The keys of a trust anchor').map(holder => {
@@ -203,9 +205,13 @@ export class TrustAnchor {
         const id = values.get('@id');
         if (id?.type !== 'text') throw new POIError('A trust anchor names its roaming network by its identification!');
 
-        const urls = values.get('urls');
-        if (urls?.type !== 'array' || urls.items.some(url => url.type !== 'text'))
-            throw new POIError('A trust anchor names the absolute URLs of its roaming network!');
+        const urlsCbor = values.get('urls');
+        if (urlsCbor?.type !== 'array') throw new POIError('A trust anchor names the absolute URLs of its roaming network!');
+
+        const urls = urlsCbor.items.map(url => {
+            if (url.type !== 'text') throw new POIError('A trust anchor names the absolute URLs of its roaming network!');
+            return checkPlainHost(url.value);
+        });
 
         // One entry per holder: the thumbprint of its key, or the array of the thumbprints of its keys.
         const keys = values.get('keys');
@@ -232,7 +238,7 @@ export class TrustAnchor {
 
         return TrustAnchor.create(
             id.value,
-            urls.items.map(url => (url as { value: string }).value),
+            urls,
             holders,
             quorum,
             i18nOfCbor(values.get('name')),
@@ -333,6 +339,25 @@ function i18nOfCbor(value: CborValue | undefined): I18NText {
     );
 }
 
+/**
+ * Refuses a URL whose host is not written in ASCII, or is percent-encoded, an internationalized one being in Punycode,
+ * "xn--…" (SPECIFICATION.md 8.6, `IsPlainHost`): every verifier then asks the same host, without a mapping of its own from
+ * the texts that look like it. A text without a host is left to who reads the URL. Returns the URL.
+ */
+function checkPlainHost(url: string): string {
+    const hostAt = url.indexOf('://');
+    const [authority = ''] = hostAt < 0 ? [] : url.slice(hostAt + 3).split(/[/?#]/, 1);
+    const host = authority.slice(authority.lastIndexOf('@') + 1);
+
+    // An IPv6 address in brackets may have a zone, "%25…".
+    if (/[^\0-\x7f]/.test(host) || (!host.startsWith('[') && host.includes('%')))
+        throw new POIError(
+            `The host of the URL '${url}' of a trust anchor must be written in ASCII, an internationalized one in Punycode, 'xn--…'!`,
+        );
+
+    return url;
+}
+
 const URL_PATTERN = /^(https?):\/\/([^/?#\s]+)(\/[^?#\s]*)?$/i;
 
 /** The keys per holder, ordered: the keys of each in their order, the holders in the order of their first keys. */
@@ -346,9 +371,9 @@ const ordinal = (left: string, right: string): number => (left < right ? -1 : le
 
 /**
  * Checks URLs, keys and quorum of a trust anchor as `TryCheck` of the C# implementation, and returns the roaming network
- * the URLs name: at least one URL, each once, http or https, each the one of the same roaming network, `~/RNs/{RN_Id}`,
- * without a query; at least one key `@id` of 64 lowercase hexadecimal digits, each once, every holder with at least one;
- * `minConsensus` from 1 to the number of holders.
+ * the URLs name: at least one URL, each once, http or https, its host in ASCII, each the one of the same roaming network,
+ * `~/RNs/{RN_Id}`, without a query; at least one key `@id` of 64 lowercase hexadecimal digits, each once, every holder with
+ * at least one; `minConsensus` from 1 to the number of holders.
  */
 function checkTrustAnchor(urls: readonly string[], holders: readonly (readonly string[])[], minConsensus: number): string {
     if (urls.length === 0) throw new POIError('A trust anchor names at least one URL of its roaming network!');
@@ -358,6 +383,8 @@ function checkTrustAnchor(urls: readonly string[], holders: readonly (readonly s
     let networkId: string | undefined;
 
     for (const url of urls) {
+        if (/^https?:\/\//i.test(url)) checkPlainHost(url);
+
         const match = URL_PATTERN.exec(url);
 
         if (match === null)

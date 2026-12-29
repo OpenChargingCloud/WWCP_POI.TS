@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { POIError } from '../errors.ts';
 import { Decimal } from '../json/decimal.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import type { EVTalerCovers } from './step.ts';
@@ -306,16 +307,29 @@ const numberOf = (value: JSONValue | undefined): NetDecimal | undefined =>
 
 /** Whether the given number is one System.Decimal does not hold (`TryAsDecimal` of WWCP_POI). */
 function isBeyondDecimal(value: JSONValue | undefined): boolean {
-    if (!(value instanceof Decimal)) return false;
+    return value instanceof Decimal && inRange(() => NetDecimal.of(value)) === undefined;
+}
 
+/** What is calculated of decimals, or undefined where no decimal holds it. */
+function inRange(calculate: () => NetDecimal): NetDecimal | undefined {
     try {
-        NetDecimal.of(value);
-        return false;
+        return calculate();
     } catch (e) {
-        if (e instanceof DecimalRangeError) return true;
+        if (e instanceof DecimalRangeError) return undefined;
         throw e;
     }
 }
+
+/** The sum of the given numbers, or undefined where no decimal holds it. */
+export const sumOf = (values: readonly NetDecimal[]): NetDecimal | undefined =>
+    inRange(() => values.reduce((total, value) => total.plus(value), NetDecimal.ZERO));
+
+/** The first number less the second one, or undefined where no decimal holds it. */
+export const differenceOf = (value: NetDecimal, less: NetDecimal): NetDecimal | undefined => inRange(() => value.minus(less));
+
+/** Why the amount of a step is refused that a decimal does not hold (`EVTalerRates.StepPriceOutOfRange`). */
+export const stepPriceOutOfRange = (covers: EVTalerCovers): string =>
+    `The price of what a step covers, ${covers.toString()}, exceeds the range it can be calculated in!`;
 
 /**
  * The gross rates an EV Taler session is priced by, where its prices are those of the simple profile (`EVTalerRates`): one
@@ -413,8 +427,20 @@ export class EVTalerRates {
         return new EVTalerRates(currency, energy, energyStep, time, timeStep, flat);
     }
 
-    /** The price of what a step covers, rounded up to the minor unit: its kWh at the price of energy, its minutes at the price of time. */
+    /**
+     * The price of what a step covers, rounded up to the minor unit: its kWh at the price of energy, its minutes at the
+     * price of time; or why there is none, also where a decimal holds each number, but not what is calculated of them.
+     */
     public stepPrice(covers: EVTalerCovers): NetDecimal | string {
+        try {
+            return this.stepPriceInRange(covers);
+        } catch (e) {
+            if (!(e instanceof DecimalRangeError)) throw e;
+            return stepPriceOutOfRange(covers);
+        }
+    }
+
+    private stepPriceInRange(covers: EVTalerCovers): NetDecimal | string {
         const quantity = covers.to.minus(covers.from);
 
         // Multiplied before divided, as WWCP_POI a374855 does: a decimal holds no rate of a minute such as 0.40 / 60
@@ -435,9 +461,19 @@ export class EVTalerRates {
 
     /**
      * The price of a session of the given energy, in kWh, and duration, in milliseconds: the flat fee, the energy and the
-     * time each billed in its increments, rounded to the nearest minor unit of the currency.
+     * time each billed in its increments, rounded to the nearest minor unit of the currency. Refused where a decimal holds
+     * each number, but not what is calculated of them, e.g. the Wh of the kWh.
      */
     public sessionPrice(energy: NetDecimal, durationMs: number): NetDecimal {
+        try {
+            return this.sessionPriceInRange(energy, durationMs);
+        } catch (e) {
+            if (!(e instanceof DecimalRangeError)) throw e;
+            throw new POIError('The price of the session exceeds the range it can be calculated in!');
+        }
+    }
+
+    private sessionPriceInRange(energy: NetDecimal, durationMs: number): NetDecimal {
         const billed = (quantity: NetDecimal, step: NetDecimal): NetDecimal => quantity.dividedBy(step).ceiling().times(step);
 
         let price = this.flatFee ?? NetDecimal.ZERO;

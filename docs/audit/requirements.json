@@ -6024,6 +6024,16 @@
     ]
   },
   {
+    "id": "REQ-TRUST-057",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a trust anchor naming a URL whose host is not written in ASCII, or is percent-encoded, in each of its forms.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
     "id": "REQ-COST-025",
     "status": "implemented",
     "source": "WWCP/POI 14.8",
@@ -6039,6 +6049,24 @@
     "rule": "Calculate 0001-01-01 and 9999-12-31 as any other day, also where the local date is the day before or after them.",
     "threats": [
       "THR-007",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-027",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Apply an element only below its maxDuration and maxEnergy, so that one limited to 0 never applies.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-COST-028",
+    "status": "implemented",
+    "source": "WWCP/POI 14.8",
+    "rule": "Apply an element whose least and greatest power or current are equal at exactly that value.",
+    "threats": [
       "THR-013"
     ]
   },

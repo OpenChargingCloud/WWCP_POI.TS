@@ -24,7 +24,7 @@ import { get, isArray, isObject, without, type JSONObject, type JSONValue } from
 import { KeyUsages } from '../keys.ts';
 import { timestampOf } from '../network/poiJSON.ts';
 import type { VerifiedChargingStation } from '../verifier/chargingStation.ts';
-import { decimalTextOf, NetDecimal, writeAmount, writeDecimal } from './amounts.ts';
+import { decimalTextOf, differenceOf, NetDecimal, sumOf, writeAmount, writeDecimal } from './amounts.ts';
 import { EVTalerAmountChecks, type EVTalerAmountCheck, type EVTalerVerifiedStep } from './contractTerms.ts';
 import {
     EVTalerSignedMeterValue,
@@ -257,10 +257,11 @@ export class EVTalerSettlement {
             return { orderId, amount };
         });
 
-        const sum = orders.reduce((total, order) => total.plus(order.amount), NetDecimal.ZERO);
+        // A sum a decimal does not hold is not what is written as paid.
+        const sum = sumOf(orders.map(order => order.amount));
         const owed = paid.minus(price);
 
-        if (!paid.equals(sum) || !refunded.equals(owed.isNegative() ? NetDecimal.ZERO : owed))
+        if (sum === undefined || !paid.equals(sum) || !refunded.equals(owed.isNegative() ? NetDecimal.ZERO : owed))
             throw new POIError(
                 'What a settlement statement says was paid is the sum of its orders, and what was refunded the paid amount less the price!',
             );
@@ -388,9 +389,15 @@ export class EVTalerSettlement {
         if (end.reading.timestamp <= start.reading.timestamp || end.reading.energy.compareTo(start.reading.energy) < 0)
             throw new POIError('The signed meter value at the end is before or below the one at the start!');
 
-        const energy = end.reading.energy.minus(start.reading.energy);
+        // Readings below zero may be further apart than a decimal holds: then no statement writes their energy.
+        const energy = differenceOf(end.reading.energy, start.reading.energy);
 
-        if (this.start !== start.reading.timestamp || this.end !== end.reading.timestamp || !this.energy.equals(energy))
+        if (
+            energy === undefined ||
+            this.start !== start.reading.timestamp ||
+            this.end !== end.reading.timestamp ||
+            !this.energy.equals(energy)
+        )
             throw new POIError(
                 'The start, the end and the energy of the settlement statement are not those of its signed meter values!',
             );

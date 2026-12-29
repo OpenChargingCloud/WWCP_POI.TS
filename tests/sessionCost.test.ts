@@ -195,6 +195,55 @@ describe('session cost boundaries', () => {
         expect(() => calculateChargingSessionCost({ tariff, periods })).toThrow(failure);
     });
 
+    it('applies no element of a duration or an energy limited to 0, as 0 is not below 0', () => {
+        const flat = (restrictions: JSONObject, end: string, energyKWh: number): string =>
+            outcomeOf(
+                JSON.stringify({
+                    periods: [{ startTimestamp: TS, endTimestamp: end, energyKWh }],
+                    tariff: {
+                        ...tariff,
+                        elements: [
+                            { priceComponents: [{ type: 'FLAT', price: 1, vat: 19 }], restrictions },
+                            { priceComponents: [{ type: 'FLAT', price: 2, vat: 19 }] },
+                        ],
+                    },
+                }),
+            );
+
+        // A period without duration or energy is one below 1 s and 1 Wh.
+        expect(flat({ minDuration: 0, maxDuration: 1 }, TS, 0)).toBe('1');
+        expect(flat({ minEnergy: 0, maxEnergy: 1 }, end, 0)).toBe('1');
+
+        expect(flat({ minDuration: 0, maxDuration: 0 }, TS, 0)).toBe('2');
+        expect(flat({ minEnergy: 0, maxEnergy: 0 }, end, 0)).toBe('2');
+        expect(flat({ minEnergy: 0, maxEnergy: 0 }, end, 1)).toBe('2');
+    });
+
+    it('applies an element of equal limits of power or current at exactly that value', () => {
+        for (const [measured, least, greatest] of [
+            ['powerW', 'minPower', 'maxPower'],
+            ['currentA', 'minCurrent', 'maxCurrent'],
+        ] as const)
+            for (const [limit, value, total] of [
+                [16, 16, '1'],
+                [0, 0, '1'],
+                [16, 15, '2'],
+                [16, 17, '2'],
+                [0, 1, '2'],
+            ] as const) {
+                const elements = [
+                    {
+                        priceComponents: [{ type: 'FLAT', price: 1, vat: 19 }],
+                        restrictions: { [least]: limit, [greatest]: limit },
+                    },
+                    { priceComponents: [{ type: 'FLAT', price: 2, vat: 19 }] },
+                ];
+                expect(
+                    outcomeOf(JSON.stringify({ periods: [{ ...period, [measured]: value }], tariff: { ...tariff, elements } })),
+                ).toBe(total);
+            }
+    });
+
     it('refuses the hour 24 in the timestamps of a session and its tariff and in the times of a restriction', () => {
         const timestamp = (property: string): string =>
             `The '${property}' must be a UTC millisecond timestamp ('yyyy-MM-ddTHH:mm:ss.fffZ')!`;
