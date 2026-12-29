@@ -17,6 +17,8 @@ import {
     checkpointRootVersionObservation,
     Checkpoint,
     verifyChargingDocumentKeys,
+    trustPolicyId,
+    TrustListCuratorAnchor,
 } from '../src/index.ts';
 import type { JSONObject } from '../src/index.ts';
 const data = parseJSON(readFileSync(new URL('./vectors/trust-transitions.json', import.meta.url), 'utf8')) as JSONObject;
@@ -155,4 +157,41 @@ test('verified epoch profiles constrain current station identifications, signatu
 
 test('even a dual-quorum wrapper does not authorize a malformed target operational certificate', () => {
     expect(() => verified('invalidCertificate')).toThrow();
+});
+
+// The fingerprints and policy ids WWCP_POI3 5fdeb29 calculates.
+test('hashes URLs as the WHATWG URL standard serializes them, what is percent-encoded as it is written', () => {
+    const fingerprint = (...urls: string[]): string =>
+        TrustListCuratorAnchor.create(
+            'EU-METROLOGY',
+            ['499e373805fa3ff25a2f45aa0ad1161b19d3a29e73fd013c9ddb2923201e69f4'],
+            1,
+            urls,
+        ).fingerprint;
+    for (const [expected, ...urls] of [
+        ['b167dd9b5d0e0996ba4e641484e98d7d13a3a6132d795b63f818929a132462be', 'HTTPS://METROLOGY.example.eu:443/Poi//'],
+        ['00f64c9a356068158b1d100aa1232f17683216014dc7d343f241b6d82874ac02', 'https://metrology.example.eu/a/../b/%2e%2e/./poi'],
+        ['d4a9189f9ef71d7b0e39706d05c5c8326aa59da27f4a39148a82af2249b39d62', 'https://metrology.example.eu/pr\u00fcfung'],
+        ['70588eb9ffd27558820ed982065f5569c14a9490bce3cef83758cda38c8d1ea8', 'https://metrology.example.eu/pr%c3%bcfung'],
+        ['ea2fdb1770452879204a0f9726c91b8b1e941a243560ef0bbf15985914d59a2b', 'https://metrology.example.eu/poi|eu'],
+        ['c4efc699cd19e382e1e9ad70f59996d813559b77e29f1bbee8c747eda2b6c29b', 'https://b\u00fccher.example.eu/poi'],
+        [
+            '4e477702db87302cdddf96f959659ac6d871b27c6ba7a6ed1b0de5d8308dec9f',
+            'https://metrology.example.eu/~poi',
+            'https://metrology.example.eu/%7Epoi',
+        ],
+    ] as const)
+        expect(fingerprint(...urls)).toBe(expected);
+    // One URL, spelled twice.
+    expect(() => fingerprint('https://b\u00fccher.example.eu/poi', 'https://xn--bcher-kva.example.eu/poi')).toThrow(
+        'Invalid curator URLs!',
+    );
+});
+
+test('hashes a URL of a trust anchor that is none, or has a backslash, as it is written', () => {
+    const policyId = (url: string): string => trustPolicyId(TrustAnchor.create('QA', [url], ['a'.repeat(64)]));
+    expect(policyId('https://A.org:443/x/RNs/QA/')).toBe(policyId('https://a.org/x/RNs/QA'));
+    expect(policyId('https://a.org/x\\y/RNs/QA')).toBe('744e97eab670a3bc2393fb05c0d0022f74b43fc12026a5f244dba4f8b2413d05');
+    expect(policyId('https://a.org/x\\y/RNs/QA')).not.toBe(policyId('https://a.org/x/y/RNs/QA'));
+    expect(policyId('https://1.2.3.4.5/RNs/QA')).toBe('c196205ea6c6b9520d99f21d6a67bda86d52c55a00e9e495e299383094c5fd07');
 });

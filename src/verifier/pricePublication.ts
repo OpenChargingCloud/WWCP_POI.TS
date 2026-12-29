@@ -65,32 +65,36 @@ function identifier(json: JSONObject, property: string): string {
     return text;
 }
 /**
- * An HTTPS URL as it is written: a host of nonempty labels (letters, digits, `-`, `_` and what is not ASCII), a port, a
- * path and a query, without credentials or fragment. `URL` alone repairs what is none: it adds slashes, turns backslashes
- * round, decodes the host and leaves out tabs, line feeds and an empty fragment.
+ * An HTTPS URL as it is written: a host of nonempty labels (letters, digits, `-`, `_` and what is not ASCII), or an IPv6
+ * address, which is refused as one, a port, a path and a query, without credentials, fragment or backslash. `URL` alone
+ * repairs what is none: it adds slashes, turns backslashes round, decodes the host and leaves out tabs, line feeds and an
+ * empty fragment.
  */
-const PUBLIC_URL = /^https:\/\/@?[a-z\d_\u0080-\u{10ffff}-]+(?:\.[a-z\d_\u0080-\u{10ffff}-]+)*\.?(?::\d*)?(?:[/?][^#]*)?$/iu;
+const PUBLIC_URL =
+    /^https:\/\/@?(?:[a-z\d_\u0080-\uffff-]+(?:\.[a-z\d_\u0080-\uffff-]+)*\.?|\[[\da-f:.]*\])(?::\d*)?(?:[/?][^#\\]*)?$/i;
 
 /** Syntax only. Callers must additionally apply their own public-network transport policy before fetching. */
 export function publicPublicationURL(text: string): string {
     if (text.length > 2048 || !PUBLIC_URL.test(text))
-        throw new POIError('Publication sources require public HTTPS without credentials or fragments');
-    const url = new URL(text);
+        throw new POIError('Publication sources require public HTTPS without credentials or fragments!');
+    let url: URL | undefined;
+    try {
+        url = new URL(text);
+    } catch {
+        // No URL: an invalid port, or a host that is no domain, such as `1.2.3.4.5`, whose last label is a number.
+    }
     // A dot at its end names the same host, from the root of the DNS.
-    const host = url.hostname
-        .toLowerCase()
-        .replace(/^\[|\]$/gu, '')
-        .replace(/\.$/u, '');
+    const host = url?.hostname.toLowerCase().replace(/\.$/u, '') ?? '';
     if (
+        url === undefined ||
         host === 'localhost' ||
         host.endsWith('.localhost') ||
         host.endsWith('.local') ||
-        host === '::1' ||
-        host.includes(':') ||
+        host.startsWith('[') ||
         /^\d+(\.\d+){3}$/u.test(host) ||
         !host.includes('.')
     )
-        throw new POIError('Publication sources require a public DNS hostname');
+        throw new POIError('Publication sources require a public DNS hostname!');
     return url.href;
 }
 /** Parsing a suggested policy never authorizes it. Only the caller supplies the accepted policy. */

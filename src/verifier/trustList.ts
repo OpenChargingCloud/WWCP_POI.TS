@@ -33,7 +33,7 @@ import {
     WITNESS_PUBLICATION_POLICY_CONTEXT,
     type WitnessPublicationPolicy,
 } from './pricePublication.ts';
-import { trustPolicyId } from './trustTransitions.ts';
+import { trustPolicyId, urlForHashing } from './trustTransitions.ts';
 
 export const TRUST_LIST_CURATOR_ANCHOR_CONTEXT = 'https://open.charging.cloud/contexts/wwcp/trustListCuratorAnchor/v1';
 export const TRUST_LIST_CONTEXT = 'https://open.charging.cloud/contexts/wwcp/trustList/v1';
@@ -212,7 +212,7 @@ export class TrustListCuratorAnchor {
                     holders: this.holders.map(h => [...h]),
                     issuerId: this.issuerId,
                     minConsensus: this.minConsensus,
-                    urls: this.urls.map(u => new URL(u).href.replace(/\/+$/u, '')).sort(ordinal),
+                    urls: this.urls.map(urlForHashing).sort(ordinal),
                 }),
             ),
         );

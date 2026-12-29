@@ -50,10 +50,20 @@ export const trustStatementDigest = (statement: KeyStatement): string =>
     toHex(hash('sha256', canonicalJSONBytes(statement.content())));
 
 /**
+ * A URL as it is hashed (SPECIFICATION.md sections 13.3 and 13.4): as a WHATWG URL serializes it (scheme and host in lower
+ * case, no default port), without trailing slashes. One it does not take, or takes only by turning a backslash round, is
+ * hashed as it is written (`WHATWGURL.ForHashing` of WWCP_POI3).
+ */
+export function urlForHashing(url: string): string {
+    const normalized = !url.includes('\\') && URL.canParse(url) ? new URL(url).href : url;
+    return normalized.replace(/\/+$/u, '');
+}
+
+/**
  * The identity of the complete policy of a trust anchor: the SHA-256 of the canonical JSON (section 1) of
- * `{network, holders, minConsensus, urls}`, its holders in their order, its URLs as a WHATWG URL serializes them (scheme
- * and host in lower case, no default port) without trailing slashes, in their ordinal order; as lowercase hex, so that
- * one endpoint spelled otherwise is one policy. WWCP_POI3 calculates it alike (`TrustTransition.PolicyIdOf`).
+ * `{network, holders, minConsensus, urls}`, its holders in their order, its URLs as `urlForHashing` writes them, in their
+ * ordinal order; as lowercase hex, so that one endpoint spelled otherwise is one policy. WWCP_POI3 calculates it alike
+ * (`TrustTransition.PolicyIdOf`).
  */
 export function trustPolicyId(anchor: TrustAnchor): string {
     return toHex(
@@ -63,7 +73,7 @@ export function trustPolicyId(anchor: TrustAnchor): string {
                 network: anchor.id,
                 holders: anchor.holders.map(holder => [...holder]),
                 minConsensus: anchor.minConsensus,
-                urls: anchor.urls.map(url => new URL(url).href.replace(/\/+$/u, '')).sort(),
+                urls: anchor.urls.map(urlForHashing).sort(),
             }),
         ),
     );

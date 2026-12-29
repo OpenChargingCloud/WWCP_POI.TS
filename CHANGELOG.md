@@ -34,7 +34,8 @@
 - `History.takeCheckpoint` takes a final checkpoint whose commit is not the head here, as the specification says since
   WWCP_POI `9826377` (11.2) and WWCP_POI3 does (D49): commits the roaming network operator did not have when it closed the
   epoch stay behind there, and the next epoch starts without them and their key statements. The audit package pins
-  `SPECIFICATION.md` of `cf40bd9` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50.
+  `SPECIFICATION.md` of `5fdeb29` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50, its 13.3 and 14.6
+  those of the normalized and of the public URLs.
 - `History.fromSnapshot` takes a snapshot of the genesis of a later epoch that names no `epoch`, with the epoch and the
   profiles its genesis names, as WWCP_POI3 and `selectCanonicalHead` take it (D50). It was refused.
 - **`POIClient`** and `POIClient.trustList` share the time of a call among their servers, as WWCP_POI3 does since
@@ -46,11 +47,17 @@
   - a key in a trust list with a property POI does not know, "A key in a trust list is not in canonical POI written form!"
     (13.4);
   - a public HTTPS URL (14.6) that is none as it is written and that `URL` repairs: `https:/host`, backslashes for slashes,
-    a tab or line feed within, a percent-encoded or empty part of the host, an empty fragment; and a host refused
-    without a dot at its end, `localhost.`, `*.local.` or `*.localhost.`, which WWCP_POI3 `cf40bd9` still takes. This
+    a backslash in its path or query (D61), a tab or line feed within, a percent-encoded or empty part of the host, an
+    empty fragment; and a host refused without a dot at its end, `localhost.`, `*.local.` or `*.localhost.`. This
     concerns trust lists, curator anchors, witness publication policies, publication receipts and the new anchor of an
-    epoch recovery;
+    epoch recovery. The two reasons end with "!" as those of WWCP_POI3 do, and an IPv6 address, a host whose last label is
+    a number and an invalid port are refused as "Publication sources require a public DNS hostname!", the latter two
+    where `publicPublicationURL` threw the `TypeError` of `URL`;
   - historical meter evidence giving a `commitProof` that is no JSON object, also in a version no measurement is of (14.2).
+- `trustPolicyId` hashes a URL of a trust anchor that has a backslash in its path, or that `URL` does not take, such as
+  `https://1.2.3.4.5/RNs/QA`, as it is written, as WWCP_POI3 does. 0.9.0 hashed the first one with "/" for the backslash and
+  threw the `TypeError` of `URL` for the second one. All other policy ids and the fingerprints of curators are unchanged:
+  they are of the URLs as the WHATWG URL standard serializes them, which 13.3 and 13.4 state since WWCP_POI `5fdeb29`.
 - The vectors of WWCPPOIConformanceTests `b8c957b`: change sets signed by keys of two kinds (D41), and what a history and the
   head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50). No
   vector marks a deviation of this library.

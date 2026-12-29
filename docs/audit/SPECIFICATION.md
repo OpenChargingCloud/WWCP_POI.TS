@@ -2254,7 +2254,8 @@ commit and no checkpoint after it.
 A server MUST NOT refuse a final checkpoint because its commit is not the head there: the server may hold
 commits the RNO did not have when it closed the epoch. Such commits stay behind in the ending epoch, where
 they can still be read, and the next epoch starts without them (11.4), also without the key statements they
-made (8.6) and the runtime status of entities only they have: their change sets name a version of the ending
+made (8.6), the runtime status of entities only they have, and the price and status statements (12) of an
+entity, a charging tariff or a signing key only they have: their change sets name a version of the ending
 epoch, so their owners make and sign them anew for the next one.
 
 ### 11.3 The start of the next one
@@ -2289,9 +2290,10 @@ commit names only the number of its epoch, not the profiles.
 
 A server applies nothing: it starts the next epoch from the version it has and checks the new genesis
 against the final checkpoint. Every server doing so makes the same genesis, and takes the commits of
-the epoch from there. The runtime status is taken along, and of the current price statements those
-signed with an algorithm of the next epoch: one of another algorithm, which the next epoch refuses
-(11.1), is not, and its entity has no current statement there. Its chain goes on all the same (12.1):
+the epoch from there. The runtime status is taken along, and of the current price and status statements
+those signed with an algorithm of the next epoch whose entity, charging tariffs and signing key, valid at
+`signedAt`, are ones of the genesis (12.2, 12.6): any other one, which the next epoch would refuse, is not,
+and its entity has no current statement there. Its chain goes on all the same (12.1):
 the next statement of the entity, signed with an algorithm of the next epoch, has the next `sequence`
 and names the last statement of the epoch before as `previous`, which no server checks across the
 epochs, as none holds it as the current one there (12.2).
@@ -2654,9 +2656,14 @@ or linear key-statement succession (8.6).
 { "holders": [ [ "<@id>", "…" ], … ], "minConsensus": 2, "network": "rn1", "urls": [ "https://…" ] }
 ```
 
-`holders` as arrays of key `@id`s in the order of the trust anchor, `urls` normalized as standard absolute
-URIs (lowercase scheme and host, no default port) without trailing `/` and sorted in ordinal order, so that
-equivalent endpoint spellings identify one policy.
+`holders` as arrays of key `@id`s in the order of the trust anchor, `urls` normalized without trailing `/`
+and sorted in ordinal order, so that equivalent endpoint spellings identify one policy.
+
+**Normalized URL:** a URL is normalized as the [WHATWG URL standard](https://url.spec.whatwg.org/) serializes it: scheme
+and host in lowercase, an internationalized host in Punycode (UTS #46, nontransitional), no default port, the path
+segments `.` and `..` resolved, an empty path as `/`. What is percent-encoded stays as it is written, so that `/%7Epoi`
+and `/~poi`, or `%c3` and `%C3`, are different URLs; only the characters the standard names for a path or a query are
+encoded, in UTF-8 and uppercase digits. An implementation MUST NOT use a URI library that decodes or rewrites them.
 
 **Representation:**
 
@@ -2741,10 +2748,10 @@ and selectively import** into local trust.
 - `issuerId` is a non-empty publication identifier (`1..512` trimmed printable characters without control characters);
   `holders` holds `1..32` holder entries of `1..8` distinct 64-digit lowercase hexadecimal identity-key `@id`s (no `@id`
   twice across holders); `minConsensus` (`1` when omitted) is in `1..holders.length`; `urls` (optional) holds `1..8`
-  distinct public HTTPS URLs (14.6).
+  public HTTPS URLs (14.6), distinct once normalized (13.3).
 - **Curator fingerprint** (`curatorFingerprint`): the SHA-256, as 64 lowercase hexadecimal digits, of the canonical JSON
-  of `{ "holders": [ … ], "issuerId": "…", "minConsensus": …, "urls": [ … ] }` (`urls` normalized without trailing `/`
-  and sorted in ordinal order, `[]` when absent).
+  of `{ "holders": [ … ], "issuerId": "…", "minConsensus": …, "urls": [ … ] }` (`urls` normalized as in 13.3,
+  without trailing `/` and sorted in ordinal order, `[]` when absent).
 
 **Representation:**
 
@@ -3162,10 +3169,12 @@ fetch prices from public HTTPS endpoints and sign **price publication receipts**
 
 - **Publication identifier:** a string of `1` to `512` characters, trimmed (`trim(s) == s`) and containing no
   character below `U+0020`.
-- **Public source URL:** an absolute `https` URL of at most `2,048` characters, without credentials
-  (`userinfo`) or a `#` fragment, whose lowercase host contains a `.` and is neither `localhost`,
-  `*.localhost`, `*.local`, `::1`, an IPv6 literal (`:`) nor an IPv4 literal. Syntax checks do not replace
-  network-layer SSRF filtering when fetching.
+- **Public source URL:** an absolute `https` URL of at most `2,048` characters, written with `https://`,
+  without credentials (`userinfo`), a `#` fragment, a percent-encoded host or a `\`, whose normalized host
+  (13.3) contains a `.` and is neither `localhost`, `*.localhost`, `*.local`, an IPv6 literal nor an IPv4
+  address in any spelling. A host whose last label is a number, decimal or hexadecimal after `0x`, is an IPv4
+  address or none, and refused. A dot at the end of the host is left out of these checks, so that `127.0.0.1.`
+  and `localhost.` are refused as well. Syntax checks do not replace network-layer SSRF filtering when fetching.
 
 **Witness publication policy** (supplied exclusively by local verifier configuration; parsing a candidate
 grants no trust):

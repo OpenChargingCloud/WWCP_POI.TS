@@ -16475,14 +16475,14 @@
     "steps": [],
     "codes": [],
     "positive": {
-      "file": "tests/authorityReview.test.ts",
-      "test": "takes the keys of a discovery list only as POI writes them, and its addresses as they are written",
-      "expected": "Take URLs with a query, a port, uppercase letters and an encoded international host."
+      "file": "tests/pricePublication.test.ts",
+      "test": "refuses a public URL that is none as written, or whose host is no public DNS name, in the words of WWCP_POI3",
+      "expected": "Take URLs with a query, a port, uppercase letters, a dot after the host and an international host, normalized."
     },
     "negative": {
-      "file": "tests/authorityReview.test.ts",
-      "test": "takes the keys of a discovery list only as POI writes them, and its addresses as they are written",
-      "expected": "Refuse missing and additional slashes, backslashes, control characters, encoded or empty host labels, an empty fragment and local hosts with a dot after them."
+      "file": "tests/pricePublication.test.ts",
+      "test": "refuses a public URL that is none as written, or whose host is no public DNS name, in the words of WWCP_POI3",
+      "expected": "Refuse a backslash anywhere, credentials, a fragment, an encoded or empty host label, addresses in any spelling, an invalid port and local hosts with a dot after them."
     }
   },
   {
@@ -16502,6 +16502,25 @@
       "file": "tests/historicalMeasurements.test.ts",
       "test": "refuses a commit proof that is no object, also in a version no measurement is of",
       "expected": "Refuse a text, null, an array and a number."
+    }
+  },
+  {
+    "id": "REQ-TRUST-056",
+    "implementation": {
+      "file": "src/verifier/trustTransitions.ts",
+      "symbol": "trustPolicyId"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "hashes URLs as the WHATWG URL standard serializes them, what is percent-encoded as it is written",
+      "expected": "Reproduce the fingerprints of WWCP_POI3, percent-encoded and plain characters apart."
+    },
+    "negative": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "hashes a URL of a trust anchor that is none, or has a backslash, as it is written",
+      "expected": "Never take a backslash for a slash, nor fail on a host that is none."
     }
   }
 ]

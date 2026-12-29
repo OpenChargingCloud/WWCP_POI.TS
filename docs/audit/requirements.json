@@ -6004,5 +6004,14 @@
     "threats": [
       "THR-002"
     ]
+  },
+  {
+    "id": "REQ-TRUST-056",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3, 13.4",
+    "rule": "Hash the URLs of a trust anchor or a curator as the WHATWG URL standard serializes them, keeping what is percent-encoded, so that one endpoint spelled otherwise is one policy.",
+    "threats": [
+      "THR-002"
+    ]
   }
 ]

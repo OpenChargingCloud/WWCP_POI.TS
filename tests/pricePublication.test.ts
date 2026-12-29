@@ -14,6 +14,8 @@ import {
     type JSONObject,
     type JSONValue,
     type SessionPriceRequest,
+    publicPublicationURL,
+    POIError,
 } from '../src/index.ts';
 const vectors = (): JSONObject =>
     parseJSON(readFileSync(new URL('./vectors/price-publication.json', import.meta.url), 'utf8')) as JSONObject;
@@ -219,9 +221,56 @@ test('bounds witness receipt time, publication identifiers and public source URL
         expect(() => PricePublicationReceipt.parse({ ...receipt, signedAt: new Date(observed + delta).toISOString() })).toThrow();
     for (const witnessId of [' ', 'a\u001fb', 'w'.repeat(513)])
         expect(() => PricePublicationReceipt.parse({ ...receipt, witnessId })).toThrow();
-    for (const url of [publicSourceURL + 'x', 'https:/poi.example/', 'https://poi.example/#', 'https://[2001:db8::1]/'])
+    for (const url of [publicSourceURL + 'x', 'https:/poi.example/', 'https://poi.example/#'])
         expect(() => PricePublicationReceipt.parse({ ...receipt, publicSourceURL: url })).toThrow(
-            'Publication sources require public HTTPS without credentials or fragments',
+            'Publication sources require public HTTPS without credentials or fragments!',
+        );
+    expect(() => PricePublicationReceipt.parse({ ...receipt, publicSourceURL: 'https://[2001:db8::1]/' })).toThrow(
+        'Publication sources require a public DNS hostname!',
+    );
+});
+
+test('refuses a public URL that is none as written, or whose host is no public DNS name, in the words of WWCP_POI3', () => {
+    for (const [url, normalized] of [
+        ['https://poi.example/a/b?c=d', 'https://poi.example/a/b?c=d'],
+        ['HTTPS://POI.example.:443', 'https://poi.example./'],
+        ['https://poi.example:65535/%7Ea/~a/%5C', 'https://poi.example:65535/%7Ea/~a/%5C'],
+        ['https://b\u00fccher.example/pr\u00fcfung', 'https://xn--bcher-kva.example/pr%C3%BCfung'],
+    ] as const)
+        expect(publicPublicationURL(url)).toBe(normalized);
+    for (const url of [
+        'https://poi.example/a\\b',
+        'https://poi.example/?a=\\b',
+        'https://poi.example\\a',
+        'https:\\\\poi.example/a',
+        'https://user@poi.example/a',
+        'https://poi.example/a#',
+        'https://poi..example/a',
+        'https://%70oi.example/a',
+        'http://poi.example/a',
+        'http\u017f://poi.example/a',
+        'https://poi.example/\n#',
+    ])
+        expect(() => publicPublicationURL(url), JSON.stringify(url)).toThrow(
+            new POIError('Publication sources require public HTTPS without credentials or fragments!'),
+        );
+    for (const url of [
+        'https://127.0.0.1./',
+        'https://0x7f.1/',
+        'https://\uff11\uff12\uff17.0.0.1/',
+        'https://[::1]/',
+        'https://[::ffff:1.2.3.4]:443/',
+        'https://[1:2]/',
+        'https://1.2.3.4.5/',
+        'https://poi.1/',
+        'https://poi.0x1/',
+        'https://poi.example:65536/',
+        'https://localhost./',
+        'https://poi.local./',
+        'https://poi/',
+    ])
+        expect(() => publicPublicationURL(url), JSON.stringify(url)).toThrow(
+            new POIError('Publication sources require a public DNS hostname!'),
         );
 });
 
