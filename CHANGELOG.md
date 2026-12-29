@@ -58,9 +58,11 @@
   `https://1.2.3.4.5/RNs/QA`, as it is written, as WWCP_POI3 does. 0.9.0 hashed the first one with "/" for the backslash and
   threw the `TypeError` of `URL` for the second one. All other policy ids and the fingerprints of curators are unchanged:
   they are of the URLs as the WHATWG URL standard serializes them, which 13.3 and 13.4 state since WWCP_POI `5fdeb29`.
-- The vectors of WWCPPOIConformanceTests `b8c957b`: change sets signed by keys of two kinds (D41), and what a history and the
-  head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50). No
-  vector marks a deviation of this library.
+- The vectors of WWCPPOIConformanceTests `96835ab`: change sets signed by keys of two kinds (D41), and what a history and the
+  head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50); 157
+  trust lists and curator anchors, 154 meter keys and their certificate chains, 44 historical evidences and 65 prices of
+  sessions more. Four of them mark a deviation of this library and of WWCP_POI3 (D62): a session whose first
+  period begins before the `validUntil` of its tariff is to be priced whole, where both refuse the parts beginning after it.
 
 ## 0.9.0 (2026-12-22)
 
