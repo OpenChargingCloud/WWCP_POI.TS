@@ -57,6 +57,18 @@ export interface Applicability {
  */
 const FIXED_DEVIATIONS: ReadonlySet<string> = new Set(['docs/implementation-deviations.md#d62-tariff-validity-of-every-slice']);
 
+/**
+ * Vectors mirrored that accept what WWCP_POI has refused since: this library is held to the refusal given here. An entry goes
+ * with the vectors of WWCPPOIConformanceTests that follow the specification.
+ */
+export const SUPERSEDED: ReadonlyMap<string, string> = new Map([
+    // SPECIFICATION.md 2 as of WWCP_POI 94d02a9: the identification in a URL is compared as written.
+    [
+        'urls-in-other-forms',
+        "Change 0: The URL 'https://alpha.example/RNs/RN1' of the roaming network 'rn1' is one of the roaming network 'RN1'!",
+    ],
+]);
+
 /** Whether this library is known to deviate from the vector: it is then held to its deviation, not the vector. */
 export const deviates = (vector: Applicability): boolean =>
     (vector.knownDeviations?.includes(IMPLEMENTATION_NAME) ?? false) && !FIXED_DEVIATIONS.has(vector.deviation ?? '');

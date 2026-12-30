@@ -12360,6 +12360,25 @@
     }
   },
   {
+    "id": "REQ-ARCHIVE-008",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "redactArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/archiveErasure.test.ts",
+      "test": "redacts a base redacted already further, its root still the effective tree of its commit",
+      "expected": "Give the same base as redacting all targets at once, which its checkpoints verify."
+    },
+    "negative": {
+      "file": "tests/archiveErasure.test.ts",
+      "test": "reads the hash algorithm of a base redacted already as verifying does, and refuses a base that is none",
+      "expected": "Refuse a base with a hashAlgorithm of null or a child array in no known form."
+    }
+  },
+  {
     "id": "REQ-EPOCH-003",
     "implementation": {
       "file": "src/history/epoch.ts",
@@ -16633,7 +16652,7 @@
     },
     "negative": {
       "file": "tests/trustTransitions.test.ts",
-      "test": "hashes a URL of a trust anchor that is none, or has a backslash, as it is written",
+      "test": "hashes a URL that is none, or has a backslash, as it is written",
       "expected": "Never take a backslash for a slash, nor fail on a host that is none."
     }
   },
@@ -16692,6 +16711,82 @@
       "file": "tests/trustAnchor.test.ts",
       "test": "is refused with a reason where an escape is broken or no UTF-8, wherever it is",
       "expected": "Refuse a cut off escape and one of no UTF-8 in each place."
+    }
+  },
+  {
+    "id": "REQ-TRUST-060",
+    "implementation": {
+      "file": "src/proofs/trustAnchor.ts",
+      "symbol": "TrustAnchor"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "takes hosts in ASCII, an internationalized one in Punycode, also with other characters beside the host",
+      "expected": "Take a name, an IPv4 and an IPv6 address, and the ports 1 and 65535."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "refuses a URL without a valid host or with no port from 1 to 65535 in each form of a trust anchor",
+      "expected": "Refuse empty labels, an address with a zone, no port behind a colon, and the ports 0, 08443 and 65536."
+    }
+  },
+  {
+    "id": "REQ-TRUST-061",
+    "implementation": {
+      "file": "src/proofs/trustAnchor.ts",
+      "symbol": "TrustAnchor"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "takes hosts in ASCII, an internationalized one in Punycode, also with other characters beside the host",
+      "expected": "Take a path with a percent-encoded space and backslash."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "refuses white space, control characters and a backslash anywhere in a URL in each form of a trust anchor",
+      "expected": "Refuse them as they are, U+0085 and U+FEFF included."
+    }
+  },
+  {
+    "id": "REQ-TRUST-062",
+    "implementation": {
+      "file": "src/proofs/trustAnchor.ts",
+      "symbol": "TrustAnchor"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "is written alike in its @id and in each URL, compared as written, the escapes of a URL read",
+      "expected": "Take a network whose URLs write it percent-encoded."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "is written alike in its @id and in each URL, compared as written, the escapes of a URL read",
+      "expected": "Refuse RN1 beside rn1, and one with white space around it."
+    }
+  },
+  {
+    "id": "REQ-TRUST-063",
+    "implementation": {
+      "file": "src/proofs/trustAnchor.ts",
+      "symbol": "TrustAnchor.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "has one QR code, of deterministic CBOR",
+      "expected": "Read the QR code a trust anchor writes."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "has one QR code, of deterministic CBOR",
+      "expected": "Refuse a longer number and another order of the keys."
     }
   },
   {
@@ -16787,6 +16882,25 @@
       "file": "tests/sessionCost.test.ts",
       "test": "refuses the hour 24 in the timestamps of a session and its tariff and in the times of a restriction",
       "expected": "Refuse 24:00 in startTimestamp, endTimestamp, created, validUntil, startTime and endTime."
+    }
+  },
+  {
+    "id": "REQ-CONTENT-024",
+    "implementation": {
+      "file": "src/network/roamingNetwork.ts",
+      "symbol": "RoamingNetwork.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/networkURLs.test.ts",
+      "test": "are read with the roaming network, in their order, none when it names none",
+      "expected": "Read URLs at a port, at an IPv6 address and with an escaped identification."
+    },
+    "negative": {
+      "file": "tests/networkURLs.test.ts",
+      "test": "are refused as WWCP_POI3 refuses them, in its words and its order",
+      "expected": "Refuse the port 0, a zone, a space, a backslash and the identification in another case."
     }
   }
 ]

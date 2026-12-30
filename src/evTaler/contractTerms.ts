@@ -81,7 +81,12 @@ export interface EVTalerContractExchange {
 const isInteger = (value: JSONValue | undefined): value is number | Decimal =>
     (typeof value === 'number' && Number.isInteger(value)) || (value instanceof Decimal && value.isInteger);
 
-const integerOf = (value: number | Decimal): number => (typeof value === 'number' ? value : Number(value.mantissa));
+const integerOf = (value: number | Decimal): bigint => (typeof value === 'number' ? BigInt(value) : value.mantissa);
+
+/** The last second of the year 9999, the most microseconds of a `TimeSpan` of WWCP_POI, and the most of 64 bits. */
+const MAX_SECONDS = 253_402_300_799n;
+const MAX_MICROSECONDS = 922_337_203_685_477_580n;
+const MAX_INT64 = 2n ** 63n - 1n;
 
 const textOf = (value: JSONValue | undefined): string => (typeof value === 'string' ? value : '');
 
@@ -95,10 +100,12 @@ function timeOf(json: JSONObject, name: string): number {
     const time = get(json, name);
     const seconds = isObject(time) && Object.keys(time).length === 1 ? get(time, 't_s') : undefined;
 
-    if (!isInteger(seconds) || integerOf(seconds) < 0)
+    if (!isInteger(seconds) || integerOf(seconds) < 0n)
         throw new POIError(`The '${name}' of contract terms is a time GNU Taler writes as { "t_s": … }, not never!`);
 
-    return integerOf(seconds) * 1000;
+    if (integerOf(seconds) > MAX_SECONDS) throw new POIError(`The '${name}' of contract terms is a time after the year 9999!`);
+
+    return Number(integerOf(seconds)) * 1000;
 }
 
 /**
@@ -140,7 +147,7 @@ export class EVTalerContractTerms {
 
         const version = get(json, 'version');
 
-        if (version !== undefined && !(isInteger(version) && integerOf(version) === 0))
+        if (version !== undefined && !(isInteger(version) && integerOf(version) === 0n))
             throw new POIError(
                 'The contract terms of a step are of version 0: choices and token families are not taken (phase 4)!',
             );
@@ -194,10 +201,15 @@ export class EVTalerContractTerms {
             const microseconds =
                 isObject(autoRefundJSON) && Object.keys(autoRefundJSON).length === 1 ? get(autoRefundJSON, 'd_us') : undefined;
 
-            if (!((isInteger(microseconds) && integerOf(microseconds) >= 0) || microseconds === 'forever'))
+            const given = isInteger(microseconds) ? integerOf(microseconds) : undefined;
+
+            if (given === undefined ? microseconds !== 'forever' : given < 0n || given > MAX_INT64)
                 throw new POIError('The auto refund of contract terms is a relative time, { "d_us": … }!');
 
-            autoRefund = microseconds === 'forever' ? Infinity : integerOf(microseconds);
+            if (given !== undefined && given > MAX_MICROSECONDS)
+                throw new POIError('The auto refund of contract terms is longer than a time can be!');
+
+            autoRefund = given === undefined ? Infinity : Number(given);
         }
 
         const extra = get(json, 'extra');

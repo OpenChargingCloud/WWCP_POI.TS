@@ -906,6 +906,15 @@
       "ambient": []
     },
     {
+      "file": "src/network/networkURLs.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/network/evTaler.ts",
+        "src/network/versionTexts.ts"
+      ],
+      "ambient": []
+    },
+    {
       "file": "src/network/offers.ts",
       "role": "verification",
       "dependencies": [
@@ -976,7 +985,7 @@
         "src/crypto/hash.ts",
         "src/json/value.ts",
         "src/network/evTaler.ts",
-        "src/network/identifications.ts",
+        "src/network/networkURLs.ts",
         "src/network/poiJSON.ts",
         "src/network/poiValues.ts",
         "src/network/reading/accreditation.ts",
@@ -1432,7 +1441,10 @@
         "src/encoding/cbor.ts",
         "src/encoding/text.ts",
         "src/errors.ts",
-        "src/json/value.ts"
+        "src/json/value.ts",
+        "src/network/evTaler.ts",
+        "src/network/networkURLs.ts",
+        "src/network/versionTexts.ts"
       ],
       "ambient": []
     },

@@ -21,8 +21,8 @@ uses the same signed file twice. Only the local compromise decision changes.
 ## Scope and baseline
 
 Review a specific checkout of the TypeScript library. Record the commit and any changes.
-The section references use [WWCP/POI SPECIFICATION.md at 02881da](https://github.com/OpenChargingCloud/WWCP_POI/blob/02881dae677f4b9dacfcf3df3a1f0b8c18a272c2/SPECIFICATION.md)
-(Git blob `d93a94d5aaaec1a29d6809865b6b48d9276d75dc`). The [offline copy](SPECIFICATION.md)
+The section references use [WWCP/POI SPECIFICATION.md at 94d02a9](https://github.com/OpenChargingCloud/WWCP_POI/blob/94d02a9e3d17d2d4ba361ef2f1829e91717d3685/SPECIFICATION.md)
+(Git blob `369a7fc79548a3322933b49152c7a13c2e6658f6`). The [offline copy](SPECIFICATION.md)
 is reproduced verbatim from that AGPL-3.0 repository. The audit checker pins the original bytes by
 SHA-256. The catalogue states testable criteria for a selected verification scope.
 A section number identifies the subject. It does not assert conformance with every clause

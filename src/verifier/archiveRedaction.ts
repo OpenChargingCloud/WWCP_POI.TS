@@ -33,12 +33,12 @@ import { clone, get, isArray, isObject, set, without, type JSONObject, type JSON
 import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
 import { hashAlgorithmOfIdentification, isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import { etagToJSON, parseETags, sameETag, sameETags, type ETag } from '../etags.ts';
-import { auditPath, leafHash, merkleRootOfLeafHashes, merkleTreeHeadToJSON } from '../merkle.ts';
+import { auditPath, leafHash, merkleRootOfLeafHashes } from '../merkle.ts';
 import { ARCHIVE_SEGMENT_CONTEXT, parseArchiveSegmentInfo } from '../history/archive.ts';
 import { COMMIT_CONTEXT, Commit } from '../history/commit.ts';
 import { Checkpoint } from '../history/checkpoint.ts';
 import { RoamingNetwork } from '../network/roamingNetwork.ts';
-import { CHILD_ARRAYS, entityDigest, prunedTree, skeleton, type TreeNodeKind } from '../network/tree.ts';
+import { CHILD_ARRAYS, prunedDigest, prunedTree, type TreeNodeKind } from '../network/tree.ts';
 import { PriceStatement, priceStatementsRoot } from '../proofs/priceStatement.ts';
 import { StatusStatement, statusStatementsRoot } from '../proofs/statusStatement.ts';
 import type { TrustContext } from '../proofs/trustContext.ts';
@@ -165,77 +165,68 @@ function containsEntityId(value: JSONValue | undefined, targetId: string): boole
     return false;
 }
 
+/**
+ * An entity of the base without the targets below it, each child array in any form of a pruned one (8.4): what is erased
+ * of a complete array turns it into a partial one, what is erased of a partial one leaves out its leaf, and an array with
+ * nothing left is its root and size. The digest of the entity stays, as every audit path does.
+ */
 function pruneTargetsFromNode(
-    fullEntity: JSONObject,
-    currentKind: TreeNodeKind,
+    entity: JSONObject,
+    kind: TreeNodeKind,
     algorithm: HashAlgorithm,
     targetKeys: ReadonlySet<string>,
 ): { pruned: JSONObject; removedAny: boolean } {
     let removedAny = false;
-    const result = clone(skeleton(fullEntity, currentKind, algorithm));
+    const result = clone(entity);
 
-    for (const [arrName, childKind] of Object.entries(CHILD_ARRAYS[currentKind])) {
-        const rawArr = get(fullEntity, arrName);
-        if (!isArray(rawArr) || rawArr.length === 0 || !rawArr.every(isObject)) continue;
+    for (const [arrName, childKind] of Object.entries(CHILD_ARRAYS[kind])) {
+        const form = get(entity, arrName);
+        const leaves = isObject(form) ? get(form, '@leaves') : undefined;
+        const children = isArray(form)
+            ? form.filter(isObject)
+            : isArray(leaves)
+              ? leaves.map(leaf => requireObject(get(requireObject(leaf, 'A leaf'), '@entity'), 'The entity of a leaf'))
+              : [];
 
-        const keptIndices: number[] = [];
-        const childEntities: JSONObject[] = [];
-        let removedHere = false;
+        const kept = children.map(child => {
+            const id = get(child, '@id');
+            return typeof id === 'string' && matchesTargetInArray(arrName, id, targetKeys)
+                ? undefined
+                : pruneTargetsFromNode(child, childKind, algorithm, targetKeys);
+        });
 
-        for (let i = 0; i < rawArr.length; i++) {
-            const childObj = rawArr[i];
-            if (childObj === undefined) continue;
-            const rawChildId = get(childObj, '@id');
-            const childId = typeof rawChildId === 'string' ? rawChildId : '';
+        // Nothing to erase in it, or given by its root only.
+        if (kept.every(child => child !== undefined && !child.removedAny)) continue;
 
-            if (childId.length > 0 && matchesTargetInArray(arrName, childId, targetKeys)) {
-                removedHere = true;
-                removedAny = true;
-                continue;
-            }
+        removedAny = true;
 
-            if (Object.keys(CHILD_ARRAYS[childKind]).length > 0) {
-                const nested = pruneTargetsFromNode(childObj, childKind, algorithm, targetKeys);
-                keptIndices.push(i);
-                childEntities.push(nested.pruned);
-                if (nested.removedAny) {
-                    removedHere = true;
-                    removedAny = true;
-                }
-            } else {
-                keptIndices.push(i);
-                childEntities.push(clone(childObj));
-            }
-        }
-
-        if (!removedHere) {
-            set(result, arrName, clone(rawArr));
-        } else if (keptIndices.length === 0) {
-            const leafHashes = rawArr.map(c => entityDigest(c, childKind, algorithm));
-            set(
-                result,
-                arrName,
-                merkleTreeHeadToJSON({
-                    root: merkleRootOfLeafHashes(algorithm, leafHashes),
-                    size: leafHashes.length,
+        if (kept.every(child => child === undefined)) {
+            const head = get(prunedDigest(entity, kind, algorithm).skeleton, arrName);
+            set(result, arrName, requireObject(head, 'The root and size of a child array'));
+        } else if (isObject(form)) {
+            // The audit paths of what stays hold the hash of what is erased.
+            set(result, arrName, {
+                ...form,
+                '@leaves': (leaves as readonly JSONObject[]).flatMap((leaf, index) => {
+                    const child = kept[index];
+                    return child === undefined ? [] : [{ ...leaf, '@entity': child.pruned }];
                 }),
-            );
+            });
         } else {
-            const leafHashes = rawArr.map(c => entityDigest(c, childKind, algorithm));
-            const leaves: JSONObject[] = [];
-            for (let k = 0; k < keptIndices.length; k++) {
-                const idx = keptIndices[k];
-                const ent = childEntities[k];
-                if (idx === undefined || ent === undefined) continue;
-                leaves.push({
-                    '@index': idx,
-                    '@auditPath': auditPath(algorithm, leafHashes, idx).map(h => toHex(h)),
-                    '@entity': ent,
-                });
-            }
+            const leafHashes = children.map(child => prunedDigest(child, childKind, algorithm).digest);
             set(result, arrName, {
                 '@size': leafHashes.length,
-                '@leaves': leaves,
+                '@leaves': kept.flatMap((child, index) =>
+                    child === undefined
+                        ? []
+                        : [
+                              {
+                                  '@index': index,
+                                  '@auditPath': auditPath(algorithm, leafHashes, index).map(hash => toHex(hash)),
+                                  '@entity': child.pruned,
+                              },
+                          ],
+                ),
             });
         }
     }
@@ -243,10 +234,19 @@ function pruneTargetsFromNode(
     return { pruned: result, removedAny };
 }
 
+/** The hash algorithm of a redacted base: left out, the one of the first effective tree of its commit (10.6); null is not left out. */
+function algorithmOfPrunedBase(base: JSONObject, commit: Commit): HashAlgorithm {
+    const given = get(base, 'hashAlgorithm');
+    const algorithm = given === undefined ? commit.eTags.find(e => e.format === 'effectiveTree')?.algorithm : given;
+    if (!isHashAlgorithm(algorithm))
+        throw new POIError("Redacted archive segment base requires a valid 'hashAlgorithm'!", { code: 'ARCHIVE_INVALID' });
+    return algorithm;
+}
+
 /**
  * Redacts all occurrences of `targets` from an `archiveSegment/v1` JSON document while preserving `base.commit.eTags`
  * (via `base.prunedRoamingNetwork`) and `{ @id, revision, eTags, parentIds }` on redacted commits so checkpoint Merkle
- * verification under SPECIFICATION.md sections 10.4 and 10.6 continues to hold.
+ * verification under SPECIFICATION.md sections 10.4 and 10.6 continues to hold. A base redacted already is redacted further.
  *
  * Erasing an entity erases all below it, in the commits as in the base: a commit is redacted where it touches an entity
  * that is a target or below one, at any depth, before the commit or after it, and names the target. Where the segment no
@@ -296,6 +296,13 @@ export function redactArchiveSegment(
             set(newBase, 'prunedRoamingNetwork', pruned);
             set(segment, 'base', newBase);
         }
+    } else if (isObject(get(baseObj, 'prunedRoamingNetwork'))) {
+        // Redacted already: redacted further, its root still the effective tree of its commit.
+        const prunedRn = requireObject(get(baseObj, 'prunedRoamingNetwork'), 'The prunedRoamingNetwork of the base');
+        const algorithm = algorithmOfPrunedBase(baseObj, rootCommit);
+        prunedTree(prunedRn, algorithm);
+        const { pruned, removedAny } = pruneTargetsFromNode(prunedRn, 'roamingNetwork', algorithm, targetKeys);
+        if (removedAny) set(segment, 'base', { ...baseObj, prunedRoamingNetwork: pruned });
     }
 
     const commitsArr = requireArray(get(segment, 'commits'), 'Archive segment commits');
@@ -518,12 +525,7 @@ function checkSegment(
     } else {
         baseRedacted = true;
         const prunedRn = requireObject(get(baseObj, 'prunedRoamingNetwork'), 'Archive segment base prunedRoamingNetwork');
-        // Left out, the one of the first effective tree of the commit (10.6); null is not left out.
-        const givenAlg = get(baseObj, 'hashAlgorithm');
-        const hashAlg = givenAlg === undefined ? rootCommit.eTags.find(e => e.format === 'effectiveTree')?.algorithm : givenAlg;
-        if (!isHashAlgorithm(hashAlg))
-            throw new POIError("Redacted archive segment base requires a valid 'hashAlgorithm'!", { code: 'ARCHIVE_INVALID' });
-
+        const hashAlg = algorithmOfPrunedBase(baseObj, rootCommit);
         const tree = prunedTree(prunedRn, hashAlg);
         const computedTag: ETag = { format: 'effectiveTree', algorithm: hashAlg, digest: tree.root };
         const expectedTag = rootCommit.eTags.find(e => e.format === 'effectiveTree' && e.algorithm === hashAlg);

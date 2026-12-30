@@ -21,6 +21,7 @@ import {
     runDocument,
     runText,
     specification,
+    SUPERSEDED,
     status,
     tariffs,
     trust,
@@ -552,6 +553,8 @@ describe('Golden vectors: histories WWCPPOIConformanceTests signed, what they ta
             if (vector.expected === 'accepted') {
                 // A known deviation pinned: once it is taken, the marker goes in WWCPPOIConformanceTests.
                 if (deviates(vector)) expect(() => replay(vector.steps, documentOf, options)).toThrow();
+                else if (SUPERSEDED.has(vector.id))
+                    expect(() => replay(vector.steps, documentOf, options)).toThrow(SUPERSEDED.get(vector.id));
                 else replay(vector.steps, documentOf, options);
                 return;
             }

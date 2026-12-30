@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { lifecycle } from './conformance.ts';
 import { defined } from './helpers.ts';
 
-import { asText, clone, get, isObject, type JSONObject } from '../src/json/value.ts';
+import { canonicalJSON } from '../src/json/canonical.ts';
+import { asText, clone, get, isObject, without, type JSONObject } from '../src/json/value.ts';
 import { parseJSON, parseJSONObject } from '../src/json/parse.ts';
 import { redactArchiveSegment, verifyArchiveSegment, type ArchiveRedactionTarget } from '../src/verifier/archiveRedaction.ts';
 
@@ -165,5 +166,80 @@ describe('What the redaction of an archive segment erases below its targets (SPE
         expect(verified).toEqual({ ...given, baseRedacted: true, redactedCommitIds: verified.redactedCommitIds });
         expect(verified.redactedCommitIds).not.toHaveLength(0);
         expect(JSON.stringify(redacted['commits'])).not.toMatch(/DE\*GEF\*/u);
+    });
+
+    it('redacts a base redacted already further, its root still the effective tree of its commit', () => {
+        const checkpoints = (vector.checkpoints ?? []).map(checkpoint => parseJSON(checkpoint));
+        const given = parseJSONObject(vector.segment);
+        const redacted = (segment: JSONObject, ...targets: readonly ArchiveRedactionTarget[]): JSONObject =>
+            redactArchiveSegment(segment, targets, '2026-12-30T12:00:00.000Z');
+        const baseOf = (segment: JSONObject): string => canonicalJSON(segment['base'] as JSONObject);
+        const evse = (id: string): ArchiveRedactionTarget => ({ entityType: 'EVSE', entityId: id });
+        /** Whether the array of the given kind is given by its root only. */
+        const rootOnly = (segment: JSONObject, property: string): boolean =>
+            baseOf(segment).includes(`"${property}":{"@merkleRoot"`);
+
+        const E1 = evse('DE*GEF*E1*1');
+        const E3 = evse('DE*GEF*E1*3');
+        const E5 = evse('DE*GEF*E1*5');
+
+        for (const targets of [
+            // The last station of an array, one of a partial array, all of one, one after the other, and what embeds them.
+            [S2, S1],
+            [E1, E5],
+            [E1, E3, E5],
+            [E1, S1],
+            [E1, POOL],
+            [S1, evse('DE*GEF*E2*1')],
+            [S2, E3, OPERATOR],
+        ]) {
+            const label = targets.map(({ entityId }) => entityId).join(', ');
+            let segment = given;
+
+            for (const target of targets) {
+                segment = redacted(segment, target);
+                expect(baseOf(segment), label).not.toContain(`"${target.entityId}"`);
+                expect(verifyArchiveSegment(segment, checkpoints).baseRedacted, label).toBe(true);
+            }
+
+            // As if all had been redacted at once.
+            expect(segment['base'], label).toEqual(redacted(given, ...targets)['base']);
+        }
+
+        expect(rootOnly(redacted(redacted(given, S2), S1), 'chargingStations')).toBe(true);
+        expect(rootOnly(redacted(redacted(redacted(given, E1), E3), E5), 'EVSEs')).toBe(true);
+        expect(rootOnly(redacted(redacted(given, E1), E3), 'EVSEs')).toBe(false);
+
+        // The same again, or nothing it names: as it was.
+        const once = redacted(given, S2);
+        expect(redacted(once, S2)['base']).toEqual(once['base']);
+        expect(redacted(once, evse('DE*GEF*E9*9'))['base']).toEqual(once['base']);
+    });
+
+    it('reads the hash algorithm of a base redacted already as verifying does, and refuses a base that is none', () => {
+        const once = redactArchiveSegment(parseJSONObject(vector.segment), [S2], '2026-12-30T12:00:00.000Z');
+        const again = (change: (base: JSONObject) => void): JSONObject => {
+            const segment = clone(once);
+            change(segment['base'] as JSONObject);
+            return redactArchiveSegment(segment, [S1], '2026-12-30T12:00:00.000Z')['base'] as JSONObject;
+        };
+
+        const base = again(() => undefined);
+        expect(base['hashAlgorithm']).toBe('sha256');
+        const leftOut = again(json => {
+            delete json['hashAlgorithm'];
+        });
+        expect(leftOut).toEqual(without(base, 'hashAlgorithm'));
+
+        expect(() =>
+            again(json => {
+                json['hashAlgorithm'] = null;
+            }),
+        ).toThrow("Redacted archive segment base requires a valid 'hashAlgorithm'!");
+        expect(() =>
+            again(json => {
+                (json['prunedRoamingNetwork'] as JSONObject)['chargingStationOperators'] = {};
+            }),
+        ).toThrow('is neither complete, nor pruned, nor partial!');
     });
 });

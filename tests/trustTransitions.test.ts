@@ -21,6 +21,7 @@ import {
     TrustListCuratorAnchor,
 } from '../src/index.ts';
 import type { JSONObject } from '../src/index.ts';
+import { urlForHashing } from '../src/verifier/trustTransitions.ts';
 const data = parseJSON(readFileSync(new URL('./vectors/trust-transitions.json', import.meta.url), 'utf8')) as JSONObject;
 const required = (name: string): JSONObject => data[name] as JSONObject,
     anchor = TrustAnchor.parse(data['anchor'] as string),
@@ -188,10 +189,13 @@ test('hashes URLs as the WHATWG URL standard serializes them, what is percent-en
     );
 });
 
-test('hashes a URL of a trust anchor that is none, or has a backslash, as it is written', () => {
+test('hashes a URL that is none, or has a backslash, as it is written', () => {
     const policyId = (url: string): string => trustPolicyId(TrustAnchor.create('QA', [url], ['a'.repeat(64)]));
     expect(policyId('https://A.org:443/x/RNs/QA/')).toBe(policyId('https://a.org/x/RNs/QA'));
-    expect(policyId('https://a.org/x\\y/RNs/QA')).toBe('744e97eab670a3bc2393fb05c0d0022f74b43fc12026a5f244dba4f8b2413d05');
-    expect(policyId('https://a.org/x\\y/RNs/QA')).not.toBe(policyId('https://a.org/x/y/RNs/QA'));
+    expect(urlForHashing('https://a.org/x\\y/RNs/QA')).toBe('https://a.org/x\\y/RNs/QA');
+    // A trust anchor does not take one with a backslash any more (8.6).
+    expect(() => policyId('https://a.org/x\\y/RNs/QA')).toThrow(
+        'must not contain white space, control characters or a backslash!',
+    );
     expect(policyId('https://1.2.3.4.5/RNs/QA')).toBe('c196205ea6c6b9520d99f21d6a67bda86d52c55a00e9e495e299383094c5fd07');
 });

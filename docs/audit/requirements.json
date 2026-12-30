@@ -4314,6 +4314,15 @@
     ]
   },
   {
+    "id": "REQ-ARCHIVE-008",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Redact a base redacted already further, its root still the effective tree of its commit.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
     "id": "REQ-EPOCH-003",
     "status": "implemented",
     "source": "WWCP/POI 11.1",
@@ -6099,6 +6108,46 @@
     ]
   },
   {
+    "id": "REQ-TRUST-060",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a trust anchor naming a URL without a valid host or with a port that is none from 1 to 65535, in each of its forms.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-061",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a trust anchor naming a URL with white space, a control character or a backslash, in each of its forms.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-062",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Compare the @id of a trust anchor and the roaming networks of its URLs as written, neither without case nor trimmed.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-063",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a QR code of a trust anchor whose CBOR is not deterministic.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
     "id": "REQ-COST-025",
     "status": "implemented",
     "source": "WWCP/POI 14.8",
@@ -6143,6 +6192,15 @@
     "threats": [
       "THR-007",
       "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONTENT-024",
+    "status": "implemented",
+    "source": "WWCP/POI 2, 8.6",
+    "rule": "Hold only URLs of a roaming network that its trust anchor takes, its identification compared as written.",
+    "threats": [
+      "THR-001"
     ]
   }
 ]

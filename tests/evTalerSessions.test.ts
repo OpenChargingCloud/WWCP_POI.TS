@@ -1,3 +1,4 @@
+import { parseJSONObject } from '../src/json/parse.ts';
 import { createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
@@ -1012,5 +1013,42 @@ describe('Amounts of EV Taler, as System.Decimal calculates them (EVTalerAmounts
         expect(writeAmount(defined(NetDecimal.parse('3.255')), 'EUR')).toBe('3.255');
         expect(writeAmount(defined(NetDecimal.parse('3')), 'JPY')).toBe('3');
         expect(writeAmount(defined(NetDecimal.parse('3')), 'KWD')).toBe('3.000');
+    });
+});
+
+describe('The times of contract terms (concepts/EVTaler.md, Contract_terms_name_times_that_can_be_read of WWCP_POI3)', () => {
+    const never = (name: string): string =>
+        `The '${name}' of contract terms is a time GNU Taler writes as { "t_s": … }, not never!`;
+    const after = (name: string): string => `The '${name}' of contract terms is a time after the year 9999!`;
+
+    it('are read up to the last second of the year 9999 and the longest auto refund, and refused beyond', () => {
+        const json = JSON.stringify(termsJSON(step(1, 0, 5), 'O1', 'EUR:4.25', Date.parse('2027-01-15T08:00:00Z')));
+
+        for (const [name, value, expected] of [
+            ['timestamp', '{"t_s":253402300799}', 'taken'],
+            ['timestamp', '{"t_s":253402300800}', after('timestamp')],
+            ['pay_deadline', '{"t_s":9223372036854775807}', after('pay_deadline')],
+            ['refund_deadline', '{"t_s":18446744073709551615}', after('refund_deadline')],
+            ['refund_deadline', '{"t_s":-1}', never('refund_deadline')],
+            ['refund_deadline', '{"t_s":-9223372036854775809}', never('refund_deadline')],
+            ['refund_deadline', '{"t_s":"never"}', never('refund_deadline')],
+            ['auto_refund', '{"d_us":922337203685477580}', 'taken'],
+            ['auto_refund', '{"d_us":922337203685477581}', 'The auto refund of contract terms is longer than a time can be!'],
+            ['auto_refund', '{"d_us":9223372036854775807}', 'The auto refund of contract terms is longer than a time can be!'],
+            [
+                'auto_refund',
+                '{"d_us":18446744073709551615}',
+                'The auto refund of contract terms is a relative time, { "d_us": … }!',
+            ],
+            ['auto_refund', '{"d_us":-1}', 'The auto refund of contract terms is a relative time, { "d_us": … }!'],
+            ['auto_refund', '{"d_us":"forever"}', 'taken'],
+        ] as const) {
+            const changed = json.replace(new RegExp(`"${name}":\\{[^}]*\\}`, 'u'), `"${name}":${value}`);
+            expect(changed).toContain(`"${name}":${value}`);
+            expect(
+                refusal(() => EVTalerContractTerms.parse(parseJSONObject(changed))),
+                `${name} ${value}`,
+            ).toBe(expected);
+        }
     });
 });

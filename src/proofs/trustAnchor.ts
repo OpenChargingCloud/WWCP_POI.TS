@@ -20,6 +20,9 @@ import { fromBase45, fromHex, toBase45, toHex } from '../encoding/text.ts';
 import { checkContext, requireArray, requireObject, requireString, CONTEXT_PREFIX } from '../common.ts';
 import { get, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { POIError, required } from '../errors.ts';
+import { hermodURL } from '../network/evTaler.ts';
+import { networkIdOfPath, notWellWritten, pathOf, unescaped } from '../network/networkURLs.ts';
+import { trimmed } from '../network/versionTexts.ts';
 
 export const TRUST_ANCHOR_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/trustAnchor/v2';
 export const TRUST_ANCHOR_QR_PREFIX = 'WWCP/TA-2:';
@@ -80,29 +83,29 @@ export class TrustAnchor {
      * commas, the keys of one holder by semicolons.
      */
     public static parse(text: string): TrustAnchor {
-        const trimmed = text.trim();
+        const given = trimmed(text);
 
-        if (trimmed.startsWith(TRUST_ANCHOR_QR_PREFIX)) {
+        if (given.startsWith(TRUST_ANCHOR_QR_PREFIX)) {
             let bytes: Uint8Array;
 
             try {
-                bytes = fromBase45(trimmed.slice(TRUST_ANCHOR_QR_PREFIX.length));
+                bytes = fromBase45(given.slice(TRUST_ANCHOR_QR_PREFIX.length));
             } catch (e) {
                 throw new POIError(`The QR code of a trust anchor is not Base45: ${e instanceof Error ? e.message : String(e)}`);
             }
 
-            return TrustAnchor.fromCbor(decodeDeterministicCbor(bytes));
+            return TrustAnchor.fromCbor(cborOfQRCode(bytes));
         }
 
         // The QR code of another version is no URL to read the keys from (`RoamingNetworkTrustAnchor.TryParse` of WWCP_POI 07549ac).
-        const otherVersion = /^WWCP\/TA-[0-9]+:/.exec(trimmed);
+        const otherVersion = /^WWCP\/TA-[0-9]+:/.exec(given);
 
         if (otherVersion !== null)
             throw new POIError(
                 `A trust anchor of another version, '${otherVersion[0]}', is not read: its QR code starts with '${TRUST_ANCHOR_QR_PREFIX}'!`,
             );
 
-        if (/^https?:\/\//i.test(trimmed)) return TrustAnchor.fromURL(trimmed);
+        if (/^https?:\/\//i.test(given)) return TrustAnchor.fromURL(given);
 
         throw new POIError(
             `A trust anchor is the text of its QR code, '${TRUST_ANCHOR_QR_PREFIX}' and the Base45 of its CBOR, or its URL!`,
@@ -111,7 +114,7 @@ export class TrustAnchor {
 
     /** Reads the URL form of a trust anchor. */
     public static fromURL(url: string): TrustAnchor {
-        checkPlainHost(url);
+        if (/^https?:\/\//i.test(url)) checkWellWritten(url);
 
         const queryAt = url.search(/[?#]/);
         const networkURL = queryAt < 0 ? url : url.slice(0, queryAt);
@@ -148,7 +151,7 @@ export class TrustAnchor {
         const urls = [networkURL, ...alsoAt.map(furtherURL)];
         const holders = orderedHolders(
             // With a broken escape as written, which names no key.
-            (decoded(keys) ?? keys).split(',').map(holder => holder.split(';')),
+            (unescaped(keys) ?? keys).split(',').map(holder => holder.split(';')),
         );
         const id = checkTrustAnchor(urls, holders, quorum);
 
@@ -163,8 +166,7 @@ export class TrustAnchor {
 
         const id = requireString(json, '@id', 'The roaming network of a trust anchor');
         const urls = requireArray(get(json, 'urls'), 'The urls of a trust anchor').map(url => {
-            if (typeof url !== 'string') throw new POIError('A trust anchor names the absolute URLs of its roaming network!');
-            return checkPlainHost(url);
+            return readURL(typeof url === 'string' ? url : undefined, NO_ABSOLUTE_URL);
         });
         // One entry per holder: the @id of its key, or the array of the @ids of its keys.
         const keys = requireArray(get(json, 'keys'), 'The keys of a trust anchor').map(holder => {
@@ -204,14 +206,14 @@ export class TrustAnchor {
             throw new POIError(`The JSON-LD context of a trust anchor must be '${TRUST_ANCHOR_CONTEXT}'!`);
 
         const id = values.get('@id');
-        if (id?.type !== 'text') throw new POIError('A trust anchor names its roaming network by its identification!');
+        if (id?.type !== 'text' || trimmed(id.value) === '')
+            throw new POIError('A trust anchor names its roaming network by its identification!');
 
         const urlsCbor = values.get('urls');
-        if (urlsCbor?.type !== 'array') throw new POIError('A trust anchor names the absolute URLs of its roaming network!');
+        if (urlsCbor?.type !== 'array') throw new POIError(NO_ABSOLUTE_URL);
 
         const urls = urlsCbor.items.map(url => {
-            if (url.type !== 'text') throw new POIError('A trust anchor names the absolute URLs of its roaming network!');
-            return checkPlainHost(url.value);
+            return readURL(url.type === 'text' ? url.value : undefined, NO_ABSOLUTE_URL);
         });
 
         // One entry per holder: the thumbprint of its key, or the array of the thumbprints of its keys.
@@ -320,6 +322,20 @@ export class TrustAnchor {
     }
 }
 
+/** The CBOR of a QR code: deterministic, as one trust anchor has one QR code. */
+function cborOfQRCode(bytes: Uint8Array): CborValue {
+    try {
+        return decodeDeterministicCbor(bytes);
+    } catch (e) {
+        throw new POIError(
+            `The QR code of a trust anchor is no deterministic CBOR: ${e instanceof Error ? e.message : String(e)}`,
+            {
+                cause: e,
+            },
+        );
+    }
+}
+
 function i18n(value: JSONValue | undefined): I18NText {
     if (value === undefined) return {};
 
@@ -340,44 +356,32 @@ function i18nOfCbor(value: CborValue | undefined): I18NText {
     );
 }
 
-/**
- * Refuses a URL whose host is not written in ASCII, or is percent-encoded, an internationalized one being in Punycode,
- * "xn--…" (SPECIFICATION.md 8.6, `IsPlainHost`): every verifier then asks the same host, without a mapping of its own from
- * the texts that look like it. A text without a host is left to who reads the URL. Returns the URL.
- */
-function checkPlainHost(url: string): string {
-    const hostAt = url.indexOf('://');
-    const [authority = ''] = hostAt < 0 ? [] : url.slice(hostAt + 3).split(/[/?#]/, 1);
-    const host = authority.slice(authority.lastIndexOf('@') + 1);
+/** Refuses a URL not written as every verifier reads it (`IsWellWritten`). */
+function checkWellWritten(url: string): void {
+    const refusal = notWellWritten(url, 'of a trust anchor');
 
-    // An IPv6 address in brackets may have a zone, "%25…".
-    if (/[^\0-\x7f]/.test(host) || (!host.startsWith('[') && host.includes('%')))
-        throw new POIError(
-            `The host of the URL '${url}' of a trust anchor must be written in ASCII, an internationalized one in Punycode, 'xn--…'!`,
-        );
+    if (refusal !== undefined) throw new POIError(refusal);
+}
+
+/** A URL a trust anchor names, as written: neither trimmed nor, without a scheme, taken for one of https (`TryReadURL`). */
+function readURL(url: string | undefined, noURL: string): string {
+    if (url?.includes('://') !== true) throw new POIError(noURL);
+
+    checkWellWritten(url);
+
+    if (hermodURL(url) === undefined) throw new POIError(noURL);
 
     return url;
 }
 
-/** The given text without its percent-encoding, or undefined where an escape of it is broken or no UTF-8. */
-function decoded(text: string): string | undefined {
-    try {
-        return decodeURIComponent(text);
-    } catch {
-        return undefined;
-    }
-}
+const NO_ABSOLUTE_URL = 'A trust anchor names the absolute URLs of its roaming network!';
 
 /** A further URL of the URL form of a trust anchor, as its query holds it. */
 function furtherURL(value: string): string {
-    const url = decoded(value);
+    const url = unescaped(value);
 
-    if (url === undefined) throw new POIError(`A further URL of a trust anchor, '${value}', is no URL!`);
-
-    return checkPlainHost(url);
+    return readURL(url, `A further URL of a trust anchor, '${url ?? value}', is no URL!`);
 }
-
-const URL_PATTERN = /^(https?):\/\/([^/?#\s]+)(\/[^?#\s]*)?$/i;
 
 /** The keys per holder, ordered: the keys of each in their order, the holders in the order of their first keys. */
 function orderedHolders(keys: readonly (string | readonly string[])[]): string[][] {
@@ -390,9 +394,9 @@ const ordinal = (left: string, right: string): number => (left < right ? -1 : le
 
 /**
  * Checks URLs, keys and quorum of a trust anchor as `TryCheck` of the C# implementation, and returns the roaming network
- * the URLs name: at least one URL, each once, http or https, its host in ASCII, each the one of the same roaming network,
- * `~/RNs/{RN_Id}`, without a query; at least one key `@id` of 64 lowercase hexadecimal digits, each once, every holder with
- * at least one; `minConsensus` from 1 to the number of holders.
+ * the URLs name: at least one URL, each once, http or https, written as every verifier reads it, each the one of the same
+ * roaming network, `~/RNs/{RN_Id}`, compared as written, without a query; at least one key `@id` of 64 lowercase
+ * hexadecimal digits, each once, every holder with at least one; `minConsensus` from 1 to the number of holders.
  */
 function checkTrustAnchor(urls: readonly string[], holders: readonly (readonly string[])[], minConsensus: number): string {
     if (urls.length === 0) throw new POIError('A trust anchor names at least one URL of its roaming network!');
@@ -401,32 +405,25 @@ function checkTrustAnchor(urls: readonly string[], holders: readonly (readonly s
 
     let networkId: string | undefined;
 
+    const notOfNetwork = (url: string): POIError =>
+        new POIError(`The URL '${url}' of a trust anchor is not the one of a roaming network, ~/RNs/{RN_Id}, without a query!`);
+
     for (const url of urls) {
-        if (/^https?:\/\//i.test(url)) checkPlainHost(url);
+        if (!/^https?:\/\//i.test(url)) throw new POIError(`The URL '${url}' of a trust anchor is no http or https URL!`);
 
-        const match = URL_PATTERN.exec(url);
+        checkWellWritten(url);
 
-        if (match === null)
-            throw new POIError(
-                `The URL '${url}' of a trust anchor is no http or https URL of a roaming network, ~/RNs/{RN_Id}, without a query!`,
-            );
+        const urlNetworkId = /[?#]/.test(url) ? undefined : networkIdOfPath(pathOf(url).replace(/\/+$/, ''));
 
-        const segments = (match[3] ?? '').replace(/\/+$/, '').split('/');
-        const last = segments.at(-1);
-
-        const notOfNetwork = `The URL '${url}' of a trust anchor is not the one of a roaming network, ~/RNs/{RN_Id}, without a query!`;
-
-        if (segments.length < 2 || segments.at(-2) !== 'RNs' || last === undefined || last.length === 0)
-            throw new POIError(notOfNetwork);
-
-        const urlNetworkId = decoded(last);
-
-        if (urlNetworkId === undefined) throw new POIError(notOfNetwork);
+        if (urlNetworkId === undefined) throw notOfNetwork(url);
 
         if (networkId === undefined) networkId = urlNetworkId;
         else if (urlNetworkId !== networkId)
             throw new POIError(`The URLs of a trust anchor name one roaming network, not '${networkId}' and '${urlNetworkId}'!`);
     }
+
+    // An identification has no white space around it.
+    if (networkId !== undefined && (networkId === '' || trimmed(networkId) !== networkId)) throw notOfNetwork(urls[0] ?? '');
 
     const keys = holders.flat();
 

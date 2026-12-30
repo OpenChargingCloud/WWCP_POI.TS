@@ -197,7 +197,7 @@ export function prunedDigest(
     kind: TreeNodeKind,
     algorithm: HashAlgorithm,
     path = '$',
-): { digest: Uint8Array; attested: JSONObject } {
+): { digest: Uint8Array; attested: JSONObject; skeleton: JSONObject } {
     const skeletonJSON: JSONObject = { ...entity };
     const attested: JSONObject = { ...entity };
 
@@ -296,7 +296,7 @@ export function prunedDigest(
         set(skeletonJSON, property, merkleTreeHeadToJSON(head));
     }
 
-    return { digest: leafHash(algorithm, canonicalJSONBytes(skeletonJSON)), attested };
+    return { digest: leafHash(algorithm, canonicalJSONBytes(skeletonJSON)), attested, skeleton: skeletonJSON };
 }
 
 /** The root of a pruned roaming network and what it gives completely (8.4). */

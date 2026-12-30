@@ -129,6 +129,18 @@ function isIPv6(text: string): boolean {
     return tail === undefined ? before.length === 8 : before.length + after.length <= 7;
 }
 
+/**
+ * Whether the given text is the host of a URL as Hermod reads it (`URLHost.TryParse`): an IPv6 address in brackets, an IPv4
+ * address, or a name of labels of letters, digits and hyphens, with or without a dot at its end.
+ */
+export function isURLHost(host: string): boolean {
+    if (host.startsWith('[')) return host.endsWith(']') && isIPv6(host.slice(1, -1));
+
+    const name = host.replace(/\.$/u, '');
+
+    return name.length <= 253 && name.split('.').every(label => DOMAIN_LABEL.test(label));
+}
+
 export function hermodURL(given: string): HermodURL | undefined {
     let text = trimmed(given);
 
@@ -165,16 +177,8 @@ export function hermodURL(given: string): HermodURL | undefined {
     const host = trimmed(portAt >= 0 ? authority.slice(0, portAt) : authority);
     const port = portAt >= 0 ? authority.slice(portAt + 1) : undefined;
 
-    const hostOK = host.startsWith('[')
-        ? host.endsWith(']') && isIPv6(host.slice(1, -1))
-        : host.length > 0 &&
-          host.length <= 253 &&
-          host
-              .replace(/\.$/u, '')
-              .split('.')
-              .every(label => DOMAIN_LABEL.test(label));
-
-    if (!hostOK || (port !== undefined && port !== '' && (!/^\d+$/u.test(port) || Number(port) > 65535))) return undefined;
+    if (!isURLHost(host) || (port !== undefined && port !== '' && (!/^\d+$/u.test(port) || Number(port) > 65535)))
+        return undefined;
 
     return { text, scheme: scheme.toLowerCase(), user, query, fragment };
 }

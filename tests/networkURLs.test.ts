@@ -122,10 +122,9 @@ describe('The URLs of the copies of a roaming network (2)', () => {
             }),
         ).toBe("The ETags of the roaming network 'QA' do not match its content: the json ETag (sha256) differs!");
 
-        // In another case of its scheme, of the roaming network, under a path, at a port, at an IPv6 address.
+        // In another case of its scheme, under a path, at a port, at an IPv6 address.
         for (const url of [
             'HTTPS://alpha.example/RNs/QA',
-            'https://alpha.example/RNs/qa',
             'https://alpha.example/api/v1/RNs/QA',
             'https://alpha.example:8443/RNs/QA',
             'https://[::1]/RNs/QA',
@@ -177,15 +176,40 @@ describe('The URLs of the copies of a roaming network (2)', () => {
             [['https://alpha.example/RNs/QA/'], `The URL 'https://alpha.example/RNs/QA/' of ${NETWORK} ${NOT_A_NETWORK}`],
             [['https://alpha.example'], `The URL 'https://alpha.example' of ${NETWORK} ${NOT_A_NETWORK}`],
             [['https://alpha.example/rns/QA'], `The URL 'https://alpha.example/rns/QA' of ${NETWORK} ${NOT_A_NETWORK}`],
-            [['https://alpha.example/RNs/%20'], `The URL 'https://alpha.example/RNs/%20' of ${NETWORK} ${NOT_A_NETWORK}`],
+            [
+                ['https://alpha.example/RNs/%20'],
+                `The URL 'https://alpha.example/RNs/%20' of ${NETWORK} is one of the roaming network ' '!`,
+            ],
+            [['https://alpha.example/RNs//'], `The URL 'https://alpha.example/RNs//' of ${NETWORK} ${NOT_A_NETWORK}`],
             [
                 ['https://alpha.example/RNs/Other'],
                 `The URL 'https://alpha.example/RNs/Other' of ${NETWORK} is one of the roaming network 'Other'!`,
             ],
+            [['https://alpha.example/RNs/Q%ZZ'], `The URL 'https://alpha.example/RNs/Q%ZZ' of ${NETWORK} ${NOT_A_NETWORK}`],
+            // As written, not without case.
             [
-                ['https://alpha.example/RNs/Q%ZZ'],
-                `The URL 'https://alpha.example/RNs/Q%ZZ' of ${NETWORK} is one of the roaming network 'Q%ZZ'!`,
+                ['https://alpha.example/RNs/qa'],
+                `The URL 'https://alpha.example/RNs/qa' of ${NETWORK} is one of the roaming network 'qa'!`,
             ],
+            // What its trust anchor would not take (8.6), before its path.
+            ...[':0', ':', ':08443'].map(
+                port =>
+                    [
+                        [`https://alpha.example${port}/RNs/other`],
+                        `The URL 'https://alpha.example${port}/RNs/other' of ${NETWORK} must name a valid host and, if any, a port from 1 to 65535!`,
+                    ] as const,
+            ),
+            [
+                ['https://[fe80::1%25eth0]/RNs/QA'],
+                `The URL 'https://[fe80::1%25eth0]/RNs/QA' of ${NETWORK} must name a valid host and, if any, a port from 1 to 65535!`,
+            ],
+            ...['a b', 'a\\b', 'a\u0085b'].map(
+                text =>
+                    [
+                        [`https://alpha.example/${text}/RNs/other`],
+                        `The URL 'https://alpha.example/${text}/RNs/other' of ${NETWORK} must not contain white space, control characters or a backslash!`,
+                    ] as const,
+            ),
         ] as const)
             expect(withURLs(urls as JSONValue), JSON.stringify(urls).slice(0, 60)).toBe(refusal);
 

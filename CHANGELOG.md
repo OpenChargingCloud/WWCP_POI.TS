@@ -100,7 +100,23 @@
   names the target itself or holds its `@id`, so that erasing a charging pool left its charging stations and EVSEs to be read
   in the commits: redact segments redacted with it again. Where a segment no longer says what embeds an entity, e.g. as its
   base is redacted already, the entity is taken as below every target that can embed it. The marker of a commit names the
-  target. The archived price and status statements of what is erased stay, and a base redacted already is not redacted further.
+  target. The archived price and status statements of what is erased stay.
+- **`redactArchiveSegment`** redacts a base that is redacted already, `prunedRoamingNetwork`, further (D83): 0.9.0 left it as it
+  was without a word, so that what was to be erased next could still be read in it. Its root stays the `effectiveTree` ETag
+  of its commit.
+- **`TrustAnchor`** takes only URLs written as every verifier reads them, as WWCP_POI3 `94d02a9` does and 8.6 requires since then:
+  with a valid host and, if any, a port from 1 to 65535 without leading zeros ("The URL '…' of a trust anchor must name a
+  valid host and, if any, a port from 1 to 65535!"), and without white space, control characters or a backslash ("… must not
+  contain white space, control characters or a backslash!"). 0.9.0 took `a..org`, the port 99999, an IPv6 address with a zone
+  and a backslash. A URL without a scheme is none, a roaming network with white space around its name neither, its `@id`
+  and the names in its URLs are compared as written, and a QR code of CBOR that is not deterministic is refused with
+  "The QR code of a trust anchor is no deterministic CBOR: …".
+- **`RoamingNetwork.parse`** refuses `urls` its trust anchor would not take, in the same words "of the roaming network '…'", and
+  URLs naming the roaming network in another case (2): `https://alpha.example/RNs/qa` is no URL of `QA` any more. A broken
+  percent-encoding names no roaming network. A version naming such URLs, which 0.9.0 took, is refused.
+- **`EVTalerContractTerms.parse`** refuses a time after the year 9999 and an auto refund longer than WWCP_POI3 can hold, as
+  WWCP_POI3 `94d02a9` does: "The 'timestamp' of contract terms is a time after the year 9999!" and "The auto refund of
+  contract terms is longer than a time can be!".
 - Prices of EV Taler that a decimal does not hold are refused as WWCP_POI3 `a275078` refuses them (D65), where 0.9.0 threw a
   `RangeError`: `EVTalerRates.stepPrice` returns "The price of what a step covers, …, exceeds the range it can be calculated
   in!" as its reason, `EVTalerContractTerms.verify` refuses the step with it, also where only the flat fee takes it out of

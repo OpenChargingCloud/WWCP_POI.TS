@@ -18,7 +18,7 @@
 import { isHashAlgorithm } from '../crypto/hash.ts';
 import { type JSONObject, get, isArray, isObject, type JSONValue, asText } from '../json/value.ts';
 import { hermodURL } from './evTaler.ts';
-import { ignoringCase } from './identifications.ts';
+import { networkIdOfPath, notWellWritten, pathOf } from './networkURLs.ts';
 import {
     type Checked,
     i18n,
@@ -219,27 +219,13 @@ export const MAX_NETWORK_URLS = 16;
 
 export const MAX_NETWORK_URL_LENGTH = 512;
 
-/** A text as `Uri.UnescapeDataString` gives it: every escape of UTF-8 it can read, the rest as it is. */
-function unescaped(text: string): string {
-    try {
-        return decodeURIComponent(text);
-    } catch {
-        return text.replace(/(?:%[0-9A-Fa-f]{2})+/gu, escapes => {
-            try {
-                return decodeURIComponent(escapes);
-            } catch {
-                return escapes;
-            }
-        });
-    }
-}
-
 /**
  * The error, when the given `urls` of the given roaming network are none as `POINetworkURLs.TryParse` of WWCP_POI3 reads
  * them, in its words and its order (SPECIFICATION.md, section 2): an array of at least one and at most 16 absolute https
  * URLs of this roaming network, ~/RNs/{RN_Id}, each at most 512 characters, without user information, a query, a fragment
- * or a trailing slash, none twice. Read as Hermod reads a URL, trimmed and with the scheme https where it names none; that
- * such a URL is not written as the content holds it, the written form of the content refuses.
+ * or a trailing slash, none twice, each written as the trust anchor of the roaming network takes it (8.6). Read as Hermod
+ * reads a URL, trimmed and with the scheme https where it names none; that such a URL is not written as the content holds
+ * it, the written form of the content refuses.
  */
 export function invalidNetworkURLs(value: JSONValue, roamingNetworkId: string): Checked {
     const network = `the roaming network '${roamingNetworkId}'`;
@@ -278,27 +264,19 @@ export function invalidNetworkURLs(value: JSONValue, roamingNetworkId: string): 
         if ((slash >= 0 ? afterScheme.slice(0, slash) : afterScheme).includes('@'))
             return `The URL '${text}' of ${network} must not name user information!`;
 
-        // Its path as Hermod reads it: without the fragment and the query, '/' for none, two slashes in a row as one.
-        const fragmentAt = afterScheme.indexOf('#');
-        const noFragment = fragmentAt >= 0 ? afterScheme.slice(0, fragmentAt) : afterScheme;
-        const queryAt = noFragment.indexOf('?');
-        const noQuery = queryAt >= 0 ? noFragment.slice(0, queryAt) : noFragment;
-        const pathAt = noQuery.indexOf('/');
-        const path = pathAt >= 0 ? trimmed(noQuery.slice(pathAt)).replaceAll('//', '/') : '/';
-        const segments = path.split('/');
-        const urlNetworkId = trimmed(unescaped(segments[segments.length - 1] ?? ''));
+        // The trust anchor of the roaming network names them (8.6).
+        const written = notWellWritten(text, `of ${network}`);
 
-        if (
-            fragmentAt >= 0 ||
-            queryAt >= 0 ||
-            path.endsWith('/') ||
-            segments.length < 2 ||
-            segments[segments.length - 2] !== 'RNs' ||
-            urlNetworkId === ''
-        )
+        if (written !== undefined) return written;
+
+        const path = pathOf(text);
+        const urlNetworkId = networkIdOfPath(path);
+
+        if (/[?#]/u.test(text) || path.endsWith('/') || urlNetworkId === undefined)
             return `The URL '${text}' of ${network} is not the one of a roaming network, ~/RNs/{RN_Id}, without a query, a fragment or a trailing slash!`;
 
-        if (ignoringCase(urlNetworkId) !== ignoringCase(trimmed(roamingNetworkId)))
+        // As written, not without case.
+        if (urlNetworkId !== trimmed(roamingNetworkId))
             return `The URL '${text}' of ${network} is one of the roaming network '${urlNetworkId}'!`;
     }
 

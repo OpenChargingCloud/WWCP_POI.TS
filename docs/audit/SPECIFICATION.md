@@ -150,7 +150,9 @@ A version of a roaming network is identified by its **content**: its JSON repres
   every server holding a copy of it, e.g. one of each holder of the keys of its operator (section 4.1): an array of at
   least one and at most 16 absolute `https` URLs of this roaming network, each once and of at most 512 characters,
   without user information, a query, a fragment or a trailing slash, the preferred one first; left out when it names
-  none. Their order is content. They are a property
+  none. Each is written as the trust anchor of the roaming network takes it (8.6): its host in ASCII, its port one from
+  1 to 65535, without white space, control characters or a `\`, its last segment the `@id` of the roaming network as
+  written. Their order is content. They are a property
   of the roaming network, owned by its operator and changed as a whole, part of its ETags and so of what every commit
   signs: whoever verified one copy knows where the others are, and whoever reads the same head at several of them
   need not believe any one. A server serving a copy is not trusted for it, and naming a URL gives it no trust: what
@@ -1599,12 +1601,21 @@ Section 6 has an example.
   ```
 
   the roaming network and its `urls`, below each of which its proofs are served (`…/CSs/{CS_Id}/proof`), at least one,
-  each once, all of the same roaming network, the preferred one first: a verifier tries the next when one does not
-  answer, e.g. a server down or under attack; the proofs are signed, so none of the servers is trusted. The host of each
-  MUST be written in ASCII and not percent-encoded, an internationalized one in Punycode, e.g. `xn--bcher-kva.example`
-  for `bücher.example`: a trust anchor naming another MUST be refused, so that every verifier asks the same host. Then as `keys` the `@id`s
-  of the identity keys of its operator, 64 lowercase hexadecimal digits each, one entry per holder: the `@id` of its
-  key, or, where it holds several, e.g. an old and a new one, the array of their `@id`s in their order; each `@id`
+  each once, all of the same roaming network, the one of the `@id`, the preferred one first: a verifier tries the next
+  when one does not answer, e.g. a server down or under attack; the proofs are signed, so none of the servers is
+  trusted. Each URL is written with `http://` or `https://`, a host and, if any, a port from 1 to 65535 without
+  leading zeros. The host is a host name of letters, digits and hyphens [RFC 1123], none of its labels empty, with or
+  without a dot at its end, an IPv4 address, or an IPv6 address in brackets without a zone. It MUST be written in
+  ASCII and not percent-encoded, an internationalized one in Punycode, e.g. `xn--bcher-kva.example` for
+  `bücher.example`. A URL MUST NOT contain white space, control characters or a `\`; in a path they are
+  percent-encoded. White space is here what has the Unicode property `White_Space`, and U+FEFF; control characters are
+  U+0000 to U+001F and U+007F to U+009F. A trust anchor naming another URL MUST be refused, so that every verifier
+  asks the same host. The roaming network is the last segment of the path of a URL, a slash at its end left out,
+  without its percent-encoding; where an escape is broken or no UTF-8, the URL is none of a roaming network. The `@id`
+  and the roaming networks of the URLs are compared as written, not without case and not trimmed: `RN1` beside `rn1`
+  is refused. Then as `keys` the `@id`s of the identity keys of its operator, 64 lowercase hexadecimal digits each,
+  one entry per holder: the `@id` of its key, or, where it holds several, e.g. an old and a new one, the array of
+  their `@id`s in their order; each `@id`
   once, the holders in the order of their first `@id`s. A verifier takes each entry as a holder of its own, so the
   RNO groups the keys as its key statement names their holders. Then its `minConsensus`, unless 1, at most as many as
   holders; to show, its `name` and `description`. Only the `@id`s, which of them one holder holds, and the
@@ -1614,7 +1625,8 @@ Section 6 has an example.
   part of its root, which the attestations cover. A verifier SHOULD show those, and SHOULD warn where a text of the
   trust anchor differs from the one of the proof in its language, e.g. of a QR code naming the network otherwise. The QR code holds
   `WWCP/TA-2:` and the Base45 [RFC 9285] of its deterministic CBOR, the keys and values of the JSON, the `@id`s as
-  their 32 bytes, all of the alphanumeric mode of QR codes; a reader takes the URI
+  their 32 bytes, all of the alphanumeric mode of QR codes, and is refused where its CBOR is not deterministic: a trust
+  anchor has one. The `@id`, and each text of `name` and `description`, is a text in either form. A reader takes the URI
   `https://hub.example/poi/RNs/rn1?keys=<@id>,<@id>;<@id>,<@id>&minConsensus=2&alsoAt=https%3A%2F%2Fmirror.example%2Fpoi%2FRNs%2Frn1`
   as well, the holders separated by `,`, the keys of one holder by `;`, the preferred URL with each further one
   escaped as an `alsoAt`. A QR code is as trustworthy
