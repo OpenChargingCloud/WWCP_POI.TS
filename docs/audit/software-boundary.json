@@ -1709,6 +1709,16 @@
       "ambient": []
     },
     {
+      "file": "src/verifier/archivePlaces.ts",
+      "role": "verification",
+      "dependencies": [
+        "src/history/changes/catalog.ts",
+        "src/history/preconditions.ts",
+        "src/json/value.ts"
+      ],
+      "ambient": []
+    },
+    {
       "file": "src/verifier/archiveRedaction.ts",
       "role": "verification",
       "dependencies": [
@@ -1730,6 +1740,7 @@
         "src/proofs/trustContext.ts",
         "src/verificationBudget.ts",
         "src/verificationTrace.ts",
+        "src/verifier/archivePlaces.ts",
         "src/verifier/checkpoints.ts",
         "src/verifier/historicalMeasurements.ts"
       ],

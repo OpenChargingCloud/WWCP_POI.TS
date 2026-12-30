@@ -463,6 +463,7 @@ Each row states an acceptance criterion for this review. Source references give 
 | [REQ-ARCHIVE-004](traceability.md#req-archive-004) | WWCP/POI 10.6 | Verify archive witness policy independently of segment integrity. | [THR-006](threat-model.md#thr-006), [THR-008](threat-model.md#thr-008) |
 | [REQ-ARCHIVE-005](traceability.md#req-archive-005) | WWCP/POI 10.6 | Read a hashAlgorithm left out of a redacted base as the one of the first effective tree of its commit. | [THR-008](threat-model.md#thr-008) |
 | [REQ-ARCHIVE-006](traceability.md#req-archive-006) | WWCP/POI 10.6 | Refuse archived statements given as an empty array, which a segment omits. | [THR-008](threat-model.md#thr-008) |
+| [REQ-ARCHIVE-007](traceability.md#req-archive-007) | WWCP/POI 10.6 | Redact every commit touching an entity erased or below one erased, before or after the commit. | [THR-008](threat-model.md#thr-008) |
 | [REQ-EPOCH-003](traceability.md#req-epoch-003) | WWCP/POI 11.1 | Allow only implemented canonicalization, hash, contexts and signature names. | [THR-010](threat-model.md#thr-010) |
 | [REQ-EPOCH-004](traceability.md#req-epoch-004) | WWCP/POI 11.1 | Write omitted signature algorithm lists explicitly when identifying the epoch. | [THR-010](threat-model.md#thr-010) |
 | [REQ-EPOCH-005](traceability.md#req-epoch-005) | WWCP/POI 11.2 | Pair final true with exactly the next epoch number. | [THR-004](threat-model.md#thr-004), [THR-005](threat-model.md#thr-005) |

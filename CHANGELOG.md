@@ -94,6 +94,13 @@
   of the first `effectiveTree` ETag of its commit, as 10.6 says (D75), where 0.9.0 refused it, and refuse
   `checkpointPriceStatements` and `checkpointStatusStatements` given as an empty array (D76), as WWCP_POI3 does:
   "checkpointPriceStatements must be a non-empty array when present!". `ArchiveSegment.parse` refuses the latter as well.
+- **`redactArchiveSegment`** erases all below its targets in the commits as well, as it does in the base (D82): a commit is
+  redacted where it touches an entity that is a target or below one, at any depth, before the commit or after it, also where
+  its change names no parent or an earlier commit of the segment added the entity. 0.9.0 redacted a commit only where a change
+  names the target itself or holds its `@id`, so that erasing a charging pool left its charging stations and EVSEs to be read
+  in the commits: redact segments redacted with it again. Where a segment no longer says what embeds an entity, e.g. as its
+  base is redacted already, the entity is taken as below every target that can embed it. The marker of a commit names the
+  target. The archived price and status statements of what is erased stay, and a base redacted already is not redacted further.
 - Prices of EV Taler that a decimal does not hold are refused as WWCP_POI3 `a275078` refuses them (D65), where 0.9.0 threw a
   `RangeError`: `EVTalerRates.stepPrice` returns "The price of what a step covers, …, exceeds the range it can be calculated
   in!" as its reason, `EVTalerContractTerms.verify` refuses the step with it, also where only the flat fee takes it out of

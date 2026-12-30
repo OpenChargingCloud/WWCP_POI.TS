@@ -12341,6 +12341,25 @@
     }
   },
   {
+    "id": "REQ-ARCHIVE-007",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "redactArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/archiveErasure.test.ts",
+      "test": "redacts what changes an entity below the target at any depth, naming its parent or not",
+      "expected": "Redact the commits of the charging stations and EVSEs below an erased entity."
+    },
+    "negative": {
+      "file": "tests/archiveErasure.test.ts",
+      "test": "leaves what changes a sibling, what embeds the target or another party alone",
+      "expected": "Keep the commits that touch nothing erased."
+    }
+  },
+  {
     "id": "REQ-EPOCH-003",
     "implementation": {
       "file": "src/history/epoch.ts",

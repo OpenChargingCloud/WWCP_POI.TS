@@ -4305,6 +4305,15 @@
     ]
   },
   {
+    "id": "REQ-ARCHIVE-007",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Redact every commit touching an entity erased or below one erased, before or after the commit.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
     "id": "REQ-EPOCH-003",
     "status": "implemented",
     "source": "WWCP/POI 11.1",

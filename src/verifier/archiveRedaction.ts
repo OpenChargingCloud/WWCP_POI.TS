@@ -43,6 +43,7 @@ import { PriceStatement, priceStatementsRoot } from '../proofs/priceStatement.ts
 import { StatusStatement, statusStatementsRoot } from '../proofs/statusStatement.ts';
 import type { TrustContext } from '../proofs/trustContext.ts';
 import { verifyCheckpointLine } from './checkpoints.ts';
+import { ArchivePlaces, isAtOrBelow } from './archivePlaces.ts';
 import { HistoricalTrustContext, verifyAuthorizedCheckpoint, type HistoricalMeterPolicy } from './historicalMeasurements.ts';
 import { POIError } from '../errors.ts';
 
@@ -246,6 +247,11 @@ function pruneTargetsFromNode(
  * Redacts all occurrences of `targets` from an `archiveSegment/v1` JSON document while preserving `base.commit.eTags`
  * (via `base.prunedRoamingNetwork`) and `{ @id, revision, eTags, parentIds }` on redacted commits so checkpoint Merkle
  * verification under SPECIFICATION.md sections 10.4 and 10.6 continues to hold.
+ *
+ * Erasing an entity erases all below it, in the commits as in the base: a commit is redacted where it touches an entity
+ * that is a target or below one, at any depth, before the commit or after it, and names the target. Where the segment no
+ * longer says what embeds an entity, e.g. as its base is redacted already, it is taken as below every target that can
+ * embed it.
  */
 export function redactArchiveSegment(
     segmentValue: JSONValue,
@@ -295,6 +301,7 @@ export function redactArchiveSegment(
     const commitsArr = requireArray(get(segment, 'commits'), 'Archive segment commits');
     const erasedIso = toTimestamp(timeOf(erasedAt));
     const newCommits: JSONValue[] = [];
+    const places = new ArchivePlaces(get(baseObj, 'roamingNetwork') ?? get(baseObj, 'prunedRoamingNetwork'));
 
     for (let i = 0; i < commitsArr.length; i++) {
         const commitObj = clone(requireObject(commitsArr[i], `Commit ${String(i)} in archive segment`));
@@ -308,6 +315,11 @@ export function redactArchiveSegment(
         const matchedMap = new Map<string, ArchiveRedactionTarget>();
         for (const ch of get(csVal, 'changes') as readonly JSONValue[]) {
             if (!isObject(ch)) continue;
+
+            for (const place of places.apply(ch))
+                for (const t of targets)
+                    if (isAtOrBelow(place, t.entityType, t.entityId)) matchedMap.set(`${t.entityType}\u0000${t.entityId}`, t);
+
             const rawEType = get(ch, 'entityType');
             const rawEId = get(ch, 'entityId');
             const eType = typeof rawEType === 'string' ? rawEType : undefined;
