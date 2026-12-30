@@ -5433,6 +5433,44 @@
     }
   },
   {
+    "id": "REQ-ABSENCE-011",
+    "implementation": {
+      "file": "src/verifier/absenceProof.ts",
+      "symbol": "verifyAbsenceProofAgainstETag"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/absenceArchive.test.ts",
+      "test": "proves an EVSE absent below a station of an array in strict order, given completely or partially",
+      "expected": "Prove absence below one of two stations in order."
+    },
+    "negative": {
+      "file": "tests/absenceArchive.test.ts",
+      "test": "refuses a path through an array naming an entity twice or out of order, given completely or partially",
+      "expected": "Refuse a station given twice, where only the second one has the EVSE."
+    }
+  },
+  {
+    "id": "REQ-ABSENCE-012",
+    "implementation": {
+      "file": "src/verifier/absenceProof.ts",
+      "symbol": "verifyAbsenceProofAgainstETag"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/absenceArchive.test.ts",
+      "test": "takes an empty array given completely as one that contains no target",
+      "expected": "Prove absence by an empty array on the path and at its end."
+    },
+    "negative": {
+      "file": "tests/absenceArchive.test.ts",
+      "test": "refuses an array given only by its root as a hidden one",
+      "expected": "Refuse a root in place of the array."
+    }
+  },
+  {
     "id": "REQ-RECORD-003",
     "implementation": {
       "file": "src/verifier/checkpointEvidenceRecord.ts",
@@ -12265,6 +12303,44 @@
     }
   },
   {
+    "id": "REQ-ARCHIVE-005",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "verifyArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/absenceArchive.test.ts",
+      "test": "reads the hashAlgorithm of a pruned base left out as the one of the effective tree of its commit",
+      "expected": "Verify a redacted segment with and without it alike."
+    },
+    "negative": {
+      "file": "tests/absenceArchive.test.ts",
+      "test": "refuses a hashAlgorithm of a pruned base that is null, unknown or another one",
+      "expected": "Refuse null, which is not left out, and an algorithm that is not the one of the base."
+    }
+  },
+  {
+    "id": "REQ-ARCHIVE-006",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "verifyArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/absenceArchive.test.ts",
+      "test": "takes a segment without archived statements, and refuses one giving them as an empty array",
+      "expected": "Verify a segment without archived statements."
+    },
+    "negative": {
+      "file": "tests/absenceArchive.test.ts",
+      "test": "takes a segment without archived statements, and refuses one giving them as an empty array",
+      "expected": "Refuse an empty array of price or status statements."
+    }
+  },
+  {
     "id": "REQ-EPOCH-003",
     "implementation": {
       "file": "src/history/epoch.ts",
@@ -16559,6 +16635,44 @@
       "file": "tests/trustAnchor.test.ts",
       "test": "refuses a host not in ASCII or percent-encoded in each form of a trust anchor, in the words of WWCP_POI3",
       "expected": "Refuse an umlaut, a Kelvin sign, an ideographic full stop and a percent-encoded host."
+    }
+  },
+  {
+    "id": "REQ-TRUST-058",
+    "implementation": {
+      "file": "src/proofs/trustAnchor.ts",
+      "symbol": "TrustAnchor.fromJSON"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "is 1 where it is not given, and otherwise the number given",
+      "expected": "Read an anchor without minConsensus as one of 1, and a given 2 as 2."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "is refused where it is given as null or as no whole number from 1 to 255, never read as 1",
+      "expected": "Refuse null, a text, a fraction and numbers out of the range."
+    }
+  },
+  {
+    "id": "REQ-TRUST-059",
+    "implementation": {
+      "file": "src/proofs/trustAnchor.ts",
+      "symbol": "TrustAnchor.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "is read where it is whole, in the roaming network, the keys and the further URLs",
+      "expected": "Read a network, keys and a further URL that are percent-encoded."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "is refused with a reason where an escape is broken or no UTF-8, wherever it is",
+      "expected": "Refuse a cut off escape and one of no UTF-8 in each place."
     }
   },
   {

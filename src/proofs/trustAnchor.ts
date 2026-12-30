@@ -145,11 +145,10 @@ export class TrustAnchor {
             throw new POIError('A trust anchor names its minConsensus at most once, as a whole number from 1 to 255!');
 
         const quorum = minConsensus === undefined ? 1 : Number(minConsensus);
-        const urls = [networkURL, ...alsoAt.map(value => checkPlainHost(decodeURIComponent(value)))];
+        const urls = [networkURL, ...alsoAt.map(furtherURL)];
         const holders = orderedHolders(
-            decodeURIComponent(keys)
-                .split(',')
-                .map(holder => holder.split(';')),
+            // With a broken escape as written, which names no key.
+            (decoded(keys) ?? keys).split(',').map(holder => holder.split(';')),
         );
         const id = checkTrustAnchor(urls, holders, quorum);
 
@@ -176,7 +175,9 @@ export class TrustAnchor {
             );
         });
 
-        const minConsensus = get(json, 'minConsensus') ?? 1;
+        // One where it is not given; null is given, and no number.
+        const given = get(json, 'minConsensus');
+        const minConsensus = given === undefined ? 1 : given;
 
         if (typeof minConsensus !== 'number' || !Number.isInteger(minConsensus) || minConsensus < 1 || minConsensus > 255)
             throw new POIError('The minConsensus of a trust anchor must be a whole number from 1 to 255!');
@@ -358,6 +359,24 @@ function checkPlainHost(url: string): string {
     return url;
 }
 
+/** The given text without its percent-encoding, or undefined where an escape of it is broken or no UTF-8. */
+function decoded(text: string): string | undefined {
+    try {
+        return decodeURIComponent(text);
+    } catch {
+        return undefined;
+    }
+}
+
+/** A further URL of the URL form of a trust anchor, as its query holds it. */
+function furtherURL(value: string): string {
+    const url = decoded(value);
+
+    if (url === undefined) throw new POIError(`A further URL of a trust anchor, '${value}', is no URL!`);
+
+    return checkPlainHost(url);
+}
+
 const URL_PATTERN = /^(https?):\/\/([^/?#\s]+)(\/[^?#\s]*)?$/i;
 
 /** The keys per holder, ordered: the keys of each in their order, the holders in the order of their first keys. */
@@ -395,12 +414,14 @@ function checkTrustAnchor(urls: readonly string[], holders: readonly (readonly s
         const segments = (match[3] ?? '').replace(/\/+$/, '').split('/');
         const last = segments.at(-1);
 
-        if (segments.length < 2 || segments.at(-2) !== 'RNs' || last === undefined || last.length === 0)
-            throw new POIError(
-                `The URL '${url}' of a trust anchor is not the one of a roaming network, ~/RNs/{RN_Id}, without a query!`,
-            );
+        const notOfNetwork = `The URL '${url}' of a trust anchor is not the one of a roaming network, ~/RNs/{RN_Id}, without a query!`;
 
-        const urlNetworkId = decodeURIComponent(last);
+        if (segments.length < 2 || segments.at(-2) !== 'RNs' || last === undefined || last.length === 0)
+            throw new POIError(notOfNetwork);
+
+        const urlNetworkId = decoded(last);
+
+        if (urlNetworkId === undefined) throw new POIError(notOfNetwork);
 
         if (networkId === undefined) networkId = urlNetworkId;
         else if (urlNetworkId !== networkId)

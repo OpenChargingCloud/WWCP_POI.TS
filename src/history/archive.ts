@@ -113,21 +113,22 @@ export class ArchiveSegment {
             'An archive segment',
         );
 
-        const priceBatches =
-            get(json, 'checkpointPriceStatements') === undefined
-                ? []
-                : requireArray(get(json, 'checkpointPriceStatements'), 'The checkpointPriceStatements of an archive segment');
-        const statusBatches =
-            get(json, 'checkpointStatusStatements') === undefined
-                ? []
-                : requireArray(get(json, 'checkpointStatusStatements'), 'The checkpointStatusStatements of an archive segment');
+        // The batches of archived statements, omitted when there are none.
+        const batchesOf = (property: string): readonly JSONValue[] => {
+            const given = get(json, property);
+            if (given === undefined) return [];
+
+            const batches = requireArray(given, `The ${property} of an archive segment`);
+            if (batches.length === 0) throw new POIError(`${property} must be a non-empty array when present!`);
+            return batches;
+        };
 
         return new ArchiveSegment(
             parseArchiveSegmentInfo(get(json, 'info')),
             requireObject(get(json, 'base'), 'The base of an archive segment'),
             requireArray(get(json, 'commits'), 'The commits of an archive segment'),
-            priceBatches,
-            statusBatches,
+            batchesOf('checkpointPriceStatements'),
+            batchesOf('checkpointStatusStatements'),
         );
     }
 

@@ -213,6 +213,8 @@ Each row states an acceptance criterion for this review. Source references give 
 | [REQ-ABSENCE-008](traceability.md#req-absence-008) | WWCP/POI 14.12 | Prove the low boundary with the first element and reject gaps lacking adjacent elements. | [THR-008](threat-model.md#thr-008) |
 | [REQ-ABSENCE-009](traceability.md#req-absence-009) | WWCP/POI 14.12 | Prove the high boundary with the last element and refuse a hidden array. | [THR-008](threat-model.md#thr-008) |
 | [REQ-ABSENCE-010](traceability.md#req-absence-010) | WWCP/POI 14.12 | Restrict queries to known child arrays. | [THR-008](threat-model.md#thr-008) |
+| [REQ-ABSENCE-011](traceability.md#req-absence-011) | WWCP/POI 14.12 | Require strict ordinal order of the identifications in every child array on the path of a proof of absence. | [THR-008](threat-model.md#thr-008) |
+| [REQ-ABSENCE-012](traceability.md#req-absence-012) | WWCP/POI 14.12 | Take a child array given completely as an empty one as containing no target. | [THR-008](threat-model.md#thr-008) |
 | [REQ-RECORD-003](traceability.md#req-record-003) | WWCP/POI 14.13 | Bind the checkpoint signatures as well as the checkpoint content with the full digest. | [THR-005](threat-model.md#thr-005) |
 | [REQ-RECORD-004](traceability.md#req-record-004) | WWCP/POI 14.13 | Recompute the evidence archive tree from its entries. | [THR-005](threat-model.md#thr-005) |
 | [REQ-RECORD-005](traceability.md#req-record-005) | WWCP/POI 14.13 | Require a post-quantum algorithm declaration even with an explicit classical exception. | [THR-010](threat-model.md#thr-010) |
@@ -459,6 +461,8 @@ Each row states an acceptance criterion for this review. Source references give 
 | [REQ-CHECKPOINT-031](traceability.md#req-checkpoint-031) | WWCP/POI 10.5 | Bind head attestations to the intended network. | [THR-001](threat-model.md#thr-001), [THR-003](threat-model.md#thr-003) |
 | [REQ-ARCHIVE-003](traceability.md#req-archive-003) | WWCP/POI 10.6 | Require trusted checkpoint coverage for each part of the archive segment. | [THR-004](threat-model.md#thr-004), [THR-008](threat-model.md#thr-008) |
 | [REQ-ARCHIVE-004](traceability.md#req-archive-004) | WWCP/POI 10.6 | Verify archive witness policy independently of segment integrity. | [THR-006](threat-model.md#thr-006), [THR-008](threat-model.md#thr-008) |
+| [REQ-ARCHIVE-005](traceability.md#req-archive-005) | WWCP/POI 10.6 | Read a hashAlgorithm left out of a redacted base as the one of the first effective tree of its commit. | [THR-008](threat-model.md#thr-008) |
+| [REQ-ARCHIVE-006](traceability.md#req-archive-006) | WWCP/POI 10.6 | Refuse archived statements given as an empty array, which a segment omits. | [THR-008](threat-model.md#thr-008) |
 | [REQ-EPOCH-003](traceability.md#req-epoch-003) | WWCP/POI 11.1 | Allow only implemented canonicalization, hash, contexts and signature names. | [THR-010](threat-model.md#thr-010) |
 | [REQ-EPOCH-004](traceability.md#req-epoch-004) | WWCP/POI 11.1 | Write omitted signature algorithm lists explicitly when identifying the epoch. | [THR-010](threat-model.md#thr-010) |
 | [REQ-EPOCH-005](traceability.md#req-epoch-005) | WWCP/POI 11.2 | Pair final true with exactly the next epoch number. | [THR-004](threat-model.md#thr-004), [THR-005](threat-model.md#thr-005) |
@@ -640,6 +644,8 @@ Each row states an acceptance criterion for this review. Source references give 
 | [REQ-METER-075](traceability.md#req-meter-075) | WWCP/POI 14.1 | Refuse a basicConstraints extension writing cA as FALSE, its default, or TRUE as another value than 0xFF. | [THR-002](threat-model.md#thr-002) |
 | [REQ-TRUST-056](traceability.md#req-trust-056) | WWCP/POI 13.3, 13.4 | Hash the URLs of a trust anchor or a curator as the WHATWG URL standard serializes them, keeping what is percent-encoded, so that one endpoint spelled otherwise is one policy. | [THR-002](threat-model.md#thr-002) |
 | [REQ-TRUST-057](traceability.md#req-trust-057) | WWCP/POI 8.6 | Refuse a trust anchor naming a URL whose host is not written in ASCII, or is percent-encoded, in each of its forms. | [THR-001](threat-model.md#thr-001), [THR-006](threat-model.md#thr-006) |
+| [REQ-TRUST-058](traceability.md#req-trust-058) | WWCP/POI 8.6 | Read the minConsensus of a trust anchor in JSON as 1 only where it is not given, and refuse null. | [THR-001](threat-model.md#thr-001), [THR-006](threat-model.md#thr-006) |
+| [REQ-TRUST-059](traceability.md#req-trust-059) | WWCP/POI 8.6 | Refuse a broken percent-encoding in the URLs and the keys of a trust anchor with a reason. | [THR-001](threat-model.md#thr-001), [THR-006](threat-model.md#thr-006) |
 | [REQ-COST-025](traceability.md#req-cost-025) | WWCP/POI 14.8 | Refuse a number that System.Decimal does not hold, whether it is given or calculated of numbers it holds. | [THR-013](threat-model.md#thr-013) |
 | [REQ-COST-026](traceability.md#req-cost-026) | WWCP/POI 14.8 | Calculate 0001-01-01 and 9999-12-31 as any other day, also where the local date is the day before or after them. | [THR-007](threat-model.md#thr-007), [THR-013](threat-model.md#thr-013) |
 | [REQ-COST-027](traceability.md#req-cost-027) | WWCP/POI 14.8 | Apply an element only below its maxDuration and maxEnergy, so that one limited to 0 never applies. | [THR-013](threat-model.md#thr-013) |

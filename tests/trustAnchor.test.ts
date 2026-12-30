@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { cbor, decodeDeterministicCbor, encodeCbor, type CborValue } from '../src/encoding/cbor.ts';
 import { toBase45 } from '../src/encoding/text.ts';
-import { TRUST_ANCHOR_QR_PREFIX, TrustAnchor } from '../src/proofs/trustAnchor.ts';
+import { POIError } from '../src/errors.ts';
+import { parseJSONObject } from '../src/json/parse.ts';
+import { TRUST_ANCHOR_CONTEXT, TRUST_ANCHOR_QR_PREFIX, TrustAnchor } from '../src/proofs/trustAnchor.ts';
 
 const KEY = 'a'.repeat(64);
 
@@ -77,6 +79,89 @@ describe('The hosts of a trust anchor (SPECIFICATION.md 8.6, A_trust_anchor_name
             // As the preferred URL the text names the keys as well, and is refused before them.
             expect(() => TrustAnchor.parse(`${url}?keys=${KEY}`)).toThrow(refused(`${url}?keys=${KEY}`));
             expect(() => TrustAnchor.parse(url)).toThrow(refused(url));
+        }
+    });
+});
+
+describe('The minConsensus of a trust anchor in JSON (SPECIFICATION.md 8.6)', () => {
+    const [first, second] = ['a'.repeat(64), 'b'.repeat(64)];
+    const read = (minConsensus: string): number =>
+        TrustAnchor.fromJSON(
+            parseJSONObject(
+                `{"@id":"rn1","@context":"${TRUST_ANCHOR_CONTEXT}","urls":["https://hub.example/RNs/rn1"],"keys":["${first}","${second}"]${minConsensus}}`,
+            ),
+        ).minConsensus;
+
+    it('is 1 where it is not given, and otherwise the number given', () => {
+        expect(read('')).toBe(1);
+        expect(read(',"minConsensus":1')).toBe(1);
+        expect(read(',"minConsensus":2')).toBe(2);
+    });
+
+    it('is refused where it is given as null or as no whole number from 1 to 255, never read as 1', () => {
+        for (const given of ['null', '0', '256', '-1', '1.5', '1.0', '"1"', 'true', '[]', '{}'])
+            expect(() => read(`,"minConsensus":${given}`), given).toThrow(
+                'The minConsensus of a trust anchor must be a whole number from 1 to 255!',
+            );
+    });
+});
+
+describe('The percent-encoding in a trust anchor (SPECIFICATION.md 8.6)', () => {
+    const HUB = 'https://hub.example/RNs/';
+    const MIRROR = encodeURIComponent('https://mirror.example/RNs/rn%20ü');
+
+    const refusal = (read: () => TrustAnchor): unknown => {
+        try {
+            return read().toJSON();
+        } catch (e) {
+            return e;
+        }
+    };
+
+    it('is read where it is whole, in the roaming network, the keys and the further URLs', () => {
+        const anchor = TrustAnchor.parse(`${HUB}rn%20%C3%BC?keys=${KEY}%2C${'b'.repeat(64)}&alsoAt=${MIRROR}`);
+
+        expect(anchor.id).toBe('rn ü');
+        expect(anchor.toJSON()['keys']).toEqual([KEY, 'b'.repeat(64)]);
+        expect(anchor.urls).toEqual([`${HUB}rn%20%C3%BC`, 'https://mirror.example/RNs/rn%20ü']);
+    });
+
+    it('is refused with a reason where an escape is broken or no UTF-8, wherever it is', () => {
+        for (const broken of ['%', '%1', '%zz', '%FF', '%C3']) {
+            const url = `${HUB}rn${broken}`;
+            const notOfNetwork = new POIError(
+                `The URL '${url}' of a trust anchor is not the one of a roaming network, ~/RNs/{RN_Id}, without a query!`,
+            );
+
+            expect(
+                refusal(() => TrustAnchor.parse(`${url}?keys=${KEY}`)),
+                broken,
+            ).toEqual(notOfNetwork);
+            expect(
+                refusal(() => TrustAnchor.create(`rn${broken}`, [url], [KEY])),
+                broken,
+            ).toEqual(notOfNetwork);
+            expect(
+                refusal(() =>
+                    TrustAnchor.fromJSON({ '@id': `rn${broken}`, '@context': TRUST_ANCHOR_CONTEXT, urls: [url], keys: [KEY] }),
+                ),
+                broken,
+            ).toEqual(notOfNetwork);
+
+            expect(
+                refusal(() => TrustAnchor.parse(`${HUB}rn1?keys=${KEY}${broken}`)),
+                broken,
+            ).toEqual(
+                new POIError(
+                    'A trust anchor names at least one identity key by its @id, 64 lowercase hexadecimal digits, each once, and every holder with at least one!',
+                ),
+            );
+
+            const further = `https%3A%2F%2Fmirror.example%2Fa${broken}%2FRNs%2Frn1`;
+            expect(
+                refusal(() => TrustAnchor.parse(`${HUB}rn1?keys=${KEY}&alsoAt=${further}`)),
+                broken,
+            ).toEqual(new POIError(`A further URL of a trust anchor, '${further}', is no URL!`));
         }
     });
 });

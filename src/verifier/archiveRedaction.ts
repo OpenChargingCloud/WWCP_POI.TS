@@ -506,7 +506,9 @@ function checkSegment(
     } else {
         baseRedacted = true;
         const prunedRn = requireObject(get(baseObj, 'prunedRoamingNetwork'), 'Archive segment base prunedRoamingNetwork');
-        const hashAlg = get(baseObj, 'hashAlgorithm');
+        // Left out, the one of the first effective tree of the commit (10.6); null is not left out.
+        const givenAlg = get(baseObj, 'hashAlgorithm');
+        const hashAlg = givenAlg === undefined ? rootCommit.eTags.find(e => e.format === 'effectiveTree')?.algorithm : givenAlg;
         if (!isHashAlgorithm(hashAlg))
             throw new POIError("Redacted archive segment base requires a valid 'hashAlgorithm'!", { code: 'ARCHIVE_INVALID' });
 
@@ -782,6 +784,10 @@ function checkBatches<T>(
     const name = kind === 'price' ? 'checkpointPriceStatements' : 'checkpointStatusStatements';
     const raw = get(segment, name);
     const batches = raw === undefined ? [] : requireArray(raw, name);
+    // Omitted when empty, so that a segment is written in one way only (10.6).
+    if (raw !== undefined && batches.length === 0)
+        throw new POIError(`${name} must be a non-empty array when present!`, { code: 'ARCHIVE_INVALID' });
+
     const missing: string[] = [];
     for (const entry of batches) {
         const batch = requireObject(entry, `An archived ${field} entry`);

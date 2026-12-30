@@ -145,6 +145,7 @@ export default defineConfig({
             'tests/evidence.test.ts',
             'tests/historicalMeasurements.test.ts',
             'tests/lifecycle.test.ts',
+            'tests/absenceArchive.test.ts',
             'tests/longTermEvidence.test.ts',
             'tests/generated.test.ts',
             'tests/measurementKeys.test.ts',

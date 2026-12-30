@@ -273,9 +273,7 @@ function resolveTargetAbsenceInForm(form: JSONValue | undefined, targetId: strin
     if (form === undefined) return { targetId, proofForm: 'empty-array', arraySize: 0 };
 
     if (isArray(form)) {
-        if (form.length === 0)
-            throw new POIError(`Complete child array '${childArray}' must not be an empty JSON array; empty arrays are omitted!`);
-
+        // Also an empty one, which no content holds (section 1), but whose root is defined (8.2): it contains no target.
         let prev: string | undefined;
         for (const item of form) {
             if (!isObject(item)) throw new POIError(`Complete child array '${childArray}' contains an entity without '@id'!`);
@@ -373,16 +371,41 @@ function resolveTargetAbsenceInForm(form: JSONValue | undefined, targetId: strin
     );
 }
 
-function findEntityInForm(form: JSONValue | undefined, id: string): JSONObject | undefined {
-    if (form === undefined) return undefined;
-    if (isArray(form)) return form.filter(isObject).find(o => get(o, '@id') === id);
-    if (isObject(form) && isArray(get(form, '@leaves'))) {
-        for (const leaf of get(form, '@leaves') as readonly JSONValue[]) {
-            if (isObject(leaf) && isObject(get(leaf, '@entity')) && get(get(leaf, '@entity') as JSONObject, '@id') === id)
-                return get(leaf, '@entity') as JSONObject;
-        }
+/**
+ * The entity of the given `@id` in a child array on the path, or undefined where the array does not give it. The array is
+ * read to its end, its entities in strict ordinal order of their `@id`s (14.12): what is absent of the first of two
+ * entities of one `@id` need not be absent of the second one.
+ */
+function findEntityInForm(form: JSONValue | undefined, id: string, childArray: string): JSONObject | undefined {
+    const complete = isArray(form);
+    const leaves = isObject(form) ? get(form, '@leaves') : undefined;
+    const given = complete ? form : isArray(leaves) ? leaves : [];
+    let found: JSONObject | undefined;
+    let previous: string | undefined;
+
+    for (const item of given) {
+        const entity = complete ? item : isObject(item) ? get(item, '@entity') : undefined;
+        const entityId = isObject(entity) ? get(entity, '@id') : undefined;
+
+        if (!isObject(entity) || typeof entityId !== 'string')
+            throw new POIError(
+                complete
+                    ? `Invalid element in complete child array '${childArray}'!`
+                    : `Invalid leaf in partial child array '${childArray}'!`,
+            );
+
+        if (previous !== undefined && ordinal(previous, entityId) >= 0)
+            throw new POIError(
+                complete
+                    ? `Complete child array '${childArray}' is not in strict ordinal @id order!`
+                    : `Partial child array '${childArray}' leaves are not in strict index and ordinal @id order!`,
+            );
+
+        previous = entityId;
+        if (entityId === id) found = entity;
     }
-    return undefined;
+
+    return found;
 }
 
 function verifyAbsenceStructure(
@@ -409,7 +432,7 @@ function verifyAbsenceStructure(
             throw new POIError(`Unknown child array '${step?.childArray ?? ''}' on kind '${currentKind}'!`);
 
         const form = get(currentEntity, step.childArray);
-        const foundEntity = findEntityInForm(form, step.id);
+        const foundEntity = findEntityInForm(form, step.id, step.childArray);
 
         if (foundEntity !== undefined) {
             currentEntity = foundEntity;

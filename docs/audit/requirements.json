@@ -1892,6 +1892,24 @@
     ]
   },
   {
+    "id": "REQ-ABSENCE-011",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Require strict ordinal order of the identifications in every child array on the path of a proof of absence.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ABSENCE-012",
+    "status": "implemented",
+    "source": "WWCP/POI 14.12",
+    "rule": "Take a child array given completely as an empty one as containing no target.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
     "id": "REQ-RECORD-003",
     "status": "implemented",
     "source": "WWCP/POI 14.13",
@@ -4269,6 +4287,24 @@
     ]
   },
   {
+    "id": "REQ-ARCHIVE-005",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Read a hashAlgorithm left out of a redacted base as the one of the first effective tree of its commit.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-006",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Refuse archived statements given as an empty array, which a segment omits.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
     "id": "REQ-EPOCH-003",
     "status": "implemented",
     "source": "WWCP/POI 11.1",
@@ -6028,6 +6064,26 @@
     "status": "implemented",
     "source": "WWCP/POI 8.6",
     "rule": "Refuse a trust anchor naming a URL whose host is not written in ASCII, or is percent-encoded, in each of its forms.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-058",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Read the minConsensus of a trust anchor in JSON as 1 only where it is not given, and refuse null.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-059",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a broken percent-encoding in the URLs and the keys of a trust anchor with a reason.",
     "threats": [
       "THR-001",
       "THR-006"

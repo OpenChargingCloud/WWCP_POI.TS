@@ -79,6 +79,21 @@
   `4f842c8` does and 8.6 requires since then (D64): "The host of the URL '…' of a trust anchor must be written in ASCII, an
   internationalized one in Punycode, 'xn--…'!". A trust anchor naming `https://bücher.example/RNs/rn1` names
   `https://xn--bcher-kva.example/RNs/rn1` instead.
+- **`TrustAnchor.fromJSON`** refuses `"minConsensus": null` (D66), as WWCP_POI3 and the CBOR form do: "The minConsensus of a
+  trust anchor must be a whole number from 1 to 255!". 0.9.0 read it as 1. Where it is not given, it is 1 as before.
+- **`TrustAnchor`** refuses a broken percent-encoding, or one of no UTF-8, with a `POIError` (D70), where 0.9.0 threw a
+  `URIError`: `~/RNs/rn%1` as a URL that is not the one of a roaming network, one in the `keys` of its URL form as naming no
+  identity key, and one in its `alsoAt` as "A further URL of a trust anchor, '…', is no URL!".
+- **`verifyAbsenceProof`** and `verifyAbsenceProofAgainstETag` refuse a proof whose path goes through a child array that names
+  an entity twice or is not in strict ordinal order, given completely or partially, as WWCP_POI3 and 14.12 do (D72): with a
+  charging station given twice, 0.9.0 took an EVSE of the second one as proven absent by the first one. This needs a root
+  that the roaming network operator or its checkpoint vouches for. A partial array that gives only one of the two says
+  nothing of the other. A child array given completely as an empty one proves absence, as 14.12 says (D71), where 0.9.0
+  refused it.
+- **`verifyArchiveSegment`** and `verifyTrustedArchiveSegment` read the `hashAlgorithm` left out of a redacted base as the one
+  of the first `effectiveTree` ETag of its commit, as 10.6 says (D75), where 0.9.0 refused it, and refuse
+  `checkpointPriceStatements` and `checkpointStatusStatements` given as an empty array (D76), as WWCP_POI3 does:
+  "checkpointPriceStatements must be a non-empty array when present!". `ArchiveSegment.parse` refuses the latter as well.
 - Prices of EV Taler that a decimal does not hold are refused as WWCP_POI3 `a275078` refuses them (D65), where 0.9.0 threw a
   `RangeError`: `EVTalerRates.stepPrice` returns "The price of what a step covers, …, exceeds the range it can be calculated
   in!" as its reason, `EVTalerContractTerms.verify` refuses the step with it, also where only the flat fee takes it out of
