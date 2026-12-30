@@ -100,6 +100,9 @@
   the range, and `EVTalerRates.sessionPrice` and `EVTalerSettlement.verify` throw a `POIError`, "The price of the session
   exceeds the range it can be calculated in!". Orders of a settlement statement whose sum, and signed meter values whose
   difference no decimal holds, are refused in the words for a wrong sum and a wrong energy.
+- The dependencies are `@vanaheimr/dcc` ^0.6.0, `@vanaheimr/cose` ^0.21.0 and `@vanaheimr/metrological-cbor` ^0.16.0, each
+  in a single copy. This library reads PTB certificates with the XML parser and the schemas of DCC only, not with the parts
+  that 0.6.0 writes otherwise.
 - The vectors of WWCPPOIConformanceTests `96835ab`: change sets signed by keys of two kinds (D41), and what a history and the
   head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50); 157
   trust lists and curator anchors, 154 meter keys and their certificate chains, 44 historical evidences and 65 prices of
