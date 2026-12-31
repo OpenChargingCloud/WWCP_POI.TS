@@ -334,6 +334,7 @@ export class CheckpointEvidenceRecord {
 
         const entries: CheckpointEvidenceEntry[] = [];
         const leafHashes: Uint8Array[] = [];
+        const seenCheckpointIds = new Set<string>();
         let prevSeq = -1;
 
         for (let i = 0; i < cpArr.length; i++) {
@@ -364,6 +365,10 @@ export class CheckpointEvidenceRecord {
             if (cpSeq <= prevSeq)
                 throw new POIError('Checkpoint evidence entries must be strictly ordered by checkpoint sequence!');
             prevSeq = cpSeq;
+
+            // A checkpoint has one sequence: of two entries of it, each in order, one must be wrong.
+            if (seenCheckpointIds.has(cpId)) throw new POIError('Checkpoint evidence entries must name every checkpoint once!');
+            seenCheckpointIds.add(cpId);
 
             const etags = parseETags(etagsArr, true, 'Checkpoint evidence entry eTags');
 

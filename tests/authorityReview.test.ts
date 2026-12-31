@@ -358,6 +358,29 @@ test('rejects empty, excessive, unordered and duplicate archive sequences and an
     ).toThrow(/archiveTree/);
 });
 
+test('refuses archive entries naming a checkpoint twice when they are read, whatever their sequences', () => {
+    const named = (...ids: string[]): JSONObject =>
+        withTree(ids.map((id, sequence) => ({ ...entry, sequence, checkpointId: id.repeat(64) })));
+
+    // Entries may be alike in everything else.
+    expect(CheckpointEvidenceRecord.parse(named('a', 'b', 'c', 'd')).checkpoints).toHaveLength(4);
+
+    for (const twice of [named('a', 'a'), named('a', 'b', 'c', 'a'), named('a', 'b', 'b', 'c')])
+        expect(() => CheckpointEvidenceRecord.parse(twice)).toThrow(
+            'Checkpoint evidence entries must name every checkpoint once!',
+        );
+
+    // Also where the verifier asks for another checkpoint alone.
+    const [first, second] = entries;
+    if (!first || !second) throw new Error('Missing evidence entries');
+    const apart = withTree([first, second, { ...second, sequence: 7 }, { ...second, checkpointId: 'e'.repeat(64), sequence: 8 }]);
+    const authority = TrustAnchor.fromJSON(parseJSON(archive.trustAnchor));
+    const targets = archive.checkpoints.slice(0, 1).map(text => parseJSON(text));
+    expect(() => verifyCheckpointEvidenceRecord(authority, apart, targets, { policy: { at: archive.at } })).toThrow(
+        'Checkpoint evidence entries must name every checkpoint once!',
+    );
+});
+
 test('rejects each substituted checkpoint field before relying on record signatures even after rebuilding the tree', () => {
     const authority = TrustAnchor.fromJSON(parseJSON(archive.trustAnchor));
     const targets = archive.checkpoints.slice(0, 1).map(text => parseJSON(text));

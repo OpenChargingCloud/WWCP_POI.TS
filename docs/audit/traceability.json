@@ -6507,6 +6507,25 @@
     }
   },
   {
+    "id": "REQ-RECORD-019",
+    "implementation": {
+      "file": "src/verifier/checkpointEvidenceRecord.ts",
+      "symbol": "CheckpointEvidenceRecord.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "refuses archive entries naming a checkpoint twice when they are read, whatever their sequences",
+      "expected": "Read four entries of four checkpoints."
+    },
+    "negative": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "refuses archive entries naming a checkpoint twice when they are read, whatever their sequences",
+      "expected": "Refuse two entries of one checkpoint, side by side or apart, also where the verifier asks for another one."
+    }
+  },
+  {
     "id": "REQ-RECOVERY-026",
     "implementation": {
       "file": "src/verifier/epochRecovery.ts",
@@ -12455,6 +12474,44 @@
     }
   },
   {
+    "id": "REQ-ARCHIVE-013",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "redactArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/archiveErasure.test.ts",
+      "test": "refuses to erase the roaming network or its operator, also of a segment redacted already",
+      "expected": "Erase a charging station operator, and verify the segment."
+    },
+    "negative": {
+      "file": "tests/archiveErasure.test.ts",
+      "test": "refuses to erase the roaming network or its operator, also of a segment redacted already",
+      "expected": "Refuse either, alone or beside another target, of a segment redacted before or not."
+    }
+  },
+  {
+    "id": "REQ-ARCHIVE-014",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "redactArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/archiveErasure.test.ts",
+      "test": "refuses a base or a batch naming what nobody reads, when redacting as when verifying",
+      "expected": "Take what a snapshot holds."
+    },
+    "negative": {
+      "file": "tests/archiveErasure.test.ts",
+      "test": "refuses a base or a batch naming what nobody reads, when redacting as when verifying",
+      "expected": "Refuse another property of the base and of a batch."
+    }
+  },
+  {
     "id": "REQ-EPOCH-003",
     "implementation": {
       "file": "src/history/epoch.ts",
@@ -16685,6 +16742,25 @@
     }
   },
   {
+    "id": "REQ-PRICE-057",
+    "implementation": {
+      "file": "src/verifier/pricePublication.ts",
+      "symbol": "PricePublicationReceipt.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/publicationIdentifiers.test.ts",
+      "test": "refuses the times of a receipt, of a policy and of a trust transition written otherwise than POI writes them",
+      "expected": "Read each document as it is."
+    },
+    "negative": {
+      "file": "tests/publicationIdentifiers.test.ts",
+      "test": "refuses the times of a receipt, of a policy and of a trust transition written otherwise than POI writes them",
+      "expected": "Refuse the same moment without milliseconds, with an offset, with four digits of a second, with a space, in lower case and behind a space."
+    }
+  },
+  {
     "id": "REQ-METER-074",
     "implementation": {
       "file": "src/verifier/historicalMeasurements.ts",
@@ -16920,6 +16996,25 @@
       "file": "tests/trustAnchor.test.ts",
       "test": "refuses a host whose last label is a number and which is no IPv4 address in each form of a trust anchor",
       "expected": "Refuse 256, a leading zero, three and five numbers, one number, hexadecimal ones and a name ending with a number."
+    }
+  },
+  {
+    "id": "REQ-TRUST-066",
+    "implementation": {
+      "file": "src/network/networkURLs.ts",
+      "symbol": "notWellWritten"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "takes hosts in ASCII, an internationalized one in Punycode, also with other characters beside the host",
+      "expected": "Take an IPv6 address ending in one IPv4 address, and names that only begin with 0x or end in 0xg."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "refuses an IPv6 address ending in an IPv4 address written otherwise in each form of a trust anchor",
+      "expected": "Refuse a leading zero, 256, three numbers, a hexadecimal one, and another IPv4 address before it."
     }
   },
   {

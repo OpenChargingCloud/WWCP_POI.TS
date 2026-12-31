@@ -2243,6 +2243,15 @@
     ]
   },
   {
+    "id": "REQ-RECORD-019",
+    "status": "implemented",
+    "source": "WWCP/POI 14.13",
+    "rule": "Refuse an evidence record naming a checkpoint twice when it is read, whatever the sequences of its entries.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
     "id": "REQ-RECOVERY-026",
     "status": "implemented",
     "source": "WWCP/POI 14.14",
@@ -4359,6 +4368,24 @@
     ]
   },
   {
+    "id": "REQ-ARCHIVE-013",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Refuse to erase the roaming network or its operator from an archive segment, rather than give the segment back as redacted.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-014",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Refuse a base or a batch of an archive segment naming a property the section does not, when redacting as when verifying.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
     "id": "REQ-EPOCH-003",
     "status": "implemented",
     "source": "WWCP/POI 11.1",
@@ -6097,6 +6124,15 @@
     ]
   },
   {
+    "id": "REQ-PRICE-057",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3, 14.6",
+    "rule": "Refuse a time of a publication receipt, of a witness policy or of a trust transition written otherwise than POI writes times.",
+    "threats": [
+      "THR-007"
+    ]
+  },
+  {
     "id": "REQ-METER-074",
     "status": "implemented",
     "source": "WWCP/POI 14.2",
@@ -6208,6 +6244,16 @@
     "status": "implemented",
     "source": "WWCP/POI 2, 8.6",
     "rule": "Refuse a host whose last label is a number and which is no IPv4 address, in a trust anchor and in the URLs of a roaming network.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-066",
+    "status": "implemented",
+    "source": "WWCP/POI 2, 8.6",
+    "rule": "Refuse a host that is 0x alone or ends in it, and an IPv6 address whose IPv4 address at its end is written otherwise or not the only one.",
     "threats": [
       "THR-001",
       "THR-006"

@@ -39,8 +39,13 @@ Check the [software boundary](docs/audit/software-separation.md) and
 
 ## Status
 
-**0.9.0 was published to npm on 22 December 2026.** It reads calibration laboratories as a party of their own and
-verifies the XML calibration certificate of the PTB, creates signed
+**0.10.0 is prepared, not yet published to npm.** It erases from archive segments all below what is erased, in the commits
+and the price and status statements as well, recognizes outdated answers of servers, and takes trust anchors only with
+URLs every verifier reads alike. Archive segments redacted with 0.9.0 should be redacted again. See
+[the changelog](CHANGELOG.md#0100-prepared-not-yet-published) for the changes and migration requirements.
+
+**0.9.0, published to npm on 22 December 2026, is the latest release.** It reads calibration laboratories as a party of
+their own and verifies the XML calibration certificate of the PTB, creates signed
 [verification reports](docs/audit/verification-report.md) that can be replayed offline, archives observations, compares
 several servers and limits every call of the HTTP client in total. No vector of WWCPPOIConformanceTests deviates. See
 [the changelog](CHANGELOG.md) for the changes and migration requirements: Node.js 24.11 is required, and calibration
@@ -856,7 +861,7 @@ and replay of owner-authorized changes remain separate checks.
 
 ## Publishing
 
-Version 0.9.0 is available on npm. The commands below record its release procedure. For a future release, choose a new
+Version 0.9.0 is available on npm; 0.10.0 is prepared, and the commands below are for it. For a later release, choose a new
 version and replace the version, tag and archive names below; published versions are immutable. Update package.json,
 package-lock.json and the release notes, then validate the source and inspect the package before approving a release:
 
@@ -877,10 +882,10 @@ check the final archive. Commit the reviewed release files, then tag and push th
 remote:
 
 ```bash
-git tag -s v0.9.0 -m "v0.9.0"
-git push origin master v0.9.0
-git push git1 master v0.9.0
-git push git2 master v0.9.0
+git tag -s v0.10.0 -m "v0.10.0"
+git push origin master v0.10.0
+git push git1 master v0.10.0
+git push git2 master v0.10.0
 ```
 
 Publish the inspected archive only after that separate approval:
@@ -888,10 +893,10 @@ Publish the inspected archive only after that separate approval:
 ```bash
 npm login
 npm whoami
-npm publish ./open-charging-cloud-wwcp-poi-0.9.0.tgz --access public
+npm publish ./open-charging-cloud-wwcp-poi-0.10.0.tgz --access public
 ```
 
-After publication, consumers on `^0.8.0` must select `@open-charging-cloud/wwcp-poi@^0.9.0` explicitly, refresh
+After publication, consumers on `^0.9.0` must select `@open-charging-cloud/wwcp-poi@^0.10.0` explicitly, refresh
 their lockfile and verify a clean install.
 
 

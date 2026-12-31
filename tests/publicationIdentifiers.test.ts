@@ -11,11 +11,73 @@ import {
     CheckpointEvidenceRecord,
     CustomerConsent,
     EpochRecovery,
+    PricePublicationReceipt,
     TrustListCuratorAnchor,
+    TrustTransition,
     parseWitnessPublicationPolicy,
     type JSONObject,
+    type JSONValue,
 } from '../src/index.ts';
 import { parseJSONObject } from '../src/json/parse.ts';
+import { asText, isObject } from '../src/json/value.ts';
+
+describe('The times of publications and trust transitions (SPECIFICATION.md 13.3 and 14.6)', () => {
+    const vector = (name: string): JSONObject =>
+        parseJSONObject(readFileSync(new URL(`./vectors/${name}.json`, import.meta.url), 'utf8'));
+    /** The first object below the value that names the given property. */
+    const naming = (value: JSONValue | undefined, property: string): JSONObject | undefined => {
+        if (typeof value !== 'object' || value === null) return undefined;
+        if (isObject(value) && Object.hasOwn(value, property)) return value;
+        for (const child of Object.values(value)) {
+            const found = naming(child as JSONValue, property);
+            if (found !== undefined) return found;
+        }
+        return undefined;
+    };
+
+    it('refuses the times of a receipt, of a policy and of a trust transition written otherwise than POI writes them', () => {
+        const publication = vector('price-publication');
+        const policy = publication['policy'] as JSONObject;
+        const [witness, ...witnesses] = policy['witnesses'] as JSONObject[];
+        const documents: readonly (readonly [JSONObject, readonly string[], (json: JSONObject) => unknown])[] = [
+            [
+                defined(naming(publication['variants'], 'observedAt')),
+                ['observedAt', 'signedAt'],
+                (json): unknown => PricePublicationReceipt.parse(json),
+            ],
+            [
+                defined(witness),
+                ['notBefore', 'notAfter'],
+                (json): unknown => parseWitnessPublicationPolicy({ ...policy, witnesses: [json, ...witnesses] }),
+            ],
+            [
+                vector('trust-transitions')['policy'] as JSONObject,
+                ['signedAt', 'validUntil'],
+                (json): unknown => TrustTransition.parse(json),
+            ],
+        ];
+
+        for (const [document, properties, parse] of documents) {
+            expect(() => parse(document)).not.toThrow();
+
+            for (const property of properties) {
+                const time = asText(document[property]);
+                // The same moment each time: it is signed as text.
+                for (const otherwise of [
+                    time.replace(/\.\d{3}Z$/u, 'Z'),
+                    time.replace('Z', '+00:00'),
+                    time.replace('Z', '0Z'),
+                    time.replace('T', ' '),
+                    time.toLowerCase(),
+                    ` ${time}`,
+                ])
+                    expect(() => parse({ ...document, [property]: otherwise }), `${property} ${otherwise}`).toThrow(
+                        `must be written as yyyy-MM-ddTHH:mm:ss.fffZ, not '${otherwise}'!`,
+                    );
+            }
+        }
+    });
+});
 
 describe('The identifiers of publications (SPECIFICATION.md 13.4 and 14.6, An_identifier_of_a_publication_has_no_control_characters_and_no_white_space_around_it of WWCP_POI3)', () => {
     /** Control characters of both blocks anywhere, white space and U+FEFF at the edges. */

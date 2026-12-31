@@ -150,9 +150,9 @@ A version of a roaming network is identified by its **content**: its JSON repres
   every server holding a copy of it, e.g. one of each holder of the keys of its operator (section 4.1): an array of at
   least one and at most 16 absolute `https` URLs of this roaming network, each once and of at most 512 characters,
   without user information, a query, a fragment or a trailing slash, the preferred one first; left out when it names
-  none. Each is written as the trust anchor of the roaming network takes it (8.6): its host in ASCII, its port one from
-  1 to 65535, without white space, control characters or a `\`, its last segment the `@id` of the roaming network as
-  written. Their order is content. They are a property
+  none. Each is written as the trust anchor of the roaming network takes it (8.6): its host in ASCII, and an IPv4 address
+  where its last label is a number, its port one from 1 to 65535, without white space, control characters or a `\`, its
+  last segment the `@id` of the roaming network as written. Their order is content. They are a property
   of the roaming network, owned by its operator and changed as a whole, part of its ETags and so of what every commit
   signs: whoever verified one copy knows where the others are, and whoever reads the same head at several of them
   need not believe any one. A server serving a copy is not trusted for it, and naming a URL gives it no trust: what
@@ -1605,32 +1605,36 @@ Section 6 has an example.
   when one does not answer, e.g. a server down or under attack; the proofs are signed, so none of the servers is
   trusted. Each URL is written with `http://` or `https://`, a host and, if any, a port from 1 to 65535 without
   leading zeros. The host is a host name of letters, digits and hyphens [RFC 1123], none of its labels empty, with or
-  without a dot at its end, an IPv4 address, or an IPv6 address in brackets without a zone. It MUST be written in
-  ASCII and not percent-encoded, an internationalized one in Punycode, e.g. `xn--bcher-kva.example` for
-  `bücher.example`. A URL MUST NOT contain white space, control characters or a `\`; in a path they are
-  percent-encoded. White space is here what has the Unicode property `White_Space`, and U+FEFF; control characters are
-  U+0000 to U+001F and U+007F to U+009F. A trust anchor naming another URL MUST be refused, so that every verifier
-  asks the same host. The roaming network is the last segment of the path of a URL, a slash at its end left out,
-  without its percent-encoding; where an escape is broken or no UTF-8, the URL is none of a roaming network. The `@id`
-  and the roaming networks of the URLs are compared as written, not without case and not trimmed: `RN1` beside `rn1`
-  is refused. Then as `keys` the `@id`s of the identity keys of its operator, 64 lowercase hexadecimal digits each,
-  one entry per holder: the `@id` of its key, or, where it holds several, e.g. an old and a new one, the array of
-  their `@id`s in their order; each `@id`
-  once, the holders in the order of their first `@id`s. A verifier takes each entry as a holder of its own, so the
-  RNO groups the keys as its key statement names their holders. Then its `minConsensus`, unless 1, at most as many as
-  holders; to show, its `name` and `description`. Only the `@id`s, which of them one holder holds, and the
-  `minConsensus` are trusted: not one key, which would let its holder vouch for the network alone; the keys come
-  with every proof. The texts to show
-  are those of a verified proof: the name and description of the roaming network and the name of its operator are
-  part of its root, which the attestations cover. A verifier SHOULD show those, and SHOULD warn where a text of the
-  trust anchor differs from the one of the proof in its language, e.g. of a QR code naming the network otherwise. The QR code holds
-  `WWCP/TA-2:` and the Base45 [RFC 9285] of its deterministic CBOR, the keys and values of the JSON, the `@id`s as
-  their 32 bytes, all of the alphanumeric mode of QR codes, and is refused where its CBOR is not deterministic: a trust
-  anchor has one. The `@id`, and each text of `name` and `description`, is a text in either form. A reader takes the URI
+  without a dot at its end, an IPv4 address, or an IPv6 address in brackets without a zone. An IPv4 address is written
+  as four decimal numbers from 0 to 255 without leading zeros, also at the end of an IPv6 address, e.g.
+  `[::ffff:192.0.2.1]`, and a host whose last label, a dot at its end left out, is a number, decimal or hexadecimal
+  after `0x`, or `0x` alone, is an IPv4 address or none: of `192.0.2.010` some ask `192.0.2.8`, and others look up a
+  name. The host MUST be written in ASCII and not percent-encoded, an internationalized one in
+  Punycode, e.g. `xn--bcher-kva.example` for `bücher.example`. A URL MUST NOT name user information, also not an empty
+  one: `https://hub.example@evil.example/RNs/rn1` asks `evil.example`, and whoever reads it takes `hub.example` for
+  the server asked. It MUST NOT contain white space, control characters or a `\`; in a path they are percent-encoded.
+  White space is here what has the Unicode property `White_Space`, and U+FEFF; control characters are U+0000 to U+001F
+  and U+007F to U+009F. A trust anchor naming another URL MUST be refused, so that every verifier asks the same host.
+  The roaming network is the last segment of the path of a URL, a slash at its end left out, without its
+  percent-encoding; where an escape is broken or no UTF-8, the URL is none of a roaming network. The `@id` and the
+  roaming networks of the URLs are compared as written, not without case and not trimmed: `RN1` beside `rn1` is
+  refused. Then as `keys` the `@id`s of the identity keys of its operator, 64 lowercase hexadecimal digits each, one
+  entry per holder: the `@id` of its key, or, where it holds several, e.g. an old and a new one, the array of their
+  `@id`s in their order; each `@id` once, the holders in the order of their first `@id`s. A verifier takes each entry
+  as a holder of its own, so the RNO groups the keys as its key statement names their holders. Then its
+  `minConsensus`, unless 1, at most as many as holders; to show, its `name` and `description`. Only the `@id`s, which
+  of them one holder holds, and the `minConsensus` are trusted: not one key, which would let its holder vouch for the
+  network alone; the keys come with every proof. The texts to show are those of a verified proof: the name and
+  description of the roaming network and the name of its operator are part of its root, which the attestations cover.
+  A verifier SHOULD show those, and SHOULD warn where a text of the trust anchor differs from the one of the proof in
+  its language, e.g. of a QR code naming the network otherwise. The QR code holds `WWCP/TA-2:` and the Base45 [RFC
+  9285] of its deterministic CBOR, the keys and values of the JSON, the `@id`s as their 32 bytes, all of the
+  alphanumeric mode of QR codes, and is refused where its CBOR is not deterministic: a trust anchor has one. The
+  `@id`, and each text of `name` and `description`, is a text in either form. A reader takes the URI
   `https://hub.example/poi/RNs/rn1?keys=<@id>,<@id>;<@id>,<@id>&minConsensus=2&alsoAt=https%3A%2F%2Fmirror.example%2Fpoi%2FRNs%2Frn1`
   as well, the holders separated by `,`, the keys of one holder by `;`, the preferred URL with each further one
-  escaped as an `alsoAt`. A QR code is as trustworthy
-  as the place it is found: one stuck on a charging station may be anybody's.
+  escaped as an `alsoAt`. A QR code is as trustworthy as the place it is found: one stuck on a charging station may be
+  anybody's.
 - POI_API serves the key statement of the operator of the head as `GET ~/RNs/{RN_Id}/keyStatement`, its key
   statements one after the other as `GET ~/RNs/{RN_Id}/keyStatements`, `{keyStatements: […]}`, the oldest its
   history knows of first, the one of the head last, each once, at most the latest 100: the one the first commit
@@ -2165,7 +2169,9 @@ charging pool's `address` or contact text), the segment is rewritten in redacted
 identification, version ETag and checkpoint Merkle proof:
 
 - **What is erased:** erasing an entity erases all below it, at any depth, e.g. with a charging pool its charging
-  stations and their EVSEs.
+  stations and their EVSEs. The roaming network itself and its operator can not be erased so: what they say is part of the
+  root of every version, and without it nothing of `base` could be verified. Whoever is asked for it MUST refuse, rather
+  than give the segment back as redacted.
 - **Base snapshot (`base`):** when an entity in `base.roamingNetwork` is redacted, `base.roamingNetwork` is replaced by
   `"prunedRoamingNetwork"`, an `effectiveTree` representation (`8.2`, hashed with `hashAlgorithm`, default the first
   `effectiveTree` ETag algorithm of `base.commit.eTags`) in which erased leaves are omitted from partial child arrays
@@ -2174,6 +2180,9 @@ identification, version ETag and checkpoint Merkle proof:
   digests, `base.prunedRoamingNetwork` still computes the **exact `effectiveTree` ETag** in `base.commit.eTags`, every
   non-erased entity in `base` stays provable, and a proof of what was erased is no longer possible. The
   `effectiveLastChanges` of what is erased are left out. `hashAlgorithm` given as `null` is not left out, and refused.
+  Redacting a segment again redacts `base.prunedRoamingNetwork` further in the same way: a partial child array loses the
+  leaves of what is erased, as the audit paths of the others hold its hash, a complete one becomes partial, and one no child
+  is left of becomes `{"@merkleRoot", "@size"}`; its root stays the one in `base.commit.eTags`.
 - **Commits (`commits`):** any commit whose `changeSet` touched an erased entity, or one that was below it in the
   version before the commit or is in the one after it, omits `changeSet` and `signatures`, whether the change names its
   parent or not, also where only an earlier commit of the segment added it. Where the segment no longer says what embeds
@@ -2200,17 +2209,21 @@ identification, version ETag and checkpoint Merkle proof:
 **Verifying a segment** (`verifyArchiveSegment` / `ArchiveSegmentRedactor.TryVerify`): its commits, redacted or not,
 follow each other from the root on, each of the network of the root, of the revision after the one before and naming
 it among its `parentIds`; the last is `endId` at `toRevision`. `number` is at least 1, `size` the number of the
-`commitIds`, and `archivedAt` a timestamp as section 1 writes them. A redacted commit has no `@context` or that of a
-commit, and its `parentIds`, like `entityType` and `entityId` of a marker, are texts. Every element of
-`checkpointPriceStatements` and `checkpointStatusStatements` is a batch naming its `checkpointId`, every element of a
-batch a statement or an erased one; anything else is refused, not passed over. In a batch holding an erased statement the
-others MUST be in the order of the tree, and no statement may be named twice. A redacted commit MUST be proven by the
-`commits` root of a checkpoint given, and an erased statement by the root of its own: without it either is no more than a
-claim. A checkpoint given twice MUST be refused. The result counts, for the archived price and for the
-status statements, the batches supplied, read and matching the root of a checkpoint given (`priceCoverage`,
-`statusCoverage`: `supplied`, `parsed`, `integrityVerified`, `authorityVerified`, `missingCheckpointIds` of the batches
-whose checkpoint was not given), and names the commits, the root included, no checkpoint given proves
-(`uncoveredCommitIds`). Checkpoints merely given authenticate nothing: `authorityVerified` is `0` there.
+`commitIds`, and `archivedAt` a timestamp as section 1 writes them. `base` names `commit`, either `roamingNetwork` or
+`prunedRoamingNetwork`, and otherwise at most `@context`, `timestamp`, `hashAlgorithm`, `effectiveLastChanges`,
+`runtimeStatus`, `epoch`, `checkpoint`, `attestations` and `keyStatements`, and a batch of archived statements its
+`checkpointId` and its statements alone: any other property is refused, as nobody would read it, nor erase what it
+says. A redacted commit has no `@context` or that of a commit, and its `parentIds`, like `entityType` and `entityId`
+of a marker, are texts. Every element of `checkpointPriceStatements` and `checkpointStatusStatements` is a batch
+naming its `checkpointId`, every element of a batch a statement or an erased one; anything else is refused, not passed
+over. In a batch holding an erased statement the others MUST be in the order of the tree, and no statement may be
+named twice. A redacted commit MUST be proven by the `commits` root of a checkpoint given, and an erased statement by
+the root of its own: without it either is no more than a claim. A checkpoint given twice MUST be refused. The result
+counts, for the archived price and for the status statements, the batches supplied, read and matching the root of a
+checkpoint given (`priceCoverage`, `statusCoverage`: `supplied`, `parsed`, `integrityVerified`, `authorityVerified`,
+`missingCheckpointIds` of the batches whose checkpoint was not given), and names the commits, the root included, no
+checkpoint given proves (`uncoveredCommitIds`). Checkpoints merely given authenticate nothing: `authorityVerified` is
+`0` there.
 
 **Trusted archive segments** (`verifyTrustedArchiveSegment` / `TrustedArchiveSegment.TryVerify`) verify a segment
 against an authenticated checkpoint line, with the witnesses, the number of witnesses required and the revocations of
@@ -2726,8 +2739,8 @@ encoded, in UTF-8 and uppercase digits. An implementation MUST NOT use a URI lib
   `"name": value`, no line feed at the end, empty objects and arrays as `{}` and `[]`
   (`Unsupported or excessive trust transition!`).
 - `sequence` is an integer from `0` to `31`; `previous` MUST be absent for `sequence` `0` and 64 lowercase
-  hexadecimal digits for `sequence` > `0`. `validUntil` MUST NOT be before `signedAt`. `toAnchor` MUST parse
-  as a trust anchor (8.6).
+  hexadecimal digits for `sequence` > `0`. `signedAt` and `validUntil` are written as in 5.4, anything else is
+  refused, and `validUntil` MUST NOT be before `signedAt`. `toAnchor` MUST parse as a trust anchor (8.6).
 - **Content, digest and signature input:** `content` is the transition object without `signatures` (its
   `@context` included). Its **digest** (`previous` of the next transition) is the SHA-256 of the canonical
   JSON of `content`, as 64 lowercase hexadecimal digits. Each entry of `signatures` has the exact properties
@@ -3239,8 +3252,8 @@ grants no trust):
   (publication identifier), `role` (`"price-publication-and-time"`), `networks` (`1..32` distinct non-empty
   strings, never `"*"`), `keys` (`1..8` distinct `POIPublicKey`s that may sign `witnessPublications`, 4.1;
   one COSE key thumbprint MUST NOT appear under two different `organization` values), `notBefore` and
-  `notAfter` (`notAfter > notBefore`), `clockErrorMs` (integer `0..300000`, at most 5 minutes) and
-  `endpoints` (`0..4` public source URLs).
+  `notAfter` (timestamps as section 2 writes them, `notAfter > notBefore`), `clockErrorMs` (integer `0..300000`, at
+  most 5 minutes) and `endpoints` (`0..4` public source URLs).
 
 **Price publication receipt:**
 
@@ -3256,7 +3269,9 @@ grants no trust):
 
 - Exact properties as shown; `roamingNetworkId`, `EVSEId`, `witnessId`, `algorithm` and `keyId` MUST be
   publication identifiers, `value` a string of `1..131072` characters, `publicSourceURL` a public source URL,
-  and `observedAt` ≤ `signedAt` ≤ `observedAt + 60 s` (signed within one minute of observation).
+  and `observedAt` ≤ `signedAt` ≤ `observedAt + 60 s` (signed within one minute of observation), both timestamps as
+  section 2 writes them. A timestamp written otherwise, e.g. without milliseconds or with an offset, MUST be refused,
+  here and in the policy: it is signed as text.
 - **Offer hashes:** because `priceStatementDigest` (12.1) omits `value` and would match an unsigned draft, a
   receipt additionally binds `priceStatementSHA256`, the SHA-256 of the canonical JSON of the complete
   original CPO-signed `PriceStatement` JSON (`value` included), and `tariffSHA256`, the SHA-256 of the
@@ -3710,9 +3725,11 @@ re-attest historical checkpoints in a **checkpoint evidence record** (after RFC 
     to at least 384 bits). `signatureAlgorithms` (1 to 8 distinct canonical COSE algorithm names in ordinal order)
     declares the signature algorithms accepted on this record, and MUST name at least one post-quantum algorithm
     (`ML-DSA-44`, `ML-DSA-44-Ed25519`, `ML-DSA-65`, `ML-DSA-87`): a record naming classical algorithms only is refused.
-  - `checkpoints` holds 1 to 1,024 entries of `sourceEpoch` (`1 ≤ sourceEpoch ≤ targetEpoch`), strictly ordered by
-    checkpoint `sequence` without duplicates. For each actual `Checkpoint` verified against the record, its
-    `roamingNetworkId`, `epoch == sourceEpoch`, `@id == checkpointId`, `sequence`, `commitId`, `eTags`, and
+  - `checkpoints` holds 1 to 1,024 entries of `sourceEpoch` (`1 ≤ sourceEpoch ≤ targetEpoch ≤ 2^32 − 1`), strictly
+    ordered by checkpoint `sequence`, and each of another checkpoint: a record naming a `checkpointId` twice, with
+    whatever `sequence`, MUST be refused when it is read, also by a verifier that does not ask for this checkpoint.
+    For each actual `Checkpoint` verified against the record, its `roamingNetworkId`, `epoch == sourceEpoch`,
+    `@id == checkpointId`, `sequence`, `commitId`, `eTags`, and
     `fullCheckpointDigest == H_{hashAlgorithm}(canonicalJSON(checkpoint))` MUST match the entry, binding both the
     checkpoint content and its original signatures.
   - Each entry's RFC 9162 leaf hash is `H_{hashAlgorithm}(0x00 || canonicalJSON(entry))`, and `archiveTree` MUST equal
@@ -3829,7 +3846,7 @@ recovery ceremony**:
 ```
 
 - **Cryptographic anti-takeover & anti-rollback invariants** (`verifyEpochRecovery` / `EpochRecovery.TryVerify`):
-  1. `newEpoch.epoch` MUST equal `abandonedEpoch + 1` (`abandonedEpoch ≥ 1`), `validUntil > signedAt`, `signedAt` ≤
+  1. `newEpoch.epoch` MUST equal `abandonedEpoch + 1` (`1 ≤ abandonedEpoch ≤ 2^32 − 2`), `validUntil > signedAt`, `signedAt` ≤
      `policy.at` ≤ `validUntil` for the time `policy.at` a verifier MUST give, `newAnchor` MUST
      be a canonical embedded `TrustAnchor` without `@context` for `roamingNetworkId` with public `https://` URLs, and
      `newOperator` MUST carry a valid `keyStatement` signed by at least `newAnchor.minConsensus` holders of `newAnchor`.

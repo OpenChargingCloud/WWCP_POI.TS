@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (prepared; not yet published)
+
+Archive segments erased as SPECIFICATION.md of WWCP_POI `6eb8473` requires: all below what is erased, in the commits and in
+the price and status statements as well. **Redact segments redacted with 0.9.0 again:** they may still show what was to be
+erased. An HTTP client that recognizes outdated answers and asks the next server where one does not answer; trust anchors and
+the `urls` of roaming networks taken only as every verifier reads them; head selections, histories, absence proofs, tariffs
+and publications checked as WWCP_POI3 checks them. The vectors of WWCPPOIConformanceTests `96835ab` hold. See
+[Migration](#migration) before upgrading: some trust anchors, roaming networks and evidences 0.9.0 took are refused.
 
 - `POIClient.chargingStation` takes `lastSeen`, the latest versions its caller saw (`LastSeenVersions`, as WWCP_POI3
   `b53b0b4` has them for its proof client), and passes over a server giving an older version of the roaming network than
@@ -34,7 +41,7 @@
 - `History.takeCheckpoint` takes a final checkpoint whose commit is not the head here, as the specification says since
   WWCP_POI `9826377` (11.2) and WWCP_POI3 does (D49): commits the roaming network operator did not have when it closed the
   epoch stay behind there, and the next epoch starts without them and their key statements.
-- The audit package pins `SPECIFICATION.md` of WWCP_POI `f8325c9` instead of `9634070`. What its 2, 8.6, 10.6, 13.4 and 14.6
+- The audit package pins `SPECIFICATION.md` of WWCP_POI `6eb8473` instead of `9634070`. What its 2, 8.6, 10.6, 13.4 and 14.6
   say anew of the URLs of trust anchors and roaming networks, of erased statements and of publication identifiers is
   below. Its 11.2 and 11.3 state the rules of D49 and D50, its 13.3 and 14.6 those of the normalized and of the public URLs,
   its 14.8 those of the range of a price, of the validity of a tariff and of equal limits of power or current, which are as
@@ -124,6 +131,15 @@
 - **`redactArchiveSegment`** redacts a base that is redacted already, `prunedRoamingNetwork`, further (D83): 0.9.0 left it as it
   was without a word, so that what was to be erased next could still be read in it. Its root stays the `effectiveTree` ETag
   of its commit.
+- **`redactArchiveSegment`** refuses to erase the roaming network or its operator, as WWCP_POI3 `95731e9` does and 10.6 requires
+  since then (D97): "The RoamingNetwork 'rn1' can not be erased from an archive segment, as its base is verified with it!"
+  0.9.0 gave the segment back as redacted, with both still to be read in its base. It also refuses a base naming a property
+  no snapshot has, "An archive segment base must not name the property '…'!", which `verifyArchiveSegment` always refused and
+  0.9.0 left in the redacted segment.
+- **Checkpoint evidence records** (14.13) naming a checkpoint twice are refused when they are read (D98), "Checkpoint evidence
+  entries must name every checkpoint once!", whatever the `sequence`s of the entries, as WWCP_POI3 `6eb8473` refuses them.
+  0.9.0 took such a record and compared the checkpoint with the last of its entries, so that one that must be wrong went
+  unnoticed.
 - **`TrustAnchor`** takes only URLs written as every verifier reads them, as WWCP_POI3 `94d02a9` does and 8.6 requires since then:
   with a valid host and, if any, a port from 1 to 65535 without leading zeros ("The URL '…' of a trust anchor must name a
   valid host and, if any, a port from 1 to 65535!"), and without white space, control characters or a backslash ("… must not
@@ -138,6 +154,9 @@
   hexadecimal after `0x`, and which is no IPv4 address of four decimal numbers from 0 to 255 without leading zeros (D90), "…
   must name a valid host and, if any, a port from 1 to 65535!": `256.1.1.1`, `192.0.2.01`, `3221225985`, `mirror.1`. Of
   `192.0.2.010` a browser asks `192.0.2.8`, others `192.0.2.10`. 0.9.0 took them. The URLs of EV Taler are read as before.
+  So they refuse a last label of `0x` alone, `mirror.0x`, which the WHATWG URL standard reads as 0, and an IPv6 address whose
+  IPv4 address at its end has leading zeros or is not the only one, `[::ffff:192.0.2.01]` and `[1.2.3.4::1.2.3.4]`, as
+  WWCP_POI3 `464e0a1` does (D100); `[::ffff:192.0.2.1]` is taken.
 - **`RoamingNetwork.parse`** refuses `urls` its trust anchor would not take, in the same words "of the roaming network '…'", and
   URLs naming the roaming network in another case (2): `https://alpha.example/RNs/qa` is no URL of `QA` any more. A broken
   percent-encoding names no roaming network. A version naming such URLs, which 0.9.0 took, is refused.
@@ -157,6 +176,40 @@
   head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50); 157
   trust lists and curator anchors, 154 meter keys and their certificate chains, 44 historical evidences and 65 prices of
   sessions more. Four of them still mark this library as deviating (D62, above); it is held to them.
+
+### Migration
+
+- **Redacted archive segments:** redact each segment redacted with 0.9.0 again, from the original where it is kept, with the
+  same targets. 0.9.0 left entities below a target in the commits, the archived price and status statements of what was
+  erased, a target written in another spelling in the base, and a base redacted already as it was. Verifiers need this
+  version to read segments with erased statements, and the checkpoints of their batches. The roaming network and its
+  operator can not be erased from a segment: `redactArchiveSegment` throws for them now, where 0.9.0 left them in the base.
+- **Trust anchors** are refused with a URL whose host is not in ASCII or percent-encoded (write `xn--…`), is no valid
+  host or a number and no IPv4 address, alone or at the end of an IPv6 one, with a port out of 1 to 65535 or with
+  leading zeros, with user information, white space, control characters or a backslash, without a scheme, or of a
+  roaming network written in another case than the `@id`; and with `"minConsensus": null`. Check the trust anchors your
+  application ships or stored, QR codes included, before upgrading.
+- **Roaming networks** naming `urls` their trust anchor would not take are refused, also in a version published already.
+- **HTTP client:** the servers of a call share its time, of three the first one has 10 of the 30 seconds. Raise
+  `budget.limits.maxVerificationTimeMs` to wait longer. Pass `lastSeen` to `POIClient.chargingStation` to pass over
+  servers with outdated answers, and handle its `OutdatedAnswersError`; without it nothing changes.
+- **Head selection:** `selectCanonicalHead` counts the signatures of a commit given again and refuses checkpoints and
+  snapshots it took, so it may choose another head than 0.9.0. Do not take a head chosen by 0.9.0 as the only possible one.
+- **Archives and absence proofs:** a checkpoint given twice beside a segment and empty arrays of archived statements are
+  refused, and so are absence proofs through a child array out of order.
+- **Evidence records** naming a checkpoint twice are refused.
+- **Tariffs:** the validity of a tariff is asked at the beginning of the session alone, and an element limited to a
+  `maxDuration` or `maxEnergy` of 0 never applies: a session may cost otherwise than calculated by 0.9.0. What is out of the
+  range of a decimal is a `POIError`, no longer a `RangeError`.
+- **Publications:** identifiers with a control character from U+007F to U+009F and public URLs that `URL` had to repair are
+  refused in trust lists, curator anchors, witness policies, receipts and epoch recoveries.
+- **Verification reports** name 0.10.0 as their software. A report of 0.9.0 is not replayed exactly any more: confirm it with
+  `replayVerificationReport(…, { match: 'findings' })`.
+- **Words:** more refusals take the words of WWCP_POI3. Code or tests matching the messages of 0.9.0 may have to follow them;
+  the `reasonCode`s are the stable part.
+- No export of 0.9.0 is removed; `LastSeenVersions`, `OutdatedAnswersError` and the type `OutdatedAnswer` are new.
+- `@vanaheimr/dcc` is ^0.7.0, `@vanaheimr/cose` ^0.21.0 and `@vanaheimr/metrological-cbor` ^0.16.0, where 0.9.0 had ^0.5.0,
+  ^0.20.0 and ^0.15.0. The minimum runtime remains Node.js 24.11. A range of `^0.9.0` does not take 0.10.0.
 
 ## 0.9.0 (2026-12-22)
 

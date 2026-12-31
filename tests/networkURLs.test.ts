@@ -203,7 +203,7 @@ describe('The URLs of the copies of a roaming network (2)', () => {
                 ['https://[fe80::1%25eth0]/RNs/QA'],
                 `The URL 'https://[fe80::1%25eth0]/RNs/QA' of ${NETWORK} must name a valid host and, if any, a port from 1 to 65535!`,
             ],
-            ...['256.1.1.1', '192.0.2.01', 'alpha.1'].map(
+            ...['256.1.1.1', '192.0.2.01', 'alpha.1', 'alpha.0x', '[::ffff:192.0.2.01]'].map(
                 host =>
                     [
                         [`https://${host}/RNs/QA`],

@@ -242,4 +242,57 @@ describe('What the redaction of an archive segment erases below its targets (SPE
             }),
         ).toThrow('is neither complete, nor pruned, nor partial!');
     });
+
+    it('refuses to erase the roaming network or its operator, also of a segment redacted already', () => {
+        const segment = parseJSONObject(vector.segment);
+        const erasedAt = '2026-12-30T12:00:00.000Z';
+        const network = (segment['base'] as JSONObject)['roamingNetwork'] as JSONObject;
+        const operatorId = asText((network['operator'] as JSONObject)['@id']);
+
+        for (const given of [segment, redactArchiveSegment(segment, [S2], erasedAt)]) {
+            const before = canonicalJSON(given);
+
+            for (const [entityType, entityId] of [
+                ['RoamingNetwork', asText(network['@id'])],
+                ['RoamingNetworkOperator', operatorId],
+                // Whichever it is: nothing is given back as redacted.
+                ['RoamingNetworkOperator', 'DE*XXX'],
+            ] as const) {
+                const refusal = `The ${entityType} '${entityId}' can not be erased from an archive segment, as its base is verified with it!`;
+                expect(() => redactArchiveSegment(given, [{ entityType, entityId }], erasedAt)).toThrow(refusal);
+                expect(() => redactArchiveSegment(given, [S1, { entityType, entityId }], erasedAt)).toThrow(refusal);
+            }
+
+            expect(canonicalJSON(given)).toBe(before);
+
+            // Every other party can be erased, and the segment is still verified.
+            const redacted = redactArchiveSegment(given, [S1, OPERATOR], erasedAt);
+            const checkpoints = (vector.checkpoints ?? []).map(checkpoint => parseJSON(checkpoint));
+            expect(verifyArchiveSegment(redacted, checkpoints).baseRedacted).toBe(true);
+        }
+    });
+
+    it('refuses a base or a batch naming what nobody reads, when redacting as when verifying', () => {
+        const segment = parseJSONObject(vector.segment);
+        const erasedAt = '2026-12-30T12:00:00.000Z';
+
+        for (const given of [segment, redactArchiveSegment(segment, [S2], erasedAt)]) {
+            // What a snapshot holds is taken.
+            const known = { ...given, base: { ...(given['base'] as JSONObject), attestations: [], keyStatements: [] } };
+            expect(redactArchiveSegment(known, [S1], erasedAt)['base']).toHaveProperty('attestations', []);
+
+            const base = { ...given, base: { ...(given['base'] as JSONObject), comment: 'Jane Doe' } };
+            const inBase = "An archive segment base must not name the property 'comment'!";
+            expect(() => redactArchiveSegment(base, [S1], erasedAt)).toThrow(inBase);
+            expect(() => verifyArchiveSegment(base)).toThrow(inBase);
+
+            for (const kind of ['price', 'status']) {
+                const batches = kind === 'price' ? 'checkpointPriceStatements' : 'checkpointStatusStatements';
+                const [first, ...others] = given[batches] as JSONObject[];
+                const batch = { ...given, [batches]: [{ ...first, comment: 'Jane Doe' }, ...others] };
+                const inBatch = `An archived ${kind}Statements entry must not name the property 'comment'!`;
+                expect(() => redactArchiveSegment(batch, [S1], erasedAt)).toThrow(inBatch);
+            }
+        }
+    });
 });

@@ -208,6 +208,31 @@ function algorithmOfPrunedBase(base: JSONObject, commit: Commit): HashAlgorithm 
 }
 
 /**
+ * Refuses a base that names anything but the properties of a snapshot, complete or pruned: nobody would read it, and no
+ * redaction finds what is to be erased in it (10.6).
+ */
+function onlyWhatABaseHolds(base: JSONObject): void {
+    onlyProperties(
+        base,
+        [
+            '@context',
+            'timestamp',
+            'commit',
+            'roamingNetwork',
+            'prunedRoamingNetwork',
+            'hashAlgorithm',
+            'effectiveLastChanges',
+            'runtimeStatus',
+            'epoch',
+            'checkpoint',
+            'attestations',
+            'keyStatements',
+        ],
+        'An archive segment base',
+    );
+}
+
+/**
  * Redacts all occurrences of `targets` from an `archiveSegment/v1` JSON document while preserving `base.commit.eTags`
  * (via `base.prunedRoamingNetwork`) and `{ @id, revision, eTags, parentIds }` on redacted commits so checkpoint Merkle
  * verification under SPECIFICATION.md sections 10.4 and 10.6 continues to hold. A base redacted already is redacted further.
@@ -215,7 +240,7 @@ function algorithmOfPrunedBase(base: JSONObject, commit: Commit): HashAlgorithm 
  * Erasing an entity erases all below it, in the commits as in the base: a commit is redacted where it touches an entity
  * that is a target or below one, at any depth, before the commit or after it, and names the target. Where the segment no
  * longer says what embeds an entity, e.g. as its base is redacted already, it is taken as below every target that can
- * embed it.
+ * embed it. The roaming network and its operator are refused as targets: the root of the base is of them.
  *
  * Of an archived price or status statement of what is erased, or of what was below it in any version of the segment, its
  * digest stays at its place in the batch, with a marker as that of a commit, so that the root of its checkpoint still
@@ -242,6 +267,13 @@ export function redactArchiveSegment(
             t.entityId.trim() !== t.entityId
         )
             throw new POIError('Invalid archive redaction target!', { code: 'ARCHIVE_INVALID' });
+
+        // What they say is part of the root of every version: without it nothing of the base could be verified any more.
+        if (t.entityType === 'RoamingNetwork' || t.entityType === 'RoamingNetworkOperator')
+            throw new POIError(
+                `The ${t.entityType} '${t.entityId}' can not be erased from an archive segment, as its base is verified with it!`,
+                { code: 'ARCHIVE_INVALID' },
+            );
     }
     const erased: ErasedEntities = {
         ids: new Set(targets.map(t => t.entityId)),
@@ -250,6 +282,9 @@ export function redactArchiveSegment(
 
     const baseObj = requireObject(get(segment, 'base'), 'The base of an archive segment');
     const rootCommit = Commit.parse(get(baseObj, 'commit'));
+
+    // What nobody reads there might name what is erased.
+    onlyWhatABaseHolds(baseObj);
 
     if (isObject(get(baseObj, 'roamingNetwork'))) {
         const parsedRn = RoamingNetwork.parse(get(baseObj, 'roamingNetwork'));
@@ -600,24 +635,7 @@ function checkSegment(
 
     const info = parseArchiveSegmentInfo(get(segment, 'info'));
     const baseObj = requireObject(get(segment, 'base'), 'Archive segment base');
-    onlyProperties(
-        baseObj,
-        [
-            '@context',
-            'timestamp',
-            'commit',
-            'roamingNetwork',
-            'prunedRoamingNetwork',
-            'hashAlgorithm',
-            'effectiveLastChanges',
-            'runtimeStatus',
-            'epoch',
-            'checkpoint',
-            'attestations',
-            'keyStatements',
-        ],
-        'An archive segment base',
-    );
+    onlyWhatABaseHolds(baseObj);
 
     const rootCommit = Commit.parse(get(baseObj, 'commit'));
     if (rootCommit.id !== info.rootId || rootCommit.revision !== info.fromRevision)

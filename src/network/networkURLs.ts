@@ -21,18 +21,22 @@ import { trimmed } from './versionTexts.ts';
 // The URLs of a roaming network, as the roaming network itself and its trust anchor name them (SPECIFICATION.md, sections 2
 // and 8.6; `POINetworkURLs` of WWCP_POI3).
 
+/** A decimal number from 0 to 255 without leading zeros. */
+const OCTET = '(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])';
+const IPV4_ADDRESS = new RegExp(`^(?:${OCTET}\\.){3}${OCTET}$`, 'u');
+const IPV6_ADDRESS_ENDING_IN_IPV4 = new RegExp(`^\\[[0-9a-f:]*:(?:${OCTET}\\.){3}${OCTET}\\]$`, 'iu');
+
 /**
  * Whether a host is a number and yet no IPv4 address: its last label, a dot at its end left out, is one in decimal digits or
- * in hexadecimal ones after `0x`, and it is not four decimal numbers from 0 to 255 without leading zeros. Such a host is read
- * as another address by some, `192.0.2.010` as 192.0.2.8, and looked up as a name by others.
+ * in hexadecimal ones after `0x`, also `0x` alone, which the WHATWG URL standard reads as 0, and it is not four decimal
+ * numbers from 0 to 255 without leading zeros. Such a host is read as another address by some, `192.0.2.010` as 192.0.2.8,
+ * and looked up as a name by others. The IPv4 address an IPv6 one ends in is written the same way, and is the only one.
  */
 function isNumberButNoIPv4(host: string): boolean {
-    const name = host.replace(/\.$/u, '');
+    if (host.startsWith('[')) return host.includes('.') && !IPV6_ADDRESS_ENDING_IN_IPV4.test(host);
 
-    return (
-        /(?:^|\.)(?:[0-9]+|0x[0-9a-f]+)$/iu.test(name) &&
-        !/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?!$)|$)){4}$/u.test(name)
-    );
+    const name = host.replace(/\.$/u, '');
+    return /(?:^|\.)(?:[0-9]+|0x[0-9a-f]*)$/iu.test(name) && !IPV4_ADDRESS.test(name);
 }
 
 /**

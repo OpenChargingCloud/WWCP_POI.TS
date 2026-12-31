@@ -72,8 +72,13 @@ describe('The URLs of a trust anchor (SPECIFICATION.md 8.6, A_trust_anchor_names
             '192.0.2.01.example',
             'mirror.1a',
             'mirror.0xg',
+            'mirror.x0',
+            '0x.example',
             // An IPv4 address within an IPv6 one is one of its groups.
             '[::ffff:192.0.2.1]',
+            '[::FFFF:0.0.0.0]:8443',
+            '[64:ff9b::255.255.255.255]',
+            '[::1.2.3.4]',
             '[2001:db8::1]',
             '[2001:db8::1]:8443',
             'hub.example/bücher',
@@ -170,6 +175,32 @@ describe('The URLs of a trust anchor (SPECIFICATION.md 8.6, A_trust_anchor_names
                 '192.0.2.0X1',
                 '0xC0.0.2.1',
                 'mirror.1',
+                // Read as 0 by the WHATWG URL standard.
+                '0x',
+                '0X.',
+                'mirror.0x',
+                'mirror.0X.:8443',
+                '192.0.2.0x',
+            ],
+        );
+    });
+
+    it('refuses an IPv6 address ending in an IPv4 address written otherwise in each form of a trust anchor', () => {
+        expectRefused(
+            url => `The URL '${url}' of a trust anchor must name a valid host and, if any, a port from 1 to 65535!`,
+            [
+                '[::ffff:192.0.2.01]',
+                '[::ffff:192.0.2.010]:8443',
+                '[::ffff:00.0.0.0]',
+                '[::ffff:192.0.2.256]',
+                '[::ffff:192.0.2]',
+                '[::ffff:192.0.2.1.]',
+                '[::ffff:192.0.2.0x1]',
+                // Another one before it.
+                '[1.2.3.4::1.2.3.4]',
+                '[::192.0.2.1:192.0.2.1]',
+                '[1.2.3.4::1]',
+                '[1.2.3.4]',
             ],
         );
     });
