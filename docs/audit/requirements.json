@@ -6204,6 +6204,16 @@
     ]
   },
   {
+    "id": "REQ-TRUST-065",
+    "status": "implemented",
+    "source": "WWCP/POI 2, 8.6",
+    "rule": "Refuse a host whose last label is a number and which is no IPv4 address, in a trust anchor and in the URLs of a roaming network.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
     "id": "REQ-COST-025",
     "status": "implemented",
     "source": "WWCP/POI 14.8",

@@ -22,9 +22,24 @@ import { trimmed } from './versionTexts.ts';
 // and 8.6; `POINetworkURLs` of WWCP_POI3).
 
 /**
+ * Whether a host is a number and yet no IPv4 address: its last label, a dot at its end left out, is one in decimal digits or
+ * in hexadecimal ones after `0x`, and it is not four decimal numbers from 0 to 255 without leading zeros. Such a host is read
+ * as another address by some, `192.0.2.010` as 192.0.2.8, and looked up as a name by others.
+ */
+function isNumberButNoIPv4(host: string): boolean {
+    const name = host.replace(/\.$/u, '');
+
+    return (
+        /(?:^|\.)(?:[0-9]+|0x[0-9a-f]+)$/iu.test(name) &&
+        !/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?!$)|$)){4}$/u.test(name)
+    );
+}
+
+/**
  * Why the given absolute URL is not written as every verifier reads it, undefined when it is (`IsWellWritten`): without
  * white space, control characters and `\`, and without user information, its host in ASCII and not percent-encoded, an
- * internationalized one in Punycode, "xn--…", and its port, if any, one from 1 to 65535. So everybody asks the same host,
+ * internationalized one in Punycode, "xn--…", and an IPv4 address where its last label is a number, and its port, if any,
+ * one from 1 to 65535. So everybody asks the same host,
  * without a mapping of its own from the texts that look like it, and nobody takes the user of
  * `https://hub.example@evil.example/…` for the host asked.
  *
@@ -47,10 +62,12 @@ export function notWellWritten(url: string, of: string): string | undefined {
     // of this machine alone.
     const portAt = hostPort.indexOf(':', Math.max(0, hostPort.lastIndexOf(']')));
     const port = portAt < 0 ? undefined : hostPort.slice(portAt + 1);
+    const host = portAt < 0 ? hostPort : hostPort.slice(0, portAt);
 
     if (
         hostPort.includes('%') ||
-        !isURLHost(port === undefined ? hostPort : hostPort.slice(0, portAt)) ||
+        !isURLHost(host) ||
+        isNumberButNoIPv4(host) ||
         (port !== undefined && (!/^[1-9][0-9]{0,4}$/u.test(port) || Number(port) > 65535))
     )
         return `The URL '${url}' ${of} must name a valid host and, if any, a port from 1 to 65535!`;

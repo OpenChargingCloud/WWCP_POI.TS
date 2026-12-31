@@ -16904,6 +16904,25 @@
     }
   },
   {
+    "id": "REQ-TRUST-065",
+    "implementation": {
+      "file": "src/network/networkURLs.ts",
+      "symbol": "notWellWritten"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "takes hosts in ASCII, an internationalized one in Punycode, also with other characters beside the host",
+      "expected": "Take 0.0.0.0, 255.255.255.255 and names whose last label is no number."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "refuses a host whose last label is a number and which is no IPv4 address in each form of a trust anchor",
+      "expected": "Refuse 256, a leading zero, three and five numbers, one number, hexadecimal ones and a name ending with a number."
+    }
+  },
+  {
     "id": "REQ-COST-025",
     "implementation": {
       "file": "src/verifier/sessionCost.ts",

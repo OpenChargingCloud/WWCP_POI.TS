@@ -197,5 +197,7 @@ test('hashes a URL that is none, or has a backslash, as it is written', () => {
     expect(() => policyId('https://a.org/x\\y/RNs/QA')).toThrow(
         'must not contain white space, control characters or a backslash!',
     );
-    expect(policyId('https://1.2.3.4.5/RNs/QA')).toBe('c196205ea6c6b9520d99f21d6a67bda86d52c55a00e9e495e299383094c5fd07');
+    // Nor one whose host is a number and no IPv4 address, which `URL` does not take.
+    expect(urlForHashing('https://1.2.3.4.5/RNs/QA/')).toBe('https://1.2.3.4.5/RNs/QA');
+    expect(() => policyId('https://1.2.3.4.5/RNs/QA')).toThrow('must name a valid host and, if any, a port from 1 to 65535!');
 });

@@ -64,6 +64,16 @@ describe('The URLs of a trust anchor (SPECIFICATION.md 8.6, A_trust_anchor_names
             'hub.example:1',
             'hub.example:65535',
             '127.0.0.1',
+            '0.0.0.0',
+            '255.255.255.255',
+            '192.0.2.10:8443',
+            // Names: their last label is no number.
+            '1.example',
+            '192.0.2.01.example',
+            'mirror.1a',
+            'mirror.0xg',
+            // An IPv4 address within an IPv6 one is one of its groups.
+            '[::ffff:192.0.2.1]',
             '[2001:db8::1]',
             '[2001:db8::1]:8443',
             'hub.example/bücher',
@@ -138,6 +148,28 @@ describe('The URLs of a trust anchor (SPECIFICATION.md 8.6, A_trust_anchor_names
                 'hub.example:99999',
                 'hub.example:+80',
                 'hub.example:8a',
+            ],
+        );
+    });
+
+    it('refuses a host whose last label is a number and which is no IPv4 address in each form of a trust anchor', () => {
+        expectRefused(
+            url => `The URL '${url}' of a trust anchor must name a valid host and, if any, a port from 1 to 65535!`,
+            [
+                '256.1.1.1',
+                '192.0.2.256',
+                '256.1.1.1.',
+                '192.0.2.01',
+                '192.0.2.010:8443',
+                '00.0.0.0',
+                '192.0.2',
+                '192.0.2.1.5',
+                '3221225985',
+                '0xc0000201',
+                '192.0.2.0x1',
+                '192.0.2.0X1',
+                '0xC0.0.2.1',
+                'mirror.1',
             ],
         );
     });

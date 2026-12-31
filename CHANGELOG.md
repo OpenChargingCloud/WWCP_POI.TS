@@ -59,6 +59,7 @@
   `https://1.2.3.4.5/RNs/QA`, as it is written, as WWCP_POI3 does. 0.9.0 hashed the first one with "/" for the backslash and
   threw the `TypeError` of `URL` for the second one. All other policy ids and the fingerprints of curators are unchanged:
   they are of the URLs as the WHATWG URL standard serializes them, which 13.3 and 13.4 state since WWCP_POI `5fdeb29`.
+  A trust anchor takes neither of the two any more, see below.
 - `calculateChargingSessionCost` and `calculateChargingSessionCostFromJSON` refuse a session whose numbers are in the range of
   a decimal, but not what is calculated of them, with a `POIError`, "The cost of the charging session exceeds the range it
   can be calculated in!", as WWCP_POI3 `d063004` does and 14.8 requires. 0.9.0 threw a `RangeError`. `EVTalerRates.of` gives
@@ -131,6 +132,10 @@
 - **`TrustAnchor`** refuses a URL with user information, "The URL '…' of a trust anchor must not name user information!", as the
   `urls` of a roaming network are refused (D87): `https://hub.example@evil.example/RNs/rn1` asks `evil.example`, and whoever
   reads it takes `hub.example` for the server asked. 0.9.0 took it.
+- **`TrustAnchor`** and the `urls` of **`RoamingNetwork.parse`** refuse a host whose last label is a number, decimal or
+  hexadecimal after `0x`, and which is no IPv4 address of four decimal numbers from 0 to 255 without leading zeros (D90), "…
+  must name a valid host and, if any, a port from 1 to 65535!": `256.1.1.1`, `192.0.2.01`, `3221225985`, `mirror.1`. Of
+  `192.0.2.010` a browser asks `192.0.2.8`, others `192.0.2.10`. 0.9.0 took them. The URLs of EV Taler are read as before.
 - **`RoamingNetwork.parse`** refuses `urls` its trust anchor would not take, in the same words "of the roaming network '…'", and
   URLs naming the roaming network in another case (2): `https://alpha.example/RNs/qa` is no URL of `QA` any more. A broken
   percent-encoding names no roaming network. A version naming such URLs, which 0.9.0 took, is refused.
