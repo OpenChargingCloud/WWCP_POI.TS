@@ -468,7 +468,7 @@ export class History {
      * one was left out.
      */
     private verifyCheckpointSignatures(checkpoint: Checkpoint): Checkpoint {
-        let verified: readonly RoleSignature[] = checkpoint.signatures;
+        let verified = checkpoint.signatures;
 
         if (this.options.verifyCheckpoint !== undefined)
             verified = this.options.verifyCheckpoint(checkpoint) ?? checkpoint.signatures;

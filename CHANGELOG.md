@@ -33,10 +33,12 @@
   - Both refuse a snapshot whose epoch before is not the one just before (11.3).
 - `History.takeCheckpoint` takes a final checkpoint whose commit is not the head here, as the specification says since
   WWCP_POI `9826377` (11.2) and WWCP_POI3 does (D49): commits the roaming network operator did not have when it closed the
-  epoch stay behind there, and the next epoch starts without them and their key statements. The audit package pins
-  `SPECIFICATION.md` of `02881da` instead of `9634070`; its 11.2 and 11.3 state the rules of D49 and D50, its 13.3 and 14.6
-  those of the normalized and of the public URLs, its 8.6 that of the hosts of a trust anchor, its 14.8 those of the range of
-  a price, of the validity of a tariff and of equal limits of power or current, which are as this library applied them.
+  epoch stay behind there, and the next epoch starts without them and their key statements.
+- The audit package pins `SPECIFICATION.md` of WWCP_POI `f8325c9` instead of `9634070`. What its 2, 8.6, 10.6, 13.4 and 14.6
+  say anew of the URLs of trust anchors and roaming networks, of erased statements and of publication identifiers is
+  below. Its 11.2 and 11.3 state the rules of D49 and D50, its 13.3 and 14.6 those of the normalized and of the public URLs,
+  its 14.8 those of the range of a price, of the validity of a tariff and of equal limits of power or current, which are as
+  this library applied them.
 - `History.fromSnapshot` takes a snapshot of the genesis of a later epoch that names no `epoch`, with the epoch and the
   profiles its genesis names, as WWCP_POI3 and `selectCanonicalHead` take it (D50). It was refused.
 - **`POIClient`** and `POIClient.trustList` share the time of a call among their servers, as WWCP_POI3 does since
@@ -148,9 +150,9 @@
   the range, and `EVTalerRates.sessionPrice` and `EVTalerSettlement.verify` throw a `POIError`, "The price of the session
   exceeds the range it can be calculated in!". Orders of a settlement statement whose sum, and signed meter values whose
   difference no decimal holds, are refused in the words for a wrong sum and a wrong energy.
-- The dependencies are `@vanaheimr/dcc` ^0.6.0, `@vanaheimr/cose` ^0.21.0 and `@vanaheimr/metrological-cbor` ^0.16.0, each
+- The dependencies are `@vanaheimr/dcc` ^0.7.0, `@vanaheimr/cose` ^0.21.0 and `@vanaheimr/metrological-cbor` ^0.16.0, each
   in a single copy. This library reads PTB certificates with the XML parser and the schemas of DCC only, not with the parts
-  that 0.6.0 writes otherwise.
+  that 0.6.0 and 0.7.0 write otherwise.
 - The vectors of WWCPPOIConformanceTests `96835ab`: change sets signed by keys of two kinds (D41), and what a history and the
   head selection take and refuse of signatures given again, checkpoints, snapshots and final checkpoints (D43 to D50); 157
   trust lists and curator anchors, 154 meter keys and their certificate chains, 44 historical evidences and 65 prices of

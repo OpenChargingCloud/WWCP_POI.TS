@@ -259,8 +259,8 @@ function rsOf(signature: Uint8Array, order: bigint): readonly [bigint, bigint] |
 
 /** The parameters of RSASSA-PSS, `RsassaPssParameters`: its digest, the digest of MGF1, the salt length, the trailer 1. */
 function pssParameters(parameters: BER | undefined): { digest: Digest; mask: Digest; salt: number } | undefined {
-    let digest: Digest = DIGESTS.sha1;
-    let mask: Digest = DIGESTS.sha1;
+    let digest = DIGESTS.sha1;
+    let mask = DIGESTS.sha1;
     let salt = 20;
 
     for (const field of parameters === undefined || isNull(parameters) ? [] : sequenceOf(parameters, [0, 1, 2, 3, 4])) {

@@ -18,8 +18,9 @@ transparency software and its certificate that say who checks them.
 
 Everything is calculated as the C# implementation calculates it, byte for byte: the canonical JSON and the deterministic
 CBOR of Styx, ETags, the effective tree with templates (section 8 of the specification), commit and checkpoint
-identifications of every epoch, COSE keys and their thumbprints, and the signatures ES256/384/512, Ed25519, Ed448 and
-ML-DSA-44/65/87.
+identifications of every epoch, and COSE keys and their thumbprints. Signatures are verified in all 24 algorithms of
+section 4: ECDSA over the NIST and Brainpool curves and secp256k1, Ed25519, Ed448, RSA (PSS and PKCS #1 v1.5),
+ML-DSA-44/65/87 and the composite ML-DSA-44-Ed25519.
 
 
 ## External review

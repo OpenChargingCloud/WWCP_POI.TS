@@ -13,7 +13,7 @@ import { fromBase64 } from '../src/encoding/text.ts';
 import { verifySignature } from '../src/crypto/signature.ts';
 import { RoamingNetwork } from '../src/network/roamingNetwork.ts';
 import { ChangeSet } from '../src/history/changeSet.ts';
-import { Commit, parseRoleSignature, type RoleSignature } from '../src/history/commit.ts';
+import { Commit, parseRoleSignature } from '../src/history/commit.ts';
 import { History } from '../src/history/history.ts';
 
 // A commit signature naming the signatures of the change set it covers (commitSignature/v2, SPECIFICATION.md 5.4 and the
@@ -150,7 +150,7 @@ describe('commitSignature/v2 (5.4)', () => {
         );
         expect(refusal(['alpha', 'gamma'])).toBe('taken');
 
-        const read: RoleSignature = parseRoleSignature(leaderSignature(['alpha', 'gamma']), 'A signature of a commit');
+        const read = parseRoleSignature(leaderSignature(['alpha', 'gamma']), 'A signature of a commit');
         expect(read.changeSetSignatures).toEqual(['alpha', 'gamma']);
     });
 });

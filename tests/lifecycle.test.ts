@@ -59,7 +59,6 @@ import {
     VerificationTrace,
     verifyCheckpointEvidenceRecord,
     verifyEpochRecovery,
-    type ETag,
     type JSONObject,
 } from '../src/index.ts';
 
@@ -304,7 +303,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             gefSig,
         );
 
-        const etags = net.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
+        const etags = net.eTags().map(e => etagToJSON(e, 'hex'));
         const genesisUnsigned: JSONObject = {
             '@context': COMMIT_CONTEXT,
             roamingNetworkId: 'rn1',
@@ -595,7 +594,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         };
 
         const net0 = buildSampleNetwork(operatorJson, gefSig);
-        const etags0 = net0.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
+        const etags0 = net0.eTags().map(e => etagToJSON(e, 'hex'));
         const genUnsigned: JSONObject = {
             '@context': COMMIT_CONTEXT,
             roamingNetworkId: 'rn1',
@@ -618,7 +617,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
         if (removedStation === undefined) throw new Error('Missing station S2');
         firstPool['chargingStations'] = stations.filter(s => s !== removedStation);
         const net1 = RoamingNetwork.parse(net1Raw);
-        const etags1 = net1.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
+        const etags1 = net1.eTags().map(e => etagToJSON(e, 'hex'));
 
         const cs1: JSONObject = {
             roamingNetworkId: 'rn1',
@@ -1419,7 +1418,7 @@ describe('Retention across compaction, erasure and epochs (SPECIFICATION.md 8.4,
             priceStatement: PRICE_STATEMENT_CONTEXT,
             signatureAlgorithms: ['Ed25519'],
         });
-        const recGenEtags = recNet.eTags().map((e: ETag) => etagToJSON(e, 'hex'));
+        const recGenEtags = recNet.eTags().map(e => etagToJSON(e, 'hex'));
         const recGenUnsigned: JSONObject = {
             '@context': COMMIT_CONTEXT,
             roamingNetworkId: 'rn1',

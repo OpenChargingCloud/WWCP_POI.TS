@@ -492,7 +492,7 @@ function replayStep(
             return History.fromSnapshot(documentOf(step), options);
 
         case 'append': {
-            const commits: JSONValue = documentOf(step);
+            const commits = documentOf(step);
             if (isArray(commits)) now().appendAll(commits);
             else now().append(commits);
             return now();

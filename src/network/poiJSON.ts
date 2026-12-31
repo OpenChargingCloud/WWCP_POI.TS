@@ -723,19 +723,19 @@ function remembering(parser: (given: string) => Id | undefined): (given: string)
 }
 
 /** An identification of a free text: trimmed, compared without case, e.g. `EnergyMeter_Id`. */
-export const freeId = remembering((given: string): Id | undefined => {
+export const freeId = remembering((given): Id | undefined => {
     const id = nonEmpty(given);
     return id === undefined ? undefined : { text: id, key: ignoringCase(id) };
 });
 
 /** An identification of a free text compared with case, e.g. `ParkingProduct_Id`. */
-export const caseId = remembering((given: string): Id | undefined => {
+export const caseId = remembering((given): Id | undefined => {
     const id = nonEmpty(given);
     return id === undefined ? undefined : { text: id, key: id };
 });
 
 /** The identification of a charging station operator (`ChargingStationOperator_Id`), e.g. `DE*GEF`. */
-export const operatorId = remembering((given: string): Id | undefined => {
+export const operatorId = remembering((given): Id | undefined => {
     const match = /^([A-Z]{2})\*?([A-Z0-9]{3})$/u.exec(trimmed(given).toUpperCase());
 
     if (match === null || !COUNTRIES.has(match[1] ?? '')) return undefined;
@@ -746,7 +746,7 @@ export const operatorId = remembering((given: string): Id | undefined => {
 });
 
 /** The identification of an e-mobility provider (`EMobilityProvider_Id`): its separator kept, compared without it. */
-export const providerId = remembering((given: string): Id | undefined => {
+export const providerId = remembering((given): Id | undefined => {
     const match = /^([A-Z]{2})([*-]?)([A-Z0-9]{3})$/u.exec(trimmed(given).toUpperCase());
 
     if (match === null || !COUNTRIES.has(match[1] ?? '')) return undefined;
@@ -764,7 +764,7 @@ export const gridOperatorId = operatorId;
 const memberId = (letter: string): ((given: string) => Id | undefined) => {
     const pattern = new RegExp(`^([a-zA-Z]{2}\\*?[a-zA-Z0-9]{3})\\*?${letter}([a-zA-Z0-9][a-zA-Z0-9*]{0,29})$`, 'u');
 
-    return remembering((given: string): Id | undefined => {
+    return remembering((given): Id | undefined => {
         const match = pattern.exec(trimmed(given));
         const op = match === null ? undefined : operatorId(match[1] ?? '');
 
@@ -785,7 +785,7 @@ const SUFFIX = '([a-zA-Z0-9_][a-zA-Z0-9_*\\-.€$]{0,49})';
 const TARIFF_ID = new RegExp(`^([a-zA-Z]{2}\\*?[a-zA-Z0-9]{3})\\*?T${SUFFIX}$`, 'u');
 
 /** The identification of a charging tariff (`ChargingTariff_Id`): trimmed, compared without case and the stars of its suffix. */
-export const tariffId = remembering((given: string): Id | undefined => {
+export const tariffId = remembering((given): Id | undefined => {
     const match = TARIFF_ID.exec(trimmed(given));
     const op = match === null ? undefined : operatorId(match[1] ?? '');
 
@@ -801,7 +801,7 @@ export const tariffId = remembering((given: string): Id | undefined => {
 const ownedId = (letters: string, dash = false): ((given: string) => Id | undefined) => {
     const pattern = new RegExp(`^([A-Za-z]{2}${dash ? '[*\\-]' : '\\*'}?[A-Za-z0-9]{3})\\*?${letters}${SUFFIX}$`, 'u');
 
-    return remembering((given: string): Id | undefined => {
+    return remembering((given): Id | undefined => {
         if (trimmed(given) === '') return undefined;
 
         const match = pattern.exec(given);

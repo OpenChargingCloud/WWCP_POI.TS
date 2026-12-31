@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
+import { get, isArray, isObject, type JSONObject } from '../json/value.ts';
 import { ordinal } from '../json/canonical.ts';
 import { compactJSON } from '../qidigital/json.ts';
 import { onlyProperties, withArticle } from '../common.ts';
@@ -46,7 +46,7 @@ function keysOf(party: JSONObject, property: string, description: string): POIPu
 
     if (!isArray(value)) throw new POIError(`The ${description} must be a JSON array!`);
 
-    return value.map((item: JSONValue) => {
+    return value.map(item => {
         if (!isObject(item)) throw new POIError(`Invalid ${description} '${compactJSON(item)}'!`);
 
         try {

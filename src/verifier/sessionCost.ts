@@ -577,7 +577,7 @@ function calculateInRange(options: CalculateChargingSessionCostOptions): Chargin
     if (options.periods.length === 0 || options.periods.length > MAX_PERIODS)
         throw new POIError(`The 'periods' list must contain between 1 and ${MAX_PERIODS} entries!`);
 
-    let timeZone: TimeZone = UTC;
+    let timeZone = UTC;
 
     if (options.timeZone !== undefined) {
         const trimmedZone = trimmed(options.timeZone);

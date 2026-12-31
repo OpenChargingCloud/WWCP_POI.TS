@@ -28,7 +28,6 @@ import {
     timeZoneNamed,
     UTC,
     type Offer,
-    type TimeZone,
 } from '../network/offers.ts';
 import {
     evseGroupId,
@@ -368,7 +367,7 @@ export function verifyChargingTariffOffers(
 
     // 3. Validate pool runtime time zone and regular EVSE tariffs.
     let timeZoneName: string | undefined;
-    let timeZone: TimeZone = UTC;
+    let timeZone = UTC;
 
     const rawTimeZone = get(poolJSON, 'timeZone');
 

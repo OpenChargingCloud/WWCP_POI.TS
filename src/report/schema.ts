@@ -55,7 +55,7 @@ export function snapshot(value: unknown, depth = 0): JSONValue {
     demand(typeof value === 'object', 'value');
     if (Array.isArray(value)) return Array.from(value, (item: unknown) => snapshot(item, depth + 1));
     demand(Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null, 'object');
-    const copy: JSONObject = Object.create(null) as JSONObject;
+    const copy = Object.create(null) as JSONObject;
     for (const [name, field] of Object.entries(value)) {
         demand(wellFormed(name) === name, 'property');
         copy[name] = snapshot(field, depth + 1);

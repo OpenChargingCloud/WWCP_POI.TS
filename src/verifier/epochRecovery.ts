@@ -452,7 +452,7 @@ function operatorHoldersSigning(
             why = `its key '${signature.keyId}' is not certified by the operator`;
         else {
             let identityKey: POIPublicKey | undefined;
-            let certificateError: string = '';
+            let certificateError = '';
 
             try {
                 identityKey = certificate.verify(operator.identityKeys, trustedKeyIds);
