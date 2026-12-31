@@ -95,6 +95,22 @@ export function checkContext(object: JSONObject, context: string, what: string):
     if (value !== undefined && value !== context) throw new POIError(`The JSON-LD context of ${what} must be '${context}'!`);
 }
 
+/**
+ * Whether a text is an identifier as publications have them (SPECIFICATION.md section 14.6, `IsValidPublicationId`): of 1 to
+ * `maxLength` UTF-16 code units, without control characters, neither beginning nor ending with white space or U+FEFF. It is
+ * refused otherwise, not trimmed. U+0085, white space of Unicode but not of `trim`, is a control character.
+ */
+export function isPublicationId(text: string | undefined, maxLength = 512): text is string {
+    return (
+        text !== undefined &&
+        text.length > 0 &&
+        text.length <= maxLength &&
+        text.trim() === text &&
+        // eslint-disable-next-line no-control-regex
+        !/[\0-\x1f\x7f-\x9f]/u.test(text)
+    );
+}
+
 // Timestamps: UTC to the millisecond, `yyyy-MM-ddTHH:mm:ss.fffZ`, signed as written (SPECIFICATION.md section 5.4).
 
 const TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.(\d{3})Z$/;

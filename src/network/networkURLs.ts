@@ -23,9 +23,10 @@ import { trimmed } from './versionTexts.ts';
 
 /**
  * Why the given absolute URL is not written as every verifier reads it, undefined when it is (`IsWellWritten`): without
- * white space, control characters and `\`, its host in ASCII and not percent-encoded, an internationalized one in Punycode,
- * "xn--…", and its port, if any, one from 1 to 65535. So everybody asks the same host, without a mapping of its own from the
- * texts that look like it.
+ * white space, control characters and `\`, and without user information, its host in ASCII and not percent-encoded, an
+ * internationalized one in Punycode, "xn--…", and its port, if any, one from 1 to 65535. So everybody asks the same host,
+ * without a mapping of its own from the texts that look like it, and nobody takes the user of
+ * `https://hub.example@evil.example/…` for the host asked.
  *
  * @param of Whose URL it is, for the error.
  */
@@ -35,8 +36,9 @@ export function notWellWritten(url: string, of: string): string | undefined {
     if (/[\s\0-\x1f\x7f-\x9f\\]/u.test(url))
         return `The URL '${url}' ${of} must not contain white space, control characters or a backslash!`;
 
-    const [authority = ''] = url.slice(url.indexOf('://') + 3).split(/[/?#]/u, 1);
-    const hostPort = authority.slice(authority.lastIndexOf('@') + 1);
+    const [hostPort = ''] = url.slice(url.indexOf('://') + 3).split(/[/?#]/u, 1);
+
+    if (hostPort.includes('@')) return `The URL '${url}' ${of} must not name user information!`;
 
     if (/[^\0-\x7f]/u.test(hostPort) || (hostPort.includes('%') && !hostPort.startsWith('[')))
         return `The host of the URL '${url}' ${of} must be written in ASCII, an internationalized one in Punycode, 'xn--…'!`;

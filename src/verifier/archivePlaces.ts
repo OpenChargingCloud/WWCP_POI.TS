@@ -77,7 +77,10 @@ const textOf = (json: JSONObject, property: string): string | undefined => {
  * says, as its base is pruned, a commit redacted already or the other side of a merge not in it, stays unknown.
  */
 export class ArchivePlaces {
-    private readonly places = new Map<string, Set<Place>>();
+    /** The entities of the version reached, by their type and identification. */
+    private readonly current = new Map<string, Set<Place>>();
+    /** The entities of every version up to the one reached. */
+    private readonly ever = new Map<string, Set<Place>>();
 
     /** @param base The roaming network of the base of the segment, complete or pruned. */
     constructor(base: JSONValue | undefined) {
@@ -97,7 +100,7 @@ export class ArchivePlaces {
         const parentType = textOf(change, 'parentEntityType');
         const parentId = textOf(change, 'parentEntityId');
         const named = parentType === undefined || parentId === undefined ? undefined : { type: parentType, id: parentId };
-        const found = this.find(type, id);
+        const found = find(this.current, type, id);
         const fitting =
             named === undefined
                 ? found
@@ -119,15 +122,24 @@ export class ArchivePlaces {
         }
     }
 
-    private find(type: string, id: string): readonly Place[] {
-        return [...(this.places.get(mergeKeyOf(type, id)) ?? [])];
+    /**
+     * Whether an entity was the given one or below it in any version of the segment up to the one reached. One no version
+     * names is taken as below whatever can embed it, as `isAtOrBelow` takes it.
+     */
+    wasAtOrBelow(entityType: string, entityId: string, type: string, id: string): boolean {
+        const known = find(this.ever, entityType, entityId);
+
+        return known.length === 0
+            ? isAtOrBelow({ type: entityType, id: entityId, parent: undefined, children: new Set() }, type, id)
+            : known.some(place => isAtOrBelow(place, type, id));
     }
 
     /** What embeds an entity a change adds: what it names, or the operator its identification names. */
     private parentOf(type: string, id: string, named: { type: string; id: string } | undefined): Place | undefined {
-        if (named !== undefined) return this.find(named.type, named.id)[0] ?? this.embed(undefined, named.type, named.id, {});
+        if (named !== undefined)
+            return find(this.current, named.type, named.id)[0] ?? this.embed(undefined, named.type, named.id, {});
         const operator = operatorIdOf(type, id);
-        return operator === undefined ? undefined : this.find('ChargingStationOperator', operator)[0];
+        return operator === undefined ? undefined : find(this.current, 'ChargingStationOperator', operator)[0];
     }
 
     /** An entity not known yet, below what the change names as its parent, if it names one. */
@@ -136,11 +148,11 @@ export class ArchivePlaces {
     }
 
     private embed(parent: Place | undefined, type: string, id: string, json: JSONObject): Place {
-        const place: Place = { type, id: textOf(json, '@id') ?? id, parent, children: new Set() };
-        const key = mergeKeyOf(type, place.id);
-        const known = this.places.get(key) ?? new Set<Place>();
+        const place: Place = { type, id, parent, children: new Set() };
+        const key = mergeKeyOf(type, id);
 
-        this.places.set(key, known.add(place));
+        for (const places of [this.current, this.ever]) places.set(key, (places.get(key) ?? new Set<Place>()).add(place));
+
         parent?.children.add(place);
         this.embedChildren(place, type, json);
 
@@ -157,10 +169,14 @@ export class ArchivePlaces {
 
     private remove(place: Place): void {
         for (const child of place.children) this.remove(child);
-        this.places.get(mergeKeyOf(place.type, place.id))?.delete(place);
+        this.current.get(mergeKeyOf(place.type, place.id))?.delete(place);
         place.parent?.children.delete(place);
     }
 }
+
+const find = (places: ReadonlyMap<string, ReadonlySet<Place>>, type: string, id: string): readonly Place[] => [
+    ...(places.get(mergeKeyOf(type, id)) ?? []),
+];
 
 const isNamed = (place: Place, type: string, id: string): boolean =>
     place.type === type && mergeKeyOf(type, place.id) === mergeKeyOf(type, id);

@@ -87,10 +87,34 @@ describe('The URLs of a trust anchor (SPECIFICATION.md 8.6, A_trust_anchor_names
                 'b%C3%BCcher.example',
                 '%68ub.example',
                 '\u212Aub.example',
-                'user@\u212Aub.example',
                 'hub\u3002example',
             ],
         );
+    });
+
+    it('refuses user information in each form of a trust anchor, before the host and behind other characters', () => {
+        expectRefused(
+            url => `The URL '${url}' of a trust anchor must not name user information!`,
+            [
+                'user@mirror.example',
+                'user:password@mirror.example',
+                '@mirror.example',
+                // Whoever reads it takes the first host for the one asked.
+                'hub.example@mirror.example',
+                'hub.example%2F@mirror.example:8443',
+                'a@b@mirror.example',
+                'user@\u212Aub.example',
+                'user@hub.example:0',
+            ],
+        );
+        expectRefused(
+            url => `The URL '${url}' of a trust anchor must not contain white space, control characters or a backslash!`,
+            ['mirror.example\\@hub.example', 'us er@hub.example'],
+        );
+
+        // Behind the host an @ is one of the path.
+        const url = 'https://hub.example/@poi/RNs/rn1';
+        expect(forms(url)).toEqual(each([...good.urls, url]));
     });
 
     it('refuses a URL without a valid host or with no port from 1 to 65535 in each form of a trust anchor', () => {

@@ -148,6 +148,8 @@ export default defineConfig({
             'tests/lifecycle.test.ts',
             'tests/absenceArchive.test.ts',
             'tests/archiveErasure.test.ts',
+            'tests/archiveStatements.test.ts',
+            'tests/publicationIdentifiers.test.ts',
             'tests/longTermEvidence.test.ts',
             'tests/generated.test.ts',
             'tests/measurementKeys.test.ts',

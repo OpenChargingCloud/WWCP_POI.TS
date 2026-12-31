@@ -17,7 +17,7 @@
 
 import { traced, type VerificationTrace } from '../verificationTrace.ts';
 import type { CoseKey } from '@vanaheimr/cose';
-import { onlyProperties, timeOf, timestampAt, toTimestamp } from '../common.ts';
+import { isPublicationId, onlyProperties, timeOf, timestampAt, toTimestamp } from '../common.ts';
 import { canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { clone, get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { isLowerHex, toHex } from '../encoding/text.ts';
@@ -96,12 +96,6 @@ export interface VerifiedCheckpointEvidenceRecord {
     readonly signedByHolders: readonly string[];
     readonly witnessedBy: readonly string[];
     readonly verifiedCheckpointIds: readonly string[];
-}
-
-function isValidPublicationId(text: string | undefined, maxLength: number): text is string {
-    if (text === undefined || text.length === 0 || text.length > maxLength || text.trim() !== text) return false;
-    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) < 32) return false;
-    return true;
 }
 
 /** Whether the value is lower hex text of exactly the given length. */
@@ -283,7 +277,7 @@ export class CheckpointEvidenceRecord {
             );
 
         const rnId = textOf(json, 'roamingNetworkId');
-        if (!isValidPublicationId(rnId, 128)) throw new POIError('Invalid roamingNetworkId in checkpoint evidence record!');
+        if (!isPublicationId(rnId, 128)) throw new POIError('Invalid roamingNetworkId in checkpoint evidence record!');
 
         const sourceEpoch = get(json, 'sourceEpoch');
         const targetEpoch = get(json, 'targetEpoch');
@@ -428,7 +422,7 @@ export class CheckpointEvidenceRecord {
                 isBlank(role) ||
                 isBlank(val) ||
                 sAt === undefined ||
-                (signerToken !== undefined && signerToken !== null && !isValidPublicationId(signer, 128))
+                (signerToken !== undefined && signerToken !== null && !isPublicationId(signer, 128))
             )
                 throw new POIError('Invalid signature fields on checkpoint evidence record!');
 

@@ -100,7 +100,24 @@
   names the target itself or holds its `@id`, so that erasing a charging pool left its charging stations and EVSEs to be read
   in the commits: redact segments redacted with it again. Where a segment no longer says what embeds an entity, e.g. as its
   base is redacted already, the entity is taken as below every target that can embed it. The marker of a commit names the
-  target. The archived price and status statements of what is erased stay.
+  target.
+- **`redactArchiveSegment`** erases the archived price and status statements of what is erased as well, as WWCP_POI3 `f8325c9`
+  does and 10.6 requires since then (D88): of the statement of an entity that was a target or below one in any version of the
+  segment, or may have been where the segment does not say, its digest stays at its place in the batch,
+  `{ "digest": "…", "redacted": { "erasedAt": "…", "entities": […] } }`. 0.9.0 left the statements, and with them when a private
+  charging station was in use: redact segments redacted with it again. Such a batch is given in the order of the tree of its
+  checkpoint, whose root still proves the other statements. A digest is no anonymous rest: a status statement holds little
+  that can not be guessed. The `effectiveLastChanges` of what is erased are left out of the base, a target written in
+  another spelling, `DEGEFS1` for `DE*GEF*S1`, is erased from the base as well, not from the commits alone, and a commit
+  names every target it touches.
+- **`verifyArchiveSegment`** and `verifyTrustedArchiveSegment` read such erased statements, which 0.9.0 refused: with a digest of
+  64 lowercase hexadecimal digits, the others in the order of the tree, none named twice, and only where the checkpoint of
+  the batch is given and its root proves them. They refuse a checkpoint given twice (D81), "The checkpoint '…' is given more
+  than once!"; 0.9.0 took one of a commit the segment does not hold, and refused one of the segment in other words.
+- **Publication identifiers** (13.4, 14.6), and what else is read as they are, are refused with a control character from U+007F
+  to U+009F, which 0.9.0 took (D89): the `issuerId` of a trust list and its curator anchor, the `id` and `organization` of a
+  witness, the identifiers of publication receipts and customer consents, the roaming network and the signer of an evidence
+  record, and the roaming network, the witnesses and the reason of an epoch recovery.
 - **`redactArchiveSegment`** redacts a base that is redacted already, `prunedRoamingNetwork`, further (D83): 0.9.0 left it as it
   was without a word, so that what was to be erased next could still be read in it. Its root stays the `effectiveTree` ETag
   of its commit.
@@ -111,6 +128,9 @@
   and a backslash. A URL without a scheme is none, a roaming network with white space around its name neither, its `@id`
   and the names in its URLs are compared as written, and a QR code of CBOR that is not deterministic is refused with
   "The QR code of a trust anchor is no deterministic CBOR: …".
+- **`TrustAnchor`** refuses a URL with user information, "The URL '…' of a trust anchor must not name user information!", as the
+  `urls` of a roaming network are refused (D87): `https://hub.example@evil.example/RNs/rn1` asks `evil.example`, and whoever
+  reads it takes `hub.example` for the server asked. 0.9.0 took it.
 - **`RoamingNetwork.parse`** refuses `urls` its trust anchor would not take, in the same words "of the roaming network '…'", and
   URLs naming the roaming network in another case (2): `https://alpha.example/RNs/qa` is no URL of `QA` any more. A broken
   percent-encoding names no roaming network. A version naming such URLs, which 0.9.0 took, is refused.

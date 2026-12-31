@@ -67,6 +67,29 @@ describe('The child arrays of a proof of absence (SPECIFICATION.md 14.12)', () =
         }
     });
 
+    it('refuses a step below an absent ancestor that is no trimmed text of at least one character', () => {
+        const proof = ChargingStationProof.parse({
+            '@context': PROOF_CONTEXT,
+            hashAlgorithm: 'sha256',
+            commitId: 'ab'.repeat(32),
+            revision: 0,
+            roamingNetwork: { '@id': 'rn1', chargingStationOperators: [{ '@id': 'DE*GEF' }] },
+        });
+        const absent = (poolId: string): VerifiedAbsenceProof =>
+            verifyAbsenceProofAgainstETag('rn1', proof.calculate().eTag, proof, {
+                path: [
+                    { childArray: 'chargingStationOperators', id: 'DE*ABC' },
+                    { childArray: 'chargingPools', id: poolId },
+                ],
+                childArray: 'chargingStations',
+                targetIds: ['DE*ABC*S1'],
+            });
+
+        expect(absent('DE*ABC*P1').absentAncestor?.absentId).toBe('DE*ABC');
+        for (const poolId of [' DE*ABC*P1', 'DE*ABC*P1 ', ' ', ''])
+            expect(() => absent(poolId), JSON.stringify(poolId)).toThrow('Invalid absence proof path step!');
+    });
+
     it('refuses a path through an array naming an entity twice or out of order, given completely or partially', () => {
         for (const stations of [
             [S1, S1_AGAIN],

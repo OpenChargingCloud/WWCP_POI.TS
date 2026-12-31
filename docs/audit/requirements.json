@@ -4323,6 +4323,42 @@
     ]
   },
   {
+    "id": "REQ-ARCHIVE-009",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Replace each archived statement of what is erased, or of what was below it in any version of the segment, with its digest at its place in the tree.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-010",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Take an erased statement only as its digest and marker, in the order of the tree, once, and proven by the root of its checkpoint.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-011",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Refuse a checkpoint given twice beside an archive segment.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
+    "id": "REQ-ARCHIVE-012",
+    "status": "implemented",
+    "source": "WWCP/POI 10.6",
+    "rule": "Leave the effective last changes of what is erased out of the base of a redacted segment.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
     "id": "REQ-EPOCH-003",
     "status": "implemented",
     "source": "WWCP/POI 11.1",
@@ -6051,6 +6087,16 @@
     ]
   },
   {
+    "id": "REQ-PRICE-056",
+    "status": "implemented",
+    "source": "WWCP/POI 13.4, 14.6",
+    "rule": "Refuse a publication identifier with a control character, with white space at an edge or beyond its length in UTF-16, instead of trimming it.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
     "id": "REQ-METER-074",
     "status": "implemented",
     "source": "WWCP/POI 14.2",
@@ -6142,6 +6188,16 @@
     "status": "implemented",
     "source": "WWCP/POI 8.6",
     "rule": "Refuse a QR code of a trust anchor whose CBOR is not deterministic.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-064",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a trust anchor naming a URL with user information, in each of its forms.",
     "threats": [
       "THR-001",
       "THR-006"

@@ -30,17 +30,18 @@ import {
 } from '../common.ts';
 import { canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { clone, get, isArray, isObject, set, without, type JSONObject, type JSONValue } from '../json/value.ts';
-import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
+import { bytesEqual, fromHex, isLowerHex, toHex } from '../encoding/text.ts';
 import { hashAlgorithmOfIdentification, isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import { etagToJSON, parseETags, sameETag, sameETags, type ETag } from '../etags.ts';
 import { auditPath, leafHash, merkleRootOfLeafHashes } from '../merkle.ts';
 import { ARCHIVE_SEGMENT_CONTEXT, parseArchiveSegmentInfo } from '../history/archive.ts';
 import { COMMIT_CONTEXT, Commit } from '../history/commit.ts';
 import { Checkpoint } from '../history/checkpoint.ts';
+import { MERGE_CHILDREN, mergeKeyOf } from '../history/preconditions.ts';
 import { RoamingNetwork } from '../network/roamingNetwork.ts';
 import { CHILD_ARRAYS, prunedDigest, prunedTree, type TreeNodeKind } from '../network/tree.ts';
-import { PriceStatement, priceStatementsRoot } from '../proofs/priceStatement.ts';
-import { StatusStatement, statusStatementsRoot } from '../proofs/statusStatement.ts';
+import { PriceStatement } from '../proofs/priceStatement.ts';
+import { StatusStatement } from '../proofs/statusStatement.ts';
 import type { TrustContext } from '../proofs/trustContext.ts';
 import { verifyCheckpointLine } from './checkpoints.ts';
 import { ArchivePlaces, isAtOrBelow } from './archivePlaces.ts';
@@ -105,53 +106,10 @@ export interface VerifiedArchiveSegment {
     readonly archivedStatusCheckpointCount: number;
 }
 
-const ARRAY_ENTITY_TYPES: Readonly<Record<string, readonly string[]>> = {
-    chargingStationOperators: ['ChargingStationOperator'],
-    chargingPools: ['ChargingPool'],
-    chargingStations: ['ChargingStation'],
-    EVSEs: ['EVSE'],
-    chargingTariffs: ['ChargingTariff'],
-    EVSETemplates: ['EVSETemplate'],
-    chargingStationTemplates: ['ChargingStationTemplate'],
-    chargingPoolTemplates: ['ChargingPoolTemplate'],
-    chargingTariffTemplates: ['ChargingTariffTemplate'],
-    energyMeterTemplates: ['EnergyMeterTemplate'],
-    EVSEGroups: ['EVSEGroup'],
-    chargingStationGroups: ['ChargingStationGroup'],
-    chargingPoolGroups: ['ChargingPoolGroup'],
-    chargingTariffGroups: ['ChargingTariffGroup'],
-    energyMeterGroups: ['EnergyMeterGroup'],
-    chargingTariffOffers: ['ChargingTariffOffer'],
-    parkingSpaces: ['ParkingSpace'],
-    eMobilityProviders: ['EMobilityProvider'],
-    gridOperators: ['GridOperator'],
-    gridConnectionPoints: ['GridConnectionPoint'],
-    parkingOperators: ['ParkingOperator'],
-    parkingGarages: ['ParkingGarage'],
-    parkingSensors: ['ParkingSensor'],
-    parkingSpaceTemplates: ['ParkingSpaceTemplate'],
-    parkingSpaceGroups: ['ParkingSpaceGroup'],
-    parkingProducts: ['ParkingProduct'],
-    chargingStationManufacturers: ['ChargingStationManufacturer'],
-    chargingStationModels: ['ChargingStationModel'],
-    energyMeterManufacturers: ['EnergyMeterManufacturer'],
-    energyMeterModels: ['EnergyMeterModel'],
-    transparencySoftwareManufacturers: ['TransparencySoftwareManufacturer'],
-    transparencySoftware: ['TransparencySoftware'],
-    conformityAssessmentBodies: ['ConformityAssessmentBody'],
-    certificates: ['ConformityCertificate', 'Certificate'],
-    calibrationLaboratories: ['CalibrationLaboratory'],
-};
-
-function matchesTargetInArray(childArrayName: string, childId: string, targetKeys: ReadonlySet<string>): boolean {
-    const types = ARRAY_ENTITY_TYPES[childArrayName];
-    if (types !== undefined) {
-        for (const t of types) if (targetKeys.has(`${t}\u0000${childId}`)) return true;
-    }
-    for (const entry of targetKeys) {
-        if (entry.endsWith(`\u0000${childId}`)) return true;
-    }
-    return false;
+/** What is to be erased: the identifications as given, and the entities by type and identification, as their type compares them. */
+interface ErasedEntities {
+    readonly ids: ReadonlySet<string>;
+    readonly keys: ReadonlySet<string>;
 }
 
 function containsEntityId(value: JSONValue | undefined, targetId: string): boolean {
@@ -165,6 +123,10 @@ function containsEntityId(value: JSONValue | undefined, targetId: string): boole
     return false;
 }
 
+/** The entity type of the children of the given array of an entity. */
+const childTypeOf = (entityType: string, property: string): string =>
+    MERGE_CHILDREN[entityType]?.find(([name]) => name === property)?.[1] ?? '';
+
 /**
  * An entity of the base without the targets below it, each child array in any form of a pruned one (8.4): what is erased
  * of a complete array turns it into a partial one, what is erased of a partial one leaves out its leaf, and an array with
@@ -173,13 +135,15 @@ function containsEntityId(value: JSONValue | undefined, targetId: string): boole
 function pruneTargetsFromNode(
     entity: JSONObject,
     kind: TreeNodeKind,
+    entityType: string,
     algorithm: HashAlgorithm,
-    targetKeys: ReadonlySet<string>,
+    erased: ErasedEntities,
 ): { pruned: JSONObject; removedAny: boolean } {
     let removedAny = false;
     const result = clone(entity);
 
     for (const [arrName, childKind] of Object.entries(CHILD_ARRAYS[kind])) {
+        const childType = childTypeOf(entityType, arrName);
         const form = get(entity, arrName);
         const leaves = isObject(form) ? get(form, '@leaves') : undefined;
         const children = isArray(form)
@@ -190,9 +154,9 @@ function pruneTargetsFromNode(
 
         const kept = children.map(child => {
             const id = get(child, '@id');
-            return typeof id === 'string' && matchesTargetInArray(arrName, id, targetKeys)
+            return typeof id === 'string' && (erased.ids.has(id) || erased.keys.has(mergeKeyOf(childType, id)))
                 ? undefined
-                : pruneTargetsFromNode(child, childKind, algorithm, targetKeys);
+                : pruneTargetsFromNode(child, childKind, childType, algorithm, erased);
         });
 
         // Nothing to erase in it, or given by its root only.
@@ -252,6 +216,12 @@ function algorithmOfPrunedBase(base: JSONObject, commit: Commit): HashAlgorithm 
  * that is a target or below one, at any depth, before the commit or after it, and names the target. Where the segment no
  * longer says what embeds an entity, e.g. as its base is redacted already, it is taken as below every target that can
  * embed it.
+ *
+ * Of an archived price or status statement of what is erased, or of what was below it in any version of the segment, its
+ * digest stays at its place in the batch, with a marker as that of a commit, so that the root of its checkpoint still
+ * proves the others; such a batch is given in the order of the tree. A digest is no anonymous rest: whoever knows the
+ * entity and about when can try the times and statuses of a status statement until it fits. The `effectiveLastChanges` of
+ * what is erased are left out of the base.
  */
 export function redactArchiveSegment(
     segmentValue: JSONValue,
@@ -262,7 +232,6 @@ export function redactArchiveSegment(
     const segment = clone(requireObject(segmentValue, 'An archive segment'));
     if (targets.length === 0) throw new POIError('Archive redaction requires at least one target!', { code: 'ARCHIVE_INVALID' });
 
-    const targetKeys = new Set<string>();
     for (const t of targets) {
         if (
             typeof t.entityType !== 'string' ||
@@ -273,8 +242,11 @@ export function redactArchiveSegment(
             t.entityId.trim() !== t.entityId
         )
             throw new POIError('Invalid archive redaction target!', { code: 'ARCHIVE_INVALID' });
-        targetKeys.add(`${t.entityType}\u0000${t.entityId}`);
     }
+    const erased: ErasedEntities = {
+        ids: new Set(targets.map(t => t.entityId)),
+        keys: new Set(targets.map(t => mergeKeyOf(t.entityType, t.entityId))),
+    };
 
     const baseObj = requireObject(get(segment, 'base'), 'The base of an archive segment');
     const rootCommit = Commit.parse(get(baseObj, 'commit'));
@@ -287,8 +259,9 @@ export function redactArchiveSegment(
         const { pruned, removedAny } = pruneTargetsFromNode(
             parsedRn.effectiveContent,
             'roamingNetwork',
+            'RoamingNetwork',
             effTreeTag.algorithm,
-            targetKeys,
+            erased,
         );
         if (removedAny) {
             const newBase = without(baseObj, 'roamingNetwork');
@@ -301,14 +274,30 @@ export function redactArchiveSegment(
         const prunedRn = requireObject(get(baseObj, 'prunedRoamingNetwork'), 'The prunedRoamingNetwork of the base');
         const algorithm = algorithmOfPrunedBase(baseObj, rootCommit);
         prunedTree(prunedRn, algorithm);
-        const { pruned, removedAny } = pruneTargetsFromNode(prunedRn, 'roamingNetwork', algorithm, targetKeys);
+        const { pruned, removedAny } = pruneTargetsFromNode(prunedRn, 'roamingNetwork', 'RoamingNetwork', algorithm, erased);
         if (removedAny) set(segment, 'base', { ...baseObj, prunedRoamingNetwork: pruned });
+    }
+
+    const places = new ArchivePlaces(get(baseObj, 'roamingNetwork') ?? get(baseObj, 'prunedRoamingNetwork'));
+    /** The targets an entity was at or below, in any version of the segment up to the one reached. */
+    const targetsOf = (entityType: string, entityId: string): ArchiveRedactionTarget[] =>
+        targets.filter(t => places.wasAtOrBelow(entityType, entityId, t.entityType, t.entityId));
+
+    // What the base remembers of the last changes of what is erased goes with it.
+    const lastChanges = get(baseObj, 'effectiveLastChanges');
+    if (isArray(lastChanges)) {
+        const kept = lastChanges.filter(lastChange => {
+            const entityType = isObject(lastChange) ? get(lastChange, 'entityType') : undefined;
+            const entityId = isObject(lastChange) ? get(lastChange, 'entityId') : undefined;
+            return typeof entityType !== 'string' || typeof entityId !== 'string' || targetsOf(entityType, entityId).length === 0;
+        });
+        const base = requireObject(get(segment, 'base'), 'The base of an archive segment');
+        set(segment, 'base', kept.length === 0 ? without(base, 'effectiveLastChanges') : { ...base, effectiveLastChanges: kept });
     }
 
     const commitsArr = requireArray(get(segment, 'commits'), 'Archive segment commits');
     const erasedIso = toTimestamp(timeOf(erasedAt));
     const newCommits: JSONValue[] = [];
-    const places = new ArchivePlaces(get(baseObj, 'roamingNetwork') ?? get(baseObj, 'prunedRoamingNetwork'));
 
     for (let i = 0; i < commitsArr.length; i++) {
         const commitObj = clone(requireObject(commitsArr[i], `Commit ${String(i)} in archive segment`));
@@ -319,41 +308,24 @@ export function redactArchiveSegment(
             continue;
         }
 
-        const matchedMap = new Map<string, ArchiveRedactionTarget>();
-        for (const ch of get(csVal, 'changes') as readonly JSONValue[]) {
-            if (!isObject(ch)) continue;
+        const matched = new Set<ArchiveRedactionTarget>();
+        for (const change of (get(csVal, 'changes') as readonly JSONValue[]).filter(isObject)) {
+            const changed = places.apply(change);
 
-            for (const place of places.apply(ch))
-                for (const t of targets)
-                    if (isAtOrBelow(place, t.entityType, t.entityId)) matchedMap.set(`${t.entityType}\u0000${t.entityId}`, t);
-
-            const rawEType = get(ch, 'entityType');
-            const rawEId = get(ch, 'entityId');
-            const eType = typeof rawEType === 'string' ? rawEType : undefined;
-            const eId = typeof rawEId === 'string' ? rawEId : undefined;
-
-            if (eType !== undefined && eId !== undefined && targetKeys.has(`${eType}\u0000${eId}`)) {
-                matchedMap.set(`${eType}\u0000${eId}`, { entityType: eType, entityId: eId });
-                continue;
-            }
-
-            for (const t of targets) {
-                if (containsEntityId(get(ch, 'newValue'), t.entityId) || containsEntityId(get(ch, 'oldValue'), t.entityId))
-                    matchedMap.set(`${t.entityType}\u0000${t.entityId}`, t);
-            }
+            // Also what the change adds or removes with the entity it names.
+            for (const t of targets)
+                if (
+                    (get(change, 'entityType') === t.entityType && get(change, 'entityId') === t.entityId) ||
+                    changed.some(place => isAtOrBelow(place, t.entityType, t.entityId)) ||
+                    containsEntityId(get(change, 'newValue'), t.entityId) ||
+                    containsEntityId(get(change, 'oldValue'), t.entityId)
+                )
+                    matched.add(t);
         }
 
-        if (matchedMap.size > 0) {
-            const orderedEntities = [...matchedMap.values()].sort(
-                (a, b) => ordinal(a.entityType, b.entityType) || ordinal(a.entityId, b.entityId),
-            );
+        if (matched.size > 0) {
             const stripped = without(without(commitObj, 'changeSet'), 'signatures');
-            const redactedMeta: JSONObject = {
-                erasedAt: erasedIso,
-                entities: orderedEntities.map(t => ({ entityType: t.entityType, entityId: t.entityId })),
-                ...(reason !== undefined && reason.trim() !== '' ? { reason: reason.trim() } : {}),
-            };
-            set(stripped, 'redacted', redactedMeta);
+            set(stripped, 'redacted', markerOf([...matched], erasedIso, reason));
             newCommits.push(stripped);
         } else {
             newCommits.push(commitObj);
@@ -361,12 +333,154 @@ export function redactArchiveSegment(
     }
 
     set(segment, 'commits', newCommits);
+
+    // Told only now: an entity was below a target in any version of the segment.
+    for (const kind of Object.values(ARCHIVED_STATEMENTS)) {
+        const batches = get(segment, kind.batches);
+        if (batches === undefined) continue;
+
+        const redacted = requireArray(batches, kind.batches).map(entry => {
+            const { statements } = readBatch(entry, kind);
+            const kept = statements.map(({ digest, json, statement }): JSONObject => {
+                const matched = statement === undefined ? [] : targetsOf(statement.entityType, statement.entityId);
+                return matched.length === 0 ? json : { digest, redacted: markerOf(matched, erasedIso, reason) };
+            });
+
+            // The order of an erased statement can no longer be calculated: the batch is given in the one of the tree.
+            return kept.every((json, index) => json === statements[index]?.json)
+                ? entry
+                : { ...(entry as JSONObject), [kind.statements]: kept };
+        });
+
+        set(segment, kind.batches, redacted);
+    }
+
     return segment;
 }
 
-function validateRedactedMetadata(value: JSONValue | undefined): void {
-    const red = requireObject(value, 'A commit redaction record');
-    onlyProperties(red, ['erasedAt', 'entities', 'reason'], 'A commit redaction record');
+/** The marker of what is erased: when, for which of the targets, and why. */
+function markerOf(targets: readonly ArchiveRedactionTarget[], erasedAt: string, reason: string | undefined): JSONObject {
+    const distinct = new Map(targets.map(t => [`${t.entityType}\u0000${t.entityId}`, t] as const));
+    return {
+        erasedAt,
+        entities: [...distinct.values()]
+            .sort((a, b) => ordinal(a.entityType, b.entityType) || ordinal(a.entityId, b.entityId))
+            .map(({ entityType, entityId }) => ({ entityType, entityId })),
+        ...(reason !== undefined && reason.trim() !== '' ? { reason: reason.trim() } : {}),
+    };
+}
+
+/** The price or the status statements of an archive segment: how it names them, and how a checkpoint does. */
+interface ArchivedStatementKind {
+    readonly batches: 'checkpointPriceStatements' | 'checkpointStatusStatements';
+    readonly statements: 'priceStatements' | 'statusStatements';
+    readonly description: string;
+    readonly parse: (value: JSONValue) => PriceStatement | StatusStatement;
+}
+
+const ARCHIVED_STATEMENTS: Readonly<Record<'price' | 'status', ArchivedStatementKind>> = {
+    price: {
+        batches: 'checkpointPriceStatements',
+        statements: 'priceStatements',
+        description: 'price statement',
+        parse: value => PriceStatement.parse(value),
+    },
+    status: {
+        batches: 'checkpointStatusStatements',
+        statements: 'statusStatements',
+        description: 'status statement',
+        parse: value => StatusStatement.parse(value),
+    },
+};
+
+/** A statement of a batch, or what is left of an erased one: its digest. */
+interface ArchivedStatement {
+    readonly digest: string;
+    readonly json: JSONObject;
+    /** Undefined for an erased one. */
+    readonly statement: PriceStatement | StatusStatement | undefined;
+}
+
+/** The order of the leaves of a checkpoint (12.3, 12.6). */
+const inTreeOrder = (left: PriceStatement | StatusStatement, right: PriceStatement | StatusStatement): number =>
+    ordinal(left.entityType, right.entityType) ||
+    ordinal(left.entityId, right.entityId) ||
+    left.sequence - right.sequence ||
+    ordinal(left.digestHex(), right.digestHex());
+
+/** An erased statement of a batch: its digest and the marker of its redaction, nothing else. */
+function readErased(json: JSONObject, description: string): ArchivedStatement {
+    onlyProperties(json, ['digest', 'redacted'], `An erased ${description}`);
+
+    const digest = get(json, 'digest');
+    // A digest is a SHA-256 one, whatever the epoch of the checkpoint (12.2, 12.6).
+    if (typeof digest !== 'string' || !isLowerHex(digest, 32))
+        throw new POIError(`The digest of an erased ${description} must be 64 lowercase hexadecimal digits!`, {
+            code: 'ARCHIVE_INVALID',
+        });
+
+    const marker = get(json, 'redacted');
+    if (!isObject(marker))
+        throw new POIError(`The redaction marker of an erased ${description} must be a JSON object!`, {
+            code: 'ARCHIVE_INVALID',
+        });
+    validateRedactedMetadata(marker, 'A statement redaction marker');
+
+    return { digest, json, statement: undefined };
+}
+
+/**
+ * Reads the statements a checkpoint proves, in the order of its tree. That of an erased one can not be calculated: a batch
+ * holding one is given in this order, which the others are checked for, and names each statement once (10.6).
+ */
+function readBatch(
+    entry: JSONValue,
+    { statements: field, description, parse }: ArchivedStatementKind,
+): { checkpointId: string; statements: readonly ArchivedStatement[] } {
+    const batch = requireObject(entry, `An archived ${field} entry`);
+    onlyProperties(batch, ['checkpointId', field], `An archived ${field} entry`);
+    const checkpointId = requireString(batch, 'checkpointId');
+    const given = requireArray(get(batch, field), `Archived ${field}`);
+    if (given.length === 0)
+        throw new POIError(`Archived ${field} for checkpoint '${checkpointId}' must be non-empty!`, { code: 'ARCHIVE_INVALID' });
+
+    const read = given.map((item): ArchivedStatement => {
+        const json = requireObject(item, `An archived ${description}`);
+        if (get(json, 'redacted') !== undefined) return readErased(json, description);
+        const statement = parse(json);
+        return { digest: statement.digestHex(), json, statement };
+    });
+
+    const distinct = new Map<string, ArchivedStatement>();
+    for (const one of read) if (!distinct.has(one.digest)) distinct.set(one.digest, one);
+
+    const others = read.flatMap(({ statement }) => (statement === undefined ? [] : [statement]));
+
+    // A second signature over the same input is still one statement (12.1).
+    if (others.length === read.length)
+        return {
+            checkpointId,
+            statements: [...distinct.values()].sort((left, right) =>
+                left.statement === undefined || right.statement === undefined ? 0 : inTreeOrder(left.statement, right.statement),
+            ),
+        };
+
+    if (distinct.size !== read.length)
+        throw new POIError(`The archived ${field} for checkpoint '${checkpointId}' name a statement twice!`, {
+            code: 'ARCHIVE_INVALID',
+        });
+
+    if (others.some((statement, index) => index > 0 && inTreeOrder(others[index - 1] ?? statement, statement) > 0))
+        throw new POIError(`The archived ${field} for checkpoint '${checkpointId}' are not in the order of its tree!`, {
+            code: 'ARCHIVE_INVALID',
+        });
+
+    return { checkpointId, statements: read };
+}
+
+function validateRedactedMetadata(value: JSONValue | undefined, what = 'A commit redaction record'): void {
+    const red = requireObject(value, what);
+    onlyProperties(red, ['erasedAt', 'entities', 'reason'], what);
     requireTimestamp(red, 'erasedAt', 'Redaction erasedAt');
     const entities = requireArray(get(red, 'entities'), 'Redaction entities');
     if (entities.length === 0) throw new POIError('Redaction entities must be a non-empty array!', { code: 'ARCHIVE_INVALID' });
@@ -392,8 +506,9 @@ function validateRedactedMetadata(value: JSONValue | undefined): void {
  * them first (`verifyCheckpointLine`, `verifyCheckpointSignatures`), or the segment is proven only against what someone
  * claims are checkpoints.
  *
- * A batch of archived statements is checked against the root of its checkpoint only where that checkpoint is given. A
- * batch of a checkpoint not given is only read, but counted in `archivedPriceCheckpointCount` and
+ * A batch of archived statements is checked against the root of its checkpoint only where that checkpoint is given, and
+ * MUST be where it holds an erased statement, of which only the digest is left. Another one of a checkpoint not given is
+ * only read, but counted in `archivedPriceCheckpointCount` and
  * `archivedStatusCheckpointCount` all the same, as WWCP_POI3 counts it. Which batches were checked, the caller knows by
  * their `checkpointId`: those of the checkpoints it gave.
  */
@@ -630,9 +745,17 @@ function checkSegment(
     if (prevCommitId !== info.endId || prevRevision !== info.toRevision)
         throw new POIError('Archive segment does not terminate at info.endId / info.toRevision!', { code: 'ARCHIVE_INVALID' });
 
-    const parsedCheckpoints = checkpoints
-        .map(cp => (cp instanceof Checkpoint ? cp : Checkpoint.parse(cp)))
-        .sort((a, b) => a.sequence - b.sequence);
+    const parsedCheckpoints = checkpoints.map(cp => (cp instanceof Checkpoint ? cp : Checkpoint.parse(cp)));
+
+    // A checkpoint given twice is a mistake of whoever collected them: refused, also one of a commit not in the segment.
+    const givenIds = new Set<string>();
+    for (const { id } of parsedCheckpoints) {
+        if (givenIds.has(id))
+            throw new POIError(`The checkpoint '${id}' is given more than once!`, { code: 'CHECKPOINT_INVALID' });
+        givenIds.add(id);
+    }
+    parsedCheckpoints.sort((a, b) => a.sequence - b.sequence);
+
     const { provenCommits, verifiedCheckpointIds } = checkCommitRoots(
         info,
         rootCommit,
@@ -652,24 +775,8 @@ function checkSegment(
         });
 
     const cpById = new Map(parsedCheckpoints.map(cp => [cp.id, cp] as const));
-    const priceCoverage = checkBatches(
-        segment,
-        cpById,
-        authenticated,
-        'price',
-        value => PriceStatement.parse(value),
-        priceStatementsRoot,
-        trace,
-    );
-    const statusCoverage = checkBatches(
-        segment,
-        cpById,
-        authenticated,
-        'status',
-        value => StatusStatement.parse(value),
-        statusStatementsRoot,
-        trace,
-    );
+    const priceCoverage = checkBatches(segment, cpById, authenticated, 'price', trace);
+    const statusCoverage = checkBatches(segment, cpById, authenticated, 'status', trace);
 
     return {
         priceCoverage,
@@ -785,45 +892,45 @@ function checkCommitRoots(
 
 // Parse every batch even when its checkpoint is absent. Only a matching root
 // contributes to integrity coverage. Authority requires a verified checkpoint line.
-function checkBatches<T>(
+function checkBatches(
     segment: JSONObject,
     cpById: ReadonlyMap<string, Checkpoint>,
     authenticated: boolean,
-    kind: 'price' | 'status',
-    parse: (value: JSONValue) => T,
-    root: (statements: T[], algorithm: HashAlgorithm) => { size: number; root: Uint8Array },
+    disposition: 'price' | 'status',
     trace?: VerificationTrace,
 ): ArchiveVerificationCoverage {
-    const field = kind === 'price' ? 'priceStatements' : 'statusStatements';
-    const name = kind === 'price' ? 'checkpointPriceStatements' : 'checkpointStatusStatements';
-    const raw = get(segment, name);
-    const batches = raw === undefined ? [] : requireArray(raw, name);
+    const kind = ARCHIVED_STATEMENTS[disposition];
+    const field = kind.statements;
+    const raw = get(segment, kind.batches);
+    const batches = raw === undefined ? [] : requireArray(raw, kind.batches);
     // Omitted when empty, so that a segment is written in one way only (10.6).
     if (raw !== undefined && batches.length === 0)
-        throw new POIError(`${name} must be a non-empty array when present!`, { code: 'ARCHIVE_INVALID' });
+        throw new POIError(`${kind.batches} must be a non-empty array when present!`, { code: 'ARCHIVE_INVALID' });
 
     const missing: string[] = [];
     for (const entry of batches) {
-        const batch = requireObject(entry, `An archived ${field} entry`);
-        onlyProperties(batch, ['checkpointId', field], `An archived ${field} entry`);
-        const cpId = requireString(batch, 'checkpointId');
-        const statements = requireArray(get(batch, field), `Archived ${field}`);
-        if (statements.length === 0)
-            throw new POIError(`Archived ${field} for checkpoint '${cpId}' must be non-empty!`, { code: 'ARCHIVE_INVALID' });
-
-        const parsed = statements.map(s => parse(s));
+        const { checkpointId: cpId, statements } = readBatch(entry, kind);
         const cp = cpById.get(cpId);
         if (cp !== undefined) {
-            const alg = hashAlgorithmOfIdentification(cp.id);
-            const computed = root(parsed, alg);
-            if (cp[field]?.size !== computed.size || !bytesEqual(computed.root, cp[field].root))
+            const algorithm = hashAlgorithmOfIdentification(cp.id);
+            const root = merkleRootOfLeafHashes(
+                algorithm,
+                statements.map(({ digest }) => leafHash(algorithm, fromHex(digest, true))),
+            );
+            if (cp[field]?.size !== statements.length || !bytesEqual(root, cp[field].root))
                 throw new POIError(`Archived ${field} root mismatch for checkpoint '${cp.id}'!`, {
                     code: 'ARCHIVE_ROOT_MISMATCH',
                 });
+        } else if (statements.some(({ statement }) => statement === undefined)) {
+            // Nothing but the root of the checkpoint tells the digest of an erased statement from an invented one.
+            throw new POIError(
+                `Every erased ${kind.description} in an archive segment must be proven by the root of its checkpoint!`,
+                { code: 'ARCHIVE_COVERAGE_MISSING' },
+            );
         } else missing.push(cpId);
         trace?.record('archive.batch', cp === undefined ? 'missing' : 'valid', {
             checkpointId: cpId,
-            disposition: kind,
+            disposition,
             reasonCode: cp === undefined ? 'CHECKPOINT_MISSING' : undefined,
         });
     }

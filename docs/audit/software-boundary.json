@@ -1742,6 +1742,7 @@
         "src/history/archive.ts",
         "src/history/checkpoint.ts",
         "src/history/commit.ts",
+        "src/history/preconditions.ts",
         "src/json/canonical.ts",
         "src/json/value.ts",
         "src/merkle.ts",

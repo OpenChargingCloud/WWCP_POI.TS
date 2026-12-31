@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { onlyProperties, timeOf, timestampAt, toTimestamp } from '../common.ts';
+import { isPublicationId, onlyProperties, timeOf, timestampAt, toTimestamp } from '../common.ts';
 import { canonicalJSON, canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { clone, get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
 import { isLowerHex, toHex } from '../encoding/text.ts';
@@ -86,12 +86,6 @@ export interface VerifiedEpochRecovery {
     readonly signedBySurvivingHolderIds: readonly number[];
     readonly signedByWitnesses: readonly string[];
     readonly signedByWitnessOrgs: readonly string[];
-}
-
-function isValidPublicationId(text: string | undefined, maxLength: number): text is string {
-    if (text === undefined || text.length === 0 || text.length > maxLength || text.trim() !== text) return false;
-    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) < 32) return false;
-    return true;
 }
 
 function isHexId(text: string): boolean {
@@ -241,7 +235,7 @@ export class EpochRecovery {
             throw new POIError(`The JSON-LD context of an epoch recovery document must be '${EPOCH_RECOVERY_CONTEXT}'!`);
 
         const rnId = textOf(json, 'roamingNetworkId');
-        if (!isValidPublicationId(rnId, 128)) throw new POIError('Invalid roamingNetworkId in epoch recovery document!');
+        if (!isPublicationId(rnId, 128)) throw new POIError('Invalid roamingNetworkId in epoch recovery document!');
 
         const abandonedEpoch = get(json, 'abandonedEpoch');
         if (!isInteger(abandonedEpoch, 1) || abandonedEpoch > 0xffffffff - 1)
@@ -337,7 +331,7 @@ export class EpochRecovery {
                 );
 
         const reason = textOf(json, 'reason');
-        if (!isValidPublicationId(reason, 1024)) throw new POIError('Epoch recovery reason must be a non-empty trimmed string!');
+        if (!isPublicationId(reason, 1024)) throw new POIError('Epoch recovery reason must be a non-empty trimmed string!');
 
         const signedAt = timestampAt(json, 'signedAt');
         const validUntil = timestampAt(json, 'validUntil');
@@ -384,7 +378,7 @@ export class EpochRecovery {
             const wAt = timestampAt(wObj, 'signedAt');
 
             if (
-                !isValidPublicationId(wit, 512) ||
+                !isPublicationId(wit, 512) ||
                 isBlank(alg) ||
                 !isKeyId(kid) ||
                 isBlank(val) ||

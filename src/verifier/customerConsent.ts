@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { onlyProperties, optionalString, requireObject, requireString, requireTimestamp } from '../common.ts';
+import { isPublicationId, onlyProperties, optionalString, requireObject, requireString, requireTimestamp } from '../common.ts';
 import { hash } from '../crypto/hash.ts';
 import { verifySignature } from '../crypto/signature.ts';
 import { isLowerHex, toHex } from '../encoding/text.ts';
@@ -69,8 +69,7 @@ export interface CustomerConsentPolicy {
 
 function consentIdentifier(json: JSONObject, property: string, message: string): string {
     const text = get(json, property);
-    if (typeof text !== 'string' || text.trim() !== text || text.length === 0 || text.length > 512) throw new POIError(message);
-    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) < 32) throw new POIError(message);
+    if (typeof text !== 'string' || !isPublicationId(text)) throw new POIError(message);
     return text;
 }
 

@@ -16,7 +16,16 @@
  */
 
 import { limitedList } from '../verificationBudget.ts';
-import { onlyProperties, requireArray, requireObject, requireString, requireTimestamp, timeOf, toTimestamp } from '../common.ts';
+import {
+    isPublicationId,
+    onlyProperties,
+    requireArray,
+    requireObject,
+    requireString,
+    requireTimestamp,
+    timeOf,
+    toTimestamp,
+} from '../common.ts';
 import { canonicalJSON, canonicalJSONBytes, ordinal } from '../json/canonical.ts';
 import { parseJSON } from '../json/parse.ts';
 import { clone, get, isArray, isObject, without, type JSONObject, type JSONValue } from '../json/value.ts';
@@ -40,12 +49,6 @@ export const TRUST_LIST_CONTEXT = 'https://open.charging.cloud/contexts/wwcp/tru
 
 export const MAX_TRUST_LIST_SIZE = 2 * 1024 * 1024;
 export const MAX_TRUST_LIST_SEQUENCE = Number.MAX_SAFE_INTEGER;
-
-function isValidPublicationId(text: string | undefined, maxLength: number): text is string {
-    if (text === undefined || text.length === 0 || text.length > maxLength || text.trim() !== text) return false;
-    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) < 32) return false;
-    return true;
-}
 
 function readLocalizedObject(value: JSONValue | undefined): JSONObject | undefined {
     if (value === undefined) return undefined;
@@ -124,7 +127,7 @@ export class TrustListCuratorAnchor {
         urls: readonly string[] = [],
         name?: JSONObject,
     ): TrustListCuratorAnchor {
-        if (!isValidPublicationId(issuerId, 512)) throw new POIError('Invalid curator issuerId!');
+        if (!isPublicationId(issuerId, 512)) throw new POIError('Invalid curator issuerId!');
 
         if (holders.length < 1 || holders.length > 32) throw new POIError('Invalid curator holders!');
 
@@ -167,8 +170,7 @@ export class TrustListCuratorAnchor {
             throw new POIError(`The JSON-LD context of a curator anchor must be '${TRUST_LIST_CURATOR_ANCHOR_CONTEXT}'!`);
 
         const rawIssuer = get(json, 'issuerId');
-        if (typeof rawIssuer !== 'string' || !isValidPublicationId(rawIssuer, 512))
-            throw new POIError('Invalid curator issuerId!');
+        if (typeof rawIssuer !== 'string' || !isPublicationId(rawIssuer, 512)) throw new POIError('Invalid curator issuerId!');
 
         let urls: string[] = [];
         const rawUrls = get(json, 'urls');
@@ -325,7 +327,7 @@ export class TrustList {
         onlyProperties(issuerObj, ['id', 'name', 'url', 'minConsensus', 'identityKeys'], 'A trust list issuer');
 
         const rawIssuerId = get(issuerObj, 'id');
-        if (typeof rawIssuerId !== 'string' || !isValidPublicationId(rawIssuerId, 512))
+        if (typeof rawIssuerId !== 'string' || !isPublicationId(rawIssuerId, 512))
             throw new POIError('Invalid trust list issuer id!');
 
         const issuerName = readLocalizedObject(get(issuerObj, 'name'));
@@ -427,7 +429,7 @@ export class TrustList {
                 const rawOpId = get(entryObj, 'operatorId');
                 let operatorId: string | undefined;
                 if (rawOpId !== undefined) {
-                    if (typeof rawOpId !== 'string' || !isValidPublicationId(rawOpId, 128))
+                    if (typeof rawOpId !== 'string' || !isPublicationId(rawOpId, 128))
                         throw new POIError('Invalid network operatorId!');
                     operatorId = rawOpId;
                 }
@@ -496,8 +498,8 @@ export class TrustList {
                 if (
                     typeof rawId !== 'string' ||
                     typeof rawOrg !== 'string' ||
-                    !isValidPublicationId(rawId, 512) ||
-                    !isValidPublicationId(rawOrg, 512)
+                    !isPublicationId(rawId, 512) ||
+                    !isPublicationId(rawOrg, 512)
                 )
                     throw new POIError('Invalid witness identifier or organization!');
 
@@ -518,7 +520,7 @@ export class TrustList {
                     if (
                         typeof st !== 'string' ||
                         st === '*' ||
-                        !isValidPublicationId(st, 128) ||
+                        !isPublicationId(st, 128) ||
                         (prevScope !== undefined && ordinal(prevScope, st) >= 0)
                     )
                         throw new POIError('Witness networks must be strictly ordered explicit network identifications!');
@@ -634,7 +636,7 @@ export class TrustList {
             const keyId = requireString(sigObj, 'keyId', 'The keyId of a trust list signature');
             const sigValue = requireString(sigObj, 'value', 'The value of a trust list signature');
 
-            if (!isValidPublicationId(algorithm, 64) || !isLowerHex(keyId, 32) || sigValue.length === 0)
+            if (!isPublicationId(algorithm, 64) || !isLowerHex(keyId, 32) || sigValue.length === 0)
                 throw new POIError('Invalid signature fields on trust list!');
 
             if (seenSigKeys.has(keyId)) throw new POIError('Duplicate signature keyId on trust list!');

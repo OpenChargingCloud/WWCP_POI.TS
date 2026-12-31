@@ -12379,6 +12379,82 @@
     }
   },
   {
+    "id": "REQ-ARCHIVE-009",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "redactArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/archiveStatements.test.ts",
+      "test": "leaves the digest of each at its place, and the root of its checkpoint proves the others",
+      "expected": "Verify the other statements of a batch against the root of its checkpoint."
+    },
+    "negative": {
+      "file": "tests/archiveStatements.test.ts",
+      "test": "erases the statements of what was below the target in any version of the segment, or may have been",
+      "expected": "Leave no statement of an EVSE that a commit removed from the erased station, or whose place is not known."
+    }
+  },
+  {
+    "id": "REQ-ARCHIVE-010",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "verifyArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/archiveStatements.test.ts",
+      "test": "gives a batch in the order of the tree once one of its statements is erased, each once",
+      "expected": "Verify a batch holding an erased statement."
+    },
+    "negative": {
+      "file": "tests/archiveStatements.test.ts",
+      "test": "refuses an erased statement that is not written as one, or not where the checkpoint has it",
+      "expected": "Refuse another digest, another property, another place and a statement named twice."
+    }
+  },
+  {
+    "id": "REQ-ARCHIVE-011",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "verifyArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/archiveStatements.test.ts",
+      "test": "refuses a checkpoint given twice beside the segment, also one of a commit it does not hold",
+      "expected": "Pass over a checkpoint of a commit the segment does not hold."
+    },
+    "negative": {
+      "file": "tests/archiveStatements.test.ts",
+      "test": "refuses a checkpoint given twice beside the segment, also one of a commit it does not hold",
+      "expected": "Refuse it, or one of the segment, given twice."
+    }
+  },
+  {
+    "id": "REQ-ARCHIVE-012",
+    "implementation": {
+      "file": "src/verifier/archiveRedaction.ts",
+      "symbol": "redactArchiveSegment"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/archiveStatements.test.ts",
+      "test": "leaves the effective last changes of what is erased out of the base",
+      "expected": "Keep the last change of a sibling."
+    },
+    "negative": {
+      "file": "tests/archiveStatements.test.ts",
+      "test": "leaves the effective last changes of what is erased out of the base",
+      "expected": "Leave out that of the target and of what is below it, and the property once it is empty."
+    }
+  },
+  {
     "id": "REQ-EPOCH-003",
     "implementation": {
       "file": "src/history/epoch.ts",
@@ -16590,6 +16666,25 @@
     }
   },
   {
+    "id": "REQ-PRICE-056",
+    "implementation": {
+      "file": "src/common.ts",
+      "symbol": "isPublicationId"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/publicationIdentifiers.test.ts",
+      "test": "counts UTF-16 code units, up to the greatest length and not beyond",
+      "expected": "Take 512 code units, also as 256 characters of two."
+    },
+    "negative": {
+      "file": "tests/publicationIdentifiers.test.ts",
+      "test": "is what every document naming one is read with",
+      "expected": "Refuse U+007F to U+009F and white space at the edges in trust lists, recoveries, evidence records, witness policies and consents."
+    }
+  },
+  {
     "id": "REQ-METER-074",
     "implementation": {
       "file": "src/verifier/historicalMeasurements.ts",
@@ -16787,6 +16882,25 @@
       "file": "tests/trustAnchor.test.ts",
       "test": "has one QR code, of deterministic CBOR",
       "expected": "Refuse a longer number and another order of the keys."
+    }
+  },
+  {
+    "id": "REQ-TRUST-064",
+    "implementation": {
+      "file": "src/proofs/trustAnchor.ts",
+      "symbol": "TrustAnchor"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "refuses user information in each form of a trust anchor, before the host and behind other characters",
+      "expected": "Take an @ in the path of a URL."
+    },
+    "negative": {
+      "file": "tests/trustAnchor.test.ts",
+      "test": "refuses user information in each form of a trust anchor, before the host and behind other characters",
+      "expected": "Refuse a user, a user with a password, an @ alone and a user that looks like a host."
     }
   },
   {

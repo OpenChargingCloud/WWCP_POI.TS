@@ -14,7 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { onlyProperties, requireArray, requireInteger, requireObject, requireString, requireTimestamp } from '../common.ts';
+import {
+    isPublicationId,
+    onlyProperties,
+    requireArray,
+    requireInteger,
+    requireObject,
+    requireString,
+    requireTimestamp,
+} from '../common.ts';
 import { canonicalJSONBytes } from '../json/canonical.ts';
 import type { JSONObject, JSONValue } from '../json/value.ts';
 import { POIPublicKey } from '../keys.ts';
@@ -59,9 +67,7 @@ export interface WitnessPublicationPolicy {
 }
 function identifier(json: JSONObject, property: string): string {
     const text = requireString(json, property);
-    if (text.trim() !== text || text.length === 0 || text.length > 512) throw new POIError('Invalid publication identity');
-    for (let index = 0; index < text.length; index++)
-        if (text.charCodeAt(index) < 32) throw new POIError('Invalid publication identity');
+    if (!isPublicationId(text)) throw new POIError('Invalid publication identity');
     return text;
 }
 /**

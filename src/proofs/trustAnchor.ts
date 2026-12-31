@@ -356,7 +356,7 @@ function i18nOfCbor(value: CborValue | undefined): I18NText {
     );
 }
 
-/** Refuses a URL not written as every verifier reads it (`IsWellWritten`). */
+/** Refuses a URL not written as every verifier reads it (`IsWellWritten`), also one naming user information. */
 function checkWellWritten(url: string): void {
     const refusal = notWellWritten(url, 'of a trust anchor');
 
@@ -395,8 +395,8 @@ const ordinal = (left: string, right: string): number => (left < right ? -1 : le
 /**
  * Checks URLs, keys and quorum of a trust anchor as `TryCheck` of the C# implementation, and returns the roaming network
  * the URLs name: at least one URL, each once, http or https, written as every verifier reads it, each the one of the same
- * roaming network, `~/RNs/{RN_Id}`, compared as written, without a query; at least one key `@id` of 64 lowercase
- * hexadecimal digits, each once, every holder with at least one; `minConsensus` from 1 to the number of holders.
+ * roaming network, `~/RNs/{RN_Id}`, compared as written, without user information and a query; at least one key `@id` of
+ * 64 lowercase hexadecimal digits, each once, every holder with at least one; `minConsensus` from 1 to the number of holders.
  */
 function checkTrustAnchor(urls: readonly string[], holders: readonly (readonly string[])[], minConsensus: number): string {
     if (urls.length === 0) throw new POIError('A trust anchor names at least one URL of its roaming network!');

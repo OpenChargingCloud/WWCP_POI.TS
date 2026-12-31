@@ -2164,23 +2164,49 @@ of the segments as `GET ~/RNs/{RN_Id}/history/archive` and a segment as
 charging pool's `address` or contact text), the segment is rewritten in redacted form while preserving every commit
 identification, version ETag and checkpoint Merkle proof:
 
+- **What is erased:** erasing an entity erases all below it, at any depth, e.g. with a charging pool its charging
+  stations and their EVSEs.
 - **Base snapshot (`base`):** when an entity in `base.roamingNetwork` is redacted, `base.roamingNetwork` is replaced by
   `"prunedRoamingNetwork"`, an `effectiveTree` representation (`8.2`, hashed with `hashAlgorithm`, default the first
   `effectiveTree` ETag algorithm of `base.commit.eTags`) in which erased leaves are omitted from partial child arrays
   (`{@size, @leaves}` carrying only the remaining siblings and their RFC 9162 `@auditPath` hashes, or `{"@merkleRoot", "@size"}` when
   every child of an array is erased). Because `POIEffectiveTree` hashes bottom-up over skeletons and `@auditPath`
   digests, `base.prunedRoamingNetwork` still computes the **exact `effectiveTree` ETag** in `base.commit.eTags`, every
-  non-erased entity in `base` stays provable, and a proof of what was erased is no longer possible.
-- **Commits (`commits`):** any commit whose `changeSet` touched an erased entity omits `changeSet` and `signatures` and
-  carries `"redacted": { "erasedAt": "…", "entities": [{ "entityType": "…", "entityId": "…" }], "reason"?: "…" }` while
+  non-erased entity in `base` stays provable, and a proof of what was erased is no longer possible. The
+  `effectiveLastChanges` of what is erased are left out. `hashAlgorithm` given as `null` is not left out, and refused.
+- **Commits (`commits`):** any commit whose `changeSet` touched an erased entity, or one that was below it in the
+  version before the commit or is in the one after it, omits `changeSet` and `signatures`, whether the change names its
+  parent or not, also where only an earlier commit of the segment added it. Where the segment no longer says what embeds
+  an entity a change names, e.g. as its base is pruned or the commit adding it redacted already, the entity counts as
+  below every erased one that can embed it, of the charging station operator its identification names. A commit that
+  touches a sibling of what is erased alone stays as it is. The redacted commit carries
+  `"redacted": { "erasedAt": "…", "entities": [{ "entityType": "…", "entityId": "…" }], "reason"?: "…" }`, `entities`
+  being those whose erasure was asked for, not those below them, while
   keeping `"@id"` (`commitId`), `"roamingNetworkId"`, `"revision"`, `"eTags"` and `"parentIds"` unchanged. Because a
   checkpoint's `commits` Merkle tree (10.4) hashes leaves `{ commitId, eTags, revision }` without `changeSet`, every
   redacted commit's `@id`, `revision` and `eTags` remain cryptographically verifiable against the signed checkpoint's
   `commits` root (`verifyArchiveSegment` / `ArchiveSegmentRedactor.TryVerify`).
+- **Archived statements (`checkpointPriceStatements`, `checkpointStatusStatements`):** a price or status statement of an
+  erased entity, or of one that was below it in a version of the segment, is replaced at its place in the batch by
+  `{ "digest": "…", "redacted": { "erasedAt": "…", "entities": [ … ], "reason"?: "…" } }`: its digest (12.2, 12.6) in
+  64 lowercase hexadecimal digits, and a marker as that of a commit. A batch holding an erased statement is given in the
+  order of the tree of its checkpoint (12.3, 12.6), as that of an erased one can no longer be calculated. As the leaves of
+  that tree are the digests, the root of the checkpoint still proves every other statement of the batch, and the digest
+  goes on being the `previous` of the next statement of its entity; the statement itself, and so its proof, is no longer
+  given. A digest is no anonymous rest: a status statement holds little that can not be guessed, so whoever knows the
+  entity and about when can try the times and statuses until the digest fits. Whoever must exclude this as well has to
+  give up the whole batch, and with it the proof of the other statements of its checkpoint.
 
 **Verifying a segment** (`verifyArchiveSegment` / `ArchiveSegmentRedactor.TryVerify`): its commits, redacted or not,
 follow each other from the root on, each of the network of the root, of the revision after the one before and naming
-it among its `parentIds`; the last is `endId` at `toRevision`. The result counts, for the archived price and for the
+it among its `parentIds`; the last is `endId` at `toRevision`. `number` is at least 1, `size` the number of the
+`commitIds`, and `archivedAt` a timestamp as section 1 writes them. A redacted commit has no `@context` or that of a
+commit, and its `parentIds`, like `entityType` and `entityId` of a marker, are texts. Every element of
+`checkpointPriceStatements` and `checkpointStatusStatements` is a batch naming its `checkpointId`, every element of a
+batch a statement or an erased one; anything else is refused, not passed over. In a batch holding an erased statement the
+others MUST be in the order of the tree, and no statement may be named twice. A redacted commit MUST be proven by the
+`commits` root of a checkpoint given, and an erased statement by the root of its own: without it either is no more than a
+claim. A checkpoint given twice MUST be refused. The result counts, for the archived price and for the
 status statements, the batches supplied, read and matching the root of a checkpoint given (`priceCoverage`,
 `statusCoverage`: `supplied`, `parsed`, `integrityVerified`, `authorityVerified`, `missingCheckpointIds` of the batches
 whose checkpoint was not given), and names the commits, the root included, no checkpoint given proves
@@ -2761,7 +2787,7 @@ and selectively import** into local trust.
   "name": { "en": "German National Access Point" } }
 ```
 
-- `issuerId` is a non-empty publication identifier (`1..512` trimmed printable characters without control characters);
+- `issuerId` is a publication identifier (14.6);
   `holders` holds `1..32` holder entries of `1..8` distinct 64-digit lowercase hexadecimal identity-key `@id`s (no `@id`
   twice across holders); `minConsensus` (`1` when omitted) is in `1..holders.length`; `urls` (optional) holds `1..8`
   public HTTPS URLs (14.6), distinct once normalized (13.3).
@@ -3184,8 +3210,9 @@ Checkpoint inclusion (12.3, 14.5) proves that a price statement entered the witn
 checkpoint, not that it was publicly retrievable before charging began. Independent publication witnesses
 fetch prices from public HTTPS endpoints and sign **price publication receipts**.
 
-- **Publication identifier:** a string of `1` to `512` characters, trimmed (`trim(s) == s`) and containing no
-  character below `U+0020`.
+- **Publication identifier:** a string of `1` to `512` characters, counted in UTF-16 code units. It MUST NOT contain
+  control characters, `U+0000` to `U+001F` and `U+007F` to `U+009F`, and MUST NOT begin or end with white space: a
+  character with the Unicode property `White_Space`, or `U+FEFF`. An identifier that does is refused, not trimmed.
 - **Public source URL:** an absolute `https` URL of at most `2,048` characters, written with `https://`,
   without credentials (`userinfo`), a `#` fragment, a percent-encoded host or a `\`, whose normalized host
   (13.3) contains a `.` and is neither `localhost`, `*.localhost`, `*.local`, an IPv6 literal nor an IPv4
@@ -3630,7 +3657,8 @@ tariff, certificate or party identification) inside a child array `childArray` u
   - If `stepId` is proven absent in `stepArray` by the bounding-leaf rule below, the target entity below it cannot
     exist either: verification succeeds with `absentAtStep = { depth, childArray: stepArray, targetId: stepId }`,
     once the rest of the request is checked all the same: every further `stepArray` of `path` MUST be a defined child
-    array of the kind of the step before it, and `childArray` one of the kind of the last step; else the proof MUST be
+    array of the kind of the step before it, every further `stepId` a trimmed, non-empty text as above the absent
+    ancestor, and `childArray` one of the kind of the last step; else the proof MUST be
     refused, below an absent ancestor as well.
   - Otherwise (e.g. `stepArray` is pruned `{"@merkleRoot": "…", "@size": n}` or partial without bounding leaves around `stepId`), the
     proof is inconclusive and MUST be refused.
@@ -3638,8 +3666,8 @@ tariff, certificate or party identification) inside a child array `childArray` u
   array of that parent's `TreeNodeKind`. For **every** `t` in `targetIds` (sorted ordinally without duplicates),
   absence of `t` holds iff:
   1. `childArray` is absent on the parent skeleton (`@size == 0`, `"empty-array"`), OR
-  2. `childArray` is a complete `JArray` (whose children's `@id`s are in strict ordinal order) and contains no element
-     with `@id == t` (`"complete-array"`), OR
+  2. `childArray` is a complete `JArray` (whose children's `@id`s are in strict ordinal order), also an empty one, and
+     contains no element with `@id == t` (`"complete-array"`), OR
   3. `childArray` is a partial object `{"@size": N, "@leaves": [ … ]}` (`N ≥ 1`, `@leaves` sorted by strictly
      increasing `@index` in `0 .. N − 1` and strictly increasing `@entity.@id`), contains no leaf with `@entity.@id == t`,
      and contains either:
