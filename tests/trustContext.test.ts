@@ -263,6 +263,41 @@ describe('TrustContext in the public verifier APIs', () => {
         expect(() => altered('holder').verify(pinned, vector.at)).not.toThrow(/must not name the property/u);
     });
 
+    test('an identity key the operator of a proof gives twice is refused', () => {
+        const given = parseJSON(vector.proof) as JSONObject;
+        const keys = ((given['roamingNetwork'] as JSONObject)['operator'] as JSONObject)['identityKeys'] as JSONValue[];
+        keys.push(keys[0] ?? null);
+        expect(() => ChargingStationProof.parse(given).verify(pinned, vector.at)).toThrow(
+            'A key of the identity keys of the roaming network operator must not be given twice!',
+        );
+    });
+
+    // D111 of WWCPPOIConformanceTests: a certificate is read as it was signed, and one that is not refuses the proof.
+    test('a certificate of a proof given otherwise than it was signed refuses the proof', () => {
+        const operatorId = (operator as JSONObject)['@id'] as string;
+        const identification = "Invalid 'roaming network operator identification'!";
+        const key = 'A signing key certificate requires the signingKey it certifies!';
+        const altered = (alter: (certificate: JSONObject) => void): ChargingStationProof => {
+            const given = parseJSON(vector.proof) as JSONObject;
+            const certificates = ((given['roamingNetwork'] as JSONObject)['operator'] as JSONObject)['signingKeyCertificates'];
+            const last = (certificates as JSONObject[]).at(-1);
+            if (last === undefined) throw new Error('Missing certificate');
+            alter(last);
+            return ChargingStationProof.parse(given);
+        };
+        for (const [alter, message] of [
+            [(c): unknown => (c['roamingNetworkOperatorId'] = ''), identification],
+            [(c): unknown => (c['roamingNetworkOperatorId'] = ' '), identification],
+            [(c): unknown => (c['roamingNetworkOperatorId'] = ` ${operatorId} `), identification],
+            [(c): unknown => ((c['signingKey'] as JSONObject)['colour'] = 'blue'), key],
+            [(c): unknown => (c['signingKey'] = null), key],
+        ] as readonly (readonly [(certificate: JSONObject) => unknown, string])[]) {
+            expect(() => altered(alter).verify(pinned, vector.at)).toThrow(new POIError(message));
+            expect(() => altered(alter).verify(trusted)).toThrow(new POIError(message));
+        }
+        expect(altered(() => undefined).verify(pinned, vector.at).attestedBy).toEqual(verified.attestedBy);
+    });
+
     // D109 of WWCPPOIConformanceTests: 4.1 is of whoever reads the operator, also of a proof.
     test('a proof whose operator names signingKeys is refused, whatever they are', () => {
         const operatorOf = (given: JSONObject): JSONObject => (given['roamingNetwork'] as JSONObject)['operator'] as JSONObject;

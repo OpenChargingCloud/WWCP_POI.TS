@@ -446,3 +446,20 @@ test('rejects conflicting authenticated station and price heads even when the pr
     expect(result.publication).toBe('invalid');
     expect(result.diagnostics.join(' ')).toContain('Conflicting');
 });
+
+// 14.4 since WWCP_POI 293e5fc: 2^53 - 1 is the highest integer every JSON reader holds exactly.
+test('energy and time have a gross rate up to a step size of 2^53 - 1', () => {
+    const ratesOf = (type: string, stepSize: string): GrossRates | undefined =>
+        grossRates('EUR', [
+            parseJSON(`{"priceComponents":[{"type":"${type}","price":0.35,"stepSize":${stepSize}}]}`) as JSONObject,
+        ]);
+    for (const [type, field] of [
+        ['ENERGY', 'energyPerKWh'],
+        ['TIME', 'timePerHour'],
+    ] as const) {
+        for (const stepSize of ['1', '9007199254740991'])
+            expect(ratesOf(type, stepSize)).toEqual({ currency: 'EUR', [field]: '0.35' });
+        for (const stepSize of ['0', '-1', '0.5', '9007199254740992', '9223372036854775807'])
+            expect(ratesOf(type, stepSize), `${type} ${stepSize}`).toBeUndefined();
+    }
+});

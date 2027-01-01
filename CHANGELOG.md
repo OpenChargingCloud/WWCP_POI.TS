@@ -20,14 +20,25 @@
     trimmed: "Invalid 'roaming network identification'!" and "Invalid 'roaming network operator identification'!".
   - An identity key naming an unknown property or `usages`, which are of signing keys (D108): "Invalid key in the
     identityKeys of a key statement!".
+- `KeyStatement.verifyChain` follows a key statement whose roaming network or operator is written in other letters than that of
+  the one before, e.g. `RN1` after `rn1`: they are the same without case, as a version compares them (D110). 0.10.0 refused it.
+- `SigningKeyCertificate.parse` reads a certificate as it was signed (8.6, D111), and one that is not refuses the whole proof:
+  a `signingKey` naming an unknown property, "A signing key certificate requires the signingKey it certifies!", and a
+  `roamingNetworkOperatorId` that is empty or has white space around it, "Invalid 'roaming network operator identification'!".
+  0.10.0 took them, or counted the certificate for nothing. The same words refuse it now in a version and in a trust
+  transition, whose operators 0.10.0 took with such a `signingKey`.
 - A proof is refused whose roaming network operator gives an identity key naming an unknown property, as a version with it is:
   "The public key '…' must not name the property '…'!" (D107). 0.10.0 left the property out of account.
 - A proof is refused whose roaming network operator names `signingKeys`, whatever they are, as 4.1 requires of every reader and
   a version with it is: "The signing keys of a roaming network operator are those of its signingKeyCertificates!"
   (D109). 0.10.0 left them out of account: it trusted none of them, and took the proof.
-- The audit package pins `SPECIFICATION.md` of WWCP_POI `63d8132` instead of `6eb8473`. What its 12.3, 12.6 and 13.3
-  require beyond that, 0.10.0 did already: a proof of a price or status statement signed after its checkpoint is refused, and
-  `checkpoints` of a trust transition are an array or absent.
+- The audit package pins `SPECIFICATION.md` of WWCP_POI `c4af040` instead of `6eb8473`. 0.10.0 did already what these of its
+  sections require beyond that:
+  - 8.6: a key statement naming an unknown property, or its identity keys out of their order, is refused, and so is a proof
+    whose operator gives an identity key twice.
+  - 12.3 and 12.6: a proof of a price or status statement signed after its checkpoint is refused.
+  - 13.3: `checkpoints` of a trust transition are an array or absent.
+  - 14.4: energy and time in steps beyond 2^53 - 1 match no gross-rate profile.
 
 ## 0.10.0 (2027-01-01)
 

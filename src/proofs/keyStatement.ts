@@ -30,6 +30,7 @@ import { get, isArray, isObject, without, type JSONObject, type JSONValue } from
 import { verifySignature } from '../crypto/signature.ts';
 import { POIPublicKey } from '../keys.ts';
 import { POIError } from '../errors.ts';
+import { ignoringCase } from '../network/identifications.ts';
 import { KEY_PROPERTIES } from '../network/partyKeys.ts';
 import { trimmed } from '../network/versionTexts.ts';
 
@@ -312,9 +313,10 @@ export class KeyStatement {
                 return;
             }
 
+            // The same roaming network and operator as their types compare them: without case.
             if (
-                statement.roamingNetworkId !== before.roamingNetworkId ||
-                statement.roamingNetworkOperatorId !== before.roamingNetworkOperatorId
+                ignoringCase(statement.roamingNetworkId) !== ignoringCase(before.roamingNetworkId) ||
+                ignoringCase(statement.roamingNetworkOperatorId) !== ignoringCase(before.roamingNetworkOperatorId)
             )
                 throw new POIError(
                     `${of} is one of the roaming network operator '${statement.roamingNetworkOperatorId}' of '${statement.roamingNetworkId}', not of '${before.roamingNetworkOperatorId}' of '${before.roamingNetworkId}'!`,

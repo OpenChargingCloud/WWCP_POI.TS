@@ -29,6 +29,7 @@ import { get, isObject, without, type JSONObject, type JSONValue } from '../json
 import { verifySignature } from '../crypto/signature.ts';
 import { POIPublicKey } from '../keys.ts';
 import { POIError } from '../errors.ts';
+import { KEY_PROPERTIES } from '../network/partyKeys.ts';
 import { trimmed } from '../network/versionTexts.ts';
 
 export const SIGNING_KEY_CERTIFICATE_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/signingKeyCertificate/v2';
@@ -64,15 +65,20 @@ export class SigningKeyCertificate {
         if (get(json, '@context') !== undefined && get(json, '@context') !== SIGNING_KEY_CERTIFICATE_CONTEXT)
             throw new POIError(`The JSON-LD context of a signing key certificate must be '${SIGNING_KEY_CERTIFICATE_CONTEXT}'!`);
 
-        // As its type reads it: trimmed.
-        const roamingNetworkOperatorId = trimmed(
-            mandatoryText(json, 'roamingNetworkOperatorId', 'The roaming network operator of a certificate'),
+        // As it was signed: not empty, and without white space around it.
+        const roamingNetworkOperatorId = mandatoryText(
+            json,
+            'roamingNetworkOperatorId',
+            'The roaming network operator of a certificate',
         );
+        if (roamingNetworkOperatorId === '' || trimmed(roamingNetworkOperatorId) !== roamingNetworkOperatorId)
+            throw new POIError("Invalid 'roaming network operator identification'!");
 
         let signingKey: POIPublicKey;
 
         try {
             signingKey = POIPublicKey.parse(isObject(json['signingKey']) ? json['signingKey'] : undefined);
+            onlyProperties(signingKey.json, KEY_PROPERTIES, 'The signing key of a certificate');
         } catch {
             throw new POIError('A signing key certificate requires the signingKey it certifies!');
         }

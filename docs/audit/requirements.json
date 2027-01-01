@@ -6171,6 +6171,15 @@
     ]
   },
   {
+    "id": "REQ-PRICE-059",
+    "status": "implemented",
+    "source": "WWCP/POI 14.4",
+    "rule": "Match a gross-rate profile only with a step size from 1 to 2^53 - 1.",
+    "threats": [
+      "THR-013"
+    ]
+  },
+  {
     "id": "REQ-METER-074",
     "status": "implemented",
     "source": "WWCP/POI 14.2",
@@ -6350,6 +6359,46 @@
     "status": "implemented",
     "source": "WWCP/POI 4.1",
     "rule": "Refuse a proof whose roaming network operator names signingKeys.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-073",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Follow a key statement of the same roaming network and operator without case, and of no other one.",
+    "threats": [
+      "THR-003",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-074",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a certificate of a signing key given otherwise than it was signed, and the proof giving it.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-075",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a key statement given otherwise than it was signed.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-076",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a proof whose operator gives an identity key twice.",
     "threats": [
       "THR-001",
       "THR-006"

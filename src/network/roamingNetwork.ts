@@ -110,7 +110,7 @@ export class RoamingNetworkOperator {
             get(json, 'minConsensus') === undefined
                 ? 1
                 : requireInteger(json, 'minConsensus', 1, 255, 'The minConsensus of a roaming network operator');
-        // As WWCP_POI3 reads them, without what it does not read, which the written form of the content refuses.
+        // Without what it does not know, which the written form of the content refuses; the certificates as they are given.
         const keyStatement =
             get(json, 'keyStatement') === undefined
                 ? undefined
@@ -125,9 +125,7 @@ export class RoamingNetworkOperator {
                           throw new POIError(
                               'The signingKeyCertificates of a roaming network operator must be a nonempty array!',
                           );
-                      return certificatesJSON.map(certificate =>
-                          SigningKeyCertificate.parse(asRead(certificate, 'signingKeyCertificates')),
-                      );
+                      return certificatesJSON.map(certificate => SigningKeyCertificate.parse(certificate));
                   })();
 
         // Its metadata, as WWCP_POI3 reads it after the certificates of its signing keys.

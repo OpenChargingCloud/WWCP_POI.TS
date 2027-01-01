@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { defined, readJSON } from './helpers.ts';
+import { asText, defined, readJSON } from './helpers.ts';
 
 import { unset, without, type JSONArray, type JSONObject } from '../src/json/value.ts';
-import { RoamingNetwork } from '../src/network/roamingNetwork.ts';
+import { POIError } from '../src/errors.ts';
+import { RoamingNetwork, RoamingNetworkOperator } from '../src/network/roamingNetwork.ts';
 
 // The roaming network and its operator, its key statement and the certificates of its signing keys, read as WWCP_POI3 at
 // 8108522 reads them, in its words and order: QA of the frozen run, its eTags left out, changed as the probe of WWCP_POI3
@@ -33,6 +34,26 @@ const refusal = (json: JSONObject): string => {
 };
 
 describe('The roaming network and its operator, in the words of WWCP_POI3', () => {
+    // D111 of WWCPPOIConformanceTests, as WWCP_POI3 reads a certificate since 293e5fc.
+    it('refuses a certificate of a signing key given otherwise than it was signed', () => {
+        const operatorOf = (json: JSONObject): JSONObject => json['operator'] as JSONObject;
+        const identification = "Invalid 'roaming network operator identification'!";
+        for (const [change, message] of [
+            [
+                (c): unknown => ((c['signingKey'] as JSONObject)['colour'] = 'blue'),
+                'A signing key certificate requires the signingKey it certifies!',
+            ],
+            [(c): unknown => (c['colour'] = 'blue'), "A certificate of a signing key must not name the property 'colour'!"],
+            [(c): unknown => (c['roamingNetworkOperatorId'] = ''), identification],
+            [(c): unknown => (c['roamingNetworkOperatorId'] = ` ${asText(c['roamingNetworkOperatorId'])}`), identification],
+        ] as readonly (readonly [(certificate: JSONObject) => unknown, string])[]) {
+            const json = qa((_, __, ___, certificate) => void change(certificate));
+            expect(refusal(json)).toBe(message);
+            expect(() => RoamingNetworkOperator.parse(operatorOf(json), 'QA')).toThrow(new POIError(message));
+        }
+        expect(refusal(qa(() => undefined))).toBe('taken');
+    });
+
     it('names the tree hash algorithms of the roaming network as POITreeHashAlgorithms reads them', () => {
         expect(
             refusal(

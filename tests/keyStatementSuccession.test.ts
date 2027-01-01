@@ -42,7 +42,12 @@ const newOrg = holder(14, 'NewOrg');
 const mallory = holder(15, 'Mallory');
 
 /** The key statement of the given holders, signed by the given ones: by all of them unless said otherwise. */
-function statement(minConsensus: number, named: readonly Holder[], signers: readonly Holder[] = named): KeyStatement {
+function statement(
+    minConsensus: number,
+    named: readonly Holder[],
+    signers: readonly Holder[] = named,
+    more: JSONObject = {},
+): KeyStatement {
     const [first] = named;
 
     const value: JSONObject = {
@@ -56,6 +61,7 @@ function statement(minConsensus: number, named: readonly Holder[], signers: read
         signedAt: '2026-11-01T12:00:00.000Z',
         validUntil: '2027-11-01T12:00:00.000Z',
         signatures: [{ algorithm: 'Ed25519', keyId: first?.id ?? '', value: 'placeholder' }],
+        ...more,
     };
 
     const unsigned = KeyStatement.parse(value);
@@ -130,6 +136,26 @@ describe('What a key statement names', () => {
     test('an identity key is taken with every property one may name', () => {
         for (const more of [{}, { notBefore: '2026-01-01T00:00:00.000Z', notAfter: '2028-01-01T00:00:00.000Z' }] as JSONObject[])
             expect(KeyStatement.parse(withKey(more)).verifyHolders([[alpha.id]], [], { at }).signedBy.size).toBe(1);
+    });
+
+    // 8.6 since WWCP_POI c4af040: what it shows would not be what was signed.
+    test('a statement given otherwise than it was signed is refused', () => {
+        const { json } = s2;
+        const refused: readonly (readonly [JSONObject, string])[] = [
+            [{ comment: 'not signed' }, "A key statement must not name the property 'comment'!"],
+            [
+                { signatures: (json['signatures'] as JSONObject[]).map(signature => ({ ...signature, comment: 'not signed' })) },
+                "A signature of a key statement must not name the property 'comment'!",
+            ],
+            [{ roamingNetworkId: 1 }, 'The roaming network of a key statement must be a text!'],
+            [{ roamingNetworkOperatorId: 1 }, 'The roaming network operator of a key statement must be a text!'],
+            [
+                { identityKeys: [...(json['identityKeys'] as JSONArray)].reverse() },
+                'The identity keys of a key statement are written in the order of their @ids!',
+            ],
+        ];
+        expect(KeyStatement.parse({ ...json }).verifyHolders([[alpha.id], [beta.id]], [], { at }).signedBy.size).toBe(2);
+        for (const [more, message] of refused) expect(() => KeyStatement.parse({ ...json, ...more })).toThrow(message);
     });
 
     test('an identity key naming an unknown property or usages is refused', () => {
@@ -235,6 +261,29 @@ describe('Key statements followed one after the other', () => {
         );
 
         expect(KeyStatement.verifyChain([s1, s2, gammaWithAlphaBeta], [[alpha.id]], { at }).verified).toBe(gammaWithAlphaBeta);
+    });
+
+    // D110 of WWCPPOIConformanceTests: as the types of both identifications compare them.
+    test('of the same roaming network and operator in other letters', () => {
+        for (const more of [{ roamingNetworkId: 'qa' }, { roamingNetworkOperatorId: 'Occ' }] as JSONObject[]) {
+            const next = statement(2, [alpha, beta], undefined, more);
+            expect(KeyStatement.verifyChain([s1, next], [[alpha.id]], { at }).verified, JSON.stringify(more)).toBe(next);
+        }
+    });
+
+    test('not of another roaming network or operator', () => {
+        const next = (more: JSONObject): KeyStatement => statement(2, [alpha, beta], undefined, more);
+        expect(() => KeyStatement.verifyChain([s1, next({ roamingNetworkId: 'QA2' })], [[alpha.id]], { at })).toThrow(
+            "The key statement 2 of 2 is one of the roaming network operator 'OCC' of 'QA2', not of 'OCC' of 'QA'!",
+        );
+        expect(() => KeyStatement.verifyChain([s1, next({ roamingNetworkOperatorId: 'O-CC' })], [[alpha.id]], { at })).toThrow(
+            "The key statement 2 of 2 is one of the roaming network operator 'O-CC' of 'QA', not of 'OCC' of 'QA'!",
+        );
+        // Without case one character is one character: ß is not SS (section 2).
+        const sharp = statement(1, [alpha], undefined, { roamingNetworkId: 'RNß' });
+        expect(() => KeyStatement.verifyChain([sharp, next({ roamingNetworkId: 'RNSS' })], [[alpha.id]], { at })).toThrow(
+            "The key statement 2 of 2 is one of the roaming network operator 'OCC' of 'RNSS', not of 'OCC' of 'RNß'!",
+        );
     });
 
     test('whoever trusts the new key already takes the statement alone', () => {
