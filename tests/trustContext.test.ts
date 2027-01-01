@@ -245,6 +245,23 @@ describe('TrustContext in the public verifier APIs', () => {
         expect(() => ChargingStationProof.parse(replacement).verify(trusted)).toThrow(/differs/);
     });
 
+    // D107 of WWCPPOIConformanceTests: a key is read as in the content of a version, also where a proof gives it.
+    test('an identity key of the operator of a proof naming an unknown property is refused', () => {
+        const altered = (name: string): ChargingStationProof => {
+            const given = parseJSON(vector.proof) as JSONObject;
+            const keys = ((given['roamingNetwork'] as JSONObject)['operator'] as JSONObject)['identityKeys'] as JSONObject[];
+            const last = keys.at(-1);
+            if (last === undefined) throw new Error('Missing identity key');
+            last[name] = 'blue';
+            return ChargingStationProof.parse(given);
+        };
+        const message = /^The public key '[0-9a-f]{64}' must not name the property 'colour'!$/u;
+        expect(() => altered('colour').verify(pinned, vector.at)).toThrow(message);
+        expect(() => altered('colour').verify(trusted)).toThrow(message);
+        // What a key may name is read, and only then is the root another one.
+        expect(() => altered('holder').verify(pinned, vector.at)).not.toThrow(/must not name the property/u);
+    });
+
     test('the context accepts the same signed statement embedded or with its explicit context', () => {
         const explicit = KeyStatement.parse({
             ...verified.keyStatement.content(),

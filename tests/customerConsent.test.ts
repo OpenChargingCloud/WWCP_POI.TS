@@ -206,32 +206,31 @@ it('takes a provider whose keys the content of a roaming network takes', () => {
         );
 });
 
-it('refuses a provider for the keys the content of a roaming network refuses, in its words', () => {
+it('refuses a provider for the keys the content of a roaming network refuses, in the words of WWCP_POI3', () => {
     const { station, provider, options } = providerCase();
     const [signingKey] = provider['signingKeys'] as [JSONObject];
     // Another key than the signing key: that of the operator who countersigned the other receipt.
     const operatorKey = defined(station.operatorSigningKeys[0]);
     const identityKey: JSONObject = { '@id': operatorKey.id, key: defined(operatorKey.json['key']) };
     const of = "of the e-mobility provider 'DE-GDF'";
-    const invalid = 'The given JSON representation of an e-mobility provider is invalid: ';
     const refused: readonly (readonly [JSONObject, string])[] = [
-        [{ signingKeys: [signingKey, signingKey] }, `${invalid}A signing key ${of} must not be given twice!`],
-        [{ identityKeys: [identityKey, identityKey] }, `${invalid}An identity key ${of} must not be given twice!`],
+        [{ signingKeys: [signingKey, signingKey] }, `A signing key ${of} must not be given twice!`],
+        [{ identityKeys: [identityKey, identityKey] }, `An identity key ${of} must not be given twice!`],
         [{ signingKeys: [{ ...signingKey, colour: 'green' }] }, "must not name the property 'colour'!"],
         [{ signingKeys: null }, 'The signing key must be a JSON array!'],
         [{ signingKeys: signingKey }, 'The signing key must be a JSON array!'],
         [{ identityKeys: null }, 'The identity key must be a JSON array!'],
         [
             { identityKeys: [signingKey] },
-            `${invalid}The key '${asText(signingKey['@id'])}' ${of} must not be both a signing and an identity key!`,
+            `The key '${asText(signingKey['@id'])}' ${of} must not be both a signing and an identity key!`,
         ],
         [
             { identityKeys: [{ ...identityKey, usages: ['priceStatements'] }] },
-            `${invalid}The identity key '${asText(identityKey['@id'])}' ${of} names no usages: they are of signing keys!`,
+            `The identity key '${asText(identityKey['@id'])}' ${of} names no usages: they are of signing keys!`,
         ],
         [
             { signingKeys: [{ ...signingKey, usages: ['calibrationCertificates', 'priceStatements'] }] },
-            `${invalid}The signing key '${asText(signingKey['@id'])}' ${of} may not name the usage 'calibrationCertificates'!`,
+            `The signing key '${asText(signingKey['@id'])}' ${of} may not name the usage 'calibrationCertificates'!`,
         ],
     ];
     expect(
@@ -240,6 +239,8 @@ it('refuses a provider for the keys the content of a roaming network refuses, in
     for (const [keys, message] of refused) {
         const given = { ...options, provider: { ...provider, ...keys } };
         expect(() => verifyCustomerConsentReceipt(emp, station, given), message).toThrow(message);
+        if (message.includes(of))
+            expect(() => verifyCustomerConsentReceipt(emp, station, given), message).toThrow(new POIError(message));
         // The provider is the caller's: it is refused with no receipt as well.
         expect(() => verifyCustomerConsentReceipt(undefined, station, given), message).toThrow(POIError);
     }

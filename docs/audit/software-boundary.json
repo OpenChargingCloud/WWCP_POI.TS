@@ -1345,6 +1345,7 @@
         "src/json/canonical.ts",
         "src/json/value.ts",
         "src/keys.ts",
+        "src/network/partyKeys.ts",
         "src/network/versionTexts.ts",
         "src/verificationBudget.ts"
       ],
@@ -1399,6 +1400,7 @@
         "src/history/checkpoint.ts",
         "src/json/value.ts",
         "src/keys.ts",
+        "src/network/partyKeys.ts",
         "src/network/roamingNetwork.ts",
         "src/network/tree.ts",
         "src/proofs/attestation.ts",

@@ -23,7 +23,7 @@ import { POIError } from '../errors.ts';
 import { canonicalJSONBytes } from '../json/canonical.ts';
 import { asText, get, type JSONObject, type JSONValue } from '../json/value.ts';
 import { POIPublicKey } from '../keys.ts';
-import { partyKeysOf } from '../network/partyKeys.ts';
+import { checkPartyKeys, readPartyKeys, type PartyKeys } from '../network/partyKeys.ts';
 import { PriceStatement } from '../proofs/priceStatement.ts';
 import type { VerifiedChargingStation } from './chargingStation.ts';
 import type { HistoricalMeterPolicy } from './historicalMeasurements.ts';
@@ -383,6 +383,19 @@ export interface VerifyCustomerConsentOptions {
     readonly policy?: CustomerConsentPolicy;
 }
 
+/** The keys of the provider given, refused for what those of one in the content of a roaming network are (14.9, 4.1). */
+function providerKeysOf({ provider, providerId }: VerifyCustomerConsentOptions): PartyKeys {
+    if (provider === undefined) return { signingKeys: [], identityKeys: [] };
+
+    const keys = readPartyKeys(provider);
+    if (typeof keys === 'string') throw new POIError(keys);
+
+    const error = checkPartyKeys(keys, `the e-mobility provider '${asText(provider['@id'] ?? providerId)}'`);
+    if (error !== undefined) throw new POIError(error);
+
+    return keys;
+}
+
 /**
  * Verifies a customer consent receipt against a verified charging station and the session's selected commercial terms
  * (SPECIFICATION.md, section 14.9).
@@ -415,15 +428,7 @@ export function verifyCustomerConsentReceipt(
     }
 
     const cpoIdentityKeys = POIPublicKey.parseAll(station.operator['identityKeys'] ?? [], 'CPO identity keys');
-    // A provider given is refused for the keys one in the content of a roaming network is refused for (4.1).
-    const { signingKeys: provSigningKeys, identityKeys: provIdentityKeys } =
-        options.provider === undefined
-            ? { signingKeys: [], identityKeys: [] }
-            : partyKeysOf(
-                  options.provider,
-                  `the e-mobility provider '${asText(options.provider['@id'] ?? options.providerId)}'`,
-                  'an e-mobility provider',
-              );
+    const { signingKeys: provSigningKeys, identityKeys: provIdentityKeys } = providerKeysOf(options);
 
     // Only a receipt not given is not proven (14.9): null is given, and none that can be read.
     if (receiptValue === undefined)

@@ -33,6 +33,7 @@ import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json
 import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
 import { isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import { etagToText, type ETag } from '../etags.ts';
+import { KEY_PROPERTIES } from '../network/partyKeys.ts';
 import { prunedTree, skeleton } from '../network/tree.ts';
 import type { RoamingNetwork } from '../network/roamingNetwork.ts';
 import { POIPublicKey, KeyUsages } from '../keys.ts';
@@ -405,6 +406,10 @@ export class ChargingStationProof {
             get(operator, 'identityKeys'),
             'identity keys of the roaming network operator',
         );
+
+        // A key is read alike within a version and outside of one: it names nothing else (SPECIFICATION.md, section 2).
+        for (const key of operatorIdentityKeys) onlyProperties(key.json, KEY_PROPERTIES, `The public key '${key.id}'`);
+
         const certificates = isArray(get(operator, 'signingKeyCertificates'))
             ? (get(operator, 'signingKeyCertificates') as JSONValue[]).map(certificate =>
                   SigningKeyCertificate.parse(certificate),

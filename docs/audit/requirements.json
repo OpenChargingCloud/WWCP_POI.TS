@@ -6316,6 +6316,36 @@
     ]
   },
   {
+    "id": "REQ-TRUST-069",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a key statement naming a roaming network or operator that is empty or has white space around it.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-070",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a proof whose operator gives an identity key naming an unknown property.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-071",
+    "status": "implemented",
+    "source": "WWCP/POI 8.6",
+    "rule": "Refuse a key statement with an identity key naming an unknown property or usages.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
     "id": "REQ-COST-025",
     "status": "implemented",
     "source": "WWCP/POI 14.8",

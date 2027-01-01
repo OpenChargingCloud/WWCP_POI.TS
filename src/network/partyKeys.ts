@@ -30,7 +30,7 @@ import { POIError } from '../errors.ts';
 // list, and a key naming a JSON-LD context, embedded in its party, with the content (`notWrittenAsHeld`).
 
 /** What a key names, as POIPublicKey.TryParse reads it; WWCP_POI3 takes another property and leaves it out. */
-const KEY_PROPERTIES = ['@id', '@context', 'key', 'notBefore', 'notAfter', 'holder', 'usages'];
+export const KEY_PROPERTIES: readonly string[] = ['@id', '@context', 'key', 'notBefore', 'notAfter', 'holder', 'usages'];
 
 /** The keys of a party. */
 export interface PartyKeys {

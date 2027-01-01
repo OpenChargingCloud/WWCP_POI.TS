@@ -30,9 +30,12 @@ import { get, isArray, isObject, without, type JSONObject, type JSONValue } from
 import { verifySignature } from '../crypto/signature.ts';
 import { POIPublicKey } from '../keys.ts';
 import { POIError } from '../errors.ts';
+import { KEY_PROPERTIES } from '../network/partyKeys.ts';
 import { trimmed } from '../network/versionTexts.ts';
 
 export const KEY_STATEMENT_CONTEXT = CONTEXT_PREFIX + 'roamingNetwork/keyStatement/v3';
+
+const IDENTITY_KEY_PROPERTIES = KEY_PROPERTIES.filter(property => property !== 'usages');
 
 /** One signature of a key statement, by one identity key. */
 export interface KeyStatementSignature {
@@ -70,20 +73,30 @@ export class KeyStatement {
         if (get(json, '@context') !== undefined && get(json, '@context') !== KEY_STATEMENT_CONTEXT)
             throw new POIError(`The JSON-LD context of the key statement must be '${KEY_STATEMENT_CONTEXT}'!`);
 
-        // As their types read them: trimmed.
-        const roamingNetworkId = trimmed(mandatoryText(json, 'roamingNetworkId', 'The roaming network of a key statement'));
-        const roamingNetworkOperatorId = trimmed(
-            mandatoryText(json, 'roamingNetworkOperatorId', 'The roaming network operator of a key statement'),
+        // As the content of a version holds them: not empty, and without white space around them, which was not signed.
+        const roamingNetworkId = mandatoryText(json, 'roamingNetworkId', 'The roaming network of a key statement');
+        if (roamingNetworkId === '' || trimmed(roamingNetworkId) !== roamingNetworkId)
+            throw new POIError("Invalid 'roaming network identification'!");
+
+        const roamingNetworkOperatorId = mandatoryText(
+            json,
+            'roamingNetworkOperatorId',
+            'The roaming network operator of a key statement',
         );
+        if (roamingNetworkOperatorId === '' || trimmed(roamingNetworkOperatorId) !== roamingNetworkOperatorId)
+            throw new POIError("Invalid 'roaming network operator identification'!");
 
         const identityKeysJSON = get(json, 'identityKeys');
 
         if (identityKeysJSON !== undefined && !isArray(identityKeysJSON))
             throw new POIError('The identityKeys of a key statement must be a JSON array!');
 
+        // Identity keys as the content of a version holds them: naming nothing else, and no usages, which are of signing keys.
         const identityKeys = (identityKeysJSON ?? []).map(item => {
             try {
-                return POIPublicKey.parse(item);
+                const key = POIPublicKey.parse(item);
+                onlyProperties(key.json, IDENTITY_KEY_PROPERTIES, 'An identity key');
+                return key;
             } catch {
                 throw new POIError('Invalid key in the identityKeys of a key statement!');
             }

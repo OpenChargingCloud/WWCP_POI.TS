@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { CoseCurves, CoseKey } from '@vanaheimr/cose';
 import { KeyStatement, POIPublicKey, RoamingNetwork, TrustAnchor, TrustContext, toBase64, toHex } from '../src/index.ts';
 import type { JSONArray, JSONObject } from '../src/index.ts';
+import { canonicalJSONBytes } from '../src/json/canonical.ts';
 import { readJSON } from './helpers.ts';
 
 // A key statement may carry signatures of identity keys of the statement before it that it names no longer
@@ -90,6 +91,54 @@ const s4a = statement(2, [beta, gamma], [beta, gamma, alpha]);
 const byItself = statement(1, [newOrg]);
 const after = statement(1, [newOrg], [newOrg, alpha]);
 const forged = statement(1, [newOrg], [newOrg, mallory]);
+
+// D106 and D108 of WWCPPOIConformanceTests: a key statement is read as strictly as the content of a version.
+describe('What a key statement names', () => {
+    const named = (property: string, value: string): JSONObject => ({
+        ...s1.content(),
+        signatures: [{ algorithm: 'Ed25519', keyId: alpha.id, value: 'placeholder' }],
+        [property]: value,
+    });
+
+    test('an identification is taken as it is, with white space within it', () => {
+        expect(KeyStatement.parse(named('roamingNetworkId', 'Q A')).roamingNetworkId).toBe('Q A');
+        expect(KeyStatement.parse(named('roamingNetworkOperatorId', 'O\tCC')).roamingNetworkOperatorId).toBe('O\tCC');
+    });
+
+    test('an identification that is empty or has white space around it is refused, in the words of WWCP_POI3', () => {
+        for (const text of ['', ' ', '\t\u00A0', ' QA', 'QA ', ' QA ', '\nQA']) {
+            expect(() => KeyStatement.parse(named('roamingNetworkId', text))).toThrow(
+                "Invalid 'roaming network identification'!",
+            );
+            expect(() => KeyStatement.parse(named('roamingNetworkOperatorId', text))).toThrow(
+                "Invalid 'roaming network operator identification'!",
+            );
+        }
+        // The roaming network is read first.
+        expect(() => KeyStatement.parse({ ...named('roamingNetworkId', ''), roamingNetworkOperatorId: '' })).toThrow(
+            "Invalid 'roaming network identification'!",
+        );
+    });
+
+    // Signed with what the key names, so that no signature refuses it.
+    const withKey = (more: JSONObject): JSONObject => {
+        const content: JSONObject = { ...s1.content(), identityKeys: [{ ...alpha.publicKey.json, ...more }] };
+        const bytes = canonicalJSONBytes({ ...content, algorithm: 'Ed25519', keyId: alpha.id });
+        return { ...content, signatures: [{ algorithm: 'Ed25519', keyId: alpha.id, value: alpha.sign(bytes) }] };
+    };
+
+    test('an identity key is taken with every property one may name', () => {
+        for (const more of [{}, { notBefore: '2026-01-01T00:00:00.000Z', notAfter: '2028-01-01T00:00:00.000Z' }] as JSONObject[])
+            expect(KeyStatement.parse(withKey(more)).verifyHolders([[alpha.id]], [], { at }).signedBy.size).toBe(1);
+    });
+
+    test('an identity key naming an unknown property or usages is refused', () => {
+        for (const more of [{ colour: 'blue' }, { usages: ['party'] }, { usages: null }] as JSONObject[])
+            expect(() => KeyStatement.parse(withKey(more)), JSON.stringify(more)).toThrow(
+                'Invalid key in the identityKeys of a key statement!',
+            );
+    });
+});
 
 describe('A key statement with a signature of a key it names no longer', () => {
     test('alone, the signature is passed over and counts for nothing', () => {

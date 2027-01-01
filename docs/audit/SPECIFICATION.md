@@ -3531,15 +3531,20 @@ before charging starts.
 
 **Verification** (`verifyCustomerConsentReceipt` / `CustomerConsentVerification.TryVerify`) against a
 `VerifiedChargingStation` for `{ evseId, chargingStarted, now, chargingMode?, tariff?, statement?, offer?,
-providerId?, providerSigningKeys?, excludedKeyMaterial?, revocations?, policy? }` (`chargingStarted` ≤ `now`;
-optional local `CustomerConsentPolicy` `{ expectedEphemeralKeyThumbprint?, expectedReceiptSHA256? }`, each 64
-lowercase hexadecimal digits when given):
+providerId?, provider?, providerSigningKeys?, excludedKeyMaterial?, revocations?, policy? }` (`chargingStarted` ≤
+`now`; optional local `CustomerConsentPolicy` `{ expectedEphemeralKeyThumbprint?, expectedReceiptSHA256? }`, each 64
+lowercase hexadecimal digits when given). `provider` is the JSON of the e-mobility provider: where they are not given,
+its `@id` is the `providerId` and its `signingKeys` are the `providerSigningKeys`. Its `signingKeys` and `identityKeys`
+are read as those of an e-mobility provider in the content of a roaming network (4.1), and a verifier MUST refuse to
+verify with a provider whose keys a reader refuses there, e.g. a key given twice, a key both a signing and an identity
+key, an identity key naming `usages`, or a signing key naming `calibrationCertificates`:
 
 - When no receipt is supplied, status is `"not-proven"` (`customerIdentity: "ephemeral-unlinked"`,
   `driverOrigin: "unpinned"`).
 - Otherwise the receipt is `"invalid"` unless:
   - it parses as a `CustomerConsentReceipt`, `consent.ephemeralKey["@id"]` is disjoint from every RNO, CPO and
-    EMSP identity and signing key thumbprint (`station`, `providerSigningKeys` and `excludedKeyMaterial`), and
+    EMSP identity and signing key thumbprint (`station`, `provider`, `providerSigningKeys` and
+    `excludedKeyMaterial`), and
     `consent.value` verifies with `consent.ephemeralKey`;
   - `consent.roamingNetworkId == station.roamingNetworkId`, `consent.EVSEId == evseId`, `countersignedAt` ≤
     `chargingStarted` ≤ `consent.notAfter`, and `countersignedAt` ≤ `now`;
