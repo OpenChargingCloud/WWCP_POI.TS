@@ -898,4 +898,4 @@ their lockfile and verify a clean install.
 
 [GNU Affero General Public License v3.0](LICENSE), as WWCP_POI.
 
-Copyright 2014-2026 GraphDefined GmbH
+Copyright 2014-2027 GraphDefined GmbH

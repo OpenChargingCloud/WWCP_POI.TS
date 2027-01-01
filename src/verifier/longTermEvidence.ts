@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (c) 2014-2026 GraphDefined GmbH <achim.friedland@graphdefined.com>
+// Copyright (c) 2014-2027 GraphDefined GmbH <achim.friedland@graphdefined.com>
 
 import { hash, isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import {
