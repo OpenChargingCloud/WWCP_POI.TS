@@ -9377,6 +9377,44 @@
     }
   },
   {
+    "id": "REQ-CONSENT-023",
+    "implementation": {
+      "file": "src/verifier/customerConsent.ts",
+      "symbol": "verifyCustomerConsentReceipt"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/customerConsent.test.ts",
+      "test": "reports only a receipt that is not given as not proven, and null or another value as invalid",
+      "expected": "Report no receipt as not proven."
+    },
+    "negative": {
+      "file": "tests/customerConsent.test.ts",
+      "test": "reports only a receipt that is not given as not proven, and null or another value as invalid",
+      "expected": "Report null, a text, a boolean and an array as invalid."
+    }
+  },
+  {
+    "id": "REQ-CONSENT-024",
+    "implementation": {
+      "file": "src/verifier/customerConsent.ts",
+      "symbol": "verifyCustomerConsentReceipt"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/customerConsent.test.ts",
+      "test": "takes a provider whose keys the content of a roaming network takes",
+      "expected": "Take a provider with its own keys, without identity keys, or with an empty array of them."
+    },
+    "negative": {
+      "file": "tests/customerConsent.test.ts",
+      "test": "refuses a provider for the keys the content of a roaming network refuses, in its words",
+      "expected": "Refuse a key given twice, of both kinds, of an unknown property or of usages it may not name, and keys that are no array."
+    }
+  },
+  {
     "id": "REQ-QI-002",
     "implementation": {
       "file": "src/qidigital/calibrationCertificate.ts",
@@ -16113,6 +16151,25 @@
     }
   },
   {
+    "id": "REQ-STATUS-025",
+    "implementation": {
+      "file": "src/proofs/statusStatement.ts",
+      "symbol": "StatusStatementProof.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/statusStatements.test.ts",
+      "test": "takes the proof of a statement signed as its checkpoint was made, and refuses that of one signed a millisecond later",
+      "expected": "Take one signed in the same millisecond as the checkpoint."
+    },
+    "negative": {
+      "file": "tests/statusStatements.test.ts",
+      "test": "takes the proof of a statement signed as its checkpoint was made, and refuses that of one signed a millisecond later",
+      "expected": "Refuse one signed a millisecond later, although the audit path leads to the root."
+    }
+  },
+  {
     "id": "REQ-REPORT-001",
     "implementation": {
       "file": "src/report/verification.ts",
@@ -16761,6 +16818,25 @@
     }
   },
   {
+    "id": "REQ-PRICE-058",
+    "implementation": {
+      "file": "src/proofs/priceStatement.ts",
+      "symbol": "PriceStatementProof.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/statusStatements.test.ts",
+      "test": "takes the proof of a statement signed as its checkpoint was made, and refuses that of one signed a millisecond later",
+      "expected": "Take one signed in the same millisecond as the checkpoint."
+    },
+    "negative": {
+      "file": "tests/statusStatements.test.ts",
+      "test": "takes the proof of a statement signed as its checkpoint was made, and refuses that of one signed a millisecond later",
+      "expected": "Refuse one signed a millisecond later, although the audit path leads to the root."
+    }
+  },
+  {
     "id": "REQ-METER-074",
     "implementation": {
       "file": "src/verifier/historicalMeasurements.ts",
@@ -17015,6 +17091,44 @@
       "file": "tests/trustAnchor.test.ts",
       "test": "refuses an IPv6 address ending in an IPv4 address written otherwise in each form of a trust anchor",
       "expected": "Refuse a leading zero, 256, three numbers, a hexadecimal one, and another IPv4 address before it."
+    }
+  },
+  {
+    "id": "REQ-TRUST-067",
+    "implementation": {
+      "file": "src/verifier/trustTransitions.ts",
+      "symbol": "VerifiedTrustTransition.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "rejects a re-signed first checkpoint naming another roaming network",
+      "expected": "Take the same handoff naming the roaming network of the basis."
+    },
+    "negative": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "rejects a re-signed first checkpoint naming another roaming network",
+      "expected": "Refuse another roaming network, or the same in other letters, although operator and quorums signed."
+    }
+  },
+  {
+    "id": "REQ-TRUST-068",
+    "implementation": {
+      "file": "src/verifier/trustTransitions.ts",
+      "symbol": "VerifiedTrustTransition.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "takes a transition without checkpoints, and refuses checkpoints that are no array",
+      "expected": "Take a policy transition without checkpoints or with an empty array of them."
+    },
+    "negative": {
+      "file": "tests/authorityReview.test.ts",
+      "test": "takes a transition without checkpoints, and refuses checkpoints that are no array",
+      "expected": "Refuse null, an object, a text and a boolean, both quorums having signed."
     }
   },
   {

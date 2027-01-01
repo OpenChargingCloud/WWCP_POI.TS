@@ -1835,6 +1835,7 @@
         "src/json/canonical.ts",
         "src/json/value.ts",
         "src/keys.ts",
+        "src/network/partyKeys.ts",
         "src/proofs/priceStatement.ts",
         "src/verifier/chargingStation.ts",
         "src/verifier/historicalMeasurements.ts"

@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- `VerifiedTrustTransition.verify` refuses an epoch change whose first checkpoint names another roaming network than the
+  basis, as 13.3 requires since WWCP_POI `a5da46b`: "The next epoch must start from the exact deterministic genesis and
+  final checkpoint" (D102 of WWCPPOIConformanceTests). 0.10.0 took it where the operator had signed the checkpoint and both
+  quorums the transition.
+- `verifyCustomerConsentReceipt` reports `null` given instead of a receipt as `invalid`, "Customer consent receipt must be a
+  JSON object!", and so does a session price evidence whose `consentReceipt` is `null` (14.9, D103). 0.10.0 reported it as
+  `not-proven`, as if no receipt were given. Leave the receipt out, or give `undefined`, where there is none.
+- `verifyCustomerConsentReceipt` refuses the `provider` given for the keys the content of a roaming network is refused for
+  (4.1), in the same words (D104): a key that is both a signing and an identity key, an identity key naming `usages`, a
+  signing key naming `calibrationCertificates`, an unknown property of a key, and `signingKeys` or `identityKeys` given as
+  `null`. 0.10.0 took them. A key given twice and keys that are no array it refused already, in other words. A provider without
+  `identityKeys` is taken as before, and `providerSigningKeys` are not concerned.
+- The audit package pins `SPECIFICATION.md` of WWCP_POI `a5da46b` instead of `6eb8473`. What its 12.3, 12.6 and 13.3
+  require beyond that, 0.10.0 did already: a proof of a price or status statement signed after its checkpoint is refused, and
+  `checkpoints` of a trust transition are an array or absent.
+
 ## 0.10.0 (2027-01-01)
 
 Archive segments erased as SPECIFICATION.md of WWCP_POI `6eb8473` requires: all below what is erased, in the commits and in

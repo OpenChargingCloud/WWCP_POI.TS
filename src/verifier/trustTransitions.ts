@@ -316,6 +316,7 @@ export class VerifiedTrustTransition {
 
             if (
                 genesis.id !== expected.id ||
+                first.roamingNetworkId !== basis.roamingNetworkId ||
                 !first.isOf(expected) ||
                 first.sequence !== 0 ||
                 first.epoch !== final.next.number ||

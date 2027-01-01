@@ -531,7 +531,13 @@ function fixtureSignature(seed: number, bytes: Uint8Array): string {
 const closingTime = Date.parse('2026-11-01T00:11:00.000Z');
 const activation = Date.parse('2026-11-01T00:15:45.000Z');
 
-function handoff(firstAt: number, transitionAt = activation, changePolicy = false, changeTag = false): VerifiedTrustTransition {
+function handoff(
+    firstAt: number,
+    transitionAt = activation,
+    changePolicy = false,
+    changeTag = false,
+    alter: (raw: JSONObject, first: JSONObject) => void = () => undefined,
+): VerifiedTrustTransition {
     const raw = clone(fixture['epoch'] as JSONObject);
     raw['signedAt'] = new Date(transitionAt).toISOString();
     if (changePolicy)
@@ -548,6 +554,7 @@ function handoff(firstAt: number, transitionAt = activation, changePolicy = fals
         const previous = first['previous'] as JSONObject;
         previous['eTags'] = changedTags(previous);
     }
+    alter(raw, first);
     const signatures = first['signatures'] as JSONObject[];
     delete first['signatures'];
     delete first['@id'];
@@ -587,4 +594,35 @@ test('rejects re-signed epoch handoffs one millisecond beyond the three ordering
 
 test('rejects a re-signed first checkpoint with a substituted previous ETag', () => {
     expect(() => handoff(activation, activation, false, true)).toThrow(/exact deterministic genesis/);
+});
+
+// D102 of WWCPPOIConformanceTests: both quorums sign the transition, and the operator the checkpoint of the other network.
+test('rejects a re-signed first checkpoint naming another roaming network', () => {
+    const naming =
+        (roamingNetworkId: string) =>
+        (_: JSONObject, first: JSONObject): void => {
+            expect(first['roamingNetworkId']).toBe(anchor.id);
+            first['roamingNetworkId'] = roamingNetworkId;
+        };
+    expect(handoff(activation, activation, false, false, naming(anchor.id)).epoch.startedAt).toBe(activation);
+    for (const other of ['QA', anchor.id.toLowerCase()])
+        expect(() => handoff(activation, activation, false, false, naming(other)), other).toThrow(
+            'The next epoch must start from the exact deterministic genesis and final checkpoint',
+        );
+});
+
+test('takes a transition without checkpoints, and refuses checkpoints that are no array', () => {
+    const giving =
+        (checkpoints?: JSONValue) =>
+        (raw: JSONObject): void => {
+            delete raw['epochChange'];
+            delete raw['checkpoints'];
+            if (checkpoints !== undefined) raw['checkpoints'] = checkpoints;
+        };
+    for (const none of [undefined, []])
+        expect(handoff(activation, activation, true, false, giving(none)).epoch).toEqual(initialTrustEpoch());
+    for (const other of [null, {}, '', false])
+        expect(() => handoff(activation, activation, true, false, giving(other)), JSON.stringify(other)).toThrow(
+            'Transition checkpoints must be a JSON array!',
+        );
 });

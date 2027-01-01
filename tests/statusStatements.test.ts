@@ -866,6 +866,42 @@ it('rejects foreign price and status statements even when their own digests matc
     }
 });
 
+it('takes the proof of a statement signed as its checkpoint was made, and refuses that of one signed a millisecond later', () => {
+    const later = '2026-10-20T10:00:00.001Z';
+    for (const signedAt of [start, later]) {
+        const item = price({ signedAt, validFrom: signedAt });
+        const status = StatusStatement.parse(
+            makeStatementJSON(CPO_STATUS_KEY, { status: 'available', signedAt, validFrom: signedAt, sequence: 0 }),
+        );
+        const cp = signedCheckpoint(
+            {
+                priceStatements: { '@merkleRoot': toHex(priceStatementsRoot([item]).root), '@size': 1 },
+                statusStatements: { '@merkleRoot': toHex(statusStatementsRoot([status]).root), '@size': 1 },
+            },
+            RNO_ALPHA_SIGN,
+            start,
+        );
+        const place = { checkpointId: cp.id, '@index': 0, '@size': 1, '@auditPath': [] };
+        const ofPrice = PriceStatementProof.parse({ ...place, priceStatement: item.json });
+        const ofStatus = StatusStatementProof.parse({
+            '@context': STATUS_STATEMENT_PROOF_CONTEXT,
+            ...place,
+            statusStatement: status.json,
+        });
+        if (signedAt === start) {
+            ofPrice.verify(cp);
+            ofStatus.verify(cp);
+        } else {
+            expect(() => {
+                ofPrice.verify(cp);
+            }).toThrow('The price statement was signed after the checkpoint naming it!');
+            expect(() => {
+                ofStatus.verify(cp);
+            }).toThrow(`Status statement '${status.digestHex()}' was signed after checkpoint '${cp.id}' was created!`);
+        }
+    }
+});
+
 it('refuses a checkpoint naming a price statement whose algorithm its epoch does not accept, in the words of WWCP_POI3', () => {
     const item = price();
     const cp = signedCheckpoint(

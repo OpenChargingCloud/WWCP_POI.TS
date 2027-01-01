@@ -2505,8 +2505,10 @@ A proof that a statement is named by a checkpoint is the statement with its inde
 ```
 
 The verifier calculates the root from the digest of the statement, `@index`, `@size` and the audit path,
-and MUST refuse the proof unless it is the `priceStatements` root of the checkpoint, and that checkpoint
-carries the signatures it requires: then the statement was made before the checkpoint.
+and MUST refuse the proof unless it is the `priceStatements` root of the checkpoint, the `signedAt` of the
+statement is not after the `createdAt` of the checkpoint, and that checkpoint carries the signatures it
+requires: then the statement was made before the checkpoint. The proof does not show whether a server
+checked the times.
 
 ### 12.4 Evidence
 
@@ -2602,7 +2604,8 @@ analogous to price statements:
     with an algorithm of the epoch of the checkpoint (11.1), and MUST refuse the checkpoint with them otherwise.
     Witnesses naming checkpointed status statements check them before signing (10.2). Inclusion of one
     statement is proved by `"https://open.charging.cloud/contexts/wwcp/roamingNetwork/statusStatementProof/v1"`
-    (`{ checkpointId, statusStatement, @index, @size, @auditPath }`), analogous to 12.3.
+    (`{ checkpointId, statusStatement, @index, @size, @auditPath }`), analogous to 12.3: a proof of a statement signed
+    after the checkpoint was created MUST be refused as well.
   - `POI_API` serves status statements symmetrically to 12.5 under `…/CSs/{CS_Id}/statusStatements`,
     `…/EVSEs/{EVSE_Id}/statusStatements`, `GET`/`POST ~/RNs/{RN_Id}/history/statusStatements`,
     `GET ~/RNs/{RN_Id}/history/checkpoints/{checkpointId}/statusStatements` and `…/{digest}/proof`, and over the
@@ -2763,15 +2766,16 @@ encoded, in UTF-8 and uppercase digits. An implementation MUST NOT use a URI lib
   4) and verify with an identity key of its side's operator (`statement.identityKeys` and
   `operator.identityKeys`) valid at `transition.signedAt`. Counting distinct trusted holder indices on each
   side, `"old"` MUST reach `basis.requiredConsensus` and `"new"` MUST reach `next.requiredConsensus`;
-- **Checkpoints and epoch handoff:** each entry of `checkpoints` MUST belong to the current `epoch` and
-  verify as an authorized checkpoint (14.2) under `fromOperator` at `checkpoint.createdAt`. When
-  `epochChange` is present, it MUST have the exact properties `genesis` and `firstCheckpoint`:
+- **Checkpoints and epoch handoff:** `checkpoints` MAY be absent, anything else than an array, `null` included, MUST be
+  refused (`Transition checkpoints must be a JSON array!`). Each entry of `checkpoints` MUST belong to the
+  current `epoch` and verify as an authorized checkpoint (14.2) under `fromOperator` at
+  `checkpoint.createdAt`. When `epochChange` is present, it MUST have the exact properties `genesis` and `firstCheckpoint`:
   - `checkpoints` MUST NOT be empty, and its last entry `final` MUST name `next` (11.2) with
     `final.createdAt` ≤ `transition.signedAt`;
   - `genesis` MUST equal the deterministic genesis commit of `final.next` over `final.eTags` (11.3), and
-    `firstCheckpoint` MUST have `sequence` `0`, `epoch == final.next.epoch`, `commitId == genesis.id`,
-    `revision == 0`, the ETags of `genesis`, and `previous` naming `final.epoch`, `final.id` and
-    `final.eTags`;
+    `firstCheckpoint` MUST have `roamingNetworkId == basis.roamingNetworkId`, `sequence` `0`,
+    `epoch == final.next.epoch`, `commitId == genesis.id`, `revision == 0`, the ETags of `genesis`, and
+    `previous` naming `final.epoch`, `final.id` and `final.eTags`;
   - `final.createdAt` ≤ `firstCheckpoint.createdAt` ≤ `transition.signedAt`, and whenever `PolicyIdOf` or
     `keyStatementDigest` changes between `basis` and `next`, `firstCheckpoint.createdAt` MUST equal
     `transition.signedAt`;

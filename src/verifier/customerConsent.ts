@@ -23,6 +23,7 @@ import { POIError } from '../errors.ts';
 import { canonicalJSONBytes } from '../json/canonical.ts';
 import { asText, get, type JSONObject, type JSONValue } from '../json/value.ts';
 import { POIPublicKey } from '../keys.ts';
+import { partyKeysOf } from '../network/partyKeys.ts';
 import { PriceStatement } from '../proofs/priceStatement.ts';
 import type { VerifiedChargingStation } from './chargingStation.ts';
 import type { HistoricalMeterPolicy } from './historicalMeasurements.ts';
@@ -414,12 +415,18 @@ export function verifyCustomerConsentReceipt(
     }
 
     const cpoIdentityKeys = POIPublicKey.parseAll(station.operator['identityKeys'] ?? [], 'CPO identity keys');
-    const provSigningKeys =
-        options.provider === undefined ? [] : POIPublicKey.parseAll(options.provider['signingKeys'] ?? [], 'EMSP signing keys');
-    const provIdentityKeys =
-        options.provider === undefined ? [] : POIPublicKey.parseAll(options.provider['identityKeys'] ?? [], 'EMSP identity keys');
+    // A provider given is refused for the keys one in the content of a roaming network is refused for (4.1).
+    const { signingKeys: provSigningKeys, identityKeys: provIdentityKeys } =
+        options.provider === undefined
+            ? { signingKeys: [], identityKeys: [] }
+            : partyKeysOf(
+                  options.provider,
+                  `the e-mobility provider '${asText(options.provider['@id'] ?? options.providerId)}'`,
+                  'an e-mobility provider',
+              );
 
-    if (receiptValue === undefined || receiptValue === null)
+    // Only a receipt not given is not proven (14.9): null is given, and none that can be read.
+    if (receiptValue === undefined)
         return Object.freeze({
             status: 'not-proven',
             customerIdentity: 'ephemeral-unlinked',

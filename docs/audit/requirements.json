@@ -3174,6 +3174,26 @@
     ]
   },
   {
+    "id": "REQ-CONSENT-023",
+    "status": "implemented",
+    "source": "WWCP/POI 14.9",
+    "rule": "Report only an absent consent receipt as not proven, and null or any other value that can not be read as invalid.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
+    "id": "REQ-CONSENT-024",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1, 14.9",
+    "rule": "Refuse an e-mobility provider given for a consent receipt for the keys one in the content of a roaming network is refused for.",
+    "threats": [
+      "THR-001",
+      "THR-013"
+    ]
+  },
+  {
     "id": "REQ-QI-002",
     "status": "implemented",
     "source": "WWCP/POI 14.10",
@@ -5832,6 +5852,15 @@
     ]
   },
   {
+    "id": "REQ-STATUS-025",
+    "status": "implemented",
+    "source": "WWCP/POI 12.6",
+    "rule": "Refuse the proof of a status statement signed after the checkpoint naming it.",
+    "threats": [
+      "THR-010"
+    ]
+  },
+  {
     "id": "REQ-REPORT-001",
     "status": "implemented",
     "source": "Implementation profile",
@@ -6133,6 +6162,15 @@
     ]
   },
   {
+    "id": "REQ-PRICE-058",
+    "status": "implemented",
+    "source": "WWCP/POI 12.3",
+    "rule": "Refuse the proof of a price statement signed after the checkpoint naming it.",
+    "threats": [
+      "THR-008"
+    ]
+  },
+  {
     "id": "REQ-METER-074",
     "status": "implemented",
     "source": "WWCP/POI 14.2",
@@ -6257,6 +6295,24 @@
     "threats": [
       "THR-001",
       "THR-006"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-067",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Require the first checkpoint of an epoch change to name the roaming network of the basis.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
+    "id": "REQ-TRUST-068",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Take transition checkpoints only as an array, or absent.",
+    "threats": [
+      "THR-005"
     ]
   },
   {
