@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0 (prepared; not yet published)
+## 0.10.0 (2027-01-01)
 
 Archive segments erased as SPECIFICATION.md of WWCP_POI `6eb8473` requires: all below what is erased, in the commits and in
 the price and status statements as well. **Redact segments redacted with 0.9.0 again:** they may still show what was to be
