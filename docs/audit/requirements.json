@@ -6346,6 +6346,16 @@
     ]
   },
   {
+    "id": "REQ-TRUST-072",
+    "status": "implemented",
+    "source": "WWCP/POI 4.1",
+    "rule": "Refuse a proof whose roaming network operator names signingKeys.",
+    "threats": [
+      "THR-001",
+      "THR-006"
+    ]
+  },
+  {
     "id": "REQ-COST-025",
     "status": "implemented",
     "source": "WWCP/POI 14.8",

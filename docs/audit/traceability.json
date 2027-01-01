@@ -17189,6 +17189,25 @@
     }
   },
   {
+    "id": "REQ-TRUST-072",
+    "implementation": {
+      "file": "src/proofs/stationProof.ts",
+      "symbol": "ChargingStationProof.certifiedSigningKeys"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustContext.test.ts",
+      "test": "the same real proof passes through the context and legacy APIs",
+      "expected": "Take the proof of an operator naming only the certificates of its signing keys."
+    },
+    "negative": {
+      "file": "tests/trustContext.test.ts",
+      "test": "a proof whose operator names signingKeys is refused, whatever they are",
+      "expected": "Refuse a certified key, an empty array, null, a text and a malformed key."
+    }
+  },
+  {
     "id": "REQ-COST-025",
     "implementation": {
       "file": "src/verifier/sessionCost.ts",

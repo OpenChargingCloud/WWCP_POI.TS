@@ -22,7 +22,7 @@ import type { HashAlgorithm } from '../crypto/hash.ts';
 import { effectiveContent } from './effective.ts';
 import { ignoringCase, inRoamingNetwork } from './identifications.ts';
 import { trimmed } from './versionTexts.ts';
-import { partyKeysOf } from './partyKeys.ts';
+import { partyKeysOf, refuseOperatorSigningKeys } from './partyKeys.ts';
 import {
     invalidNetworkProperties,
     invalidOperatorMetadata,
@@ -103,8 +103,7 @@ export class RoamingNetworkOperator {
 
         if (texts !== undefined) throw new POIError(texts);
 
-        if (get(json, 'signingKeys') !== undefined)
-            throw new POIError('The signing keys of a roaming network operator are those of its signingKeyCertificates!');
+        refuseOperatorSigningKeys(json);
 
         const identityKeys = partyKeysOf(json, `the roaming network operator '${id}'`, 'a roaming network operator').identityKeys;
         const minConsensus =

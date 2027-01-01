@@ -32,6 +32,12 @@ import { POIError } from '../errors.ts';
 /** What a key names, as POIPublicKey.TryParse reads it; WWCP_POI3 takes another property and leaves it out. */
 export const KEY_PROPERTIES: readonly string[] = ['@id', '@context', 'key', 'notBefore', 'notAfter', 'holder', 'usages'];
 
+/** Refuses a roaming network operator naming `signingKeys`, whatever they are: its certificates name them (4.1, 8.6). */
+export function refuseOperatorSigningKeys(operator: JSONObject): void {
+    if (get(operator, 'signingKeys') !== undefined)
+        throw new POIError('The signing keys of a roaming network operator are those of its signingKeyCertificates!');
+}
+
 /** The keys of a party. */
 export interface PartyKeys {
     readonly signingKeys: readonly POIPublicKey[];

@@ -12,8 +12,8 @@
 - `verifyCustomerConsentReceipt` refuses the `provider` given for the keys the content of a roaming network is refused for
   (4.1, and 14.9 since WWCP_POI `63d8132`), in the words of WWCP_POI3 (D104): a key that is both a signing and an identity
   key, an identity key naming `usages`, a signing key naming `calibrationCertificates`, an unknown property of a key, and
-  `signingKeys` or `identityKeys` given as `null`. 0.10.0 took them. A key given twice and keys that are no array it refused already, in other words. A provider without
-  `identityKeys` is taken as before, and `providerSigningKeys` are not concerned.
+  `signingKeys` or `identityKeys` given as `null`. 0.10.0 took them. A key given twice and keys that are no array it refused
+  already, in other words. A provider without `identityKeys` is taken as before, and `providerSigningKeys` are not concerned.
 - `KeyStatement.parse` reads a key statement as strictly as the content of a version. 0.10.0 took these, where they were
   signed so; only who follows the key statements of a server by themselves could meet one:
   - A `roamingNetworkId` or `roamingNetworkOperatorId` that is empty (D106) or has white space around it (D108), which 0.10.0
@@ -22,6 +22,9 @@
     identityKeys of a key statement!".
 - A proof is refused whose roaming network operator gives an identity key naming an unknown property, as a version with it is:
   "The public key '…' must not name the property '…'!" (D107). 0.10.0 left the property out of account.
+- A proof is refused whose roaming network operator names `signingKeys`, whatever they are, as 4.1 requires of every reader and
+  a version with it is: "The signing keys of a roaming network operator are those of its signingKeyCertificates!"
+  (D109). 0.10.0 left them out of account: it trusted none of them, and took the proof.
 - The audit package pins `SPECIFICATION.md` of WWCP_POI `63d8132` instead of `6eb8473`. What its 12.3, 12.6 and 13.3
   require beyond that, 0.10.0 did already: a proof of a price or status statement signed after its checkpoint is refused, and
   `checkpoints` of a trust transition are an array or absent.

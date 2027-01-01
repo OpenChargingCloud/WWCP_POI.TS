@@ -33,7 +33,7 @@ import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json
 import { bytesEqual, isLowerHex, toHex } from '../encoding/text.ts';
 import { isHashAlgorithm, type HashAlgorithm } from '../crypto/hash.ts';
 import { etagToText, type ETag } from '../etags.ts';
-import { KEY_PROPERTIES } from '../network/partyKeys.ts';
+import { KEY_PROPERTIES, refuseOperatorSigningKeys } from '../network/partyKeys.ts';
 import { prunedTree, skeleton } from '../network/tree.ts';
 import type { RoamingNetwork } from '../network/roamingNetwork.ts';
 import { POIPublicKey, KeyUsages } from '../keys.ts';
@@ -397,6 +397,8 @@ export class ChargingStationProof {
         if (!isObject(operator)) throw new POIError('The proof gives no roaming network operator!', { code: 'TRUST_REQUIRED' });
 
         const operatorId = requireString(operator, '@id', 'The identification of the roaming network operator');
+
+        refuseOperatorSigningKeys(operator);
 
         if (get(operator, 'keyStatement') === undefined)
             throw new POIError('The proof gives no key statement of the roaming network operator!', { code: 'TRUST_REQUIRED' });

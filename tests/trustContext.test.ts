@@ -6,6 +6,7 @@ import {
     ChargingStationProof,
     KeyStatement,
     OperatorTrust,
+    POIError,
     POIPublicKey,
     RoamingNetworkOperator,
     TrustAnchor,
@@ -260,6 +261,24 @@ describe('TrustContext in the public verifier APIs', () => {
         expect(() => altered('colour').verify(trusted)).toThrow(message);
         // What a key may name is read, and only then is the root another one.
         expect(() => altered('holder').verify(pinned, vector.at)).not.toThrow(/must not name the property/u);
+    });
+
+    // D109 of WWCPPOIConformanceTests: 4.1 is of whoever reads the operator, also of a proof.
+    test('a proof whose operator names signingKeys is refused, whatever they are', () => {
+        const operatorOf = (given: JSONObject): JSONObject => (given['roamingNetwork'] as JSONObject)['operator'] as JSONObject;
+        const [certificate] = operatorOf(parseJSON(vector.proof) as JSONObject)['signingKeyCertificates'] as JSONObject[];
+        const certified = certificate?.['signingKey'];
+        if (certified === undefined) throw new Error('Missing certified signing key');
+
+        for (const signingKeys of [[certified], [], null, 'none', [{ colour: 'blue' }]] as JSONValue[]) {
+            const given = parseJSON(vector.proof) as JSONObject;
+            operatorOf(given)['signingKeys'] = signingKeys;
+            const naming = ChargingStationProof.parse(given);
+            for (const verify of [(): unknown => naming.verify(pinned, vector.at), (): unknown => naming.verify(trusted)])
+                expect(verify, JSON.stringify(signingKeys)).toThrow(
+                    new POIError('The signing keys of a roaming network operator are those of its signingKeyCertificates!'),
+                );
+        }
     });
 
     test('the context accepts the same signed statement embedded or with its explicit context', () => {
