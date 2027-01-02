@@ -24,6 +24,7 @@ import {
     parseQIDigitalDocument,
     qiDigitalBodyIds,
     qiDigitalLaboratoryIds,
+    verifyChargingStation,
     verifyQIDigitalBundle,
 } from '../src/index.ts';
 import { etagToJSON } from '../src/etags.ts';
@@ -738,6 +739,14 @@ describe('QI-Digital: refused documents', () => {
             }),
         );
 
+        // A name every object of JavaScript has is a category not known here as well (D113).
+        for (const category of ['MI-001', 'constructor', 'toString', '__proto__', 'hasOwnProperty'])
+            declaration().verifyCertificate(
+                qualitySystem({
+                    manufacturer: { type: 'EnergyMeterManufacturer', manufacturerId: 'SAALE', scope: [category] },
+                }),
+            );
+
         expect(() => {
             declaration({ notifiedBodies: [{ conformityAssessmentBodyId: 'BSI', notifiedBodyNumber: '0102' }] }).verify(qa, T0);
         }).toThrow(
@@ -832,6 +841,27 @@ describe('QI-Digital: refused documents', () => {
         expect(() => {
             station.verify(network(undefined, null), T0);
         }).toThrow("The charging station 'DE*GEF*S2' has the serial number '', not 'GD-AC44-0002'!");
+    });
+
+    it('takes the document URL of a certificate with a valid host and port, as Hermod reads it', () => {
+        for (const [given, expected] of [
+            ['https://www.ptb.example:65535/x.pdf', 'https://www.ptb.example:65535/x.pdf'],
+            ['HTTP://www.ptb.example./x.pdf', 'HTTP://www.ptb.example./x.pdf'],
+            ['https://[2001:db8::1]:8443/x.pdf', 'https://[2001:db8::1]:8443/x.pdf'],
+            [' www.ptb.example/x y.pdf ', 'https://www.ptb.example/x y.pdf'],
+        ] as const)
+            expect(parseDCoC(typeExaminationJSON({ documentURL: given })).documentURL).toBe(expected);
+    });
+
+    it('refuses the document URL of a certificate whose host or port is none, or of another scheme', () => {
+        for (const given of [
+            'https://www.ptb.example:65536/x.pdf',
+            'https://www ptb.example/x.pdf',
+            'https://www..ptb.example/x.pdf',
+            'https:///x.pdf',
+            'wss://www.ptb.example/x.pdf',
+        ])
+            expect(() => parseDCoC(typeExaminationJSON({ documentURL: given }))).toThrow(`Invalid document URL '${given}'!`);
     });
 
     it('refuses what it cannot read, in the words of WWCP_POI', () => {
@@ -1501,6 +1531,88 @@ describe('QI-Digital: bundle verification, station proofs and POIClient.qiDigita
             ok: false,
             reasonCode: 'QI_TARGET_MISMATCH',
         });
+    });
+
+    it('selects an EVSE as its type reads it, with or without stars', () => {
+        const { anchor, proof } = makeS2StationProof(['PTB'], ['EM-LAB']);
+        const station = verifyChargingStation(anchor, proof, { at: AT });
+
+        for (const selector of [
+            { evseId: 'DE*GEF*E2*1' },
+            { evseId: 'DEGEF*E2*1' },
+            { evseId: 'DEGEFE21' },
+            { evseId: 'de*gef*E2*1' },
+            { evseId: ' DE*GEF*E2*1\t' },
+            { evseId: 'DE*GEF*E2*1', chargingStationOperatorId: 'DE*GEF' },
+            { evseId: 'DE*GEF*E2*1', chargingStationOperatorId: 'DEGEF' },
+            { evseId: 'DE*GEF*E2*1', chargingStationOperatorId: ' de*gef ' },
+            { evseId: 'DEGEFE21', chargingStationId: 'DEGEFS2' },
+        ] as const) {
+            const ofNetwork = verifyQIDigitalBundle({ network: published, at: AT, documents: docs(), ...selector });
+            expect(ofNetwork.targetItem?.id, JSON.stringify(selector)).toBe('DE*GEF*M2*1');
+            expect(ofNetwork.complianceLevel).toBe('full-metrological-chain');
+
+            const ofStation = verifyQIDigitalBundle({ station, documents: docs(), ...selector });
+            expect(ofStation.targetItem?.id, JSON.stringify(selector)).toBe('DE*GEF*M2*1');
+        }
+    });
+
+    it('refuses a selection that is none, or of another operator', () => {
+        for (const [selector, error] of [
+            // The E of an EVSE and the S of a charging station are upper case.
+            [{ evseId: 'de*gef*e2*1' }, "Invalid EVSE identification 'de*gef*e2*1'!"],
+            [{ evseId: ' E2*1' }, "Invalid EVSE identification ' E2*1'!"],
+            [{ evseId: 'XX*GEF*E2*1' }, "Invalid EVSE identification 'XX*GEF*E2*1'!"],
+            [{ chargingStationId: ' de*gef*s2' }, "Invalid charging station identification ' de*gef*s2'!"],
+            [{ chargingStationId: 'XX*GEF*S2' }, "Invalid charging station identification 'XX*GEF*S2'!"],
+            [
+                { evseId: 'DE*GEF*E2*1', chargingStationOperatorId: 'DE*XXX' },
+                "The EVSE 'DE*GEF*E2*1' is unknown in the roaming network 'QA'!",
+            ],
+            [
+                { chargingStationId: 'DE*GEF*S2', chargingStationOperatorId: 'DE*XXX' },
+                "The charging station 'DE*GEF*S2' is unknown in the roaming network 'QA'!",
+            ],
+            // An operator that is none is refused before anything is looked for, also where nothing else selects a target (D118).
+            [
+                { evseId: 'DE*GEF*E2*1', chargingStationOperatorId: 'GEF' },
+                "Invalid charging station operator identification 'GEF'!",
+            ],
+            [
+                { chargingStationId: 'DE*GEF*S2', chargingStationOperatorId: 'GEF' },
+                "Invalid charging station operator identification 'GEF'!",
+            ],
+            [{ chargingStationOperatorId: ' GEF' }, "Invalid charging station operator identification ' GEF'!"],
+            [{ chargingStationOperatorId: 'XX*GEF' }, "Invalid charging station operator identification 'XX*GEF'!"],
+        ] as const)
+            expect(
+                check(() => verifyQIDigitalBundle({ network: published, at: AT, documents: docs(), ...selector })),
+            ).toMatchObject({ ok: false, reasonCode: 'QI_TARGET_MISMATCH', error });
+    });
+
+    it('selects a charging station of its operator, in a network and in a verified station', () => {
+        const documents = [defined(docs()[0])];
+        const select = { chargingStationId: 'DEGEFS2', meterSource: 'station-meter' } as const;
+        const noMeters = "The charging station 'DE*GEF*S2' has no station-level energy meters!";
+        const { anchor, proof } = makeS2StationProof(['PTB']);
+        const station = verifyChargingStation(anchor, proof, { at: AT });
+
+        // The charging station is found, and has no meters of its own.
+        for (const chargingStationOperatorId of ['DE*GEF', 'DEGEF', 'de*gef']) {
+            expect(() =>
+                verifyQIDigitalBundle({ network: published, at: AT, documents, ...select, chargingStationOperatorId }),
+            ).toThrow(noMeters);
+            expect(() => verifyQIDigitalBundle({ station, documents, ...select, chargingStationOperatorId })).toThrow(noMeters);
+        }
+
+        expect(check(() => verifyQIDigitalBundle({ station, documents, evseId: 'de*gef*e2*1' }))).toMatchObject({
+            ok: false,
+            reasonCode: 'QI_TARGET_MISMATCH',
+            error: "Invalid EVSE identification 'de*gef*e2*1'!",
+        });
+        expect(() => verifyQIDigitalBundle({ station, documents, evseId: 'DEGEFE99' })).toThrow(
+            "The EVSE 'DEGEFE99' is unknown at the charging station 'DE*GEF*S2'!",
+        );
     });
 
     it('extracts body IDs, parses polymorphically, and verifies full bundles against QA and station proofs', async () => {

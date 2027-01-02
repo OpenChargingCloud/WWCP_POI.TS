@@ -3408,6 +3408,26 @@
     ]
   },
   {
+    "id": "REQ-QI-024",
+    "status": "implemented",
+    "source": "WWCP/POI 2, 14.10",
+    "rule": "Compare the EVSE, the charging station and the operator selecting the target of a bundle as their types do, with or without stars, and refuse one that is none or is of another operator.",
+    "threats": [
+      "THR-003",
+      "THR-014"
+    ]
+  },
+  {
+    "id": "REQ-QI-025",
+    "status": "implemented",
+    "source": "WWCP/POI 14.10",
+    "rule": "Take as the document URL of a certificate of conformity only one of http or https with a valid host and port.",
+    "threats": [
+      "THR-007",
+      "THR-014"
+    ]
+  },
+  {
     "id": "REQ-PTB-001",
     "status": "implemented",
     "source": "Implementation profile",

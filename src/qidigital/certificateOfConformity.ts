@@ -19,7 +19,7 @@ import { timeOf, toTimestamp } from '../common.ts';
 import { parseJSON } from '../json/parse.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { KeyUsages, type KeyUsage } from '../keys.ts';
-import { trimmed } from '../network/versionTexts.ts';
+import { hermodURL } from '../network/evTaler.ts';
 import { POIError } from '../errors.ts';
 import {
     capitalized,
@@ -64,18 +64,12 @@ export type DCoCModule = (typeof DCOC_MODULES)[number];
 export const approvesQualitySystem = (module: DCoCModule): boolean => ['D', 'D1', 'E', 'E1', 'H', 'H1'].includes(module);
 
 /**
- * A URL as Hermod reads it, simplified: trimmed, with the scheme https unless it names one, of a known scheme and with a
- * host, written as given then (`URL.TryParse`).
+ * The URL of a document as Hermod reads it (`URL.TryParse`): trimmed, with the scheme https unless it names one, its host
+ * and port valid, written as given then. Of http or https alone (concepts/QIDigital.md 3.1).
  */
 function urlOf(text: string): string | undefined {
-    const given = trimmed(text);
-    const url = given.includes('://') ? given : `https://${given}`;
-    const match = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^/?#]*)/u.exec(url);
-    const host = match?.[2]?.replace(/^.*@/u, '').replace(/:\d{1,5}$/u, '') ?? '';
-
-    return given.length > 0 && match !== null && ['http', 'https'].includes((match[1] ?? '').toLowerCase()) && host.length > 0
-        ? url
-        : undefined;
+    const url = hermodURL(text);
+    return url !== undefined && (url.scheme === 'http' || url.scheme === 'https') ? url.text : undefined;
 }
 
 /**

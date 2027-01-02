@@ -23,7 +23,9 @@ import { parseJSON } from '../json/parse.ts';
 import { get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import type { POIPublicKey } from '../keys.ts';
 import { ignoringCase } from '../network/identifications.ts';
+import { evseId } from '../network/poiJSON.ts';
 import { RoamingNetwork } from '../network/roamingNetwork.ts';
+import { trimmed } from '../network/versionTexts.ts';
 import type { ChargingStationProof } from '../proofs/stationProof.ts';
 import { TrustAnchor } from '../proofs/trustAnchor.ts';
 import { TrustContext } from '../proofs/trustContext.ts';
@@ -41,6 +43,7 @@ import {
     laboratoryOf,
     manufacturerOf,
     networkIdOf,
+    operatorIdOf,
     sameChargingStation,
     type QIDigitalNetworkSource,
 } from '../qidigital/network.ts';
@@ -275,11 +278,34 @@ function resolveCanonicalItem(source: QIDigitalNetworkSource, item: QIDigitalIte
 
 const objectsOf = (value: JSONValue | undefined): JSONObject[] => (isArray(value) ? value.filter(isObject) : []);
 
+const invalidEVSE = (text: string | undefined): POIError =>
+    new POIError(`Invalid EVSE identification '${text ?? ''}'!`, { code: 'QI_TARGET_MISMATCH' });
+
+/**
+ * The charging station or energy meter the request selects. An EVSE, a charging station and their operator are compared as
+ * `EVSE_Id`, `ChargingStation_Id` and `ChargingStationOperator_Id` compare them: `DEGEFE21` is `DE*GEF*E2*1`.
+ */
 function resolveTargetItem(
     source: QIDigitalNetworkSource,
     request: VerifyQIDigitalBundleBaseRequest,
     calibrations: readonly { readonly item: QIDigitalItem }[],
 ): QIDigitalItem | undefined {
+    const operatorIdText =
+        request.chargingStationOperatorId === undefined ? undefined : trimmed(request.chargingStationOperatorId);
+    const selectedOperatorId = operatorIdText === undefined ? undefined : operatorIdOf(operatorIdText);
+
+    // Read before anything is looked for, also where nothing else selects a target. Only a roaming network has operators to
+    // choose from: with the proof of a charging station none counts.
+    if (
+        source instanceof RoamingNetwork &&
+        operatorIdText !== undefined &&
+        operatorIdText.length > 0 &&
+        selectedOperatorId === undefined
+    )
+        throw new POIError(`Invalid charging station operator identification '${request.chargingStationOperatorId ?? ''}'!`, {
+            code: 'QI_TARGET_MISMATCH',
+        });
+
     const hasSelector =
         request.chargingStationId !== undefined ||
         request.evseId !== undefined ||
@@ -305,9 +331,11 @@ function resolveTargetItem(
         request.meterSource ??
         (request.evseId !== undefined ? 'evse-meter' : request.meterId !== undefined ? 'station-meter' : 'charging-station');
 
-    const evseIdText = request.evseId?.trim();
-    const stationIdText = request.chargingStationId?.trim();
-    const meterIdText = request.meterId?.trim();
+    const evseIdText = request.evseId === undefined ? undefined : trimmed(request.evseId);
+    const stationIdText = request.chargingStationId === undefined ? undefined : trimmed(request.chargingStationId);
+    const meterIdText = request.meterId === undefined ? undefined : trimmed(request.meterId);
+    const evseKey = evseIdText === undefined ? undefined : evseId(evseIdText)?.key;
+    const isSelectedEVSE = (evse: JSONObject): boolean => evseKey !== undefined && evseId(entityId(evse))?.key === evseKey;
 
     if (meterSource === 'evse-meter' && (evseIdText === undefined || evseIdText.length === 0))
         throw new POIError('Selecting an EVSE meter requires an EVSEId!', { code: 'QI_TARGET_MISMATCH' });
@@ -322,15 +350,13 @@ function resolveTargetItem(
         const operators = objectsOf(get(source.effectiveContent, 'chargingStationOperators'));
 
         if (evseIdText !== undefined && evseIdText.length > 0) {
+            if (evseKey === undefined) throw invalidEVSE(request.evseId);
+
             for (const operator of operators) {
-                if (
-                    request.chargingStationOperatorId !== undefined &&
-                    !sameId(entityId(operator), request.chargingStationOperatorId)
-                )
-                    continue;
+                if (operatorIdText !== undefined && operatorIdOf(entityId(operator)) !== selectedOperatorId) continue;
                 for (const pool of objectsOf(get(operator, 'chargingPools')))
                     for (const cs of objectsOf(get(pool, 'chargingStations'))) {
-                        const foundEvse = objectsOf(get(cs, 'EVSEs')).find(candidate => sameId(entityId(candidate), evseIdText));
+                        const foundEvse = objectsOf(get(cs, 'EVSEs')).find(isSelectedEVSE);
                         if (foundEvse !== undefined) {
                             stationJSON = cs;
                             evseJSON = foundEvse;
@@ -357,8 +383,13 @@ function resolveTargetItem(
         } else if (stationIdText !== undefined && stationIdText.length > 0) {
             const parsedCs = chargingStationIdOf(stationIdText);
             if (parsedCs === undefined)
-                throw new POIError(`Invalid charging station identification '${stationIdText}'!`, { code: 'QI_TARGET_MISMATCH' });
-            stationJSON = effectiveChargingStationOf(source, parsedCs);
+                throw new POIError(`Invalid charging station identification '${request.chargingStationId ?? ''}'!`, {
+                    code: 'QI_TARGET_MISMATCH',
+                });
+            stationJSON =
+                selectedOperatorId === undefined || selectedOperatorId === parsedCs.operatorId
+                    ? effectiveChargingStationOf(source, parsedCs)
+                    : undefined;
             if (stationJSON === undefined)
                 throw new POIError(`The charging station '${stationIdText}' is unknown in the roaming network '${source.id}'!`, {
                     code: 'QI_TARGET_MISMATCH',
@@ -382,7 +413,8 @@ function resolveTargetItem(
         }
 
         if (evseIdText !== undefined && evseIdText.length > 0) {
-            evseJSON = source.evses.find(candidate => sameId(entityId(candidate), evseIdText));
+            if (evseKey === undefined) throw invalidEVSE(request.evseId);
+            evseJSON = source.evses.find(isSelectedEVSE);
             if (evseJSON === undefined)
                 throw new POIError(`The EVSE '${evseIdText}' is unknown at the charging station '${actualCsText}'!`, {
                     code: 'QI_TARGET_MISMATCH',

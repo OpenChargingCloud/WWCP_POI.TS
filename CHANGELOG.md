@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+QI-Digital certificates and the selection of the target of a bundle are read as the types of WWCP_POI3 read them (D113 and
+D115 to D118 of WWCPPOIConformanceTests).
+
+- `verifyQIDigitalBundle` compares `evseId` and `chargingStationOperatorId` as their types do (D116): `DEGEF*E2*1` and
+  `DEGEFE21` select `DE*GEF*E2*1`, and `DEGEF` is `DE*GEF`. 0.11.0 did not find them. An EVSE whose `E` is lower case,
+  `de*gef*e2*1`, is refused: "Invalid EVSE identification 'de*gef*e2*1'!". 0.11.0 took it. With a trust anchor and a station
+  proof the charging station and the EVSE are still to be given as the proof writes them.
+- `verifyQIDigitalBundle` refuses a `chargingStationId` with a `chargingStationOperatorId` it is not of (D117): "The
+  charging station 'DE*GEF*S2' is unknown in the roaming network 'QA'!". 0.11.0 passed the operator over. With a verified
+  station or a station proof it is passed over still.
+- `verifyQIDigitalBundle` refuses a `chargingStationOperatorId` that is no identification of an operator, e.g. `GEF`, against a
+  roaming network before anything is looked for, also where nothing else selects a target (D118): "Invalid charging station
+  operator identification 'GEF'!". 0.11.0 passed it over, or with an EVSE said that the EVSE is unknown.
+- `DigitalCertificateOfConformity.parse` refuses a `documentURL` whose host or port is none, e.g. a host with a space or an
+  empty label, or the port 65536 (D115). 0.11.0 took them. Only `http` and `https` are taken, as before.
+- The quality system of a manufacturer whose scope names a category such as `constructor` or `toString` is taken like one of
+  any other unknown category (D113). 0.11.0 refused it.
+- A charging station identification of a country there is none of, e.g. `XX*GEF*S2`, is refused as invalid where QI-Digital
+  documents and the selection of a bundle name one. 0.11.0 refused it later, as unknown.
+
 ## 0.11.0 (2027-01-02)
 
 Keys, key statements, certificates and trust transitions read as strictly as SPECIFICATION.md of WWCP_POI `1083bac` requires:

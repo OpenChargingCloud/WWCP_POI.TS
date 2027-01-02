@@ -19,7 +19,7 @@ import { POIError } from '../errors.ts';
 import { asText, get, isArray, isObject, type JSONObject, type JSONValue } from '../json/value.ts';
 import { POIPublicKey } from '../keys.ts';
 import { energyMetersOf, ignoringCase } from '../network/identifications.ts';
-import { writtenTimestampOf } from '../network/poiJSON.ts';
+import { operatorId, writtenTimestampOf } from '../network/poiJSON.ts';
 import { calibrationLaboratory } from '../network/reading.ts';
 import { trimmed } from '../network/versionTexts.ts';
 import { RoamingNetwork } from '../network/roamingNetwork.ts';
@@ -198,12 +198,10 @@ export interface ChargingStationId {
 }
 
 const CHARGING_STATION_ID = /^([a-zA-Z]{2}\*?[a-zA-Z0-9]{3})\*?S([a-zA-Z0-9][a-zA-Z0-9*]{0,29})$/u;
-const OPERATOR_ID = /^([A-Z]{2})\*?([A-Z0-9]{3})$/u;
 
 /** The identification of a charging station operator as `ChargingStationOperator_Id` reads it, in upper case: `DE*GEF`. */
 export function operatorIdOf(text: string): string | undefined {
-    const match = OPERATOR_ID.exec((idOf(text) ?? '').toUpperCase());
-    return match === null ? undefined : `${match[1] ?? ''}*${match[2] ?? ''}`;
+    return operatorId(text)?.text;
 }
 
 /** Reads the identification of a charging station, trimmed (`ChargingStation_Id.TryParse`). */
@@ -212,9 +210,9 @@ export function chargingStationIdOf(text: string): ChargingStationId | undefined
 
     if (match === null) return undefined;
 
-    const operatorId = operatorIdOf(match[1] ?? '');
+    const operator = operatorIdOf(match[1] ?? '');
 
-    return operatorId === undefined ? undefined : { operatorId, suffix: match[2] ?? '' };
+    return operator === undefined ? undefined : { operatorId: operator, suffix: match[2] ?? '' };
 }
 
 /** A charging station identification as WWCP_POI writes it, `DE*GEF*S1`. */

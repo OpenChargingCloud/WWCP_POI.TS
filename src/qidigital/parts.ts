@@ -444,7 +444,10 @@ export class QIDigitalManufacturer {
     /** Whether its scope takes the given kind of products: a scope of well-known categories only the kinds they are for. */
     public inScope(itemType: QIDigitalItemType): boolean {
         return this.scope.some(category => {
-            const kind = QIDigitalManufacturer.CATEGORIES[category];
+            // Its own only: 'constructor' and 'toString' are categories as unknown as any other.
+            const kind = Object.hasOwn(QIDigitalManufacturer.CATEGORIES, category)
+                ? QIDigitalManufacturer.CATEGORIES[category]
+                : undefined;
             return kind === undefined || kind === itemType;
         });
     }

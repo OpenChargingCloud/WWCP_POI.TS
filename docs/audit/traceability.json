@@ -10058,6 +10058,46 @@
     }
   },
   {
+    "id": "REQ-QI-024",
+    "implementation": {
+      "file": "src/verifier/qiDigital.ts",
+      "symbol": "verifyQIDigitalBundle"
+    },
+    "steps": [],
+    "codes": [
+      "QI_TARGET_MISMATCH"
+    ],
+    "positive": {
+      "file": "tests/qidigital.test.ts",
+      "test": "selects an EVSE as its type reads it, with or without stars",
+      "expected": "Find the EVSE in every spelling its type reads."
+    },
+    "negative": {
+      "file": "tests/qidigital.test.ts",
+      "test": "refuses a selection that is none, or of another operator",
+      "expected": "Refuse the selection with QI_TARGET_MISMATCH."
+    }
+  },
+  {
+    "id": "REQ-QI-025",
+    "implementation": {
+      "file": "src/qidigital/certificateOfConformity.ts",
+      "symbol": "DigitalCertificateOfConformity.parse"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/qidigital.test.ts",
+      "test": "takes the document URL of a certificate with a valid host and port, as Hermod reads it",
+      "expected": "Take a URL with a valid host and port, trimmed, with its scheme."
+    },
+    "negative": {
+      "file": "tests/qidigital.test.ts",
+      "test": "refuses the document URL of a certificate whose host or port is none, or of another scheme",
+      "expected": "Refuse a host or port that is none, and another scheme."
+    }
+  },
+  {
     "id": "REQ-PTB-001",
     "implementation": {
       "file": "src/qidigital/ptbCalibrationCertificate.ts",
