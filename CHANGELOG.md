@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 (prepared; not yet published)
+
+Keys, key statements, certificates and trust transitions read as strictly as SPECIFICATION.md of WWCP_POI `1083bac` requires:
+more of what a version is refused for, a proof, a customer consent and a transition are refused for as well. The vectors of
+WWCPPOIConformanceTests `cdc4e95` hold, none of them marking this library as deviating. See [Migration](#migration) before
+upgrading: **a trust transition whose target operator is not written as a version holds it must be signed again.**
 
 - `VerifiedTrustTransition.verify` refuses an epoch change whose first checkpoint names another roaming network than the
   basis, as 13.3 requires since WWCP_POI `a5da46b`: "The next epoch must start from the exact deterministic genesis and
@@ -49,6 +54,22 @@
   evidence records, epoch recoveries, tariffs, contract terms and settlements of EV Taler, and of `poi-verifier.json` the
   prices of sessions, trust transitions, publication policies and receipts, and customer consents. What a price or a consent
   that does not hold is said to fail for, and the statements left after a redaction, are compared as well.
+
+### Migration
+
+- **Trust transitions:** write both operators as a version holds them, `identityKeys` and `signingKeyCertificates` in the
+  order of their `@id`s, without a property POI does not know and without a JSON-LD context of their own, and let both
+  quorums sign again where the target operator was written otherwise. An epoch change must name the roaming network of its
+  basis in its first checkpoint.
+- **Proofs and key statements** are refused that name unknown properties of an identity key or of the `signingKey` of a
+  certificate, `signingKeys` of the roaming network operator, or an identification that is empty or has white space around
+  it. Check what your servers publish before upgrading.
+- **Customer consents:** leave the receipt out, or give `undefined`, where there is none. `null` is `invalid` now, where
+  0.10.0 reported `not-proven`. A `provider` is refused for the keys a version is refused for.
+- **Verification reports** name 0.11.0 as their software. A report of 0.10.0 is not replayed exactly any more: confirm it with
+  `replayVerificationReport(…, { match: 'findings' })`.
+- No export of 0.10.0 is removed or added, and the dependencies and the minimum runtime, Node.js 24.11, are those of
+  0.10.0. A range of `^0.10.0` does not take 0.11.0.
 
 ## 0.10.0 (2027-01-01)
 

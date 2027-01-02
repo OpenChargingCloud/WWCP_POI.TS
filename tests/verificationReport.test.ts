@@ -104,9 +104,9 @@ describe('Versioned verification reports', () => {
     });
 
     it('reproduces canonical JSON, deterministic mCBOR and COSE bytes with a fixed clock', () => {
-        expect(sha(json)).toBe('4d63baa80e8668d8cbf9bc8e255868432c964cffaf224d0e1e6d3fc7e53bbb14');
-        expect(sha(mcbor)).toBe('869677e9d3b38f956ac66463728140dac9cc498e57d346a049a255418c26efef');
-        expect(sha(signed)).toBe('1e6e60b49813b7245006117764bc6e7d5e99fc6013d3feb79cc5baad44e69367');
+        expect(sha(json)).toBe('879ec2a87e255304f4c769e479ebda2b21f0afa3656be67d5ab26b4de1677503');
+        expect(sha(mcbor)).toBe('27c9b64f4b29ce21f10ed3a4ab1687909e76dd1e3884c8e8d29534a89d7e8b62');
+        expect(sha(signed)).toBe('373ae4888e347d28e915ff4156313e383fac09da2d6074755999ea77c40972bb');
         expect(parseVerificationReport(json)).toEqual(accepted);
         expect(decodeVerificationReportMcbor(mcbor)).toEqual(accepted);
         expect(encodeVerificationReportToMcbor(parseVerificationReport(json))).toEqual(mcbor);
