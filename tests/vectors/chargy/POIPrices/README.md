@@ -35,6 +35,7 @@ The fixed evaluation clock is **2026-11-01T00:16:21Z**; charging starts at 2026-
 | `contract-mode-unpublished.chargy` | The agreement of contract-mode.chargy, a session started through an e-mobility provider (contract) of the simple profile, its price statement not published in a checkpoint |
 | `contract-mode.chargy` | Contract mode requires an additional profile |
 | `contract-profile.chargy` | A session started through an e-mobility provider (contract) of the profile of contracts (chargy-contract-gross-rates/v1): the price the CPO charges the provider, bound |
+| `customer-consents.json` | Customer consent receipts, `receipts` by name, each changed one way and signed again by the customer and by who countersigns it, with the `offers`, e-mobility `providers` and `policies` a verifier holds: what a receipt is refused for as it is read, what one read fails for as it is verified for a session (`verify-*`), and what is taken beside it (section 14.9); `evidences`, the price evidence of a session giving null for its receipt |
 | `decimal-price.chargy` | Signed `0.3500` retained exactly through parse/display/export |
 | `empty-prices.chargy` | Missing price evidence |
 | `expired-price.chargy` | Genuine price not active at start |
@@ -50,14 +51,18 @@ The fixed evaluation clock is **2026-11-01T00:16:21Z**; charging starts at 2026-
 | `price-sequence-gap-1000001.chargy` | Two price statements of the EVSE, of sequence 1 and 1,000,002, the agreement of the later one: they advance by 1,000,001, one more than a server takes |
 | `price-sequence-gap.chargy` | Two price statements of the EVSE, of sequence 1 and 2,000,000, the agreement of the later one: they advance by more than 1,000,000, which a server would not have taken |
 | `refused-meter-keys.json` | The station proof of the session, its meter given many keys at once, one named by a request: malformed, unsupported or wrongly identified ones, their certificate chains, and those a verifier takes beside them (section 14.1) |
+| `session-price-evidences.json` | The price evidence of `session-with-price.chargy`, its station giving further keys of the operator, one change each: what evidence is refused for as it is read, and what its price statements, its agreement, its price and its publication fail for (sections 14.4 and 14.5) |
 | `session-with-price.chargy` | Valid Ed25519 CPO assignment, original start, rate match and inclusion |
 | `signed-rate-conflict.chargy` | Genuine 65-cent OCMF start conflicts with genuine 35-cent CPO price |
 | `split-price-chain.chargy` | Genuine conflicting price statements at one sequence |
 | `subscription-mode.chargy` | A session of another charging mode (subscription) of the profile of contracts (chargy-contract-gross-rates/v1): no profile is the one of it, unsupported |
 | `tampered-publication.chargy` | Inclusion's embedded price signature is invalid |
-| `trust-transition-excessive.json` | policy-transition.json of POITrustTransitions, its next operator given customData of nested arrays of zeros, both quorums signing it again: within 2 MiB canonically, beyond 2,097,152 bytes indented by two spaces (written compactly) |
+| `trust-transition-excessive.json` | The policy transition of trust-transition-shared.json, its next operator given customData of nested arrays of zeros, both quorums signing it again: within 2 MiB canonically, beyond 2,097,152 bytes indented by two spaces (written compactly) |
 | `trust-transition-padded.json` | The same of fewer zeros: within 2,097,152 bytes indented by two spaces (written compactly) |
+| `trust-transition-shared.json` | `POITrustTransitions/vectors.json`, the next operator of its policy transitions giving its certificates in the order of the keys they certify, signed again by both quorums: the vector file `trust-transitions.json` of WWCP_POI.TS and WWCP_POI3 (section 13.3) |
+| `trust-transitions.json` | The transitions of `trust-transition-shared.json` changed and signed again, `transitions` by name, with the `operators` and `anchors` they continue: what a transition is refused for as it is read and as it is verified, and what is taken beside it (section 13.3) |
 | `unauthorized-key.chargy` | RNO-authenticated CPO key without `priceStatements` usage |
 | `variable-binding.chargy` | Variable binding requires an additional profile |
+| `witness-publications.json` | Witness publication policies, price publication receipts and the evidence of `POIPublication` with receipts signed again: what a policy and a receipt are refused for, and which receipts count (section 14.6) |
 | `wrong-evse.chargy` | Genuine price signature for another EVSE |
 | `wrong-session.chargy` | Genuine CPO assignment to a different original-start digest |

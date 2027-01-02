@@ -12734,7 +12734,10 @@
       "kind": "version",
       "basis": "libs/WWCP_POI/SPECIFICATION.md, 2",
       "description": "The key statement of the operator of the roaming network names the property x, which WWCP_POI3 does not write.",
-      "reason": "'operator.keyStatement.x' is not written as the content holds it: the content leaves it out!",
+      "reasons": {
+        "wwcp-poi3": "A key statement must not name the property 'x'!",
+        "wwcp-poi.ts": "'operator.keyStatement.x' is not written as the content holds it: the content leaves it out!"
+      },
       "document": {
         "file": "published/QA.json",
         "pointer": "",

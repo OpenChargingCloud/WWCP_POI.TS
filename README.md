@@ -456,14 +456,15 @@ The test vectors are in `tests/vectors`, vendored from
 [WWCPPOIConformanceTests](https://github.com/OpenChargingCloud/WWCPPOIConformanceTests), where they are generated -
 never edit them here, and its `VendoredCopiesTests` fail when these copies drift:
 
-- `tests/vectors/poi-*.json`, the golden vectors: canonical JSON and CBOR, Base64 and Base45, the examples of section 6
-  of the specification, station proofs of its example network signed with its keys against a trust anchor, the key
-  statements of an operator one after the other, from identity keys trusted to the last of them, what to calculate of
-  the documents of the run below, documents to refuse, the QI-Digital documents of example A14 of that run
-  taken and refused as WWCP_POI checks them, small histories WWCPPOIConformanceTests signs itself, replayed step by
-  step, the amounts of EV Taler (`poi-evtaler.json`: the rates of a charging tariff, what a step and a session cost),
-  and session, meter and price publication verification (`poi-verifier.json`, `SPECIFICATION.md` sections 13 and 14)
-  checked against the fixtures of ChargyWebApp below as WWCP_POI3 checks them (the format: the
+- `tests/vectors/poi-*.json`, the golden vectors: canonical JSON and CBOR, Base64 and Base45, the examples of section
+  6 of the specification, trust anchors as JSON, QR code and URL, station proofs of its example network signed with
+  its keys against a trust anchor, the key statements of an operator one after the other, from identity keys trusted
+  to the last of them, what to calculate of the documents of the run below, documents to refuse, the QI-Digital
+  documents of example A14 of that run taken and refused as WWCP_POI checks them, small histories
+  WWCPPOIConformanceTests signs itself, replayed step by step, the amounts of EV Taler (`poi-evtaler.json`: the rates
+  of a charging tariff, what a step and a session cost), and session, meter and price publication verification
+  (`poi-verifier.json`, `SPECIFICATION.md` sections 13 and 14) checked against the fixtures of ChargyWebApp below as
+  WWCP_POI3 checks them (the format: the
   [README of the vectors](https://github.com/OpenChargingCloud/WWCPPOIConformanceTests/blob/master/test-vectors/README.md));
 - `tests/vectors/csharp-9634070`, what one run of the C# examples A1 to A17 of WWCP_POI at commit `9634070` published
   (public data only; its output is `csharp-output.log` there): QA beginning with AlphaOrg alone, BetaOrg and GammaOrg

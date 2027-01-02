@@ -30,15 +30,27 @@ const KNOWN_CAPABILITIES: ReadonlySet<string> = new Set([
 
 const VECTORS = join(import.meta.dirname, 'vectors');
 
-/** A refusal worded otherwise by each implementation names its `reasons` by implementation: this library's is its `reason`. */
+/**
+ * What is worded otherwise by each implementation is named by implementation: of the `reasons` of a refusal this library's is
+ * its `reason`, of the `diagnoses` of a price or a consent that does not hold its `diagnosis`.
+ */
 const load = (file: string): unknown =>
     JSON.parse(readFileSync(join(VECTORS, file), 'utf8'), (_key, value: unknown) => {
-        if (typeof value === 'object' && value !== null && !Array.isArray(value) && 'reasons' in value && !('reason' in value)) {
-            const reasons = value.reasons;
-            if (typeof reasons === 'object' && reasons !== null && IMPLEMENTATION_NAME in reasons)
-                return { ...value, reason: (reasons as Record<string, unknown>)[IMPLEMENTATION_NAME] };
+        if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
+
+        let worded = value as Record<string, unknown>;
+
+        for (const [many, one] of [
+            ['reasons', 'reason'],
+            ['diagnoses', 'diagnosis'],
+        ] as const) {
+            const words = worded[many];
+            if (one in worded || typeof words !== 'object' || words === null) continue;
+            if (!(IMPLEMENTATION_NAME in words)) throw new Error(`The ${many} of a vector of ${file} name none of this library!`);
+            worded = { ...worded, [one]: (words as Record<string, unknown>)[IMPLEMENTATION_NAME] };
         }
-        return value;
+
+        return worded;
     });
 
 // ---- Who a vector applies to --------------------------------------------------------------------------------------
@@ -51,48 +63,8 @@ export interface Applicability {
     readonly requires?: readonly string[];
 }
 
-/**
- * Deviations fixed here while the vectors mirrored still name them: this library is held to these vectors already. An entry
- * goes with the vectors of WWCPPOIConformanceTests that do not mark this library any more.
- */
-const FIXED_DEVIATIONS: ReadonlySet<string> = new Set(['docs/implementation-deviations.md#d62-tariff-validity-of-every-slice']);
-
-/**
- * Vectors mirrored that accept what WWCP_POI has refused since: this library is held to the refusal given here. An entry goes
- * with the vectors of WWCPPOIConformanceTests that follow the specification.
- */
-export const SUPERSEDED: ReadonlyMap<string, string> = new Map([
-    // SPECIFICATION.md 2 as of WWCP_POI 94d02a9: the identification in a URL is compared as written.
-    [
-        'urls-in-other-forms',
-        "Change 0: The URL 'https://alpha.example/RNs/RN1' of the roaming network 'rn1' is one of the roaming network 'RN1'!",
-    ],
-    // D112: the operators of a trust transition are written as the content holds them. The policy transition of the frozen
-    // run names the certificates of its next operator in another order; the refusals among these have it as their control.
-    ...[
-        'policy',
-        'policy-of-vectors',
-        'policy-padded',
-        'missing-old-quorum',
-        'missing-new-quorum',
-        'tampered-target-url',
-        'invalid-target-certificate',
-        'invalid-target-certificate-of-vectors',
-        'excessive',
-        'out-of-order',
-        'accepted-before-signed',
-    ].map(
-        id =>
-            [
-                `trustTransition-${id}`,
-                "'toOperator.signingKeyCertificates' is not written as the content holds it: its elements are in the order the content holds them in!",
-            ] as const,
-    ),
-]);
-
 /** Whether this library is known to deviate from the vector: it is then held to its deviation, not the vector. */
-export const deviates = (vector: Applicability): boolean =>
-    (vector.knownDeviations?.includes(IMPLEMENTATION_NAME) ?? false) && !FIXED_DEVIATIONS.has(vector.deviation ?? '');
+export const deviates = (vector: Applicability): boolean => vector.knownDeviations?.includes(IMPLEMENTATION_NAME) ?? false;
 
 /** Whether these tests run the vector: not when it requires what this library lacks, or does not apply to it. */
 export function applies(vector: Applicability): boolean {
@@ -190,6 +162,7 @@ export const trust = load('poi-trust.json') as {
             at: string;
             evseId: string;
             root: string;
+            reason?: string;
         }
     >;
     /** The key statements of an operator, the oldest first, as JSON text of `{ "keyStatements": [ … ] }`, against identity keys trusted per holder. */
@@ -209,11 +182,28 @@ export const trust = load('poi-trust.json') as {
             trustAnchor: string;
             proof: string;
             control?: string;
+            /** What the control is asked for, where that is what the vector is about. */
+            controlQuery?: { readonly evseId: string; readonly eMobilityProviderId?: string };
             at: string;
             evseId: string;
             eMobilityProviderId?: string;
             root: string;
             result?: OfferProofOutcome;
+        }
+    >;
+    /** Trust anchors by themselves (8.6): `json` the JSON text of one, `text` what is scanned, its QR code or its URL. */
+    readonly trustAnchors: ReadonlyArray<
+        Vector & {
+            basis: string;
+            expected: 'accepted' | 'refused';
+            form: 'json' | 'text';
+            trustAnchor: string;
+            /** Of an accepted one: its canonical JSON and the text of its QR code. */
+            json?: string;
+            qrCode?: string;
+            /** Of a refusal: a trust anchor of the same form, what the vector is about given otherwise, taken. */
+            control?: string;
+            reason?: string;
         }
     >;
 };
@@ -746,6 +736,8 @@ export interface VerifierRequest {
     readonly providerId?: string;
     readonly operatorId?: string;
     readonly at?: string;
+    /** Of a customer consent: the thumbprints of further keys a customer can not sign with. */
+    readonly excludedKeyMaterial?: readonly string[];
 }
 
 export interface VerifierPolicy {
@@ -769,6 +761,8 @@ export interface VerifierCase {
     readonly transition?: DocumentRef;
     readonly acceptedAt?: string;
     readonly sequence?: number;
+    /** Of a trust transition: the digest of the one it follows. */
+    readonly previous?: string;
     readonly trustAnchor?: DocumentRef;
     readonly keyStatement?: DocumentRef;
     readonly priceStatement?: DocumentRef;
@@ -796,6 +790,8 @@ export interface VerifierVector extends Vector, VerifierCase {
     readonly expected: 'accepted' | 'refused';
     /** Of an accepted vector: what both implementations give, normalized. */
     readonly result?: JSONObject;
+    /** Of an accepted vector whose price or consent does not hold: why, as this library words it beside the result. */
+    readonly diagnosis?: string;
     /** Of a refusal: the same check, of what the vector is about given otherwise, taken. */
     readonly control?: VerifierCase;
     /** What the refusal names, as both implementations word it. */
@@ -970,6 +966,8 @@ export interface LifecycleArchiveVector extends Vector, LifecycleArchiveCase {
     readonly basis: string;
     readonly expected: 'accepted' | 'refused';
     readonly reason?: string;
+    /** What the price and the status statements of the checkpoints are after the redaction, as canonical JSON of both. */
+    readonly redactedStatements?: string;
     readonly control?: LifecycleArchiveCase;
     readonly result?: JSONObject;
 }
@@ -1091,8 +1089,11 @@ export const lifecycle = load('poi-lifecycle.json') as {
 /** The vendored fixtures of ChargyWebApp: next to the vector files, by their name. */
 const CHARGY_RUN = join(VECTORS, verifier.run.split('/').pop() ?? verifier.run);
 
-/** The texts of the files read, by their path: a file of the fixtures and one the generator made may share a name. */
-const chargyTexts = new Map<string, string>();
+/**
+ * The files read, each parsed once, by their path: a file of the fixtures and one the generator made may share a name. Every
+ * document given of one is a copy.
+ */
+const chargyFiles = new Map<string, JSONValue>();
 
 /**
  * A document of the fixtures, or of those the generator makes of them, read as POI reads JSON: a pointer on into a string
@@ -1101,16 +1102,16 @@ const chargyTexts = new Map<string, string>();
 export function chargyDocument(ref: DocumentRef): JSONValue {
     const path = join(ref.documents === undefined ? CHARGY_RUN : join(VECTORS, ref.documents), ref.file);
 
-    let text = chargyTexts.get(path);
+    let file = chargyFiles.get(path);
 
-    if (text === undefined) {
-        text = readFileSync(path, 'utf8');
-        chargyTexts.set(path, text);
+    if (file === undefined) {
+        file = parseJSON(readFileSync(path, 'utf8'));
+        chargyFiles.set(path, file);
     }
 
     const value = tokens(ref.pointer).reduce(
         (value, token) => step(typeof value === 'string' ? parseJSON(value) : value, token, ref.file),
-        parseJSON(text),
+        file,
     );
 
     return typeof value === 'string' && value.startsWith('{') ? parseJSON(value) : clone(value);

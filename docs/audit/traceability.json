@@ -2997,10 +2997,10 @@
       "vector": {
         "file": "tests/vectors/poi-verifier.json",
         "group": "vectors",
-        "id": "trustTransition-policy"
+        "id": "trustTransition-policy-in-order"
       },
-      "test": "trustTransition-policy (accepted): Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates.",
-      "expected": "Accept and match the reference result for trustTransition-policy."
+      "test": "trustTransition-policy-in-order (accepted): Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates.",
+      "expected": "Accept and match the reference result for trustTransition-policy-in-order."
     },
     "negative": {
       "file": "tests/conformance.test.ts",
@@ -3009,7 +3009,7 @@
         "group": "vectors",
         "id": "trustTransition-out-of-order"
       },
-      "test": "trustTransition-out-of-order (refused): policy-transition.json, its sequence 0, applied as the second transition.",
+      "test": "trustTransition-out-of-order (refused): The policy transition of trust-transition-shared.json, its sequence 0, applied as the second transition.",
       "expected": "Refuse the input as specified by trustTransition-out-of-order."
     }
   },
@@ -3045,10 +3045,10 @@
       "vector": {
         "file": "tests/vectors/poi-verifier.json",
         "group": "vectors",
-        "id": "trustTransition-policy"
+        "id": "trustTransition-policy-in-order"
       },
-      "test": "trustTransition-policy (accepted): Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates.",
-      "expected": "Accept and match the reference result for trustTransition-policy."
+      "test": "trustTransition-policy-in-order (accepted): Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates.",
+      "expected": "Accept and match the reference result for trustTransition-policy-in-order."
     },
     "negative": {
       "file": "tests/authorityReview.test.ts",
@@ -3069,20 +3069,20 @@
       "vector": {
         "file": "tests/vectors/poi-verifier.json",
         "group": "vectors",
-        "id": "trustTransition-policy-of-vectors"
+        "id": "trustTransition-policy-in-order"
       },
-      "test": "trustTransition-policy-of-vectors (accepted): The policy transition of vectors.json, which WWCP_POI.TS and WWCP_POI3 share.",
-      "expected": "Accept and match the reference result for trustTransition-policy-of-vectors."
+      "test": "trustTransition-policy-in-order (accepted): Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates.",
+      "expected": "Accept and match the reference result for trustTransition-policy-in-order."
     },
     "negative": {
       "file": "tests/conformance.test.ts",
       "vector": {
         "file": "tests/vectors/poi-verifier.json",
         "group": "vectors",
-        "id": "trustTransition-invalid-target-certificate-of-vectors"
+        "id": "trustTransition-invalid-target-certificate-in-order"
       },
-      "test": "trustTransition-invalid-target-certificate-of-vectors (refused): The same of vectors.json, which WWCP_POI.TS and WWCP_POI3 share.",
-      "expected": "Refuse the input as specified by trustTransition-invalid-target-certificate-of-vectors."
+      "test": "trustTransition-invalid-target-certificate-in-order (refused): The policy transition of trust-transition-shared.json, both quorums signing genuinely an invalid certificate of the next operator.",
+      "expected": "Refuse the input as specified by trustTransition-invalid-target-certificate-in-order."
     }
   },
   {

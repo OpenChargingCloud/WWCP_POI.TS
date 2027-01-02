@@ -21,7 +21,6 @@ import {
     runDocument,
     runText,
     specification,
-    SUPERSEDED,
     status,
     tariffs,
     trust,
@@ -69,7 +68,7 @@ import { fromBase45, fromBase64, fromHex, toBase45, toHex } from '../src/encodin
 import { hash, type HashAlgorithm } from '../src/crypto/hash.ts';
 import { verifySignature } from '../src/crypto/signature.ts';
 import { POIPublicKey } from '../src/keys.ts';
-import { required } from '../src/errors.ts';
+import { POIError, required } from '../src/errors.ts';
 import { etagToText, type ETag, type ETagFormat } from '../src/etags.ts';
 import { RoamingNetwork, RoamingNetworkOperator } from '../src/network/roamingNetwork.ts';
 import { effectiveChargingStationOperator } from '../src/network/effective.ts';
@@ -303,7 +302,8 @@ describe('Golden vectors: station proofs of the example network against a trust 
             expect(etagToText(ChargingStationProof.parse({ ...proof, attestations: [] }).calculate().eTag)).toBe(vector.root);
 
             if ((vector.expected === 'accepted') !== deviates(vector)) verify();
-            else expect(verify).toThrow();
+            else if (vector.reason === undefined) expect(verify).toThrow();
+            else expect(verify).toThrow(vector.reason);
         });
 });
 
@@ -314,11 +314,15 @@ describe('Golden vectors: charging tariff offer proofs against a trust anchor (8
         it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
             const proof = parseJSONObject(vector.proof);
             const anchor = TrustAnchor.fromJSON(parseJSON(vector.trustAnchor));
-            const options = {
-                evseId: vector.evseId,
+            const optionsOf = (query: {
+                readonly evseId: string;
+                readonly eMobilityProviderId?: string;
+            }): { evseId: string; at: string; eMobilityProviderId?: string } => ({
+                evseId: query.evseId,
                 at: vector.at,
-                ...(vector.eMobilityProviderId === undefined ? {} : { eMobilityProviderId: vector.eMobilityProviderId }),
-            };
+                ...(query.eMobilityProviderId === undefined ? {} : { eMobilityProviderId: query.eMobilityProviderId }),
+            });
+            const options = optionsOf(vector);
             const verify = (): VerifiedChargingTariffOffers => verifyChargingTariffOffers(anchor, proof, options);
 
             expect(etagToText(ChargingStationProof.parse({ ...proof, attestations: [] }).calculate().eTag)).toBe(vector.root);
@@ -331,7 +335,11 @@ describe('Golden vectors: charging tariff offer proofs against a trust anchor (8
 
             if (vector.expected === 'refused') {
                 expect(vector.control).toBeDefined();
-                verifyChargingTariffOffers(anchor, parseJSONObject(vector.control ?? '{}'), options);
+                verifyChargingTariffOffers(
+                    anchor,
+                    parseJSONObject(vector.control ?? '{}'),
+                    optionsOf(vector.controlQuery ?? vector),
+                );
                 expect(verify).toThrow(vector.reason ?? '');
                 return;
             }
@@ -553,8 +561,6 @@ describe('Golden vectors: histories WWCPPOIConformanceTests signed, what they ta
             if (vector.expected === 'accepted') {
                 // A known deviation pinned: once it is taken, the marker goes in WWCPPOIConformanceTests.
                 if (deviates(vector)) expect(() => replay(vector.steps, documentOf, options)).toThrow();
-                else if (SUPERSEDED.has(vector.id))
-                    expect(() => replay(vector.steps, documentOf, options)).toThrow(SUPERSEDED.get(vector.id));
                 else replay(vector.steps, documentOf, options);
                 return;
             }
@@ -609,6 +615,40 @@ function expectChain(
 
     expect(verify).toThrow(vector.reason);
 }
+
+describe('Golden vectors: trust anchors by themselves, as JSON, as the text of their QR code and as their URL (8.6)', () => {
+    for (const vector of trust.trustAnchors.filter(applies))
+        it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const read = (text: string): TrustAnchor => {
+                const form: string = vector.form;
+                if (form === 'json') return TrustAnchor.fromJSON(parseJSON(text));
+                if (form === 'text') return TrustAnchor.parse(text);
+                throw new Error(
+                    `A trust anchor as '${form}' is not known to these tests: the vector files are newer than the tests!`,
+                );
+            };
+
+            if (vector.expected === 'accepted') {
+                if (deviates(vector)) {
+                    expect(() => read(vector.trustAnchor)).toThrow();
+                    return;
+                }
+                const anchor = read(vector.trustAnchor);
+                expect(canonicalJSON(anchor.toJSON())).toBe(vector.json);
+                expect(anchor.toQRCode()).toBe(vector.qrCode);
+                return;
+            }
+
+            if (vector.control === undefined || vector.reason === undefined)
+                throw new Error(`The refusal ${vector.id} names no control, or no reason`);
+
+            // The control: a trust anchor of the same form, what the vector is about given otherwise, is taken.
+            read(vector.control);
+
+            if (deviates(vector)) read(vector.trustAnchor);
+            else expect(() => read(vector.trustAnchor)).toThrow(vector.reason);
+        });
+});
 
 describe('Golden vectors: the key statements of an operator one after the other, from identity keys trusted to the last of them (8.6)', () => {
     for (const vector of trust.keyStatementChains.filter(applies))
@@ -1133,15 +1173,24 @@ describe('Golden vectors: the amounts of EV Taler, what a step and a session cos
                 }
 
                 case 'session': {
-                    if (vector.expected !== 'priced' || vector.durationMs === undefined)
+                    const { durationMs } = vector;
+
+                    if (durationMs === undefined)
                         throw new Error(
-                            'The price of a session is calculated, of its duration: the vector files are newer than the tests!',
+                            'The price of a session is one of its duration: the vector files are newer than the tests!',
                         );
 
-                    const price = writeAmount(
-                        pricedBy(vector).sessionPrice(decimalOf(vector.energy), vector.durationMs),
-                        vector.currency,
-                    );
+                    const rates = pricedBy(vector);
+                    const energy = decimalOf(vector.energy);
+                    const priced = (): string => writeAmount(rates.sessionPrice(energy, durationMs), vector.currency);
+
+                    if (vector.expected === 'notPriced') {
+                        if (deviates(vector)) priced();
+                        else expect(priced).toThrow(new POIError(vector.reason ?? ''));
+                        return;
+                    }
+
+                    const price = priced();
 
                     if (deviates(vector)) {
                         expect(price).not.toBe(vector.price);
@@ -1492,9 +1541,9 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
 
     /**
      * A case checked as the vector says, and what both implementations give of it, normalized: identifications, the words
-     * of the verdicts, counts, times in ISO 8601. A refusal throws.
+     * of the verdicts, counts, times in ISO 8601. A refusal throws. `says` takes what this library says beside them.
      */
-    function results(kind: VerifierVector['kind'], check: VerifierCase): JSONObject {
+    function results(kind: VerifierVector['kind'], check: VerifierCase, says: string[] = []): JSONObject {
         const request = check.request ?? {};
 
         switch (kind) {
@@ -1599,6 +1648,7 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                     },
                     policyOf(check.policy),
                 );
+                says.push(...result.diagnostics);
                 return {
                     signatures: result.signatures,
                     agreement: result.agreement,
@@ -1634,6 +1684,7 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                         acceptedAt: time(check.acceptedAt),
                         epoch: initialTrustEpoch(),
                         sequence: given(check.sequence, 'sequence'),
+                        ...(check.previous === undefined ? {} : { previous: check.previous }),
                     },
                 );
                 return {
@@ -1710,6 +1761,7 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                     evseId,
                     chargingStarted,
                     now: current.evaluatedAt,
+                    ...(request.excludedKeyMaterial === undefined ? {} : { excludedKeyMaterial: request.excludedKeyMaterial }),
                     ...(request.chargingMode === undefined ? {} : { chargingMode: request.chargingMode }),
                     ...(tariff === undefined ? {} : { tariff }),
                     ...(priceStatement === undefined ? {} : { statement: priceStatement }),
@@ -1719,6 +1771,7 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                     ...(pol.revocations === undefined ? {} : { revocations: pol.revocations }),
                     ...(pol.consentPolicy === undefined ? {} : { policy: pol.consentPolicy }),
                 });
+                says.push(verified.detail);
                 return {
                     status: verified.status,
                     customerIdentity: verified.customerIdentity,
@@ -1739,27 +1792,6 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
 
     for (const vector of verifier.vectors.filter(applies))
         it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
-            const superseded = SUPERSEDED.get(vector.id);
-
-            if (superseded !== undefined) {
-                const taken = vector.expected === 'accepted' ? vector : given(vector.control, 'control');
-                expect(() => results(vector.kind, taken)).toThrow(superseded);
-
-                // A refusal stays one: for its own reason, where that is checked first.
-                if (vector.expected === 'refused') {
-                    let message = '';
-                    try {
-                        results(vector.kind, vector);
-                    } catch (e) {
-                        message = e instanceof Error ? e.message : String(e);
-                    }
-                    expect([given(vector.reason, 'reason'), superseded].filter(reason => message.includes(reason))).toHaveLength(
-                        1,
-                    );
-                }
-                return;
-            }
-
             if (vector.expected === 'accepted') {
                 if (deviates(vector)) {
                     // Pinned: the known deviation still holds - another result, or refused.
@@ -1770,7 +1802,14 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
                         return;
                     }
                     expect(taken).not.toEqual(vector.result);
-                } else expect(results(vector.kind, vector)).toEqual(vector.result);
+                    return;
+                }
+
+                const says: string[] = [];
+                expect(results(vector.kind, vector, says)).toEqual(vector.result);
+
+                // Why the price or the consent does not hold, where the vector names it: many causes give one verdict.
+                if (vector.diagnosis !== undefined) expect(says.join('\n')).toContain(vector.diagnosis);
 
                 return;
             }
@@ -2166,7 +2205,7 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
         };
     }
 
-    function runArchiveVector(c: LifecycleArchiveCase): JSONObject {
+    function runArchiveVector(c: LifecycleArchiveCase, redactedStatements?: string): JSONObject {
         let segment = parseJSON(c.segment);
         if (c.redactTargets !== undefined) {
             const redacted = redactArchiveSegment(segment, c.redactTargets, c.erasedAt ?? '', c.reasonText);
@@ -2175,7 +2214,15 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
                 if (baseText.includes(t.entityId)) throw new Error(`Redacted base still contains erased entity '${t.entityId}'!`);
             }
             segment = redacted;
-        }
+
+            if (redactedStatements !== undefined)
+                expect(
+                    canonicalJSON({
+                        checkpointPriceStatements: redacted['checkpointPriceStatements'] ?? null,
+                        checkpointStatusStatements: redacted['checkpointStatusStatements'] ?? null,
+                    }),
+                ).toBe(redactedStatements);
+        } else if (redactedStatements !== undefined) throw new Error('Only a redaction gives redacted statements');
         const verified = verifyArchiveSegment(
             segment,
             (c.checkpoints ?? []).map(cp => parseJSON(cp)),
@@ -2413,7 +2460,7 @@ describe('Golden vectors: absence proofs, GDPR archive redaction, PQ evidence re
 
     for (const vector of lifecycle.archiveSegments.filter(applies))
         it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
-            const run = (): JSONObject => runArchiveVector(vector);
+            const run = (): JSONObject => runArchiveVector(vector, vector.redactedStatements);
             if (deviates(vector)) {
                 if (vector.expected === 'accepted') expect(run).toThrow();
                 else run();

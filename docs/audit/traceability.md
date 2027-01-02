@@ -2,7 +2,7 @@
 
 # Requirements traceability matrix
 
-The [catalogue](requirements.md) covers 679 requirements, 47 trace IDs and 871 distinct Node test declarations.
+The [catalogue](requirements.md) covers 679 requirements, 47 trace IDs and 870 distinct Node test declarations.
 These are mappings. Use [the review procedure](README.md) for execution evidence.
 Trace IDs and reason codes are selected observations across the call path. A dash means no dedicated mapping.
 One test may exercise both sides of a boundary.
@@ -1824,8 +1824,8 @@ WWCP/POI 13.3 · [THR-004](threat-model.md#thr-004)
 
 | Case | Test | Expected observation |
 | --- | --- | --- |
-| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-policy`](../../tests/vectors/poi-verifier.json) | Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates. |
-| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-out-of-order`](../../tests/vectors/poi-verifier.json) | policy-transition.json, its sequence 0, applied as the second transition. |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-policy-in-order`](../../tests/vectors/poi-verifier.json) | Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-out-of-order`](../../tests/vectors/poi-verifier.json) | The policy transition of trust-transition-shared.json, its sequence 0, applied as the second transition. |
 
 ## REQ-TRUST-016
 
@@ -1854,7 +1854,7 @@ WWCP/POI 13.3 · [THR-006](threat-model.md#thr-006)
 
 | Case | Test | Expected observation |
 | --- | --- | --- |
-| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-policy`](../../tests/vectors/poi-verifier.json) | Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates. |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-policy-in-order`](../../tests/vectors/poi-verifier.json) | Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates. |
 | Negative | [`authorityReview.test.ts`](../../tests/authorityReview.test.ts) — detects a split of a previously pinned holder before counting transition signatures | Keys pinned together cannot be split among target holders. |
 
 ## REQ-TRUST-018
@@ -1869,8 +1869,8 @@ WWCP/POI 13.3 · [THR-001](threat-model.md#thr-001)
 
 | Case | Test | Expected observation |
 | --- | --- | --- |
-| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-policy-of-vectors`](../../tests/vectors/poi-verifier.json) | The policy transition of vectors.json, which WWCP_POI.TS and WWCP_POI3 share. |
-| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-invalid-target-certificate-of-vectors`](../../tests/vectors/poi-verifier.json) | The same of vectors.json, which WWCP_POI.TS and WWCP_POI3 share. |
+| Positive | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-policy-in-order`](../../tests/vectors/poi-verifier.json) | Old and new two-holder quorums sign a new anchor URL, identity keys, statement and certificates. |
+| Negative | [`conformance.test.ts`](../../tests/conformance.test.ts) — [`trustTransition-invalid-target-certificate-in-order`](../../tests/vectors/poi-verifier.json) | The policy transition of trust-transition-shared.json, both quorums signing genuinely an invalid certificate of the next operator. |
 
 ## REQ-TRUST-019
 

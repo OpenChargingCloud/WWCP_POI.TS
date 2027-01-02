@@ -44,6 +44,11 @@
   - 12.3 and 12.6: a proof of a price or status statement signed after its checkpoint is refused.
   - 13.3: `checkpoints` of a trust transition are an array or absent.
   - 14.4: energy and time in steps beyond 2^53 - 1 match no gross-rate profile.
+- The vectors of WWCPPOIConformanceTests `cdc4e95`, none of them marking this library as deviating: 237 trust anchors by
+  themselves (8.6), and more of station and offer proofs, key statements, status statements, absence proofs, archive segments,
+  evidence records, epoch recoveries, tariffs, contract terms and settlements of EV Taler, and of `poi-verifier.json` the
+  prices of sessions, trust transitions, publication policies and receipts, and customer consents. What a price or a consent
+  that does not hold is said to fail for, and the statements left after a redaction, are compared as well.
 
 ## 0.10.0 (2027-01-01)
 
