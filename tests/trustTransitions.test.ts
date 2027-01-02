@@ -20,7 +20,8 @@ import {
     trustPolicyId,
     TrustListCuratorAnchor,
 } from '../src/index.ts';
-import type { JSONObject } from '../src/index.ts';
+import type { JSONObject, JSONValue } from '../src/index.ts';
+import { POIError } from '../src/errors.ts';
 import { urlForHashing } from '../src/verifier/trustTransitions.ts';
 const data = parseJSON(readFileSync(new URL('./vectors/trust-transitions.json', import.meta.url), 'utf8')) as JSONObject;
 const required = (name: string): JSONObject => data[name] as JSONObject,
@@ -158,6 +159,60 @@ test('verified epoch profiles constrain current station identifications, signatu
 
 test('even a dual-quorum wrapper does not authorize a malformed target operational certificate', () => {
     expect(() => verified('invalidCertificate')).toThrow();
+});
+
+// D112 of WWCPPOIConformanceTests: what is signed and shown is what the roaming network holds afterwards.
+describe('The operators of a transition are written as the content holds them', () => {
+    const order = 'its elements are in the order the content holds them in';
+    const alterations: readonly (readonly [string, (given: JSONObject) => JSONObject, string])[] = [
+        ['identityKeys', (given): JSONObject => ({ identityKeys: reversed(given['identityKeys']) }), order],
+        [
+            'signingKeyCertificates',
+            (given): JSONObject => ({ signingKeyCertificates: reversed(given['signingKeyCertificates']) }),
+            order,
+        ],
+        ['colour', (): JSONObject => ({ colour: 'blue' }), 'the content leaves it out'],
+        [
+            '@context',
+            (): JSONObject => ({ '@context': 'https://open.charging.cloud/contexts/wwcp/roamingNetwork/operator/v1' }),
+            'embedded, an object names no JSON-LD context',
+        ],
+    ];
+    // A context is named by the object it is in.
+    const path = (side: string, property: string): string => (property === '@context' ? side : `${side}.${property}`);
+    const reversed = (list: JSONValue | undefined): JSONValue[] => [...(list as JSONValue[])].reverse();
+    const verify = (from: JSONObject, to: JSONObject): VerifiedTrustTransition =>
+        VerifiedTrustTransition.verify(context(), from, TrustTransition.parse({ ...required('policy'), toOperator: to }), {
+            acceptedAt: now,
+            epoch: initialTrustEpoch(),
+            sequence: 0,
+        });
+    const target = required('policy')['toOperator'] as JSONObject;
+
+    test('both as they are held are taken', () => {
+        expect(verify(operator, target).signedBy.old).toHaveLength(2);
+        expect(target).toEqual(required('targetOperator'));
+    });
+
+    test('a target operator with its certificates out of order is refused', () => {
+        const given = { ...target, signingKeyCertificates: reversed(target['signingKeyCertificates']) };
+        // Refused for it alone, whether its quorums signed it or not.
+        expect(() => verify(operator, given)).toThrow(
+            "'toOperator.signingKeyCertificates' is not written as the content holds it",
+        );
+    });
+
+    test.each(alterations)('the previous operator is refused for its %s', (property, alter, reason) => {
+        expect(() => verify({ ...operator, ...alter(operator) }, target)).toThrow(
+            new POIError(`'${path('fromOperator', property)}' is not written as the content holds it: ${reason}!`),
+        );
+    });
+
+    test.each(alterations)('the target operator is refused for its %s', (property, alter, reason) => {
+        expect(() => verify(operator, { ...target, ...alter(target) })).toThrow(
+            new POIError(`'${path('toOperator', property)}' is not written as the content holds it: ${reason}!`),
+        );
+    });
 });
 
 // The fingerprints and policy ids WWCP_POI3 5fdeb29 calculates.

@@ -1932,7 +1932,12 @@ function placed(value: JSONValue, at: readonly (string | number)[], held: JSONVa
  * it, its own JSON-LD context aside; undefined where it is.
  */
 export function notWrittenAsHeld(content: JSONObject): string | undefined {
-    const found = notWritten(content, undefined, '', 'version');
+    return partNotWrittenAsHeld(content, undefined, '');
+}
+
+/** The same of a part of a version given alone: the value of the given property of it, named by the given path. */
+export function partNotWrittenAsHeld(value: JSONValue, property: string | undefined, path: string): string | undefined {
+    const found = notWritten(value, property, path, 'version');
 
     return found === undefined ? undefined : `'${found.path}' is not written as the content holds it: ${found.reason}!`;
 }

@@ -2768,6 +2768,9 @@ encoded, in UTF-8 and uppercase digits. An implementation MUST NOT use a URI lib
 - `fromOperator` MUST verify as a valid operator (8.6) under `basis`, and `toOperator` MUST verify under
   the target `TrustContext` (`next`) evaluated from `toAnchor` and `toOperator.keyStatement` at
   `transition.signedAt` with `toAnchor.keys` trusted;
+- both operators MUST be written as the content of a roaming network holds them, embedded (section 2, "Written forms"),
+  and a transition from or to one written otherwise MUST be refused, whoever signed it, e.g. one naming a property its
+  type does not define, or its `identityKeys` in another order than that of their `@id`s;
 - **No quorum reduction or holder splitting:** `next.requiredConsensus` MUST NOT be less than
   `basis.requiredConsensus`, and keys belonging to one holder entry of `basis.authorizedAnchor.holders`
   MUST NOT appear in more than one holder entry of `toAnchor.holders`;

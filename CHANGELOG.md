@@ -32,7 +32,12 @@
 - A proof is refused whose roaming network operator names `signingKeys`, whatever they are, as 4.1 requires of every reader and
   a version with it is: "The signing keys of a roaming network operator are those of its signingKeyCertificates!"
   (D109). 0.10.0 left them out of account: it trusted none of them, and took the proof.
-- The audit package pins `SPECIFICATION.md` of WWCP_POI `c4af040` instead of `6eb8473`. 0.10.0 did already what these of its
+- `VerifiedTrustTransition.verify` refuses a transition whose previous or target operator is not written as a version holds it
+  (13.3, D112), e.g. "'toOperator.signingKeyCertificates' is not written as the content holds it: its elements are in the
+  order the content holds them in!": `identityKeys` or `signingKeyCertificates` out of the order of their `@id`s, a
+  property POI does not know, and a JSON-LD context of its own. **Sign a transition again whose target operator is written
+  otherwise:** 0.10.0 took it. The policy transition of `tests/vectors/trust-transitions.json` was one, and is signed again.
+- The audit package pins `SPECIFICATION.md` of WWCP_POI `1083bac` instead of `6eb8473`. 0.10.0 did already what these of its
   sections require beyond that:
   - 8.6: a key statement naming an unknown property, or its identity keys out of their order, is refused, and so is a proof
     whose operator gives an identity key twice.

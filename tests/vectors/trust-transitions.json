@@ -418,20 +418,6 @@
       {
         "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
         "signingKey": {
-          "@id": "8c9767b21a86722947077cc4617190568f07b75e9e256df0fdde126095cf8068",
-          "key": "owEBIAYhWCDrLPE79646X2FBaKH7CSctOXcexLhSNyeBXkZsr47hYw==",
-          "holder": "Demo holder A",
-          "notBefore": "2026-01-01T00:00:00.000Z",
-          "notAfter": "2030-01-01T00:00:00.000Z"
-        },
-        "signedAt": "2026-01-01T00:00:00.000Z",
-        "algorithm": "Ed25519",
-        "keyId": "59722ce26fccf0606ff65cfe05f8fb2d8e0d8378b2de4d1143d95747ece347b8",
-        "value": "jPoZ72pzMFMxROh9SnoedNvo97z2nDXgWS9GDY1/mRqxGBRz2fzGAkURjk1Cyrdbdc9rWi3GgXnVLzDV+KepDw=="
-      },
-      {
-        "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
-        "signingKey": {
           "@id": "1b0e4174bb941d61ca35e6715cb9f1dc6d8d2a3895d4ed596595d53fc81f009a",
           "key": "owEBIAYhWCBo9LYBfQ+HalXICoK4OIpUqtJk02cmni3ovgeck1tflg==",
           "holder": "Demo holder B",
@@ -442,6 +428,20 @@
         "algorithm": "Ed25519",
         "keyId": "b4d5ca44b70fa73f01c6261ac0fed6e2c57dbd5a343a37da92e5760e30f10a90",
         "value": "QYheTRHAOiA/NJkhlQjaU5BoGYF5uxQrp7SAVrQ4DRZaIBjCRgcDBeoo4f9H1Zqjn19650gvHVRabVjSKKaeDw=="
+      },
+      {
+        "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
+        "signingKey": {
+          "@id": "8c9767b21a86722947077cc4617190568f07b75e9e256df0fdde126095cf8068",
+          "key": "owEBIAYhWCDrLPE79646X2FBaKH7CSctOXcexLhSNyeBXkZsr47hYw==",
+          "holder": "Demo holder A",
+          "notBefore": "2026-01-01T00:00:00.000Z",
+          "notAfter": "2030-01-01T00:00:00.000Z"
+        },
+        "signedAt": "2026-01-01T00:00:00.000Z",
+        "algorithm": "Ed25519",
+        "keyId": "59722ce26fccf0606ff65cfe05f8fb2d8e0d8378b2de4d1143d95747ece347b8",
+        "value": "jPoZ72pzMFMxROh9SnoedNvo97z2nDXgWS9GDY1/mRqxGBRz2fzGAkURjk1Cyrdbdc9rWi3GgXnVLzDV+KepDw=="
       }
     ],
     "created": "2026-01-01T00:00:00.000Z",
@@ -1056,20 +1056,6 @@
         {
           "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
           "signingKey": {
-            "@id": "8c9767b21a86722947077cc4617190568f07b75e9e256df0fdde126095cf8068",
-            "key": "owEBIAYhWCDrLPE79646X2FBaKH7CSctOXcexLhSNyeBXkZsr47hYw==",
-            "holder": "Demo holder A",
-            "notBefore": "2026-01-01T00:00:00.000Z",
-            "notAfter": "2030-01-01T00:00:00.000Z"
-          },
-          "signedAt": "2026-01-01T00:00:00.000Z",
-          "algorithm": "Ed25519",
-          "keyId": "59722ce26fccf0606ff65cfe05f8fb2d8e0d8378b2de4d1143d95747ece347b8",
-          "value": "jPoZ72pzMFMxROh9SnoedNvo97z2nDXgWS9GDY1/mRqxGBRz2fzGAkURjk1Cyrdbdc9rWi3GgXnVLzDV+KepDw=="
-        },
-        {
-          "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
-          "signingKey": {
             "@id": "1b0e4174bb941d61ca35e6715cb9f1dc6d8d2a3895d4ed596595d53fc81f009a",
             "key": "owEBIAYhWCBo9LYBfQ+HalXICoK4OIpUqtJk02cmni3ovgeck1tflg==",
             "holder": "Demo holder B",
@@ -1080,6 +1066,20 @@
           "algorithm": "Ed25519",
           "keyId": "b4d5ca44b70fa73f01c6261ac0fed6e2c57dbd5a343a37da92e5760e30f10a90",
           "value": "QYheTRHAOiA/NJkhlQjaU5BoGYF5uxQrp7SAVrQ4DRZaIBjCRgcDBeoo4f9H1Zqjn19650gvHVRabVjSKKaeDw=="
+        },
+        {
+          "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
+          "signingKey": {
+            "@id": "8c9767b21a86722947077cc4617190568f07b75e9e256df0fdde126095cf8068",
+            "key": "owEBIAYhWCDrLPE79646X2FBaKH7CSctOXcexLhSNyeBXkZsr47hYw==",
+            "holder": "Demo holder A",
+            "notBefore": "2026-01-01T00:00:00.000Z",
+            "notAfter": "2030-01-01T00:00:00.000Z"
+          },
+          "signedAt": "2026-01-01T00:00:00.000Z",
+          "algorithm": "Ed25519",
+          "keyId": "59722ce26fccf0606ff65cfe05f8fb2d8e0d8378b2de4d1143d95747ece347b8",
+          "value": "jPoZ72pzMFMxROh9SnoedNvo97z2nDXgWS9GDY1/mRqxGBRz2fzGAkURjk1Cyrdbdc9rWi3GgXnVLzDV+KepDw=="
         }
       ],
       "created": "2026-01-01T00:00:00.000Z",
@@ -1093,25 +1093,25 @@
         "side": "old",
         "algorithm": "Ed25519",
         "keyId": "d9a2b2d62337103778907c3c1fb8e28a8e604ad5aac269cc50782a2545978e90",
-        "value": "RqddQSx99m7p35n1m2E74kGJPEI59ef21uQYemNqnpdjBlxmepezT4CyIP/bnUzy4NaP1vJse9XZpz6m4s7oBg=="
+        "value": "mBTbekVoq66FyadKS+YQPs5uNgnwwQtsx+22rJlIL5ZPYEi2drhcr8gp9/NqtMemC7pdl+Y7anZObblLMlUnBg=="
       },
       {
         "side": "old",
         "algorithm": "Ed25519",
         "keyId": "5b8a772deb28e786977c8b56f7531a65408cc1fc03ab6d2b2baf5c733e15f8d7",
-        "value": "YjsxeX1sO5s8xR+hZp0hqsvx0NLHYwWgp5x8mUHVf9g7PDsUal7OA5vOE3HznjQLRzK1rZf3lBfC5SGE4JPJAw=="
+        "value": "sB5n1eU75pErcDGWG6tm5oVxeaii8TJAkp14B1/uQbnV1FiOt+PGeWbGDW9qAD1QtUkmnnkPMMxj1Hp27FnbBw=="
       },
       {
         "side": "new",
         "algorithm": "Ed25519",
         "keyId": "59722ce26fccf0606ff65cfe05f8fb2d8e0d8378b2de4d1143d95747ece347b8",
-        "value": "6d2jYjpccGcc4S+8RByMQ8AP3BnvvCtJMU7H8I9igV7O5O4NqOQjsU8Cnhv1HXFJ7/CQpPkUB685gq9U6pGGDg=="
+        "value": "TMDkx2++MLUO/tOLMkqckDSW74zk09rMIHpigkcjA0TmmBj15V3G2p2oClFWmejx+lgjz6yZcSM2q97xYD6xAg=="
       },
       {
         "side": "new",
         "algorithm": "Ed25519",
         "keyId": "b4d5ca44b70fa73f01c6261ac0fed6e2c57dbd5a343a37da92e5760e30f10a90",
-        "value": "TMg8s+BIscEXpFjctW7+3WBThX30MRSG3pWYBfjsEtOLeOQpDfBmilhsK9KIJhWh9VqA3NNnips2vYKeifljBw=="
+        "value": "O7dXb4hUb6u5LHuZDOjNnROkdmZMOcEmTe6mtAIAquJtIBsVLO0bEVh9StvtYeZAfJPHjTrPqA3hVBJDV7p8Aw=="
       }
     ]
   },
@@ -1738,20 +1738,6 @@
         {
           "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
           "signingKey": {
-            "@id": "8c9767b21a86722947077cc4617190568f07b75e9e256df0fdde126095cf8068",
-            "key": "owEBIAYhWCDrLPE79646X2FBaKH7CSctOXcexLhSNyeBXkZsr47hYw==",
-            "holder": "Demo holder A",
-            "notBefore": "2026-01-01T00:00:00.000Z",
-            "notAfter": "2030-01-01T00:00:00.000Z"
-          },
-          "signedAt": "2026-01-01T00:00:00.000Z",
-          "algorithm": "Ed25519",
-          "keyId": "59722ce26fccf0606ff65cfe05f8fb2d8e0d8378b2de4d1143d95747ece347b8",
-          "value": "AA=="
-        },
-        {
-          "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
-          "signingKey": {
             "@id": "1b0e4174bb941d61ca35e6715cb9f1dc6d8d2a3895d4ed596595d53fc81f009a",
             "key": "owEBIAYhWCBo9LYBfQ+HalXICoK4OIpUqtJk02cmni3ovgeck1tflg==",
             "holder": "Demo holder B",
@@ -1762,6 +1748,20 @@
           "algorithm": "Ed25519",
           "keyId": "b4d5ca44b70fa73f01c6261ac0fed6e2c57dbd5a343a37da92e5760e30f10a90",
           "value": "QYheTRHAOiA/NJkhlQjaU5BoGYF5uxQrp7SAVrQ4DRZaIBjCRgcDBeoo4f9H1Zqjn19650gvHVRabVjSKKaeDw=="
+        },
+        {
+          "roamingNetworkOperatorId": "CHARGY-DEMO-RNO",
+          "signingKey": {
+            "@id": "8c9767b21a86722947077cc4617190568f07b75e9e256df0fdde126095cf8068",
+            "key": "owEBIAYhWCDrLPE79646X2FBaKH7CSctOXcexLhSNyeBXkZsr47hYw==",
+            "holder": "Demo holder A",
+            "notBefore": "2026-01-01T00:00:00.000Z",
+            "notAfter": "2030-01-01T00:00:00.000Z"
+          },
+          "signedAt": "2026-01-01T00:00:00.000Z",
+          "algorithm": "Ed25519",
+          "keyId": "59722ce26fccf0606ff65cfe05f8fb2d8e0d8378b2de4d1143d95747ece347b8",
+          "value": "AA=="
         }
       ],
       "created": "2026-01-01T00:00:00.000Z",
@@ -1775,25 +1775,25 @@
         "side": "old",
         "algorithm": "Ed25519",
         "keyId": "d9a2b2d62337103778907c3c1fb8e28a8e604ad5aac269cc50782a2545978e90",
-        "value": "INbQBiMbyez9KQlD0W4y48YMgmnM3E62mrE2lwt3rbs23BNjbTbNP10hqOLMQqMk2/FsSF6u+GO0ZJxYC2+6Ag=="
+        "value": "eokLe65bwtcnd3c0ByF95jAwuiVyj8j20dpM+/OrbSdxVGEyjvqF+CtdZG4A3dyUs6pE6zLaopsXboOE7H7BCg=="
       },
       {
         "side": "old",
         "algorithm": "Ed25519",
         "keyId": "5b8a772deb28e786977c8b56f7531a65408cc1fc03ab6d2b2baf5c733e15f8d7",
-        "value": "advNygVLdTUizebGPIwyj8CucArh3SApJiRC5jVgPMMiLfBqLJcNyKXiwDturqc/4Ep9qqvfvZcY3vu0ncmkDw=="
+        "value": "9q1p9OuPiRAzEoHAv5EVo+mYs6rjoxrzr4JQQ7uCxSztuiXhWB+njFVq+v0RC9PjBKNoLpiQs2INt3b5ZAxpDA=="
       },
       {
         "side": "new",
         "algorithm": "Ed25519",
         "keyId": "59722ce26fccf0606ff65cfe05f8fb2d8e0d8378b2de4d1143d95747ece347b8",
-        "value": "80fQXZ4zjg/ggZM0h3O/8/oEGuEX/OlvpG/g9qimgTie++19IGKB8wPFSZjFSo2BqM6qan+HLpKnQkf2eHJLCg=="
+        "value": "NowrkW4+2wZI6tgh1DiY9+kruqhVVTsdC8Xse74JkAicfd7/XJAw4ga0WG6aWEuLvmvbLlM/dtxXE4SfnPF1Bg=="
       },
       {
         "side": "new",
         "algorithm": "Ed25519",
         "keyId": "b4d5ca44b70fa73f01c6261ac0fed6e2c57dbd5a343a37da92e5760e30f10a90",
-        "value": "2CvfOCisn+0DhEMtyYnGKDXoINkPRirEuCV6MyLdVgrqVop4oKYopuk/rkqK25UqwW8QsxxqivoujB/XGMiqCg=="
+        "value": "f7wUZwz3nHX3cz22o4jWY8ueqBS3oBQ9OnKwpsPjYEUMqNUiVCrX/Giighh0uEPDM38Dmf0s7lbSEu9ecrEcCw=="
       }
     ]
   }

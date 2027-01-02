@@ -24,6 +24,7 @@ import { hash } from '../crypto/hash.ts';
 import { verifySignature } from '../crypto/signature.ts';
 import { toHex } from '../encoding/text.ts';
 import { POIPublicKey } from '../keys.ts';
+import { partNotWrittenAsHeld } from '../network/writtenForm.ts';
 import { TrustAnchor } from '../proofs/trustAnchor.ts';
 import { KeyStatement } from '../proofs/keyStatement.ts';
 import { TrustContext } from '../proofs/trustContext.ts';
@@ -238,6 +239,13 @@ export class VerifiedTrustTransition {
         });
 
         OperatorTrust.fromOperatorJSON(next, transition.operator);
+
+        // Both operators as a version holds them (13.3): what is signed and shown here is what the roaming network will hold.
+        const notHeld =
+            partNotWrittenAsHeld(oldOperator, 'operator', 'fromOperator') ??
+            partNotWrittenAsHeld(transition.operator, 'operator', 'toOperator');
+
+        if (notHeld !== undefined) throw new POIError(notHeld);
 
         checkHolderSuccession(basis, next);
 

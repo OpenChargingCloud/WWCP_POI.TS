@@ -67,6 +67,27 @@ export const SUPERSEDED: ReadonlyMap<string, string> = new Map([
         'urls-in-other-forms',
         "Change 0: The URL 'https://alpha.example/RNs/RN1' of the roaming network 'rn1' is one of the roaming network 'RN1'!",
     ],
+    // D112: the operators of a trust transition are written as the content holds them. The policy transition of the frozen
+    // run names the certificates of its next operator in another order; the refusals among these have it as their control.
+    ...[
+        'policy',
+        'policy-of-vectors',
+        'policy-padded',
+        'missing-old-quorum',
+        'missing-new-quorum',
+        'tampered-target-url',
+        'invalid-target-certificate',
+        'invalid-target-certificate-of-vectors',
+        'excessive',
+        'out-of-order',
+        'accepted-before-signed',
+    ].map(
+        id =>
+            [
+                `trustTransition-${id}`,
+                "'toOperator.signingKeyCertificates' is not written as the content holds it: its elements are in the order the content holds them in!",
+            ] as const,
+    ),
 ]);
 
 /** Whether this library is known to deviate from the vector: it is then held to its deviation, not the vector. */

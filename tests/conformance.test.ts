@@ -1739,6 +1739,27 @@ describe('Golden vectors: the verifier extensions, of the fixtures of ChargyWebA
 
     for (const vector of verifier.vectors.filter(applies))
         it(`${vector.id} (${vector.expected}): ${vector.description}`, () => {
+            const superseded = SUPERSEDED.get(vector.id);
+
+            if (superseded !== undefined) {
+                const taken = vector.expected === 'accepted' ? vector : given(vector.control, 'control');
+                expect(() => results(vector.kind, taken)).toThrow(superseded);
+
+                // A refusal stays one: for its own reason, where that is checked first.
+                if (vector.expected === 'refused') {
+                    let message = '';
+                    try {
+                        results(vector.kind, vector);
+                    } catch (e) {
+                        message = e instanceof Error ? e.message : String(e);
+                    }
+                    expect([given(vector.reason, 'reason'), superseded].filter(reason => message.includes(reason))).toHaveLength(
+                        1,
+                    );
+                }
+                return;
+            }
+
             if (vector.expected === 'accepted') {
                 if (deviates(vector)) {
                     // Pinned: the known deviation still holds - another result, or refused.

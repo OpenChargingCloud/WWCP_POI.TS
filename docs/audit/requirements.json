@@ -6405,6 +6405,15 @@
     ]
   },
   {
+    "id": "REQ-TRUST-077",
+    "status": "implemented",
+    "source": "WWCP/POI 13.3",
+    "rule": "Require both operators of a trust transition to be written as the content of a version holds them.",
+    "threats": [
+      "THR-005"
+    ]
+  },
+  {
     "id": "REQ-COST-025",
     "status": "implemented",
     "source": "WWCP/POI 14.8",

@@ -17303,6 +17303,25 @@
     }
   },
   {
+    "id": "REQ-TRUST-077",
+    "implementation": {
+      "file": "src/verifier/trustTransitions.ts",
+      "symbol": "VerifiedTrustTransition.verify"
+    },
+    "steps": [],
+    "codes": [],
+    "positive": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "both as they are held are taken",
+      "expected": "Take the transition with both operators as they are held."
+    },
+    "negative": {
+      "file": "tests/trustTransitions.test.ts",
+      "test": "a target operator with its certificates out of order is refused",
+      "expected": "Refuse the order of its certificates, before its quorums are counted."
+    }
+  },
+  {
     "id": "REQ-COST-025",
     "implementation": {
       "file": "src/verifier/sessionCost.ts",

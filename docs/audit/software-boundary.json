@@ -2237,6 +2237,7 @@
         "src/json/parse.ts",
         "src/json/value.ts",
         "src/keys.ts",
+        "src/network/writtenForm.ts",
         "src/proofs/keyStatement.ts",
         "src/proofs/trustAnchor.ts",
         "src/proofs/trustContext.ts",
