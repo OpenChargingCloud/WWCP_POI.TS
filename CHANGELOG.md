@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 (prepared; not yet published)
+## 0.11.0 (2027-01-02)
 
 Keys, key statements, certificates and trust transitions read as strictly as SPECIFICATION.md of WWCP_POI `1083bac` requires:
 more of what a version is refused for, a proof, a customer consent and a transition are refused for as well. The vectors of

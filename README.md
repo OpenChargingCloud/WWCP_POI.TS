@@ -39,15 +39,11 @@ Check the [software boundary](docs/audit/software-separation.md) and
 
 ## Status
 
-**0.11.0 is prepared, not yet published to npm.** It reads keys, key statements, certificates and trust transitions as
+**0.11.0 was published to npm on 2 January 2027.** It reads keys, key statements, certificates and trust transitions as
 strictly as the content of a version. Trust transitions whose target operator is not written as a version holds it must be
-signed again. See [the changelog](CHANGELOG.md#0110-prepared-not-yet-published) for the changes and migration requirements.
-
-**0.10.0, published to npm on 1 January 2027, is the latest release.** It erases from archive segments all below
-what is erased, in the commits and the price and status statements as well, recognizes outdated answers of servers, and
-takes trust anchors only with URLs every verifier reads alike. Archive segments redacted with 0.9.0 should be redacted
-again. See [the changelog](CHANGELOG.md) for the changes and migration requirements. Node.js 24.11 is required. POI
-attestations, checkpoints and witnesses retain their own signature policies beside the
+signed again, and archive segments redacted with 0.9.0 redacted again. See [the changelog](CHANGELOG.md) for the changes
+and migration requirements. Node.js 24.11 is required. POI attestations, checkpoints and witnesses
+retain their own signature policies beside the
 [composite meter profiles](https://github.com/OpenChargingCloud/WWCP_POI.TS/blob/master/docs/composite-meter-keys.md)
 of measurement keys. Local trust contexts, compact trust transitions and session, meter and price publication
 verification are specified in sections 13 and 14 of `SPECIFICATION.md`; a package release does not establish production
@@ -860,7 +856,7 @@ and replay of owner-authorized changes remain separate checks.
 
 ## Publishing
 
-Version 0.10.0 is available on npm; 0.11.0 is prepared, and the commands below are for it. For a later release, choose a new
+Version 0.11.0 is available on npm. The commands below record its release procedure. For a future release, choose a new
 version and replace the version, tag and archive names below; published versions are immutable. Update package.json,
 package-lock.json and the release notes, then validate the source and inspect the package before approving a release:
 
